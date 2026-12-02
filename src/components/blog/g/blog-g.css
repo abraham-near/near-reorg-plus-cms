@@ -1,0 +1,168 @@
+/* REFERENCE ONLY (/blog-index-g, for Abraham): Lawrence's blog index G (BlogG.tsx), a copy of index E's design under its own prefix (bgi-), so it touches nothing of E's. Tokens from blog.css's .bl (ink, muted, lines, type scale, margin, header clearance).
+   The cards are the homepage's Go deeper cells (proof-deeper.css): hairlines, a + where lines meet, the photo inset 24 px, a paper fill on hover. */
+.bgi { padding: var(--top) var(--margin) clamp(88px, 13vh, 150px); background: var(--paper-0); color: var(--ink); font-family: var(--sans); }
+:where(.bgi) :where(button) { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.bgi button:focus-visible, .bgi a:focus-visible { outline: 2px solid var(--emerald-deep); outline-offset: 3px; border-radius: 4px; }
+
+/* the + : 9 px, ink, 1 px arms (proof-deeper.css's .l-x) */
+.bgi { --bgi-x: linear-gradient(var(--ink), var(--ink)) 50% 0 / var(--hair) 100% no-repeat, linear-gradient(var(--ink), var(--ink)) 0 50% / 100% var(--hair) no-repeat; }
+
+/* the photo: muted as on the homepage, a touch larger and full colour on hover */
+.bgi-pic { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 10; background: var(--paper-2); }
+.bgi-pic img { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(0.8) contrast(0.97) brightness(1.01); transition: scale 1s var(--ease-settle), filter 0.2s var(--ease-tick); }
+
+/* the type at the left and the date at the right, under the photo; on hover the green dot opens before the type */
+.bgi-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bgi-type { display: inline-flex; align-items: center; font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.01em; color: var(--ink); }
+.bgi-type::before { content: ""; width: 0; height: 6px; margin-right: 0; border-radius: 50%; background: var(--emerald); transform: scale(0);
+  transition: transform 0.3s var(--ease-settle), width 0.3s var(--ease-settle), margin 0.3s var(--ease-settle); }
+.bgi-date { font-size: 0.8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bgi-src { display: block; font-size: var(--t-small); line-height: var(--t-small-lh); color: var(--muted); }
+/* a post's tags: small words at the card's foot; the ones you chose in ink */
+.bgi-ctags { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.8125rem; color: var(--muted); }
+.bgi-ctags [data-on] { color: var(--ink); }
+
+/* the head: the heading, its line at the right; no rule under them (as E, Abraham's 988f5f8): the space stays */
+.bgi-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 48px; flex-wrap: wrap;
+  padding-bottom: clamp(24px, 3.5vh, 40px); }
+.bgi-h1 { font-weight: 500; font-size: var(--t-display); line-height: var(--t-display-lh); letter-spacing: var(--t-display-tr); }
+.bgi-aside { max-width: 24em; font-size: var(--t-small); line-height: var(--t-small-lh); color: var(--graphite); padding-bottom: 0.6em; }
+
+/* the lead post: one wide cell, photo left, text right; always on screen (D242). Set as an editorial opener (D255): the text column runs the photo's
+   height, a "Latest" kicker and the meta over a hairline at its top, the title large in the display face, the summary as a standfirst, the source at
+   the foot. */
+.bgi-lead { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: clamp(24px, 4vw, 64px); align-items: stretch;
+  margin: clamp(32px, 5vh, 56px) 0; padding: 24px; border: var(--hair) solid var(--line-strong); }
+.bgi-lead::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--paper-1); opacity: 0; transition: opacity 0.25s var(--ease-tick); }
+/* a + at all four corners (as Go deeper puts one wherever lines meet): one layer 4 px outside the frame, a 9 px mark drawn in each corner */
+.bgi-lead::after { content: ""; position: absolute; z-index: 2; inset: -5px; pointer-events: none;
+  --v: linear-gradient(var(--ink), var(--ink)); background:
+    var(--v) 4px 0 / var(--hair) 9px no-repeat, var(--v) 0 4px / 9px var(--hair) no-repeat,
+    var(--v) calc(100% - 4px) 0 / var(--hair) 9px no-repeat, var(--v) 100% 4px / 9px var(--hair) no-repeat,
+    var(--v) 4px 100% / var(--hair) 9px no-repeat, var(--v) 0 calc(100% - 4px) / 9px var(--hair) no-repeat,
+    var(--v) calc(100% - 4px) 100% / var(--hair) 9px no-repeat, var(--v) 100% calc(100% - 4px) / 9px var(--hair) no-repeat; }
+/* the photo stops at 46% of the screen's height, so the types and pills show on the first screen at desktop */
+/* the photo runs the text column's height (at least 400 px), cropped to fit; stacked on tablet and phone, it is 16:10 again */
+.bgi-lead .bgi-lead__pic { align-self: stretch; aspect-ratio: auto; min-height: clamp(320px, 30vw, 560px); }
+.bgi-lead .bgi-lead__pic img { position: absolute; inset: 0; }
+.bgi-lead__text { display: flex; flex-direction: column; justify-content: space-between; gap: clamp(20px, 2.4vw, 32px); padding: 4px 24px 4px 0; }
+.bgi-lead__top { display: flex; align-items: center; gap: 20px; padding-bottom: 16px; border-bottom: var(--hair) solid var(--line-strong); }
+.bgi-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
+.bgi-kicker::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); }
+.bgi-lead .bgi-meta { justify-content: flex-start; gap: 16px; }
+.bgi-lead__title, .bgi-card__title { margin: 0; }
+/* the title: the display face at headline size, tight; a long title steps down so it stays a few lines */
+.bgi-lead__title { font-family: var(--sans-display); font-size: clamp(2.5rem, 1.35rem + 3vw, 5.25rem); line-height: 0.98; letter-spacing: -0.04em; font-weight: 500;
+  max-width: 12em; text-wrap: balance; }
+.bgi-lead__title[data-long] { font-size: clamp(2rem, 1.2rem + 2.1vw, 3.75rem); line-height: 1.02; letter-spacing: -0.035em; max-width: 16em; }
+/* the standfirst */
+.bgi-lead__x { max-width: 32em; font-size: clamp(1.125rem, 1rem + 0.35vw, 1.375rem); line-height: 1.45; letter-spacing: -0.01em; color: var(--graphite); text-wrap: pretty; }
+.bgi-lead__foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; }
+
+/* the filters: the types as large words (the chosen one in ink, the green dot hanging in the margin before it), then the tag pills */
+.bgi-filters { margin-bottom: clamp(28px, 3.5vh, 40px); }
+.bgi-types { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; padding-top: 8px; }
+.bgi-types__row { position: relative; display: flex; gap: clamp(34px, 2.8vw, 44px); }   /* room for the dot (10 px, 12 px before the word) */
+.bgi-tb { font-size: clamp(2rem, 1.3rem + 1.9vw, 3rem); line-height: 1; letter-spacing: -0.03em; font-weight: 500; color: rgb(38 38 38 / 0.5); padding: 4px 0 6px;   /* about 3.2:1 on paper, large text */
+  transition: color 0.2s var(--ease-tick); }
+.bgi-tb[aria-pressed="true"] { color: var(--ink); }
+.bgi-types__dot { position: absolute; left: 0; top: 50%; width: 10px; height: 10px; margin-top: -4px; border-radius: 50%; background: var(--emerald);
+  transform: translateX(calc(var(--dot-x, 0px) - 22px)); opacity: 0; transition: transform 0.55s var(--ease-settle), opacity 0.2s var(--ease-tick); }
+.bgi-types__dot[data-ready] { opacity: 1; }
+.bgi-n { padding-bottom: 10px; font-size: var(--t-small); color: var(--muted); font-variant-numeric: tabular-nums; }
+/* the search, at the type row's right with the count under it (E's, D295): a pill like the tags', a little wider, the magnifier and "/" in it */
+.bgi-types[data-none] { justify-content: flex-end; }
+.bgi-side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.bgi-side .bgi-n { padding-bottom: 0; }
+.bgi-search { position: relative; display: flex; align-items: center; width: clamp(220px, 25vw, 360px);   /* 360 at 1440 and 1920: in line with the intro above */
+  height: 40px; border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--graphite); transition: box-shadow 0.2s var(--ease-tick); }
+.bgi-search:focus-within { box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
+.bgi-search__ic { position: absolute; left: 14px; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; pointer-events: none; }
+.bgi-search__in { width: 100%; height: 100%; padding: 0 40px 0 38px; border: 0; background: none; font: inherit; font-size: var(--t-small); color: var(--ink); outline: none; }
+.bgi-search__in::placeholder { color: var(--muted); }
+.bgi-search__in::-webkit-search-cancel-button { display: none; }
+.bgi-search__k { position: absolute; right: 12px; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 5px;
+  box-shadow: inset 0 0 0 1px var(--line-strong); font: 500 11px/1 var(--font-mono, ui-monospace, monospace); color: var(--muted); pointer-events: none; }
+.bgi-search__x { position: absolute; right: 6px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 18px; line-height: 1; color: var(--graphite); }
+.bgi-search:has(.bgi-search__in:focus-visible) { outline: 2px solid var(--emerald-deep); outline-offset: 3px; }
+.bgi-n[data-zero] { visibility: hidden; }   /* the empty message says it */
+/* from 900 px: the count beside the pill, both centred on the type words, so the pill reads as part of the filter row */
+@media (min-width: 900px) {
+  .bgi-types { align-items: center; }
+  .bgi-side { flex-direction: row; align-items: center; gap: 16px; }
+  .bgi-side .bgi-n { order: -1; }
+}
+@media (hover: none) { .bgi-search__k { display: none; } }   /* no keyboard to press "/" on */
+
+.bgi-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: clamp(20px, 2.6vh, 28px); }
+.bgi-pill { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-strong);
+  font-size: var(--t-small); font-weight: 500; color: var(--graphite); white-space: nowrap;
+  transition: background-color 0.2s var(--ease-tick), color 0.2s var(--ease-tick), box-shadow 0.2s var(--ease-tick); }
+.bgi-pill[aria-pressed="true"] { background: var(--ink); color: var(--paper-0); box-shadow: inset 0 0 0 1px var(--ink); }
+.bgi-pill__x { font-size: 1.05em; line-height: 1; margin-right: -3px; opacity: 0.7; }
+.bgi-clear { padding: 6px 4px; font-size: var(--t-small); font-weight: 500; text-decoration: underline; text-decoration-thickness: var(--hair); text-underline-offset: 3px; white-space: nowrap; }
+.bgi-empty { min-height: clamp(240px, 40vh, 420px); padding: 32px 0 48px; font-size: var(--t-body); line-height: var(--t-body-lh); color: var(--muted); }
+.bgi-empty .bgi-clear { color: var(--ink); }
+
+/* the grid: cells three to a row, ruled; a + at each cell's top left, and at the row's top right */
+.bgi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: var(--hair) solid var(--line-strong); border-left: var(--hair) solid var(--line-strong); }
+.bgi-cell { position: relative; border-right: var(--hair) solid var(--line-strong); border-bottom: var(--hair) solid var(--line-strong); }
+.bgi-cell::before, .bgi-cell::after { content: ""; position: absolute; z-index: 2; top: -5px; width: 9px; height: 9px; pointer-events: none; background: var(--bgi-x); }
+.bgi-cell::before { left: -5px; }
+.bgi-cell::after { right: -5px; display: none; }
+.bgi-cell:nth-child(3n)::after, .bgi-cell:last-child::after { display: block; }
+.bgi-card { position: relative; isolation: isolate; display: flex; flex-direction: column; height: 100%; padding: 24px 24px 28px; }
+.bgi-card::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--paper-1); opacity: 0; transition: opacity 0.25s var(--ease-tick); }
+.bgi-card .bgi-meta { margin-top: 18px; }
+.bgi-card__title { margin-top: 12px; font-size: var(--t-h4); line-height: var(--t-h4-lh); letter-spacing: var(--t-h4-tr); font-weight: 500; text-wrap: pretty; }
+.bgi-card .bgi-src { margin-top: 10px; }
+.bgi-card .bgi-ctags { margin-top: auto; padding-top: 18px; }
+
+.bgi-more { display: flex; justify-content: center; padding-top: clamp(40px, 6vh, 64px); }
+.bgi-more__b { padding: 12px 20px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-strong); font-size: var(--t-ui); font-weight: 500; }
+
+@media (hover: hover) {
+  .bgi-lead:hover::before, .bgi-card:hover::before { opacity: 1; }
+  .bgi-lead:hover .bgi-pic img, .bgi-card:hover .bgi-pic img { scale: 1.035; filter: saturate(1) contrast(1); }
+  .bgi-lead:hover .bgi-type::before, .bgi-card:hover .bgi-type::before { width: 6px; margin-right: 8px; transform: none; }
+  .bgi-tb:not([aria-pressed="true"]):hover { color: rgb(38 38 38 / 0.75); }
+  .bgi-pill:not([aria-pressed="true"]):hover { box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
+  .bgi-search:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+  .bgi-search__x:hover { background: var(--paper-1, rgb(38 38 38 / 0.06)); color: var(--ink); }
+  .bgi-more__b:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bgi-pic img, .bgi-type::before, .bgi-lead::before, .bgi-card::before, .bgi-tb, .bgi-types__dot, .bgi-pill, .bgi-search { transition: none; }
+}
+
+/* tablet: two to a row */
+@media (max-width: 1023px) {
+  .bgi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bgi-cell:nth-child(3n)::after { display: none; }
+  .bgi-cell:nth-child(2n)::after, .bgi-cell:last-child::after { display: block; }
+  .bgi-lead { grid-template-columns: 1fr; }   /* stacked: the photo over the text, so the title keeps its size across the width */
+  .bgi-lead .bgi-lead__pic { aspect-ratio: 16 / 10; min-height: 0; }
+  .bgi-lead__text { padding: 0 8px 8px; }
+  .bgi-lead__title { font-size: clamp(2.5rem, 1rem + 5vw, 4rem); max-width: 14em; }   /* the full width is the title's: larger than beside the photo */
+  .bgi-lead__title[data-long] { font-size: clamp(2rem, 0.9rem + 3.6vw, 3rem); }
+}
+/* phone: one to a row; the lead stacks; the dot sits inside the type row, which scrolls, as do the pills */
+@media (max-width: 640px) {
+  .bgi-grid { grid-template-columns: 1fr; }
+  .bgi-cell::after, .bgi-cell:nth-child(2n)::after { display: block; }
+  .bgi-lead { grid-template-columns: 1fr; gap: 20px; padding: 16px 16px 24px; }
+  .bgi-lead__text { padding: 0; }
+  .bgi-card { padding: 16px 16px 24px; }
+  .bgi-types { margin: 0 calc(-1 * var(--margin)); padding-left: var(--margin); padding-right: var(--margin); }
+  .bgi-types__row { overflow-x: auto; scrollbar-width: none; padding-left: 22px; gap: 30px; }
+  .bgi-tb { font-size: 1.5rem; }   /* all four fit a 390 screen; still well above the pills */
+  .bgi-types__row::-webkit-scrollbar, .bgi-tags::-webkit-scrollbar { display: none; }
+  .bgi-types { flex-wrap: wrap; }
+  .bgi-side { order: 2; width: 100%; align-items: stretch; }
+  .bgi-search { width: 100%; }
+  .bgi-search__k { display: none; }
+  .bgi-types .bgi-n { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; padding: 0; }
+  .bgi-tags { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--margin)); padding-left: var(--margin); padding-right: var(--margin); }
+  .bgi-tags > * { flex: none; }
+}
