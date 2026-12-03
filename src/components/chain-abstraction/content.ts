@@ -106,7 +106,7 @@ export const RAILS = {
 
 export const NEXT = {
   h: "Built for what transacts next",
-  accent: "next",
+  accent: "",   // Montreal only (Dec 3 review)
   lede: "Today, people use this. They swap, move, and hold across chains from one account without touching a bridge.",
   body: [
     "But the harder problem chain abstraction solves isn't convenience, it's continuity. As software begins to act on our behalf, discovering, deciding, and transacting across networks without us, it needs an identity that persists and authority that travels with it. Not asset mobility. Economic agency: the ability to act anywhere, from one account, over time.",
@@ -117,7 +117,7 @@ export const NEXT = {
 
 export const BUILD = {
   h: "For builders: write once, reach everywhere",
-  accent: "everywhere",
+  accent: "",   // Montreal only (Dec 3 review)
   lede: "Your logic lives on NEAR. Your reach doesn't stop there.",
   body: "A single smart contract can manage Bitcoin liquidity, execute Ethereum transactions, and coordinate assets across Solana, XRP, and 30+ other networks, from one execution environment, without deploying separately to each.",
   photo: { src: "/r43/ca/ca-build.webp", alt: "A small green glass cube on pale gray, fine glass threads fanning out from it, each tipped with green" },
