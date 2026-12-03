@@ -2,10 +2,9 @@
 //   V = the Vercel page (near-homepage-directions.vercel.app/protocol, stack-kit r41): isometric plates, the hero's index, a dark run of sections;
 //   B = our version B (../b, now at /protocol-b): the live lanes on canvas, the pinned chapter.
 // From the top:
-//   1 hero (V, bare paper): the h1 "Protocol" (the small label), the headline (an h2 at display size), the line and the button | the overview drawing
-//     (six plates, one per part of the page);
-//   2 the proof (V): the green rule and six figures, the ruled grid's first row, sitting right on the dark band (idle, the hero's plates
-//     light in turn; a hover lights one);
+//   1 hero (V, bare paper): the h1 "Protocol" (the small label), the headline (an h2 at display size), the line and the button | the shards drawing
+//     (Figma 1279:9272: lanes of cubes settling into one chain; ./HeroShards.tsx, its own ambient loop);
+//   2 the proof (V): the green rule and six figures, the ruled grid's first row, sitting right on the dark band;
 //   3 the chapter (B): the dark band, "Built for AI scale from day one", the three properties, the pinned lanes through Nightshade 3.0, dynamic
 //     resharding and the private shard (B's band without its quantum step: quantum is V's section below, and the index links to it);
 //   4 Speed. Scale. Access. (V's §6): a light-gray band of three columns, each word over its sentence: the two speeds as display figures, the ten
@@ -20,8 +19,9 @@
 import { CHAIN_SIGNATURES, DEVELOPERS, HERO, QUANTUM, SPEED } from "../content";
 import { TextLink } from "@/components/ui";
 import { AiAndNearOne, Band, Btn, codeLine, Deeper, More, Secure, Spacer, type DeeperItem } from "../b/parts";
-import { ACCESS, HERO as HERO_ART, QUANTUM as QUANTUM_ART, SIGNATURES } from "./drawings";
+import { ACCESS, QUANTUM as QUANTUM_ART, SIGNATURES } from "./drawings";
 import { FinalRoot } from "./FinalRoot";
+import { HeroShards } from "./HeroShards";
 import "../../v3/proof-deeper/proof-deeper.css";
 import "../b/protocol-b.css";
 import "./protocol-final.css";
@@ -56,7 +56,7 @@ export function ProtocolFinal({ deeper }: { deeper: readonly DeeperItem[] }) {
             <p data-in=""><Btn l={HERO.cta} /></p>
           </div>
         </div>
-        <div className="pf-hero__art"><Art id="hero" d={HERO_ART} className="pf-art--hero" /></div>
+        <div className="pf-hero__art"><HeroShards className="pf-art--hero" /></div>
       </section>
 
       {/* ───────────── 2 · the proof (V): the figures sit right on the dark band (no index row above, no stub below) */}
