@@ -104,7 +104,7 @@ const Who = ({ q }: { q: Voice }) => (
   <figcaption className="l-who"><i className="l-who__dot" aria-hidden="true" /><span className="l-who__n">{q.name}</span>{q.role && <span className="l-who__r">{q.role}</span>}</figcaption>
 );
 
-const FEATURED = 2, MORE = 5;   // one screen: 2 big and 5 older
+const FEATURED = 2, MORE = 4;   // one screen: 2 big (1:1 and 9:16) and at most 4 more (Dec 3)
 const BLOG = "https://www.near.org/blog";
 const select = (items: readonly Item[], f: string) => { const l = items.filter((it) => f === "all" || it.type === f); return { featured: l.slice(0, FEATURED), more: l.slice(FEATURED, FEATURED + MORE) }; };
 /** the CMS's posts (posts.tsx, provided by the route), each to its /blog page, its date as the source line */
@@ -124,7 +124,8 @@ const Arrow = () => (
 /* a Go deeper cover (1600 x 900) also comes 960 px wide (-960.webp): the featured cell is at most ~5/12 of the page, so a 1x screen takes the small one
    (a fifth of the bytes) and a 2x screen the full one */
 const srcSetOf = (src: string) => (/^\/v3\/deeper\/[a-z-]+\.webp$/.test(src) ? `${src.replace(".webp", "-960.webp")} 960w, ${src} 1600w` : undefined);
-const Photo = ({ src, cls }: { src: string; cls: string }) => {
+const Photo = ({ src, cls }: { src: string | null; cls: string }) => {
+  if (!src) return <div className={`l-ph ${cls}`} data-ph="" />;   // a CMS post without a photo: an empty frame, no stock picture
   const set = srcSetOf(src);
   return (
     <div className={`l-ph ${cls}`} data-ph=""><img className="l-img" src={src} srcSet={set} sizes={set ? "(max-width: 859px) 100vw, 42vw" : undefined} width={set ? 1600 : undefined} height={set ? 900 : undefined} alt="" loading="lazy" decoding="async" /></div>
@@ -132,8 +133,8 @@ const Photo = ({ src, cls }: { src: string; cls: string }) => {
 };
 
 function Featured({ it, i, wide, photos }: { it: Item; i: number; wide: boolean; photos?: string }) {
-  // a CMS post without a photo takes one of the static items' (as protocol B's Deeper does)
-  const src = it.pic === undefined ? img(it.id, photos) : it.pic ?? img(ITEMS[i % ITEMS.length].id, photos);
+  // a static item (an old version's page) has its own photo; a CMS post its own or none
+  const src = it.pic === undefined ? img(it.id, photos) : it.pic;
   return (
     <article className={`l-feat${wide ? " is-wide" : ""}`} data-i={i}>
       <a className="l-feat__a" href={href(it)}>
