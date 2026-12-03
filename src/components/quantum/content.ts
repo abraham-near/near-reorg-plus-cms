@@ -67,7 +67,7 @@ export const AHEAD = {
 };
 
 export const BEYOND = {
-  h: "Beyond accounts: wallets, cross-chain, and research", a: "Beyond",
+  h: "Beyond accounts: wallets, cross-chain, and research", a: "",   // Montreal only (Dec 3 review)
   body: "Account-level protection is the first step. NEAR is also extending quantum safety across the surfaces that hold and move assets.",
   items: [
     { t: "Wallets.", b: "NEAR is working with software and hardware wallet builders, such as Ledger, on post-quantum support." },
@@ -78,7 +78,7 @@ export const BEYOND = {
 };
 
 export const CONTRAST = {
-  h: "How is NEAR different from other quantum-safe chains?", a: "different",
+  h: "How is NEAR different from other quantum-safe chains?", a: "",   // Montreal only (Dec 3 review)
   body: "Most post-quantum protection in production today is narrower than it sounds. On NEAR, quantum safety is a default account-level property, live in production, not an opt-in tool or a roadmap item.",
   img: "/r43/qs/qs-vs.webp",
   head: ["Alternatives", "On NEAR"],

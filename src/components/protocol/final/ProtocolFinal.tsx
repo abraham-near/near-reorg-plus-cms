@@ -18,7 +18,7 @@
 // page runs under .pr-b too) and ./protocol-final.css (.pr-f). A server component: only FinalRoot runs in the browser.
 import { CHAIN_SIGNATURES, DEVELOPERS, HERO, QUANTUM, SPEED } from "../content";
 import { TextLink } from "@/components/ui";
-import { AiAndNearOne, Band, Btn, codeLine, Deeper, More, Secure, Spacer, type DeeperItem } from "../b/parts";
+import { Acc, AiAndNearOne, Band, Btn, codeLine, Deeper, More, Secure, Spacer, type DeeperItem } from "../b/parts";
 import { ACCESS, QUANTUM as QUANTUM_ART, SIGNATURES } from "./drawings";
 import { FinalRoot } from "./FinalRoot";
 import { HeroShards } from "./HeroShards";
@@ -50,7 +50,7 @@ export function ProtocolFinal({ deeper }: { deeper: readonly DeeperItem[] }) {
         <div className="pf-hero__text">
           {/* the page's h1 is its name, set as the small label; the headline under it is an h2 at display size (and keeps the h1's word rise) */}
           <h1 id="pf-h1" className="pf-h1" data-h1="">Protocol</h1>
-          <h2 className="pf-sub" data-in="">{HERO.h1}</h2>
+          <h2 className="pf-sub" data-in=""><Acc h={HERO.h1} a="economy" /></h2>
           <div className="pf-hero__end">
             <p className="pf-hero__lede" data-in="">{HERO.body}</p>
             <p data-in=""><Btn l={HERO.cta} /></p>

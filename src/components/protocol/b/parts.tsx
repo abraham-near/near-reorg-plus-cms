@@ -21,7 +21,7 @@ export const More = ({ l }: { l: Link }) => (
 );
 /** a heading with its Kepler word marked (the last occurrence of `a`) */
 export const Acc = ({ h, a }: { h: string; a: string }) => {
-  const i = h.lastIndexOf(a);
+  const i = a ? h.lastIndexOf(a) : -1;   // no accent ("") sets the heading in Montreal only
   return i < 0 ? <>{h}</> : <>{h.slice(0, i)}<span className="accent">{a}</span>{h.slice(i + a.length)}</>;
 };
 /** "5+ years" → "5+" and "years", as the homepage's value + unit */
