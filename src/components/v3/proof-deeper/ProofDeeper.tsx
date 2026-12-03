@@ -15,6 +15,7 @@ import { Button, TextLink } from "@/components/ui";
 import { mount } from "./motion";
 import { LOCKUP_LETTERS, LOCKUP_TILE, LOCKUP_VIEWBOX } from "./lockup";
 import { useDeeperPosts } from "./posts";
+import { FitTiles } from "./FitTiles";
 import "./proof-deeper.css";
 import "./voice-modes.css";
 
@@ -104,7 +105,7 @@ const Who = ({ q }: { q: Voice }) => (
   <figcaption className="l-who"><i className="l-who__dot" aria-hidden="true" /><span className="l-who__n">{q.name}</span>{q.role && <span className="l-who__r">{q.role}</span>}</figcaption>
 );
 
-const FEATURED = 2, MORE = 4;   // one screen: 2 big (1:1 and 9:16) and at most 4 more (Dec 3)
+const FEATURED = 2, MORE = 6;   // one screen: 2 big (16:9 and 1:1) and up to 6 more, as many as fit beside them (FitTiles; Dec 3)
 const BLOG = "https://www.near.org/blog";
 const select = (items: readonly Item[], f: string) => { const l = items.filter((it) => f === "all" || it.type === f); return { featured: l.slice(0, FEATURED), more: l.slice(FEATURED, FEATURED + MORE) }; };
 /** the CMS's posts (posts.tsx, provided by the route), each to its /blog page, its date as the source line */
@@ -271,6 +272,7 @@ export function ProofDeeper({ content: c = V3_CONTENT }: { content?: DeeperConte
         <div className="l-row l-deeper__foot" data-row="">
           <div className="l-cell"><TextLink href={all}>View everything</TextLink></div>
         </div>
+        <FitTiles />
       </section>}
       {!c.originFirst && origin}
       {c.voicesSlot ?? (

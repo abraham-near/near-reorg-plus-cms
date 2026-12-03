@@ -3,6 +3,7 @@
 // Go deeper, plus the small pieces they share (buttons, links, the Kepler word, the ruled spacer). No hooks here: the parts render on the server or the
 // client alike; the motion is the page's (./motion.ts finds them by their markup). Styles: ./protocol-b.css, under .pr-b.
 import { Button, TextLink } from "@/components/ui";
+import { FitTiles } from "../../v3/proof-deeper/FitTiles";
 import { AI_LAYER, AI_SCALE, CHAIN_SIGNATURES, DEEPER, DEVELOPERS, NEAR_ONE, NIGHTSHADE, PRIVATE_SHARD, QUANTUM, RESHARDING, SECURE, SPEED, type Link } from "../content";
 
 export const isExt = (h: string) => /^https?:/.test(h);
@@ -291,6 +292,7 @@ export function Deeper({ items }: { items?: readonly DeeperItem[] } = {}) {
           </ol>
         </div>
       </div>
+      <FitTiles />
     </section>
   );
 }
