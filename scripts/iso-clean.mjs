@@ -48,7 +48,8 @@ art = art.replace(/^<g id="([^"]*)" clip-path="url\(#[^)]+\)"/, '<g id="$1"');
 
 if (!keepFondo) art = art.replace(/<path id="fondo"[^>]*\/>\n?/, "").replace(/<rect width="[\d.]+" height="[\d.]+" fill="#F5F4F1"\/>\n?/, "");
 
-let body = art + "\n" + defs;
+// Figma sets fill="none" on its <svg>; the module drops that element, so the default (black) fill would show on every stroke-only path: carry it
+let body = `<g fill="none">${art}</g>\n` + defs;
 // ids: prefix, keep the layer name as data-n
 body = body.replace(/ id="([^"]+)"/g, (_, id) => {
   const clean = id.replace(/[^\w-]+/g, "_");
