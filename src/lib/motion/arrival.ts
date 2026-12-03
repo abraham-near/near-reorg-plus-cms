@@ -10,7 +10,16 @@ const TEXT_MS = 600;
 /** however the transition goes, the drawing never waits longer than this */
 const MAX_MS = 3200;
 
-let arrival: Promise<void> | null = null;
+let arrival: Promise<void> | null = null, settled: Promise<void> | null = null;
+
+/** resolves once per page when the page transition has ended (at once without one), then an idle slot; never later than 2 s. For work that has to
+ *  happen early but not under the rising curtain: the header's first frames, the dot icons' build (v3/header). */
+export function afterTransition(): Promise<void> {
+  if (settled) return settled;
+  const vt = typeof window === "undefined" ? undefined : (window as unknown as { __vtDone?: Promise<void> }).__vtDone;
+  settled = vt ? Promise.race([vt.catch(() => {}).then(idle), wait(2000)]) : Promise.resolve();
+  return settled;
+}
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const idle = () => new Promise<void>((r) => (typeof requestIdleCallback === "function" ? requestIdleCallback(() => r(), { timeout: 400 }) : setTimeout(r, 32)));
