@@ -74,7 +74,7 @@ export const SOCIALS: Social[] = [
 export const WAYS_HEAD = { h: "Bring your ideas to life" };
 export type Way = { key: string; t: string; b: string; cta: string; href: string };
 export const WAYS: Way[] = [
-  { key: "host", t: "Host an event", b: "Run a meetup, hackathon, or builder night with support from the Foundation.", cta: "Apply to host", href: LUMA },
+  { key: "host", t: "Host an event", b: "Run a meetup, hackathon, or builder night with support from the Foundation.", cta: "Apply to host", href: "/apply-to-host" },   // [[TBD: the host application link]] a dead link on purpose (the site's 404) until the real one exists
   { key: "campus", t: "NEAR on Campus", b: "Lead student builders at your university.", cta: "Learn more", href: "https://www.near.org/campus" },
   { key: "code", t: "Contribute code", b: "Ship to the protocol and ecosystem repos.", cta: "Start on GitHub", href: "https://github.com/near" },
   { key: "content", t: "Create content", b: "Write, stream, or teach and get amplified.", cta: "Get involved", href: "https://nearlegion.com/" },
