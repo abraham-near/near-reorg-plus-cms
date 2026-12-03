@@ -31,9 +31,11 @@ const FIGURES: Figure[] = [
 // go-deeper/content.ts
 type Type = "story" | "read" | "watch";
 type Item = { id: string; type: Type; title: string; source: string; url?: string; note?: string; pic?: string | null };   // pic: a CMS post's own photo (null: none)
-const FILTERS: { key: "all" | Type; label: string }[] = [{ key: "all", label: "All" }, { key: "story", label: "Stories" }, { key: "read", label: "Read" }, { key: "watch", label: "Watch" }];
-const TYPE_LABEL: Record<Type, string> = { story: "Customer story", read: "Read", watch: "Watch" };
-const TILE_LABEL: Record<Type, string> = { ...TYPE_LABEL, story: "Story" };
+// /blog's categories (blog/e/BlogE.tsx: All, Blog, Press, Watch); a category's tab shows only while it has posts (with the CMS's posts: a live one of
+// that type, as /blog does), All always
+const FILTERS: { key: "all" | Type; label: string }[] = [{ key: "all", label: "All" }, { key: "read", label: "Blog" }, { key: "story", label: "Press" }, { key: "watch", label: "Watch" }];
+const TYPE_LABEL: Record<Type, string> = { read: "Blog", story: "Press", watch: "Watch" };
+const TILE_LABEL: Record<Type, string> = TYPE_LABEL;
 const img = (id: string, dir = "/v3/deeper") => `${dir}/${id}.webp`;
 const ITEMS: Item[] = [
   { id: "agent-economy", type: "read", title: "The Agent Economy: Who Owns the Rails AI Runs On", source: "NEAR blog" },
@@ -201,6 +203,8 @@ export function ProofDeeper({ content: c = V3_CONTENT }: { content?: DeeperConte
   // Go deeper: the CMS's posts when the route provides them (posts.tsx), "View everything" then to our /blog; else the static items and near.org/blog
   const posts = useDeeperPosts();
   const items = posts?.length ? withPosts(posts) : ITEMS, all = posts?.length ? "/blog" : BLOG;
+  const has = new Set<Type>((posts?.length ? posts : items).map((it) => it.type));
+  const filters = FILTERS.filter((f) => f.key === "all" || has.has(f.key));
   // the newsletter (their NewsletterForm): required, a simple pattern, an inline error, success in place. No provider is wired: nothing is sent.
   const inputRef = useRef<HTMLInputElement>(null), okRef = useRef<HTMLParagraphElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -253,7 +257,7 @@ export function ProofDeeper({ content: c = V3_CONTENT }: { content?: DeeperConte
           <div className="l-cell l-head__cell">
             <h2 id="l-deeper-t" className="l-h2" data-rv=""><span className="accent">News</span> from NEAR</h2>
             <div className="l-tabs" role="tablist" aria-label="Filter by type" data-rv="">
-              {FILTERS.map((f, i) => (
+              {filters.map((f, i) => (
                 <button key={f.key} className="l-tab" type="button" role="tab" id={`l-deeper-tab-${f.key}`} aria-controls={`l-deeper-p-${f.key}`}
                   aria-selected={i === 0} tabIndex={i === 0 ? 0 : -1} data-key={f.key}>{f.label}</button>
               ))}
@@ -262,7 +266,7 @@ export function ProofDeeper({ content: c = V3_CONTENT }: { content?: DeeperConte
           </div>
         </div>
         <div className="l-row l-deeper__body" data-row="">
-          {FILTERS.map((f) => <Panel key={f.key} f={f} items={items} all={all} photos={c.photos?.deeper} />)}
+          {filters.map((f) => <Panel key={f.key} f={f} items={items} all={all} photos={c.photos?.deeper} />)}
         </div>
         <div className="l-row l-deeper__foot" data-row="">
           <div className="l-cell"><TextLink href={all}>View everything</TextLink></div>

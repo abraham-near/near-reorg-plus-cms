@@ -7,12 +7,12 @@ import type { DeeperItem } from "@/components/protocol/b/parts";
 import { cardType, longDate, postHref } from "./article";
 import { getLivePosts } from "./posts";
 
-/** a Go deeper item; `label` (optional): its kind as the cell shows it ("Read", "Customer story", "Watch") */
+/** a Go deeper item; `label` (optional): its kind as the cell shows it (/blog's categories: "Blog", "Press", "Watch") */
 export type DeeperEntry = DeeperItem & { label?: string };
 /** a CMS post as Go deeper lists it: the item, plus its type (story / read / watch, as the blog index types it) and its publish date */
 export type DeeperPost = DeeperEntry & { type: Post["type"]; date: string };
 
-const LABEL: Record<Post["type"], string> = { story: "Customer story", read: "Read", watch: "Watch" };
+const LABEL: Record<Post["type"], string> = { read: "Blog", story: "Press", watch: "Watch" };   // /blog's categories
 
 /** the `n` newest live PUBLIC posts; none when the database is out of reach (`where`: the page, for the log) */
 export async function latestPosts(n: number, where = "Go deeper"): Promise<DeeperPost[]> {
