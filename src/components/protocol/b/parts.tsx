@@ -43,10 +43,9 @@ const COVERS: Record<string, string> = {
   "https://www.near.org/blog/making-near-protocol-post-quantum-safe": "/images/home/deeper/home-deeper-quantum-readiness-v2.webp",
 };
 /** a Go deeper item: its link, title, one line, and a cover (null: none) */
-export type DeeperItem = { href: string; title: string; body: string; img: string | null };
+export type DeeperItem = { href: string; title: string; body: string; img: string | null; label?: string };
 /** the doc's Go deeper items (near.org posts), their lines capitalised, the two with the homepage's photos carrying them */
 export const DEEPER_ITEMS: DeeperItem[] = DEEPER.items.map((it) => ({ href: it.href, title: it.title, body: it.body.charAt(0).toUpperCase() + it.body.slice(1), img: COVERS[it.href] ?? null }));
-const FALLBACK_COVERS = Object.values(COVERS);
 
 /** the code, coloured by a small hand-written pass (keywords, strings, decorators): no highlighter shipped for one block */
 export function codeLine(s: string) {
@@ -247,7 +246,8 @@ export function Secure() {
 /** 9 · Go deeper: the homepage's (two covers, the rest as rows). `items`: the page's own (the first two as covers, a missing cover taking one of the
  *  homepage's photos); none: the doc's, the two with photos as covers */
 export function Deeper({ items }: { items?: readonly DeeperItem[] } = {}) {
-  const featured = items ? items.slice(0, 2).map((it, i) => ({ ...it, img: it.img ?? FALLBACK_COVERS[i % FALLBACK_COVERS.length] })) : DEEPER_ITEMS.filter((it) => it.img);
+  if (items && !items.length) return null;   // no CMS posts: no section (nothing hard-coded fills it, Dec 3)
+  const featured = items ? items.slice(0, 2) : DEEPER_ITEMS.filter((it) => it.img);
   const rows = items ? items.slice(2) : DEEPER_ITEMS.filter((it) => !it.img);
   return (
     <section className="l-sec pb-deeper" aria-labelledby="pb-gd-t">
@@ -266,9 +266,9 @@ export function Deeper({ items }: { items?: readonly DeeperItem[] } = {}) {
             <article className="l-feat">
               <a className="l-feat__a" href={it.href} {...ext(it.href)}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- the homepage's Go deeper covers, as its own markup (lazy, decoded off the main thread) */}
-                <div className="l-ph l-feat__ph" data-ph=""><img className="l-img" src={it.img ?? ""} alt="" loading="lazy" decoding="async" /></div>
+                <div className="l-ph l-feat__ph" data-ph="">{it.img && <img className="l-img" src={it.img} alt="" loading="lazy" decoding="async" />}</div>
                 <span className="l-feat__body">
-                  <span className="l-meta t-label">Read</span>
+                  <span className="l-meta t-label">{it.label ?? "Read"}</span>
                   <span className="l-feat__t">{it.title}{isExt(it.href) && <span className="sr-only"> (another site)</span>}</span>
                   {it.body && <span className="l-feat__src">{it.body}</span>}
                 </span>
@@ -281,7 +281,7 @@ export function Deeper({ items }: { items?: readonly DeeperItem[] } = {}) {
             {rows.map((it, j) => (
               <li key={it.href} className="l-tile" style={{ ["--j" as string]: j }}>
                 <a className="l-tile__a" href={it.href} {...ext(it.href)}>
-                  <i className="l-glyph" data-icon="deeper-read" aria-hidden="true" /><span className="l-tile__meta t-label">Read</span>
+                  <i className="l-glyph" data-icon="deeper-read" aria-hidden="true" /><span className="l-tile__meta t-label">{it.label ?? "Read"}</span>
                   <span className="l-tile__t">{it.title}{isExt(it.href) && <span className="sr-only"> (another site)</span>}</span>
                   {it.body && <span className="l-tile__src">{it.body}</span>}
                   <span className="l-tile__go" aria-hidden="true"><Arrow /></span>

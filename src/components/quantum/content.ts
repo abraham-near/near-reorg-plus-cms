@@ -131,13 +131,6 @@ export const FAQ = {
 
 export const UPGRADE = { h: "Upgrade to a quantum-safe account", a: "quantum-safe", cta: { label: "Rotate your keys", href: CLI } };
 
-/** Go deeper: the reference's four static items (the first two as covers, the rest as rows) */
-export const DEEPER = [
-  { href: POST, title: "Preparing NEAR for the Quantum Computing Era", body: "The post-quantum roadmap.", img: "/images/home/deeper/home-deeper-quantum-readiness-v2.webp" },
-  { href: RESEARCH, title: "Follow the research", body: "Near One publishes ongoing technical detail on this work as it ships.", img: "/images/home/deeper/home-deeper-ledger-v2.webp" },
-  { href: ACCOUNTS, title: "How the NEAR account model works", body: "", img: null },
-  { href: CLI, title: "Rotate your keys with the NEAR CLI", body: "", img: null },
-];
 
 export const CLOSE = {
   sub: "Post-quantum signing is live on NEAR mainnet. Rotate your keys today, and read how NEAR is securing the ecosystem for the quantum era.",
