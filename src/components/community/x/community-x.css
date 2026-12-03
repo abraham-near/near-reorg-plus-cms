@@ -248,3 +248,17 @@
 @media (max-width: 599px) {
   .cmx-ch { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ================================================================ 4 · the Legion's badge (./LegionBadge.tsx, Figma 1226:110): on the band's right, beside the heading and the
+   statement, about a fifth of the band; the text keeps its own measure, only stopping short of the badge. On phones it sits above the heading. */
+.cmx-legion__in { --lb-w: clamp(260px, 22vw, 440px); position: relative; }
+.cmx-legion__badge { display: block; width: var(--lb-w); height: auto; aspect-ratio: 958 / 864; pointer-events: none; }
+@media (min-width: 900px) {
+  .cmx-legion__badge { position: absolute; top: clamp(96px, 15vh, 184px); right: var(--gut); }
+  .cmx-legion__in > :is(.cmx-legion__h, .cmx-legion__sub, .cmx-legion__body, .cmx-legion__support) { max-width: min(var(--mw, 100%), calc(100% - var(--lb-w) - 40px)); }
+  .cmx-legion__body { --mw: 25em; }
+  .cmx-legion__support { --mw: 32em; }
+}
+@media (max-width: 899.98px) {
+  .cmx-legion__badge { width: min(62vw, 300px); margin: calc(-1 * clamp(24px, 6vh, 64px)) 0 4px -8px; }
+}

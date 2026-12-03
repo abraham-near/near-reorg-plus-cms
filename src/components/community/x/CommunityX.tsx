@@ -18,6 +18,7 @@ import { Button, TextLink } from "@/components/ui";
 import { EVENTS, EVENTS_HEAD, LUMA, type Event, FAQ, HERO, LEGION, SOCIALS, SOCIALS_HEAD, STATS, WAYS, WAYS_HEAD } from "../content";
 import { Acc, Count, Ext, NewTab, WipeWords } from "./parts";
 import { mount } from "./motion";
+import LegionBadge from "./LegionBadge";
 import { HeroWeb } from "./HeroWeb";
 import "./community-x.css";
 
@@ -111,6 +112,7 @@ export function CommunityX({ events = null }: { events?: { upcoming: Event[]; pa
       {/* ───────────── 4 · the Legion: the dark band, its statement wiped from faint to paper */}
       <section className="cmx-legion" id="legion" aria-labelledby="cmx-legion-t" data-nav-tone="dark" data-ui-tone="dark">
         <div className="cmx-legion__in">
+          <LegionBadge className="cmx-legion__badge" />
           <h2 id="cmx-legion-t" className="cmx-legion__h" data-rise=""><Acc t={LEGION.h} a="Legion" sq /></h2>
           <p className="cmx-legion__sub" data-rv="">{LEGION.sub}</p>
           <p className="cmx-legion__body" data-wipe=""><WipeWords text={LEGION.body} /></p>
