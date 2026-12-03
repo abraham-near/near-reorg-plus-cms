@@ -107,12 +107,10 @@ const Who = ({ q }: { q: Voice }) => (
 const FEATURED = 2, MORE = 5;   // one screen: 2 big and 5 older
 const BLOG = "https://www.near.org/blog";
 const select = (items: readonly Item[], f: string) => { const l = items.filter((it) => f === "all" || it.type === f); return { featured: l.slice(0, FEATURED), more: l.slice(FEATURED, FEATURED + MORE) }; };
-/** the CMS's posts (posts.tsx, provided by the route) first, each to its /blog page, its date as the source line; then the static items, titles not repeated */
+/** the CMS's posts (posts.tsx, provided by the route), each to its /blog page, its date as the source line */
 const withPosts = (posts: readonly DeeperPost[]): Item[] => {
-  const titles = new Set(posts.map((p) => p.title.toLowerCase()));
   return [
     ...posts.map((p): Item => ({ id: `cms-${p.href}`, type: p.type, title: p.title, source: p.date, url: p.href, pic: p.img })),
-    ...ITEMS.filter((it) => !titles.has(it.title.toLowerCase())),
   ];
 };
 const href = (it: Item) => it.url || BLOG;
@@ -202,8 +200,9 @@ export function ProofDeeper({ content: c = V3_CONTENT }: { content?: DeeperConte
   const vm = c.voicesMode;
   // Go deeper: the CMS's posts when the route provides them (posts.tsx), "View everything" then to our /blog; else the static items and near.org/blog
   const posts = useDeeperPosts();
-  const items = posts?.length ? withPosts(posts) : ITEMS, all = posts?.length ? "/blog" : BLOG;
-  const has = new Set<Type>((posts?.length ? posts : items).map((it) => it.type));
+  // the route's CMS posts only (no static items filling a gap, Dec 3); no provider (an old version's page): its own items
+  const items = posts ? withPosts(posts) : ITEMS, all = posts ? "/blog" : BLOG;
+  const has = new Set<Type>(items.map((it) => it.type));
   const filters = FILTERS.filter((f) => f.key === "all" || has.has(f.key));
   // the newsletter (their NewsletterForm): required, a simple pattern, an inline error, success in place. No provider is wired: nothing is sent.
   const inputRef = useRef<HTMLInputElement>(null), okRef = useRef<HTMLParagraphElement>(null);
@@ -252,7 +251,7 @@ export function ProofDeeper({ content: c = V3_CONTENT }: { content?: DeeperConte
         </ul>
       </section>
       {c.originFirst && origin}
-      <section className="l-sec l-deeper" id="deeper" aria-labelledby="l-deeper-t">
+      {items.length > 0 && <section className="l-sec l-deeper" id="deeper" aria-labelledby="l-deeper-t">
         <div className="l-row l-head l-deeper__head" data-row="">
           <div className="l-cell l-head__cell">
             <h2 id="l-deeper-t" className="l-h2" data-rv=""><span className="accent">News</span> from NEAR</h2>
@@ -271,7 +270,7 @@ export function ProofDeeper({ content: c = V3_CONTENT }: { content?: DeeperConte
         <div className="l-row l-deeper__foot" data-row="">
           <div className="l-cell"><TextLink href={all}>View everything</TextLink></div>
         </div>
-      </section>
+      </section>}
       {!c.originFirst && origin}
       {c.voicesSlot ?? (
       <section className="l-sec l-voices" id="voices" aria-labelledby="l-voices-t">
