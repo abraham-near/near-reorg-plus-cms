@@ -163,7 +163,8 @@ export function CommunityX({ events = null }: { events?: { upcoming: Event[]; pa
                 <h3 className="cmx-way__t">{w.t}</h3>
                 <p className="cmx-way__b">{w.b}</p>
                 <p className="cmx-way__cta">
-                  <TextLink href={w.href} external={isExt(w.href)}>{w.cta}{isExt(w.href) && <NewTab />}</TextLink>
+                  {w.href ? <TextLink href={w.href} external={isExt(w.href)}>{w.cta}{isExt(w.href) && <NewTab />}</TextLink>
+                    : <TextLink>{w.cta}</TextLink> /* no href yet: the same link, as a button that goes nowhere */}
                 </p>
               </div>
             </li>
