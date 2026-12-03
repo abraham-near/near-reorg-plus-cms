@@ -21,6 +21,6 @@ export const metadata: Metadata = {
 
 export default async function QuantumSecurityPage() {
   await connection();
-  const deeper = await latestPosts(4, "quantum-security");   // two covers and two rows, as the reference's
+  const deeper = await latestPosts(8, "quantum-security");   // two covers and up to six rows, as many as fit beside them (FitTiles)
   return <BlogShell home="/"><QuantumSecurity deeper={deeper} /><QsClose sub={CLOSE.sub} primary={CLOSE.primary} /></BlogShell>;
 }

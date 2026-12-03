@@ -17,6 +17,7 @@ import { BUILD, CHAPTER, DEEPER, HERO, NEXT, RAILS, SYSTEM, UNLOCKS, WHY } from 
 import type { DeeperEntry } from "@/lib/blog/deeper";
 import { HERO as HERO_ART, SYSTEM as SYSTEM_ART, UNLOCKS as UNLOCKS_ART, WHY_1, WHY_2, WHY_3 } from "./drawings";
 import { CaRoot } from "./CaRoot";
+import { FitTiles } from "../v3/proof-deeper/FitTiles";
 import "../v3/proof-deeper/proof-deeper.css";
 import "../protocol/b/protocol-b.css";
 import "../protocol/final/protocol-final.css";
@@ -256,6 +257,7 @@ export function ChainAbstraction({ deeper = [] }: { deeper?: readonly DeeperEntr
             </ol>
           </div>
         </div>
+        <FitTiles />
       </section>}
     </CaRoot>
   );
