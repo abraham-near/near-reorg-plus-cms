@@ -54,6 +54,9 @@
    "and" a small gray connector; under Scale the count of the ten shards (kd-count--l --fill: 28 px cells, a dot in each, the first mint); under
    Access the in-memory plate, at the column's foot */
 .pr-f .pf-speed__gray { background: #ebeae6; }
+/* each column's small icon (the site's line set, public/nav/icons: speed, scale, memory), the NEAR AI card's size; no big drawings here (Dec 3 review) */
+.pr-f .pf-speed__ic { display: block; width: 32px; height: 32px; margin-bottom: -8px; color: var(--ink); }
+.pr-f .pf-speed__ic svg { display: block; width: 100%; height: 100%; }
 .pr-f .pf-speed__row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .pr-f .pf-speed__col { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; padding-top: clamp(48px, 7vh, 56px); padding-bottom: 36px; }
 .pr-f .pf-speed__w .accent .pb-w { line-height: 0.92; }
@@ -64,14 +67,7 @@
 .pr-f .pf-num__u { font-size: 0.4em; letter-spacing: 0; margin-left: 0.08em; color: var(--muted); }
 .pr-f .pf-lab { font-size: var(--t-body); line-height: var(--t-body-lh); color: var(--graphite); }
 .pr-f .pf-and { padding-bottom: 1.9em; font-size: var(--t-body); line-height: var(--t-body-lh); color: var(--muted); }
-.pr-f .pf-count { --c: 28px; display: grid; grid-template-columns: repeat(5, var(--c)); gap: calc(var(--c) / 3); width: max-content; }
-.pr-f .pf-count > i { position: relative; display: block; width: var(--c); height: var(--c); box-shadow: inset 0 0 0 var(--hair) rgb(38 38 38 / 0.55); }
-.pr-f .pf-count > i::after { content: ""; position: absolute; inset: 38%; border-radius: 50%; background: rgb(17 17 17 / 0.7); }
-.pr-f .pf-count > i.is-mark::after { inset: 28%; background: var(--emerald); }
-.pr-f .pf-speed__art { width: min(200px, 60%); margin: auto 0 0; }
 /* the cells land one by one as the count comes in (theirs: ≤ 0.6 s in all), the mint one last (art.ts sets .m-set, then .m-go) */
-:where(.pr-f[data-motion]) .pf-count.m-set > i { opacity: 0; scale: 0.4; }
-:where(.pr-f[data-motion]) .pf-count.m-set.m-go > i { opacity: 1; scale: 1; transition: opacity 0.3s var(--ease-glide) var(--d, 0s), scale 0.45s var(--ease-settle) var(--d, 0s); }
 
 /* ---------------------------------------------------------------- 5 · the light run (V's quantum, Chain Signatures and dev band, in the page's light
    tokens): the ruled grid with its + for the two feature rows, the dev band off the grid; ink type on the page's paper */
@@ -171,7 +167,6 @@
   .pr-f :is(.pf-feat__row--q, .pf-feat__row--sig, .pf-speed__row) > .l-cell + .l-cell::before { display: none; }
   .pr-f .pf-speed__col { gap: 20px; padding-top: 36px; padding-bottom: 32px; }
   .pr-f .pf-nums { flex-wrap: nowrap; }
-  .pr-f .pf-speed__art { width: min(180px, 50%); margin-top: 8px; }
   .pr-f .pf-feat__text { padding-top: 40px; padding-bottom: 36px; }
   .pr-f .pf-feat__art { padding: 32px var(--l-pad); }
 }

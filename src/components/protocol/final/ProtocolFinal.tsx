@@ -19,7 +19,7 @@
 import { CHAIN_SIGNATURES, DEVELOPERS, HERO, QUANTUM, SPEED } from "../content";
 import { TextLink } from "@/components/ui";
 import { Acc, AiAndNearOne, Band, Btn, codeLine, Deeper, More, Secure, Spacer, type DeeperItem } from "../b/parts";
-import { ACCESS, QUANTUM as QUANTUM_ART, SIGNATURES } from "./drawings";
+import { QUANTUM as QUANTUM_ART, SIGNATURES } from "./drawings";
 import { FinalRoot } from "./FinalRoot";
 import { HeroShards } from "./HeroShards";
 import "../../v3/proof-deeper/proof-deeper.css";
@@ -84,6 +84,7 @@ export function ProtocolFinal({ deeper }: { deeper: readonly DeeperItem[] }) {
           <h2 id="pf-sp-t" className="sr-only">{SPEED.h}</h2>
           <div className="l-row pf-speed__row" data-row="">
             <div className="l-cell pf-speed__col">
+              <i className="pf-speed__ic" data-icon="speed" aria-hidden="true" />
               <p className="l-h2 pf-speed__w" data-split="" aria-hidden="true">Speed.</p>
               <p className="pf-speed__s pf-nums" data-rv="">
                 <span className="pf-pair"><span className="pf-num">600<span className="pf-num__u">ms</span></span> <span className="pf-lab">blocks</span></span>{" "}
@@ -92,15 +93,14 @@ export function ProtocolFinal({ deeper }: { deeper: readonly DeeperItem[] }) {
               </p>
             </div>
             <div className="l-cell pf-speed__col">
+              <i className="pf-speed__ic" data-icon="scale" aria-hidden="true" />
               <p className="l-h2 pf-speed__w" data-split="" aria-hidden="true">Scale.</p>
               <p className="pf-speed__s" data-rv="">{scaleLine}</p>
-              {/* the ten shards, every one carrying the contract; the mint one is where it was deployed */}
-              <i className="pf-count" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i key={i} className={i === 0 ? "is-mark" : undefined} style={{ ["--i" as string]: i }} />)}</i>
             </div>
             <div className="l-cell pf-speed__col">
+              <i className="pf-speed__ic" data-icon="memory" aria-hidden="true" />
               <p className="l-h2 pf-speed__w" data-split="" aria-hidden="true">Access.</p>
               <p className="pf-speed__s" data-rv="">{accessLine}</p>
-              <Art id="access" d={ACCESS} className="pf-speed__art" />
             </div>
           </div>
         </div>

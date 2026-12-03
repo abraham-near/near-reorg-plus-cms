@@ -4,7 +4,6 @@
 //   - the build: as a drawing arrives (its top past 90 % of the view) its outlines draw on (pathLength 1), the floor and the dashed grid fade in, the
 //     details and faces follow, the dots last; the mint marks (.hi) are there from the first frame. A drawing already above the view (a reload
 //     mid-page) is simply finished;
-//   - Speed. Scale. Access.: the count of ten shards lands cell by cell as it comes in, the mint one last (its plate builds as any drawing);
 //   - the quantum ring's dashes run round the dial while it is in view (CSS, .is-run).
 import type { MotionCtx } from "@/lib/motion/scroll";
 
@@ -68,21 +67,6 @@ export function mountArt(root: HTMLElement, { reduced }: MotionCtx) {
     });
   }
 
-  /* ── Speed. Scale. Access.: the count's cells land one by one as it comes in (≤ 0.6 s in all), the mint one last; above the view, or reduced
-     motion: all there ── */
-  const counts = $$<HTMLElement>(".pf-count");
-  if (counts.length && !reduced) {
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (!e.isIntersecting) return;
-      const g = e.target as HTMLElement; io.unobserve(g);
-      const cells = [...g.children] as HTMLElement[], k = per(cells.length, 0.6, 0.03);
-      cells.forEach((c, i) => c.style.setProperty("--d", fx(0.1 + (c.classList.contains("is-mark") ? cells.length : i) * k)));
-      requestAnimationFrame(() => g.classList.add("m-go"));
-    }), { rootMargin: "0px 0px -12% 0px" });
-    observers.push(io);
-    counts.forEach((g) => { if (g.getBoundingClientRect().bottom < 0) return; g.classList.add("m-set"); io.observe(g); });
-  }
-
   /* ── the quantum ring runs while in view ── */
   const q = root.querySelector<HTMLElement>("figure[data-art='quantum']");
   if (q && !reduced) {
@@ -93,6 +77,5 @@ export function mountArt(root: HTMLElement, { reduced }: MotionCtx) {
   return () => {
     timers.forEach((x) => clearTimeout(x)); observers.forEach((o) => o.disconnect());
     figs.forEach((f) => { finish(f); delete f.dataset.m; delete f.dataset.mEnd; });
-    counts.forEach((g) => { g.classList.remove("m-set", "m-go"); [...g.children].forEach((c) => (c as HTMLElement).style.removeProperty("--d")); });
   };
 }
