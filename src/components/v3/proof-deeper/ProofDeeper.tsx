@@ -223,7 +223,7 @@ export function ProofDeeper({ content: c = V3_CONTENT }: { content?: DeeperConte
           <h2 id="l-origin-t" className="l-h2 l-h2--m" data-rv="">{c.origin.title}</h2>
           <div className="l-origin__text" data-rv="">
             <p className="l-lede">{c.origin.text}</p>
-            <p className="l-cta"><Button href="https://www.near.org/about" variant="secondary">Our story</Button></p>
+            <p className="l-cta"><Button href="/history" variant="secondary">Our story</Button></p>
           </div>
           <p id="l-origin-src" className="l-src" data-rv=""><span className="l-src__n">1</span><span>Source: <a href="https://arxiv.org/abs/1706.03762">arXiv:1706.03762</a></span></p>
         </div>
