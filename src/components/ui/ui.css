@@ -23,7 +23,7 @@
 .ui-btn {
   position: relative; isolation: isolate; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   min-height: 48px; margin: 0; padding: 0 22px; border: 0; border-radius: 999px; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  font-family: var(--font-text); font-weight: 400; font-size: 15px; line-height: 1.2; letter-spacing: -0.003em; white-space: nowrap; text-decoration: none;
+  font-family: var(--font-text); font-weight: var(--type-button-w); font-size: var(--type-button); line-height: var(--type-button-lh); letter-spacing: var(--type-button-tr); white-space: nowrap; text-decoration: none;
   color: var(--ui-inv); background: var(--ui-fg);
   transition: background-color 0.24s var(--ui-tick), color 0.24s var(--ui-tick), box-shadow 0.24s var(--ui-tick), transform 0.2s var(--ui-tick), padding 0.32s var(--ui-settle);
 }
@@ -50,10 +50,10 @@
 [data-ui-host]:focus-visible .ui-btn { padding-left: 36px; background: var(--ui-deep); }
 [data-ui-host]:focus-visible .ui-btn--sec { color: var(--ui-inv); background: var(--ui-fg); }
 [data-ui-host]:focus-visible .ui-btn::before { transform: scale(1); }
-.ui-btn--md { min-height: 40px; padding: 0 18px; font-size: 14px; }
+.ui-btn--md { min-height: 40px; padding: 0 18px; font-size: var(--type-button); }
 .ui-btn--md::before { left: 16px; }
 .ui-btn--md:not(:disabled):is(:hover, :focus-visible) { padding-left: 30px; }
-.ui-btn--sm { min-height: 32px; padding: 0 14px; font-size: 13px; gap: 8px; }
+.ui-btn--sm { min-height: 32px; padding: 0 14px; font-size: var(--type-caption); gap: 8px; }
 .ui-btn--sm::before { left: 12px; }
 .ui-btn--sm:not(:disabled):is(:hover, :focus-visible) { padding-left: 25px; }
 .ui-btn--md::after, .ui-btn--sm::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; margin-top: -22px; }   /* hit area 44 */
@@ -62,7 +62,7 @@
 /* ── TextLink · L3 ── */
 .ui-link {
   position: relative; box-sizing: border-box; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; -webkit-tap-highlight-color: transparent;
-  font: inherit; font-family: var(--font-text); font-size: 15px; line-height: 1.2; letter-spacing: -0.003em; text-decoration: none; color: inherit; cursor: pointer;
+  font: inherit; font-family: var(--font-text); font-size: var(--type-button); line-height: var(--type-button-lh); letter-spacing: var(--type-button-tr); text-decoration: none; color: inherit; cursor: pointer;
   background: none; border: 0; transition: opacity 0.12s var(--ui-tick);
 }
 .ui-link--dark, [data-ui-tone="dark"] .ui-link { color: var(--ui-fg); }
