@@ -8,7 +8,7 @@
 .pa-crumb { display: flex; gap: 10px; margin-bottom: 28px; }
 .pa-crumb a { color: var(--ink); background: linear-gradient(currentColor, currentColor) 0 100% / 0 var(--hair) no-repeat; transition: background-size 0.4s var(--ease-settle); }
 .pa-crumb a:hover { background-size: 100% var(--hair); }
-.pa-h1 { max-width: 15em; font-family: var(--sans-display); font-weight: var(--type-h1-w); font-size: var(--type-h1); line-height: var(--type-h1-lh); letter-spacing: var(--type-h1-tr); text-wrap: balance; }
+.pa-h1 { max-width: 15em; font-family: var(--type-h1-font); font-weight: var(--type-h1-w); font-size: var(--type-h1); line-height: var(--type-h1-lh); letter-spacing: var(--type-h1-tr); text-wrap: balance; }
 .pa-dek { display: flex; align-items: flex-end; padding-bottom: 44px; }
 
 .pa-facts { grid-template-columns: 4fr 4fr 4fr; }
@@ -80,7 +80,7 @@
 .pa-author__b { margin-top: 6px; max-width: 40em; color: var(--graphite); font-size: var(--type-body); line-height: var(--type-body-lh); }
 
 .pa-more-h__cell { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-top: 72px; padding-bottom: 28px; }
-.pa-more-t { font-family: var(--sans-display); font-weight: var(--type-h2-w); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); }
+.pa-more-t { font-family: var(--type-h2-font); font-weight: var(--type-h2-w); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); }
 .pa-more { grid-template-columns: repeat(3, 1fr); }
 .pa-more__cell { padding: 0; }
 

@@ -48,7 +48,7 @@ html[data-pin] .pin { height: 100vh; height: 100svh; overflow: hidden; }
 html[data-pin] .hero, html[data-pin] .statement { position: absolute; inset: 0; }
 html[data-pin] .statement { z-index: 3; opacity: 0; pointer-events: none; }
 
-.h1 { font-family: var(--font-text); font-weight: var(--type-display-w); font-size: var(--type-display); line-height: var(--type-display-lh); letter-spacing: var(--type-display-tr); color: var(--ink); }
+.h1 { font-family: var(--type-display-font); font-weight: var(--type-display-w); font-size: var(--type-display); line-height: var(--type-display-lh); letter-spacing: var(--type-display-tr); color: var(--ink); }
 .ln--key { font-family: var(--font-acc); font-style: italic; font-weight: 500; font-size: var(--type-accent); letter-spacing: var(--type-accent-tr); position: relative; top: calc(var(--h1) * .0965); }
 .ln--key em { font: inherit; letter-spacing: inherit; }
 .sq { display: inline-block; width: var(--sq); height: var(--sq); background: var(--green); }
@@ -120,7 +120,7 @@ html[data-pin] .hero__sub { clip-path: inset(-.3em -1em -.45em); }
 }
 .statement__inner { position: relative; }
 .statement__n { display: block; width: var(--n-size); height: auto; margin-bottom: calc(2.6 * var(--u)); fill: var(--n-fill, var(--ink)); }
-.st { position: relative; isolation: isolate; font-family: var(--font-text); font-weight: var(--type-h1-w); font-size: var(--type-h1); line-height: var(--type-h1-lh); letter-spacing: var(--type-h1-tr); color: inherit; }
+.st { position: relative; isolation: isolate; font-family: var(--type-h1-font); font-weight: var(--type-h1-w); font-size: var(--type-h1); line-height: var(--type-h1-lh); letter-spacing: var(--type-h1-tr); color: inherit; }
 .st__l { display: block; white-space: nowrap; }
 .st__l:nth-child(1) { padding-left: var(--in1); }
 .st__l:nth-child(2) { padding-left: var(--in2); }

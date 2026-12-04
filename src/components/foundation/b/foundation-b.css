@@ -13,8 +13,8 @@
 .fb-a-cap { font-family: var(--fb-mono); font-size: var(--type-mono); letter-spacing: var(--type-mono-tr); }
 
 /* shared type */
-.fb-h2 { font-family: var(--sans-display); font-weight: var(--type-h2-w); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); max-width: 11em; }
-.fb-h3 { margin-top: 14px !important; font-family: var(--sans-display); font-weight: var(--type-h3-w); font-size: var(--type-h3); line-height: var(--type-h3-lh); letter-spacing: var(--type-h3-tr); }
+.fb-h2 { font-family: var(--type-h2-font); font-weight: var(--type-h2-w); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); max-width: 11em; }
+.fb-h3 { margin-top: 14px !important; font-family: var(--type-h3-font); font-weight: var(--type-h3-w); font-size: var(--type-h3); line-height: var(--type-h3-lh); letter-spacing: var(--type-h3-tr); }
 .fb-body { margin-top: 14px !important; max-width: 25em; font-size: var(--type-body); line-height: var(--type-body-lh); color: var(--graphite); }
 .fb-n { display: inline-flex; align-items: center; gap: 10px; font: var(--t-ui-w) var(--t-label)/1 var(--sans); letter-spacing: var(--t-label-tr); color: var(--muted); font-variant-numeric: tabular-nums; }
 .fb-n::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); }
@@ -44,7 +44,7 @@
 .fb-hero__copy { position: relative; z-index: 2; padding: clamp(116px, 15vh, 156px) var(--margin) 0; }
 .fb-kick { display: flex; align-items: center; gap: 10px; color: var(--ink) !important; }
 .fb-kick i { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); }
-.fb-h1 { margin-top: clamp(20px, 3.4vh, 36px) !important; max-width: 11.8em; font-family: var(--sans-display); font-weight: var(--type-h1-w);
+.fb-h1 { margin-top: clamp(20px, 3.4vh, 36px) !important; max-width: 11.8em; font-family: var(--type-h1-font); font-weight: var(--type-h1-w);
   font-size: var(--type-h1); line-height: var(--type-h1-lh); letter-spacing: var(--type-h1-tr); text-wrap: balance; }
 .fb-w { display: inline-block; vertical-align: baseline; }   /* no mask: the words rise and fade in (hero-motion.ts), so nothing clips the italic accent */
 .fb-wi { display: inline-block; will-change: transform; }
@@ -110,7 +110,7 @@
 /* ================================================================ 3 · the thesis */
 .fb-mission { position: relative; padding: clamp(96px, 14vh, 160px) var(--margin); border-top: var(--hair) solid var(--line-strong); }
 .fb-mission__stage { position: relative; }
-.fb-mission__h { position: relative; max-width: 11.4em; font-family: var(--sans-display); font-weight: var(--type-display-w); font-size: var(--type-display); line-height: var(--type-display-lh); letter-spacing: var(--type-display-tr); }
+.fb-mission__h { position: relative; max-width: 11.4em; font-family: var(--type-display-font); font-weight: var(--type-display-w); font-size: var(--type-display); line-height: var(--type-display-lh); letter-spacing: var(--type-display-tr); }
 .fb-mission__sm { display: inline-block; }
 .fb-mission__b { margin: clamp(40px, 6vh, 64px) 0 0 auto !important; max-width: 33em; color: var(--ink) !important; }
 @media (min-width: 860px) { .fb-mission__b { margin-right: clamp(0px, 4vw, 80px) !important; } }
@@ -129,7 +129,7 @@
 .fb-tr__art .fb-art { max-width: 620px; }
 .fb-tr__p { margin-top: 32px !important; }
 .fb-tr__pull { margin-top: 36px !important; padding-top: 24px; border-top: var(--hair) solid var(--line-strong); max-width: 20em;
-  font-family: var(--sans-display); font-weight: var(--type-h3-w); font-size: var(--type-h3); line-height: var(--type-h3-lh); letter-spacing: var(--type-h3-tr); color: var(--ink); }
+  font-family: var(--type-h3-font); font-weight: var(--type-h3-w); font-size: var(--type-h3); line-height: var(--type-h3-lh); letter-spacing: var(--type-h3-tr); color: var(--ink); }
 .fb-a-scan { will-change: transform; }
 
 /* ================================================================ 5 · the Council (the Stack's ink) */

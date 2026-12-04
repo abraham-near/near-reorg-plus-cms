@@ -85,7 +85,7 @@
 /* r24 c2 (ad): no green hover line on photos: each photo keeps its own one green; card hovers are tone only */
 
 /* ---------------------------------------------------------------- type */
-.l-h2 { font-family: var(--sans-display); font-weight: var(--type-h2-w); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); } /* c1 · E20: every section opener 56 */
+.l-h2 { font-family: var(--type-h2-font); font-weight: var(--type-h2-w); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); } /* c1 · E20: every section opener 56 */
 .l-h2--m { max-width: 10.5em; text-wrap: balance; }
 .l-lede { font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); color: var(--graphite); max-width: 30em; text-wrap: pretty; }
 
@@ -118,7 +118,7 @@
 .l-proof__row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .l-fig { padding: 40px 12px 44px var(--l-pad); } /* c1: a 12 px right inset gives the captions the measure for two lines at most (an even row) */
 .l-fig__v { display: flex; align-items: baseline; gap: 0.22em; white-space: nowrap;
-  font-family: var(--sans-display); font-weight: var(--type-h3-lg-w); font-size: var(--type-h3-lg); line-height: var(--type-h3-lg-lh); letter-spacing: var(--type-h3-lg-tr); font-variant-numeric: tabular-nums; } /* 48 (F's Statement) */
+  font-family: var(--type-h3-lg-font); font-weight: var(--type-h3-lg-w); font-size: var(--type-h3-lg); line-height: var(--type-h3-lg-lh); letter-spacing: var(--type-h3-lg-tr); font-variant-numeric: tabular-nums; } /* 48 (F's Statement) */
 .l-fig__u { font-size: var(--type-body); letter-spacing: var(--type-body-tr); color: var(--muted); }
 .l-fig__c { margin-top: 20px; font-size: var(--type-small); line-height: var(--type-small-lh); color: var(--muted); text-wrap: pretty; } /* c1: no forced breaks; the cell's measure sets the lines */
 .l-green { position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 2px; margin-top: -0.5px; background: var(--emerald); transform-origin: 50% 50%; pointer-events: none; }
@@ -158,7 +158,7 @@
 .l-feat__ph { flex: 1 1 auto; min-height: var(--l-ph-h); } /* r24 c2 (ad): the cover takes the column's height, so no dead paper sits under a short title */
 .l-feat__body { display: block; padding: 20px 0 0; }
 .l-meta { display: flex; align-items: center; }
-.l-feat__t { display: block; margin-top: 12px; max-width: 17em; font-family: var(--sans-display); font-weight: var(--type-h3-w); font-size: var(--type-h3); line-height: var(--type-h3-lh); letter-spacing: var(--type-h3-tr); text-wrap: balance; } /* 32 (H3) */
+.l-feat__t { display: block; margin-top: 12px; max-width: 17em; font-family: var(--type-h3-font); font-weight: var(--type-h3-w); font-size: var(--type-h3); line-height: var(--type-h3-lh); letter-spacing: var(--type-h3-tr); text-wrap: balance; } /* 32 (H3) */
 .l-feat-cell--b .l-feat__t { font-size: var(--type-h4); line-height: var(--type-h4-lh); letter-spacing: var(--type-h4-tr); } /* 21 (Title) */
 .l-feat__src { display: block; margin-top: 10px; font-size: var(--type-small); line-height: var(--type-small-lh); letter-spacing: var(--type-small-tr); color: var(--muted); }
 .l-feat__note { padding: 8px var(--l-pad) 0; font-size: var(--type-caption); line-height: var(--type-caption-lh); letter-spacing: var(--type-caption-tr); color: var(--muted); }
@@ -274,7 +274,7 @@
 .l-page .hang { text-indent: -0.42em; } /* the opening quote hangs */
 .l-q blockquote p { position: relative; text-wrap: pretty; }
 .l-voices__qs { display: flex; flex-direction: column; gap: clamp(48px, 7vh, 72px); margin-top: clamp(32px, 5vh, 56px); }
-.l-q--main blockquote p { max-width: 17ch; font-family: var(--sans-display); font-weight: var(--type-h2-w); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); color: var(--ink); text-wrap: balance; }
+.l-q--main blockquote p { max-width: 17ch; font-family: var(--type-h2-font); font-weight: var(--type-h2-w); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); color: var(--ink); text-wrap: balance; }
 .l-q--main .l-who { margin-top: 36px; }
 .l-who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: var(--type-small); line-height: var(--type-small-lh); letter-spacing: var(--type-small-tr); }
 .l-who__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); }
@@ -312,7 +312,7 @@
 .l-gi__idx { padding-top: 0.55em; font-size: var(--type-caption); line-height: var(--type-caption-lh); letter-spacing: var(--type-caption-tr); font-variant-numeric: tabular-nums; color: var(--muted); transition: color 0.35s var(--ease-settle); }
 .l-gi__th { display: none; }
 .l-gi__txt { min-width: 0; }
-.l-gi__name { font-family: var(--sans-display); font-size: var(--type-h3); font-weight: 400; line-height: 1.06; letter-spacing: -0.035em; }
+.l-gi__name { font-family: var(--type-h3-font); font-size: var(--type-h3); font-weight: 400; line-height: 1.06; letter-spacing: -0.035em; }
 .l-gi__line { margin-top: 8px; max-width: 32em; font-size: var(--type-body); line-height: 1.42; color: var(--muted); text-wrap: pretty; transition: color 0.35s var(--ease-settle); }
 .l-gi__act { align-self: end; }
 .l-gi__a { color: inherit; }
@@ -386,7 +386,7 @@
    The line: the client's lockup is the word NEAR, centred in the sky; `belongs to you` opens out of it (motion.ts). The scene (desktop, motion on): the bleed is
    200 vh and its stage sticks for the extra 100 vh; the lockup stands large, then glides to the headline's size while the words open. v3: like the voices'
    photo, it starts at the grid's width and opens to the whole screen, and stays: the newsletter arrives under the line and the footer rises over it. */
-.l-display { font-family: var(--sans-display); font-weight: var(--type-display-w); font-size: var(--type-display); line-height: var(--type-display-lh); letter-spacing: var(--type-display-tr); }
+.l-display { font-family: var(--type-display-font); font-weight: var(--type-display-w); font-size: var(--type-display); line-height: var(--type-display-lh); letter-spacing: var(--type-display-tr); }
 .l-close__bleed .l-img { object-position: 50% 70%; }
 .l-close__stage { position: relative; height: 100%; overflow: hidden; }
 .l-close__in { display: flex; flex-direction: column; justify-content: flex-start; align-items: center; padding-top: clamp(150px, 25vh, 260px); }
@@ -397,7 +397,7 @@
 /* the field in the scene: bigger than b10's (56 px tall, the lede's 21 px input, the UI's 15 px button) */
 .l-close__nl { width: min(640px, 100%); }
 .l-close__nl .l-field { height: 76px; }
-.l-close__nl .l-field input { font-size: var(--type-h3); }   /* 22 → 28 */
+.l-close__nl .l-field input { font-family: var(--type-h3-font); font-size: var(--type-h3); }   /* 22 → 28 */
 .l-close__nl .l-field__btn { gap: 12px; font-size: var(--type-body); }   /* 17 → 20 */
 .l-close__nl .l-field__btn .l-arr { width: 20px; height: 20px; }
 /* the placeholder: a sample address (the label names the field); a darker grey so it reads on the sky (b10: muted at 70 %), it fades out as you type */

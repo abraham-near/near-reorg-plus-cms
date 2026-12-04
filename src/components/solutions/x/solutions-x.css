@@ -28,7 +28,7 @@
 .so-x .sx-hero { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; column-gap: clamp(24px, 4vw, 72px);
   padding: var(--top) calc(var(--margin) + var(--l-pad)) clamp(56px, 9vh, 104px); }
 .so-x .sx-hero__copy { display: flex; flex-direction: column; gap: clamp(24px, 3.4vh, 36px); }
-.so-x .sx-h1 { max-width: 9em; font-family: var(--sans-display); font-weight: var(--type-h1-w); font-size: var(--type-h1); line-height: var(--type-h1-lh);
+.so-x .sx-h1 { max-width: 9em; font-family: var(--type-h1-font); font-weight: var(--type-h1-w); font-size: var(--type-h1); line-height: var(--type-h1-lh);
   letter-spacing: var(--type-h1-tr); text-wrap: balance; }
 .so-x .sx-hero__sub { max-width: 31em; font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); color: var(--graphite); text-wrap: pretty; }
 .so-x .sx-acts { margin-top: 4px; }
@@ -46,19 +46,7 @@
 .so-x .sx-fig .l-fig__c { max-width: 15em; }
 
 /* ---------------------------------------------------------------- 3 · solutions: a ruled row each (the title | the copy), framed, + at each top */
-.so-x .sx-list { margin: 0; padding: 0; list-style: none; }
-.so-x .sx-sol { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-.so-x .sx-sol .l-cell { padding-top: clamp(40px, 5.4vh, 52px); padding-bottom: clamp(44px, 6vh, 56px); }
-.so-x .sx-sol__t { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
-.so-x .sx-ic { display: block; width: 32px; height: 32px; color: var(--ink); }
-.so-x .sx-ic svg { display: block; width: 100%; height: 100%; }
-.so-x .sx-sol__t h3 { max-width: 11em; font-family: var(--sans-display); font-weight: var(--type-h3-w); font-size: var(--type-h3); line-height: var(--type-h3-lh); letter-spacing: var(--type-h3-tr); text-wrap: balance; }
-.so-x .sx-sol__b { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding-right: clamp(24px, 4vw, 72px); }
-.so-x .sx-sol__b p { max-width: 34em; font-size: var(--type-body); line-height: var(--type-body-lh); color: var(--graphite); text-wrap: pretty; }
-.so-x .sx-sol__b .sx-who { font-size: var(--type-small); line-height: var(--type-small-lh); color: var(--muted); }
-.so-x .sx-sol__b .sx-sol__a { margin-top: 12px; color: var(--ink); }
 /* the onward link: the site's TextLink, inline (it wraps), at the UI size with its lines at 1.45 */
-.so-x .sx-go { font-size: var(--type-button); line-height: var(--type-button-lh); text-wrap: balance; }
 
 /* ---------------------------------------------------------------- 4 · spotlight: the dark band. Ink ground edge to edge, off the grid (no rules, no +): the
    band's own padding gives it room; its edges end and restart the grid (the builders' head carries data-after-bleed: no rule doubling the edge).
@@ -139,7 +127,6 @@
 
 /* ---------------------------------------------------------------- below 1100 / 860 / 600 */
 @media (max-width: 1099px) {
-  .so-x .sx-sol { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); }
   .so-x .sx-sp__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 @media (max-width: 859px) {
@@ -148,11 +135,7 @@
   .so-x .sx-hero__art .sb-svg { max-height: 44vh; }
   .so-x .sx-head .l-head__cell { padding: 40px var(--l-pad) 28px; }
   /* a solution: its icon and title on one line, the copy under it, in the same cell's frame */
-  .so-x .sx-sol, .so-x .sx-sp__row { grid-template-columns: minmax(0, 1fr); }
-  .so-x .sx-sol .sx-sol__t { padding-top: 32px; padding-bottom: 14px; flex-direction: row; align-items: center; gap: 14px; }
-  .so-x .sx-ic { width: 28px; height: 28px; flex: none; }
-  .so-x .sx-sol .sx-sol__b { padding-top: 0; padding-bottom: 36px; padding-right: var(--l-pad); }
-  .so-x .sx-sol__b .sx-sol__a { margin-top: 6px; }
+  .so-x .sx-sp__row { grid-template-columns: minmax(0, 1fr); }
   /* the dark band: the copy, then the drawing under it */
   .so-x .sx-sp { padding: 64px 0; }
   .so-x .sx-sp__txt { padding: 0 var(--l-pad); gap: 24px; }

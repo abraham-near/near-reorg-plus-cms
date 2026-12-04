@@ -49,7 +49,7 @@
 .br-x .bx-hero__row { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; column-gap: clamp(16px, 2vw, 40px);
   min-height: min(100svh, 900px); padding-top: var(--top); padding-bottom: clamp(48px, 8vh, 96px); }
 .br-x .bx-hero__c { display: flex; flex-direction: column; justify-content: center; }
-.br-x .bx-h1 { max-width: 10em; font-family: var(--sans-display); font-weight: var(--type-h1-w); font-size: var(--type-h1); line-height: var(--type-h1-lh); letter-spacing: var(--type-h1-tr); text-wrap: balance; }
+.br-x .bx-h1 { max-width: 10em; font-family: var(--type-h1-font); font-weight: var(--type-h1-w); font-size: var(--type-h1); line-height: var(--type-h1-lh); letter-spacing: var(--type-h1-tr); text-wrap: balance; }
 .br-x .bx-h1 .accent, .br-x .bx-h1 .accent .bx-w { line-height: 0.92; }
 .br-x .bx-sub { max-width: 32em; margin-top: clamp(28px, 4vh, 44px); font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); color: var(--ink); text-wrap: pretty; }
 .br-x .bx-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: clamp(32px, 4.5vh, 48px); }
@@ -102,7 +102,7 @@
 /* do | don't: each line beside a small plate drawn on the real file */
 .br-x .bx-rules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .br-x .bx-rule { padding: 36px var(--l-pad) 40px; }
-.br-x .bx-rule__h { display: flex; align-items: center; gap: 12px; font-family: var(--sans-display); font-weight: var(--type-h3-w); font-size: var(--type-h3); line-height: var(--type-h3-lh); letter-spacing: var(--type-h3-tr); }
+.br-x .bx-rule__h { display: flex; align-items: center; gap: 12px; font-family: var(--type-h3-font); font-weight: var(--type-h3-w); font-size: var(--type-h3); line-height: var(--type-h3-lh); letter-spacing: var(--type-h3-tr); }
 .br-x .bx-mk { flex: none; width: 22px; height: 22px; padding: 4px; border-radius: 50%; fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; background: var(--ink); stroke: var(--paper-0); }
 .br-x .bx-mk--ok { background: var(--emerald); stroke: var(--ink); }
 .br-x .bx-rule__l { display: grid; gap: 16px; margin: 28px 0 0; padding: 0; list-style: none; }

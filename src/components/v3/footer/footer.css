@@ -57,7 +57,7 @@ html[data-close-cover] .b10f { margin-top: -100vh; }
 /* ---------------------------------------------------------------- head: the client's line · Get started */
 .b10f-head { align-items: center; padding: 0 var(--f-inset) var(--s120); }
 .b10f-line { grid-column: 1 / span 9; padding: 0.06em 0 0.16em; margin: -0.06em 0 -0.16em;
-  font-family: var(--sans); font-weight: var(--type-h2-w); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); color: var(--f-fg); text-wrap: balance; }   /* D208: no lone "assets." when it wraps */
+  font-family: var(--type-h2-font); font-weight: var(--type-h2-w); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); color: var(--f-fg); text-wrap: balance; }   /* D208: no lone "assets." when it wraps */
 .b10f-w { display: inline-block; line-height: var(--t-h2s-lh); } /* one box per word, on the baseline; no mask: the words rise and fade in, so no letter is clipped */
 .b10f-wi { display: inline-block; }
 /* Get started: the site's pill (components/ui, P1 in the dark tone); this wrapper only places it (and arrives with the head, below) */

@@ -64,4 +64,22 @@ describe('type guard', () => {
     }
     expect(bad).toEqual([])
   })
+
+  // the big roles (display, h1, h2, h3-lg, h3) are Montreal Book: a rule that takes their size takes their face too, never a page's
+  // --sans-display (the menu's Montreal) or --text. Kepler (accents), a serif quote mark and the menu itself keep their own face.
+  it('big text takes the face of its role (Montreal Book)', () => {
+    const BOOK = /var\(--type-(display|h1|h2|h3-lg|h3)\)/
+    const bad: string[] = []
+    for (const f of files.filter((x) => !x.includes('/v3/header/'))) {   // the menu keeps its own face
+      postcss.parse(fs.readFileSync(f, 'utf8')).walkRules((rule) => {
+        const size = rule.nodes.find((n): n is postcss.Declaration => n.type === 'decl' && n.prop === 'font-size' && BOOK.test(n.value))
+        if (!size) return
+        const fam = rule.nodes.find((n): n is postcss.Declaration => n.type === 'decl' && n.prop === 'font-family')
+        const want = `var(--type-${size.value.match(BOOK)![1]}-font)`
+        if (fam && /var\(--serif\)|kepler|mono/i.test(fam.value)) return
+        if (!fam || fam.value !== want) bad.push(`${f.replace(SRC, '')} ${rule.selector.trim()} { font-family: ${fam?.value ?? '(inherited)'} } → ${want}`)
+      })
+    }
+    expect(bad).toEqual([])
+  })
 })

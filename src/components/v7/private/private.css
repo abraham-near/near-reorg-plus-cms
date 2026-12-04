@@ -3,7 +3,7 @@
    paragraph at the sub's size with its marked phrase on the green, and the button. No picture. */
 .hero--priv { height: auto; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; background: var(--paper); }
 .ph { --ph: min(var(--h1), calc((100vw - 2 * var(--m, 40px)) / 10.8)); padding-top: calc(var(--nav-h, 88px) + 4svh); padding-bottom: 8svh; }
-.ph__h { white-space: normal; text-wrap: balance; margin: 0; font-family: var(--font-text); font-weight: var(--type-h1-w); font-size: var(--type-h1); line-height: var(--type-h1-lh); letter-spacing: var(--type-h1-tr); color: var(--ink); text-wrap: nowrap; }
+.ph__h { white-space: normal; text-wrap: balance; margin: 0; font-family: var(--type-h1-font); font-weight: var(--type-h1-w); font-size: var(--type-h1); line-height: var(--type-h1-lh); letter-spacing: var(--type-h1-tr); color: var(--ink); text-wrap: nowrap; }
 /* the line's longest form, "NEAR is private cross-chain" and the square, is 10.7 x the type size: the size follows the width so it always fits (D201) */
 .ph__l { display: inline-block; }
 
@@ -58,7 +58,7 @@
 
 /* D202 (branch NEAR-is-privacy-HEADLINE): one still headline, "NEAR is privacy for onchain capital and the agent economy.", over three or four balanced lines,
    ending on the green square as the old heroes did; the two sentences under it at the sub's size */
-.ph__h--one { white-space: normal; text-wrap: balance; max-width: 13em; font-size: var(--type-h1); line-height: var(--type-h1-lh); }
+.ph__h--one { white-space: normal; text-wrap: balance; max-width: 13em; font-family: var(--type-h1-font); font-size: var(--type-h1); line-height: var(--type-h1-lh); }
 .ph__nb { white-space: nowrap; }
 .ph__h--one .ph__sq { width: .2125em; height: .2125em; margin-left: .07em; }
 [data-copy="privacy"] .ph__p { max-width: 24em; }

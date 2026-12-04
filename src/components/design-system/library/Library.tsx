@@ -1,8 +1,16 @@
 import type { ReactNode } from "react";
-import { Accent, Card, CardRow, Cell, DarkBand, Eyebrow, Faq, PageHero, Row, SectionHead, Spacer, Stat, StatRow, Statement, Steps, Tabs } from "@/components/ui";
+import { Accent, CardRow, Cell, DarkBand, Eyebrow, Faq, FeatureCard, LinkCard, ListRow, ListRows, MediaCard, PageHero, Row, SectionHead, Spacer, Stat, StatRow, Statement, Steps, SubNav, Tabs, Filter, Timeline } from "@/components/ui";
 import { HeroIso } from "@/components/history/x/HeroIso";
-import { FAQ, HERO as COMMUNITY_HERO, STATS, WAYS } from "@/components/community/content";
+import { FAQ, HERO as COMMUNITY_HERO, SOCIALS, STATS, WAYS } from "@/components/community/content";
 import { NIGHTSHADE, PRIVATE_SHARD, PROOF, RESHARDING } from "@/components/protocol/content";
+import { CENTER } from "@/components/economics/content";
+import { MORE } from "@/components/research/content";
+import { SOLUTIONS } from "@/components/solutions/content";
+import { WHY } from "@/components/chain-abstraction/content";
+import { WHY_1, WHY_2, WHY_3 } from "@/components/chain-abstraction/drawings";
+import { REVENUE } from "@/components/analytics/content";
+import { MILESTONES } from "@/components/history/content";
+import { ROADMAP } from "@/components/quantum/content";
 import { DsSwitch } from "../DsSwitch";
 import { INVENTORY, PRINCIPLES } from "./inventory";
 import { CloseScene } from "@/components/shared/CloseScene";
@@ -48,6 +56,26 @@ function Spec({ id, children, dark }: { id: string; children: ReactNode; dark?: 
   );
 }
 
+// the site's line icons, as plain images (public/nav/icons; the pages draw them in with header/icons.ts)
+// eslint-disable-next-line @next/next/no-img-element -- a 44 px static glyph
+const Glyph = ({ name }: { name: string }) => <img src={`/nav/icons/${name}.svg`} alt="" width={44} height={44} />;
+const isExt = (h: string) => /^https?:/.test(h);
+const Drawing = ({ d }: { d: { svg: string } }) => <figure dangerouslySetInnerHTML={{ __html: d.svg }} />;
+const JOB_ICON: Record<string, string> = { settlement: "chain-abstraction", unit: "economics", coordination: "governance" };
+const MORE_ICON: Record<string, string> = { "/blog": "blog", "/history": "history" };
+const SOCIAL_ICONS = new Set(["x", "discord", "telegram", "github", "reddit", "youtube", "linkedin", "instagram", "tiktok"]);
+const SOL_ICON: Record<string, string> = { payments: "near-com", agentic: "near-ai", defi: "chain-abstraction", treasury: "economics", ai: "quantum-security" };
+
+/** the revenue card's small bar chart (sample trend from analytics/content.ts) */
+function Bars({ v }: { v: number[] }) {
+  const max = Math.max(...v);
+  return (
+    <svg className="lib-bars" viewBox={`0 0 ${v.length * 10} 40`} preserveAspectRatio="none" aria-hidden="true">
+      {v.map((n, i) => <rect key={i} x={i * 10 + 3} y={40 - (n / max) * 38} width={4} height={(n / max) * 38} />)}
+    </svg>
+  );
+}
+
 const steps = [
   { kicker: "Scalable sharding", title: NIGHTSHADE.h, sub: NIGHTSHADE.sub, body: NIGHTSHADE.body },
   { kicker: "Scalable sharding", title: RESHARDING.h, sub: RESHARDING.sub, body: RESHARDING.body },
@@ -72,12 +100,12 @@ export function Library() {
           <dl className="ds-figs">
             <div><dt>Patterns</dt><dd>{INVENTORY.length}</dd></div>
             <div><dt>Copies on the site</dt><dd>{copies}</dd></div>
-            <div><dt>Client components</dt><dd>1</dd><p>Tabs; the rest render on the server</p></div>
+            <div><dt>Client components</dt><dd>3</dd><p>Filter, Tabs and Steps&apos; step tracker; the rest render on the server</p></div>
             <div><dt>Font sizes set in components</dt><dd>0</dd><p>every one is a role</p></div>
           </dl>
         </header>
 
-        <Section id="ranking" n="01" title="Most repeated" lede="Counted in the code of the menu's pages: how many separate copies of the same piece exist, and on how many pages. Ordered by copies.">
+        <Section id="ranking" n="01" title="Most repeated" lede="Counted in the code of the menu's pages: how many separate copies of the same piece exist, and on how many pages. Ordered by copies; the four card components stay together.">
           <div className="ds-scroll">
             <table className="ds-table">
               <thead><tr><th>#</th><th>Pattern</th><th>Copies</th><th>Pages</th><th>Component</th><th>Replaces</th></tr></thead>
@@ -90,7 +118,7 @@ export function Library() {
               ))}</tbody>
             </table>
           </div>
-          <p className="ds-meta lib-note">Already shared and not rebuilt here: Button and TextLink (components/ui), CloseScene (shared), Go deeper (protocol/b/parts Deeper).</p>
+          <p className="ds-meta lib-note">Already shared and not rebuilt here: Button and TextLink (components/ui), CloseScene (shared), Go deeper (protocol/b/parts Deeper, which LinkCard can replace). Cards are four components, not one with options: a card that is a link, a card led by a picture and a row in a list each have their own markup, focus and phone layout.</p>
         </Section>
 
         <Section id="principles" n="02" title="How they are built" lede="The rules every component here follows, so they drop into any page and change in one place.">
@@ -103,10 +131,40 @@ export function Library() {
               <PageHero id="demo-hero" title={COMMUNITY_HERO.h1} accent="web" square lede={COMMUNITY_HERO.sub} primary={COMMUNITY_HERO.primary} secondary={COMMUNITY_HERO.secondary} art={<HeroIso />} />
             </Spec>
             <Spec id="card">
-              <CardRow items={WAYS.slice(0, 4).map((w) => ({ title: w.t, body: w.b, link: w.href ? { label: w.cta, href: w.href, external: true } : undefined }))} />
+              <CardRow>
+                {WAYS.slice(0, 4).map((w) => <FeatureCard key={w.t} title={w.t} body={w.b} link={w.href ? { label: w.cta, href: w.href, external: true } : undefined} />)}
+              </CardRow>
               <Spacer size="sm" />
-              <Row cols={2}><Cell><Card size="lg" kicker="NEAR Intents" title="The settlement asset" body="Every intent settles in NEAR, so usage turns into demand for the token." link={{ label: "How it works", href: "#c-card" }} /></Cell>
-                <Cell><Card size="lg" kicker="NEAR AI" title="Confidential inference" body="Staked NEAR pays for private compute, so intelligence runs on the token itself." /></Cell></Row>
+              <CardRow label="NEAR's three jobs">
+                {CENTER.jobs.map((j) => <FeatureCard key={j.k} size="lg" icon={<Glyph name={JOB_ICON[j.k]} />} title={j.title} body={j.body} meta={j.more} />)}
+              </CardRow>
+            </Spec>
+            <Spec id="linkcard">
+              <CardRow cols={4} label="NEAR on social">
+                {SOCIALS.filter((x) => SOCIAL_ICONS.has(x.icon ?? x.key)).map((x) => <LinkCard key={x.key} icon={<Glyph name={x.icon ?? x.key} />} title={x.name} body={x.line} cta={x.cta} href={x.href} external />)}
+              </CardRow>
+              <Spacer size="sm" />
+              <CardRow label="Keep reading">
+                {MORE.links.map((l) => <LinkCard key={l.href} title={l.label} body={l.desc} cta={l.cta} href={l.href} external={isExt(l.href)} icon={<Glyph name={MORE_ICON[l.href] ?? "docs"} />} />)}
+              </CardRow>
+            </Spec>
+            <Spec id="mediacard">
+              <CardRow label={WHY.label}>
+                {WHY.items.map((it, i) => <MediaCard key={it.k} media={<Drawing d={[WHY_1, WHY_2, WHY_3][i]} />} title={it.h} body={it.b} />)}
+              </CardRow>
+              <Spacer size="sm" />
+              <Row cols={2}><Cell>
+                <MediaCard size="lg" icon={<Glyph name="economics" />} title={REVENUE.h} body={REVENUE.body} cta={{ label: REVENUE.cta, href: REVENUE.href, external: true }}>
+                  <Stat value={REVENUE.metric.value} caption={REVENUE.metric.label} note="Sample figure" />
+                  <Bars v={REVENUE.spark} />
+                </MediaCard>
+              </Cell><Cell /></Row>
+            </Spec>
+            <Spec id="listrow">
+              <ListRows label="Solutions">
+                {SOLUTIONS.items.slice(0, 3).map((x) => <ListRow key={x.k} title={x.title} body={x.body} icon={<Glyph name={SOL_ICON[x.k]} />}
+                  meta={x.builders.length ? x.builders.join(" · ") : undefined} link={{ ...x.link, external: isExt(x.link.href) }} />)}
+              </ListRows>
             </Spec>
             <Spec id="section">
               <SectionHead id="demo-sec" title="Where the community meets" accent="meets" lede="Hackathons, meetups, and builder nights happening around the world." />
@@ -146,15 +204,33 @@ export function Library() {
             </Spec>
             <Spec id="steps">
               <Steps art={<HeroIso />} steps={steps} />
+              <Spacer size="sm" />
+              <Steps side="right" art={[WHY_1, WHY_2, WHY_3].map((d, i) => <Drawing key={i} d={d} />)}
+                steps={WHY.items.map((it) => ({ kicker: "Chain abstraction", title: it.h, body: it.b }))} />
+            </Spec>
+            <Spec id="timeline">
+              <h4 id="demo-tl-h" className="ds-eyebrow">History · from 2017 to now</h4>
+              <Timeline labelledBy="demo-tl-h" items={MILESTONES.map((m) => ({ when: m.year, datetime: m.year, title: m.title, body: m.body }))} />
+              <Spacer size="sm" />
+              <h4 id="demo-rm-h" className="ds-eyebrow">{ROADMAP.h}</h4>
+              <Timeline labelledBy="demo-rm-h" items={ROADMAP.cols.map((c, i) => ({ when: c.t.replace(/\.$/, ""), body: c.b, status: i === 0 ? "now" : "next" }))} />
             </Spec>
             <Spec id="faq">
               <Faq items={FAQ.slice(0, 5)} openFirst name="demo-faq" />
               <p className="ds-meta lib-note">The answers are the community page&apos;s placeholders (content.ts marks them sample).</p>
             </Spec>
-            <Spec id="tabs">
-              <Tabs label="Post type (title tabs)" variant="title" items={[{ id: "all", label: "All" }, { id: "blog", label: "Blog" }, { id: "press", label: "Press" }, { id: "watch", label: "Watch" }]} />
+            <Spec id="filter">
+              <Filter label="Post type (title)" variant="title" items={[{ id: "all", label: "All" }, { id: "blog", label: "Blog" }, { id: "press", label: "Press" }, { id: "watch", label: "Watch" }]} />
               <div style={{ height: 24 }} />
-              <Tabs label="Topic (chips)" items={[{ id: "ai", label: "NEAR AI", count: 8 }, { id: "intents", label: "NEAR Intents", count: 6 }, { id: "privacy", label: "Privacy", count: 4 }, { id: "agents", label: "Agents", count: 3 }]} />
+              <Filter label="Topic (chips)" items={[{ id: "ai", label: "NEAR AI", count: 8 }, { id: "intents", label: "NEAR Intents", count: 6 }, { id: "privacy", label: "Privacy", count: 4 }, { id: "agents", label: "Agents", count: 3 }]} />
+            </Spec>
+            <Spec id="tabs">
+              <Tabs label="NEAR's three jobs" items={CENTER.jobs.map((j) => ({ id: j.k, label: j.title.replace(/^The (.)/, (_, c: string) => c.toUpperCase()),
+                panel: <Row cols={2}><Cell><FeatureCard size="lg" icon={<Glyph name={JOB_ICON[j.k]} />} title={j.title} body={j.body} meta={j.more} /></Cell><Cell /></Row> }))} />
+              <p className="ds-meta lib-note">Try ← → Home End once a tab has focus.</p>
+            </Spec>
+            <Spec id="subnav">
+              <SubNav label="Legal" current="/privacy" items={[{ label: "Terms of Use", href: "/terms" }, { label: "Privacy Policy", href: "/privacy" }, { label: "Cookie Policy", href: "/cookies" }]} />
             </Spec>
           </div>
         </Section>

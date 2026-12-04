@@ -84,8 +84,8 @@
   filter: saturate(0.8) contrast(0.97) brightness(1.01); transition: filter 0.2s var(--ease-tick); }
 
 /* ---------------------------------------------------------------- type */
-.bl-display { font-family: var(--sans-display); font-weight: var(--type-display-w); font-size: var(--type-display); line-height: var(--type-display-lh); letter-spacing: var(--type-display-tr); text-wrap: balance; }
-.bl-h2 { font-family: var(--sans-display); font-weight: var(--type-h2-w); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); text-wrap: balance; }
+.bl-display { font-family: var(--type-display-font); font-weight: var(--type-display-w); font-size: var(--type-display); line-height: var(--type-display-lh); letter-spacing: var(--type-display-tr); text-wrap: balance; }
+.bl-h2 { font-family: var(--type-h2-font); font-weight: var(--type-h2-w); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); text-wrap: balance; }
 .bl-lede { font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); color: var(--graphite); max-width: 30em; text-wrap: pretty; }
 .bl .t-label { font-family: var(--sans); font-weight: var(--type-label-w); text-transform: uppercase; color: var(--muted); font-size: var(--type-label); line-height: var(--type-label-lh); letter-spacing: var(--type-label-tr); }
 /* the Kepler accent: Light Italic (v3's --font-acc, styles/versions.css) */
