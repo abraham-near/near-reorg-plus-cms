@@ -116,12 +116,12 @@ export function Compare() {
           <span className="ds-eyebrow">Design system · before ({B.measured}) / now ({N.measured})</span>
           <h1>From <em>{sizes(B)}</em> font sizes to the scale&apos;s nine.</h1>
           <p className="ds-lede">Every page in the menu measured in the browser before the type scale and again now, and {copies} copies of the components
-            whose type was broken, side by side. The home (components/v1 and v7) hasn&apos;t moved yet, so its styles are the ones still off.</p>
+            whose type was broken, side by side. What is still off is on purpose: Brand&apos;s type specimens and figure signs sized against their number.</p>
           <dl className="ds-figs">
             <div><dt>Desktop sizes, all pages</dt><dd>{sizes(B)}<small> → {sizes(N)}</small></dd></div>
             <div><dt>Without the home</dt><dd>{sizes(B, true)}<small> → {sizes(N, true)}</small></dd></div>
             <div><dt>Styles off the scale</dt><dd>{offB}<small> → {offN}</small></dd></div>
-            <div><dt>Kepler looks</dt><dd>{new Set(kB.map((u) => `${u.ratio}|${u.tr}`)).size}<small> → {new Set(kN.map((u) => `${u.ratio}|${u.tr}`)).size}</small></dd><p>the home&apos;s hero is the one left</p></div>
+            <div><dt>Kepler looks</dt><dd>{new Set(kB.map((u) => `${u.ratio}|${u.tr}`)).size}<small> → {new Set(kN.map((u) => `${u.ratio}|${u.tr}`)).size}</small></dd><p>one .accent rule</p></div>
           </dl>
         </header>
         <Section id="progress" n="01" title="By page" lede="Styles off the scale on each page (a style is a distinct size, face, weight and tracking; it is on the scale when its sizes at 1440, 768 and 390 are one step's).">
@@ -130,7 +130,7 @@ export function Compare() {
               <thead><tr><th>Page</th><th>Off the scale before</th><th>Now</th><th>Desktop sizes before</th><th>Now</th></tr></thead>
               <tbody>{pages.sort((a, b) => tB[b].off - tB[a].off).map((p) => (
                 <tr key={p}>
-                  <td><a href={p}>{p}</a>{p === "/" && <div className="ds-meta">components/v1, v7: not moved yet</div>}</td>
+                  <td><a href={p}>{p}</a></td>
                   <td className="ds-num">{tB[p].off}</td>
                   <td className="ds-num">{tN[p].off ? <span className="ds-off">{tN[p].off}</span> : <span className="ds-ok">0</span>}</td>
                   <td className="ds-num">{tB[p].sizes.size}</td><td className="ds-num">{tN[p].sizes.size}</td>

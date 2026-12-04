@@ -61,5 +61,5 @@ export const DECISIONS = [
   "The accent is 1.18em because Montreal Book's x-height measures 1.18× Kepler's: the lowercase lines up.",
   "One role per element: no font-size changes in @media; the fluid steps already shrink.",
   "Tabs on the blog are --type-h3 (they name sections); pills and buttons are --type-button; labels never go under 13 px.",
-  "The home (components/v1, v7) is not moved yet: it waits for the go-ahead to touch those folders.",
+  "The home's H1 is --type-h1 like every hero (it was a size of its own); on phones its cycling Kepler word takes its own line.",
 ];

@@ -195,9 +195,9 @@ export function ProposedSystem() {
               <ol className="pr-phases">{DECISIONS.map((d) => <li key={d}><p>{d}</p></li>)}</ol>
               <h3 className="ds-h3">Results</h3>
               <ul className="pr-phases">
-                <li><p>Sizes on the menu&apos;s pages: {todaySizes} → the nine steps (the home aside)</p></li>
+                <li><p>Sizes on the menu&apos;s pages: {todaySizes} → the nine steps</p></li>
                 <li><p>font-size rules on a role: 8% → 100% (the type guard test)</p></li>
-                <li><p>Kepler looks: {kLooks} → 1 (the home aside)</p></li>
+                <li><p>Kepler looks: {kLooks} → 1</p></li>
                 <li><p>No page scrolls sideways at 390, 768, 1440 or 1920</p></li>
               </ul>
             </div>

@@ -5,12 +5,11 @@ import { describe, expect, it } from 'vitest'
 
 // The guard for the type scale (src/design-system/type.ts → src/styles/type.css): every font size in the CSS the menu's pages load reads a
 // role (var(--type-*)) or is relative to one (em, %, inherit). A hand-written px / rem / clamp() fails here, with its file and selector.
-// The home's own folders (components/v1, v4, v5, v7) are not on the scale yet and are left out.
 
 const SRC = path.resolve(import.meta.dirname, '../../src') + '/'
 const ROUTES = ['page.tsx', 'protocol', 'chain-abstraction', 'quantum-security', 'economics', 'community', 'near-foundation', 'history', 'research',
   'solutions', 'brand', 'blog', 'blog/[slug]', 'analytics', 'contact', 'terms', 'privacy', 'cookies']
-const OUTSIDE = /components\/(v1|v4|v5|v7|design-system)\//
+const OUTSIDE = /components\/design-system\//
 
 /** what may keep its own size: type specimens on Brand, SVG labels drawn in the art's units, the post cover drawn in its container's units,
  *  and marks sized against the text they sit in */
