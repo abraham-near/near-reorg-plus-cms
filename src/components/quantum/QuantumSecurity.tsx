@@ -1,7 +1,7 @@
 // near.org/quantum-security, ported from the reference page (near-homepage-directions.vercel.app/quantum-security) onto v3's shell. It is built from
 // the final Protocol page's pieces (the hero, the proof row, the light run, Go deeper: protocol/final and protocol/b) with its own parts (.qs-*):
-//   1 hero: "Quantum security" (the small h1), the headline, the line and the button (down to the roadmap) | the isometric plate (./hero-art.ts),
-//     its mint disc orbiting once drawn;
+//   1 hero: "Quantum security" (the small h1), the headline, the line and the button (down to the roadmap) | the lattice behind its glass shield
+//     (Figma 1280:185; ./HeroLattice.tsx: it arrives after the transition and the words, draws in, then loops: ./hero-live.ts);
 //   2 the proof row: six statements;
 //   3 the chapter (dark band): the intro, then a pinned stage driving one canvas scene (./scenes.ts) through three steps: the quantum threat, the single
 //     key rotation, post-quantum signing live on mainnet; the index links to each step;
@@ -13,9 +13,10 @@
 //     the close is the route's (./QsClose.tsx).
 // Copy: ./content.ts. Motion: ./motion.ts. Styles: protocol B's and final's (the page runs under .pr-b .pr-f) and ./quantum.css (.qs).
 import { Acc, Btn, Deeper, More, Spacer, type DeeperItem } from "../protocol/b/parts";
-import { AHEAD, BEYOND, CHAPTER, CONTRAST, DEEPER, FAQ, HERO, PRESS, PROOF, ROADMAP, UPGRADE } from "./content";
-import { HERO_ART } from "./hero-art";
+import { AHEAD, BEYOND, CHAPTER, CONTRAST, FAQ, HERO, PRESS, PROOF, ROADMAP, UPGRADE } from "./content";
+import { HeroLattice } from "./HeroLattice";
 import { QsRoot } from "./QsRoot";
+import { Faq } from "@/components/ui";
 import "../v3/proof-deeper/proof-deeper.css";
 import "../protocol/b/protocol-b.css";
 import "../protocol/final/protocol-final.css";
@@ -28,7 +29,7 @@ const Photo = ({ src, className = "" }: { src: string; className?: string }) => 
 );
 
 /** `deeper`: Go deeper's items (the route reads them: lib/blog/deeper.ts); none: the reference's own */
-export function QuantumSecurity({ deeper = DEEPER }: { deeper?: readonly DeeperItem[] }) {
+export function QuantumSecurity({ deeper = [] }: { deeper?: readonly DeeperItem[] }) {
   return (
     <QsRoot>
       <div className="pf-first">
@@ -42,10 +43,7 @@ export function QuantumSecurity({ deeper = DEEPER }: { deeper?: readonly DeeperI
               <p className="qs-hero__cta" data-in=""><Btn l={HERO.cta} /></p>
             </div>
           </div>
-          <div className="pf-hero__art">
-            <figure className="pf-art pf-art--hero qs-art--hero" data-art="hero" style={{ aspectRatio: `${HERO_ART.w} / ${HERO_ART.h}` }} aria-hidden="true"
-              dangerouslySetInnerHTML={{ __html: HERO_ART.svg }} />
-          </div>
+          <div className="pf-hero__art"><HeroLattice className="pf-art--hero" /></div>
         </section>
 
         {/* ───────────── 2 · the proof row */}
@@ -219,16 +217,7 @@ export function QuantumSecurity({ deeper = DEEPER }: { deeper?: readonly DeeperI
               <Photo src={FAQ.img} className="qs-faq__ph" />
             </div>
             <div className="l-cell qs-faq__list">
-              {FAQ.items.map((it, i) => (
-                <details key={it.q} className="qs-q" data-rv="" open={i === 0}>
-                  <summary className="qs-q__s">
-                    <span className="qs-q__i" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="qs-q__t">{it.q}</span>
-                    <span className="qs-q__pm" aria-hidden="true"><i /><i /></span>
-                  </summary>
-                  <div className="qs-q__a"><p>{it.a}</p></div>
-                </details>
-              ))}
+              <Faq items={FAQ.items} numbered openFirst name="qs-faq" />
             </div>
           </div>
         </section>

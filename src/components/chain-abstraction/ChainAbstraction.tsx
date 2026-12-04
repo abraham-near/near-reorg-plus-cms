@@ -2,7 +2,8 @@
 // closes with ./CaClose). It is built from the Protocol page's pieces (the hero, the plates and their build: ../protocol/final; the dark pinned chapter,
 // the buttons and links, Go deeper's markup: ../protocol/b; the ruled grid: v3/proof-deeper), plus its own sections (.ca-*, ./chain-abstraction.css).
 // From the top:
-//   1 hero: the h1 (the small label), the headline (an h2 at display size), the line and the button | the isometric plate;
+//   1 hero: the h1 (the small label), the headline (an h2 at display size), the line and the button | the Figma isometric (./HeroIso.tsx: it arrives
+//     after the page transition, draws in, then loops);
 //   2 why: three cards, each a small plate over its heading and line;
 //   3 Unlocks (light gray): the heading | a photo; then the plate pinned (sticky) beside the three capabilities, the plate changing state with the step
 //     nearest the view's 60 % line;
@@ -13,10 +14,12 @@
 //     read by the route), the reference's items filling any gap.
 // Copy: ./content.ts. Drawings: ./drawings.ts. Motion: ./motion.ts (CaRoot runs it). A server component: only CaRoot runs in the browser.
 import { Acc, Arrow, Btn, ext, isExt, More, Spacer } from "../protocol/b/parts";
-import { BUILD, CHAPTER, DEEPER, DEEPER_ITEMS, HERO, NEXT, RAILS, SYSTEM, UNLOCKS, WHY } from "./content";
+import { BUILD, CHAPTER, DEEPER, HERO, NEXT, RAILS, SYSTEM, UNLOCKS, WHY } from "./content";
 import type { DeeperEntry } from "@/lib/blog/deeper";
-import { HERO as HERO_ART, SYSTEM as SYSTEM_ART, UNLOCKS as UNLOCKS_ART, WHY_1, WHY_2, WHY_3 } from "./drawings";
+import { SYSTEM as SYSTEM_ART, UNLOCKS as UNLOCKS_ART, WHY_1, WHY_2, WHY_3 } from "./drawings";
 import { CaRoot } from "./CaRoot";
+import { HeroIso } from "./HeroIso";
+import { FitTiles } from "../v3/proof-deeper/FitTiles";
 import "../v3/proof-deeper/proof-deeper.css";
 import "../protocol/b/protocol-b.css";
 import "../protocol/final/protocol-final.css";
@@ -39,8 +42,8 @@ const WHY_ART = [WHY_1, WHY_2, WHY_3];
 
 /** `deeper`: Go deeper's items, the first two as covers (one without a photo takes the reference's) and the rest as rows (the route reads them:
  *  lib/blog/deeper.ts); none: the reference's own */
-export function ChainAbstraction({ deeper = DEEPER_ITEMS }: { deeper?: readonly DeeperEntry[] }) {
-  const covers = deeper.slice(0, 2).map((it, i) => ({ ...it, img: it.img ?? DEEPER.covers[i % DEEPER.covers.length].img }));
+export function ChainAbstraction({ deeper = [] }: { deeper?: readonly DeeperEntry[] }) {
+  const covers = deeper.slice(0, 2).map((it, i) => ({ ...it, img: (i === 0 ? it.imgWide : it.imgSquare) ?? it.img }));   // the post's 16:9 / 1:1 cut, else its cover
   const rows = deeper.slice(2);
   return (
     <CaRoot>
@@ -54,7 +57,7 @@ export function ChainAbstraction({ deeper = DEEPER_ITEMS }: { deeper?: readonly 
             <p data-in=""><Btn l={HERO.cta} /></p>
           </div>
         </div>
-        <div className="pf-hero__art"><Art id="hero" d={HERO_ART} className="pf-art--hero ca-art--hero" /></div>
+        <div className="pf-hero__art"><HeroIso /></div>
       </section>
 
       {/* ───────────── 2 · why */}
@@ -220,7 +223,7 @@ export function ChainAbstraction({ deeper = DEEPER_ITEMS }: { deeper?: readonly 
       </section>
 
       {/* ───────────── 9 · Go deeper (the Protocol page's markup): the CMS's newest posts */}
-      <section className="l-sec pb-deeper" aria-labelledby="ca-gd-t">
+      {deeper.length > 0 && <section className="l-sec pb-deeper" aria-labelledby="ca-gd-t">
         <Spacer />
         <div className="l-row l-head pb-head" data-row="">
           <div className="l-cell l-head__cell"><div><h2 id="ca-gd-t" className="l-h2 pb-h2" data-split=""><Acc h={DEEPER.h} a={DEEPER.accent} /></h2></div></div>
@@ -231,7 +234,7 @@ export function ChainAbstraction({ deeper = DEEPER_ITEMS }: { deeper?: readonly 
               <article className="l-feat">
                 <a className="l-feat__a" href={it.href} {...ext(it.href)}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- the homepage's Go deeper covers, as its own markup */}
-                  <div className="l-ph l-feat__ph" data-ph=""><img className="l-img" src={it.img} alt="" loading="lazy" decoding="async" /></div>
+                  <div className="l-ph l-feat__ph" data-ph="">{it.img && <img className="l-img" src={it.img} alt="" loading="lazy" decoding="async" />}</div>
                   <span className="l-feat__body">
                     <span className="l-meta t-label">{it.label ?? "Read"}</span>
                     <span className="l-feat__t">{it.title}{isExt(it.href) && <span className="sr-only"> (another site)</span>}</span>
@@ -256,7 +259,8 @@ export function ChainAbstraction({ deeper = DEEPER_ITEMS }: { deeper?: readonly 
             </ol>
           </div>
         </div>
-      </section>
+        <FitTiles />
+      </section>}
     </CaRoot>
   );
 }

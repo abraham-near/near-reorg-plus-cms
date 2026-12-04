@@ -1,8 +1,8 @@
 "use client";
-// near.org/economics, version X · "MVP": A (Ruled grid) made calm, after the Nov 19 2026 review. Mostly copy; two isometric drawings (the hero's plinth, the
-// loop), both placeholders; the dot icons only where they name something (the two products, the three jobs). No eyebrows, no step or index numbers, no rules
+// near.org/economics, version X · "MVP": A (Ruled grid) made calm, after the Nov 19 2026 review. Mostly copy; two isometric drawings (the hero's plinth, from
+// Figma; the loop, a placeholder); the dot icons only where they name something (the two products, the three jobs). No eyebrows, no step or index numbers, no rules
 // near the header: the hero sits on bare paper, the homepage's ruled grid (proof-deeper.css, at its own weight) starts with the second section. From the top:
-//   1 hero: the H1, the subhead, the two actions | the plinth (HeroIso.tsx: NEAR's economy, fees running into the network's stack), off the grid;
+//   1 hero: the H1, the subhead, the two actions | the plinth (HeroIso.tsx: the Figma art, NEAR's economy, fees running into the network's stack), off the grid;
 //   2 mature, on the grid: the head row (the heading | the lede), then the four structural facts in one ruled row (figure, what it measures, the fact);
 //   3 the loop, on the grid: the head row; the loop (LoopIso.tsx: four stations on a slab, the path round them) sticking beside the four steps; the
 //     flywheel line in the row under them;
@@ -14,7 +14,7 @@
 // Copy and links: ../content.ts (the doc, verbatim). Motion: ./motion.ts.
 import { useRef } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
-import { Button, TextLink } from "@/components/ui";
+import { Button, TextLink, CardRow, FeatureCard } from "@/components/ui";
 import { CENTER, HERO, LOOP, MATURE, SOURCES } from "../content";
 import { mount } from "./motion";
 import { HeroIso } from "./HeroIso";
@@ -53,7 +53,7 @@ export function EconomicsX() {
               <TextLink href={HERO.secondary.href} className="ex-down">{HERO.secondary.label}</TextLink>
             </p>
           </div>
-          {/* [[TBD: graphic by Ali]] the hero's drawing: NEAR's economy on a plinth (a placeholder in the site's isometric hand) */}
+          {/* the hero's drawing: NEAR's economy on a plinth (Figma 1237:56079, its own loop) */}
           <div className="l-cell ex-hero__art"><HeroIso /></div>
         </div>
       </section>
@@ -136,16 +136,10 @@ export function EconomicsX() {
         <div className="l-row ex-lead" data-row="">
           <div className="l-cell"><p className="ex-lead__t" data-rv="">{CENTER.lead}</p></div>
         </div>
-        <ul className="l-row ex-jobs" data-row="">
-          {CENTER.jobs.map((j, i) => (
-            <li key={j.k} className="l-cell ex-job" style={{ ["--j" as string]: i }}>
-              <i className="ex-ic ex-job__ic" data-icon={JOB_ICON[j.k]} aria-hidden="true" />
-              <h3 className="ex-job__t">{j.title}</h3>
-              <p className="ex-job__b">{j.body}</p>
-              <p className="ex-job__m">{j.more}</p>
-            </li>
-          ))}
-        </ul>
+        {/* NEAR's three jobs: the shared FeatureCard (components/ui) on the system grid */}
+        <CardRow label={CENTER.lead}>
+          {CENTER.jobs.map((j) => <FeatureCard key={j.k} size="lg" icon={<i data-icon={JOB_ICON[j.k]} />} title={j.title} body={j.body} meta={j.more} />)}
+        </CardRow>
         <div className="l-row ex-ruled ex-ctr" data-row="">
           <div className="l-cell ex-ctr__b"><p data-rv="">{CENTER.body}</p></div>
           <div className="l-cell ex-ctr__f"><p className="ex-ctr__fw" data-rv="">{CENTER.forward}</p></div>
