@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
-import audit from "./data/type-audit.json";
-import tokens from "./data/token-audit.json";
-import { ACCENT, at, FAM_CSS, FAM_NAME, PROPOSAL, TOKENS } from "./scale";
+import audit from "./data/baseline/type-audit.json";
+import tokens from "./data/baseline/token-audit.json";
+import { at, FAM_CSS, FAM_NAME, TOKENS } from "./scale";
 import { TypeAudit } from "./TypeAudit";
 import { KeplerAudit } from "./KeplerAudit";
 import { DsSwitch } from "./DsSwitch";
@@ -50,15 +50,15 @@ export function DesignSystem() {
       <nav className="ds-nav" aria-label="Sections">
         <DsSwitch current="today" />
         <a href="#summary">Summary</a><a href="#foundations">Foundations</a><a href="#scale">Type tokens</a><a href="#audit">Type audit</a><a href="#kepler">Kepler accent</a>
-        <a href="#hardcoded">Hard-coded</a><a href="#proposal">Proposed scale</a><a href="#components">Components</a>
+        <a href="#hardcoded">Hard-coded</a><a href="#components">Components</a>
       </nav>
 
       <main className="ds-main">
         <header className="ds-hero" id="summary">
-          <span className="ds-eyebrow">Design system · draft · measured {audit.measured}</span>
-          <h1>The site uses <em>{allDesktop}</em> font sizes. The proposal uses nine.</h1>
-          <p className="ds-lede">Every text style on the {audit.pages.length} pages linked from the menu, measured in the browser at 1440, 768 and 390 px (desktop, tablet, phone), next to the tokens
-            we already have and a draft scale to correct here. Nothing on the site changes until this page is agreed.</p>
+          <span className="ds-eyebrow">Design system · before the scale · measured {audit.measured} (frozen)</span>
+          <h1>The site used <em>{allDesktop}</em> font sizes. Now it uses nine.</h1>
+          <p className="ds-lede">Every text style on the {audit.pages.length} pages linked from the menu, measured in the browser at 1440, 768 and 390 px (desktop, tablet, phone), as they were
+            before the type scale. This record is frozen (data/baseline): the live scale is on <a href="/design-system/proposed">The scale</a>, and <a href="/design-system/compare">Before / after</a> measures the site as it is now.</p>
           <dl className="ds-figs">
             <div><dt>H1 sizes</dt><dd>{distinct("h1")}</dd></div>
             <div><dt>H2 sizes</dt><dd>{distinct("h2")}</dd></div>
@@ -97,12 +97,12 @@ export function DesignSystem() {
           </div>
         </Section>
 
-        <Section id="scale" n="02" title="Type tokens today" lede={<>The scale in styles/tokens.css, each line set in its own token. The sizes are fluid: the figures show 1920 / 1440 / 768 / 390 px. Only <b>{decl.global}</b> font-size rules on the nav&apos;s pages read one of these.</>}>
+        <Section id="scale" n="02" title="Type tokens before" lede={<>The scale styles/tokens.css had, each line set in its own value (those names now point at the roles of styles/type.css). The sizes are fluid: the figures show 1920 / 1440 / 768 / 390 px. Only <b>{decl.global}</b> font-size rules on the nav&apos;s pages read one of these then.</>}>
           <div className="ds-scroll">
             <table className="ds-table ds-table--tokens">
               <thead><tr><th>Token</th><th>Specimen</th><th>1920</th><th>1440</th><th>768</th><th>390</th><th>Meant for</th></tr></thead>
               <tbody>{TOKENS.map((t) => (
-                <tr key={t.name}><td><code>{t.name}</code></td><td className="ds-spec"><span style={{ fontSize: `var(${t.name})`, fontFamily: FAM_CSS.book, lineHeight: 1.1 } as CSSProperties}>Own your world</span></td>
+                <tr key={t.name}><td><code>{t.name}</code></td><td className="ds-spec"><span style={{ fontSize: t.value, fontFamily: FAM_CSS.book, lineHeight: 1.1 } as CSSProperties}>Own your world</span></td>
                   <td className="ds-num">{at(t.value, 1920)}</td><td className="ds-num">{at(t.value, 1440)}</td><td className="ds-num">{at(t.value, 768)}</td><td className="ds-num">{at(t.value, 390)}</td><td>{t.use}</td></tr>
               ))}</tbody>
             </table>
@@ -144,30 +144,7 @@ export function DesignSystem() {
           </div>
         </Section>
 
-        <Section id="proposal" n="06" title="Proposed scale (draft)" lede={<>Thirteen steps, one per job, plus the Kepler accent. Most already exist as global tokens; the new ones are <code>--type-display</code>, <code>--type-h4</code> (as used) and <code>--type-stat</code>. Correct sizes, faces and names here first.</>}>
-          <p className="ds-callout">The first draft, kept for reference. The research-based version, nine fluid steps and thirteen roles shown live at each width, is on <a href="/design-system/proposed">Proposal applied</a>.</p>
-          <ol className="ds-steps">
-            {PROPOSAL.map((s) => (
-              <li key={s.name} className="ds-step">
-                <div className="ds-step__spec" style={{ fontFamily: FAM_CSS[s.fam], fontSize: s.value, fontWeight: s.weight, letterSpacing: s.tracking, lineHeight: s.lh, textTransform: s.upper ? "uppercase" : "none" }}>{s.sample}</div>
-                <div className="ds-step__meta">
-                  <code>{s.name}</code>{s.existing && <span className="ds-meta"> = {s.existing}</span>}
-                  <p><b>{s.job}</b></p>
-                  <p className="ds-meta"><span className="ds-num">{at(s.value, 1920)} / {at(s.value, 1440)} / {at(s.value, 768)} / {at(s.value, 390)} px</span> · {FAM_NAME[s.fam]} {s.weight} · {s.tracking} · LH {s.lh}</p>
-                  <p className="ds-meta">Replaces: {s.absorbs}</p>
-                </div>
-              </li>
-            ))}
-            <li className="ds-step">
-              <div className="ds-step__spec" style={{ fontFamily: FAM_CSS.book, fontSize: "var(--text-h2)", fontWeight: 500, letterSpacing: "-0.025em", lineHeight: 1.04 }}>
-                Built for <span style={{ fontFamily: FAM_CSS.kepler, fontStyle: "italic", fontSize: ACCENT.value }}>you</span>
-              </div>
-              <div className="ds-step__meta"><code>{ACCENT.name}</code><p><b>The accent word</b></p><p className="ds-meta">{ACCENT.note} Measured today: {distinct("accent")} sizes.</p></div>
-            </li>
-          </ol>
-        </Section>
-
-        <Section id="components" n="07" title="Components" lede="The site's real components, imported as they are: fix one here and every page that uses it changes. Below each: where it lives, its props, the pages that use it, and the patterns that repeat and should become one component.">
+        <Section id="components" n="06" title="Components" lede="The site's real components, imported as they are: fix one here and every page that uses it changes. Below each: where it lives, its props, the pages that use it, and the patterns that repeat and should become one component.">
           <Gallery />
         </Section>
       </main>

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import audit from "../data/type-audit.json";
-import kepler from "../data/kepler-audit.json";
+import audit from "../data/baseline/type-audit.json";
+import kepler from "../data/baseline/kepler-audit.json";
 import { at, FAM_CSS, FAM_NAME, type Fam } from "../scale";
 import { DsSwitch } from "../DsSwitch";
 import { ACCENT_RULE, BASE, CANDIDATES, DECISIONS, fluid, MAX_GROWTH, PHASES, RATIO, RESEARCH, role, ROLES, step, STEPS, VW } from "./proposal";
@@ -8,8 +8,8 @@ import { Preview, type Looks } from "./Preview";
 import { CloseScene } from "@/components/shared/CloseScene";
 import "../design-system.css";
 
-// /design-system/proposed: the research and the type proposal applied: the scale live, a page-like composition today vs proposed at each width,
-// where each of today's styles goes, the Kepler rule, and the plan. Nothing on the site changes from here.
+// /design-system/proposed ("The scale"): the site's type scale, live from src/design-system/type.ts, the research behind it, a page-like composition
+// before vs now at each width, where each style measured before went, the Kepler rule, and how it was done.
 
 type V = { d: number | null; t?: number | null; m: number | null; fam: string; w: number; i: boolean; up: boolean; tr: number; lh: number | null; n: number; pages: string[]; ex: { page: string; cls: string; text: string }[] };
 const roles = audit.roles as { role: string; variants: V[] }[];
@@ -66,18 +66,18 @@ export function ProposedSystem() {
       <nav className="ds-nav" aria-label="Sections">
         <DsSwitch current="proposed" />
         <a href="#research">Research</a><a href="#scale">The scale</a><a href="#applied">Applied</a><a href="#map">Where each style goes</a>
-        <a href="#kepler">Kepler</a><a href="#plan">Plan</a>
+        <a href="#kepler">Kepler</a><a href="#plan">How it was done</a>
       </nav>
 
       <main className="ds-main">
         <header className="ds-hero" id="summary">
-          <span className="ds-eyebrow">Design system · proposal · type</span>
+          <span className="ds-eyebrow">Design system · type scale · live</span>
           <h1>From <em>{todaySizes}</em> font sizes to nine.</h1>
-          <p className="ds-lede">What the research on type systems recommends, and our type set that way: one fluid scale of nine steps, thirteen roles that read
-            it, and one rule for the Kepler accent. Shown live at phone, tablet and desktop widths, next to how the site sets the same things today. Nothing on
-            the site has changed yet.</p>
+          <p className="ds-lede">The site&apos;s type: one fluid scale of nine steps, thirteen roles that read it and one rule for the Kepler accent, set the way
+            the research on type systems recommends. It lives in one file (src/design-system/type.ts) and every page in the menu reads it; this page reads
+            the same file.</p>
           <dl className="ds-figs">
-            <div><dt>Sizes today (1440)</dt><dd>{todaySizes}</dd></div>
+            <div><dt>Sizes before (1440)</dt><dd>{todaySizes}</dd></div>
             <div><dt>Steps proposed</dt><dd>{STEPS.length}</dd><p>{ROLES.length} roles read them</p></div>
             <div><dt>Ratio</dt><dd>{RATIO.min}<small> → {RATIO.max}</small></dd><p>{VW.min} → {VW.anchor} px, growing to {VW.max}</p></div>
             <div><dt>Base</dt><dd>{BASE.min}<small> → {BASE.max} px</small></dd></div>
@@ -135,15 +135,15 @@ export function ProposedSystem() {
           </ol>
         </Section>
 
-        <Section id="applied" n="03" title="Applied" lede="The same composition (a hero, figures, a section of cards, a step, the close) set in the most common style per role on the site today and in the proposed roles. Pick a width; side by side shows both at once.">
+        <Section id="applied" n="03" title="Applied" lede="The same composition (a hero, figures, a section of cards, a step, the close) set in the most common style per role before the scale and in the scale's roles. Pick a width; side by side shows both at once.">
           <Preview today={TODAY} proposed={PROPOSED} accentToday={{ factor: kMost[0], tr: kMost[1] }} accentProposed={{ factor: ACCENT_RULE.factor, tr: ACCENT_RULE.tr }} />
-          <p className="ds-meta pr-note">Today&apos;s frame is the kindest reading of the site: the most used style of each role. The other sizes, the ones that make pages differ from each other, are in the next section.</p>
+          <p className="ds-meta pr-note">The before frame is the kindest reading of the old site: the most used style of each role. The other sizes, the ones that make pages differ from each other, are in the next section.</p>
         </Section>
 
         <Section id="map" n="04" title="Where each style goes" lede="Every style measured on the menu's pages, moved to the nearest role it may take (a heading stays a heading). Figures are px at 1440 / 390.">
           <div className="ds-scroll">
             <table className="ds-table">
-              <thead><tr><th>Proposed role</th><th>1440 / 390</th><th>Sizes it replaces today</th><th>Elements</th><th>Largest change at 1440</th></tr></thead>
+              <thead><tr><th>Proposed role</th><th>1440 / 390</th><th>Sizes it replaced</th><th>Elements</th><th>Largest change at 1440</th></tr></thead>
               <tbody>{byRole.map(({ r: x, s, sizes, els, shift }) => (
                 <tr key={x.name}>
                   <td><code>{x.name}</code><div className="ds-meta">{x.label}</div></td>
@@ -177,35 +177,34 @@ export function ProposedSystem() {
   letter-spacing: var(--tracking-accent); /* ${ACCENT_RULE.tr}em */
   line-height: 0;
 }`}</code></pre>
-          <p className="ds-meta">Today: {kAcc.length} accents in {kLooks} looks (factors {[...new Set(kAcc.map((u) => u.ratio))].sort().join(", ")}). The audit is on the <a href="/design-system#kepler">Today</a> view.</p>
+          <p className="ds-meta">Before: {kAcc.length} accents in {kLooks} looks (factors {[...new Set(kAcc.map((u) => u.ratio))].sort().join(", ")}). The audit is on the <a href="/design-system#kepler">Before</a> view.</p>
         </Section>
 
-        <Section id="plan" n="06" title="Plan" lede="How the site moves onto the scale without a big bang, and what has to be decided first.">
+        <Section id="plan" n="06" title="How it was done" lede="From five places that set type to one file, and the calls made on the way.">
           <div className="ds-cols">
             <div>
-              <h3 className="ds-h3">Phases</h3>
+              <h3 className="ds-h3">Steps</h3>
               <ol className="pr-phases">{PHASES.map((p) => <li key={p.t}><b>{p.t}</b><p className="ds-meta">{p.d}</p></li>)}</ol>
-              <h3 className="ds-h3">The lint rule</h3>
-              <pre className="ds-code"><code>{`// .stylelintrc
-"declaration-property-value-allowed-list": {
-  "font-size": ["/^var\\\\(--type-/", "/^[\\\\d.]+em$/", "inherit"]
-}`}</code></pre>
+              <h3 className="ds-h3">Changing the type</h3>
+              <pre className="ds-code"><code>{`1. edit src/design-system/type.ts
+2. npm run tokens        # writes src/styles/type.css
+3. npm test              # type.css matches; no hand-written sizes`}</code></pre>
             </div>
             <div>
-              <h3 className="ds-h3">To decide</h3>
+              <h3 className="ds-h3">Decisions</h3>
               <ol className="pr-phases">{DECISIONS.map((d) => <li key={d}><p>{d}</p></li>)}</ol>
-              <h3 className="ds-h3">How we&apos;ll know it worked</h3>
+              <h3 className="ds-h3">Results</h3>
               <ul className="pr-phases">
-                <li><p>Sizes on the menu&apos;s pages: {todaySizes} → 9 (the audit script, run on every PR)</p></li>
-                <li><p>font-size rules on a token: 8% → 100%</p></li>
-                <li><p>Kepler looks: {kLooks} → 1</p></li>
-                <li><p>Every page readable at 200% zoom</p></li>
+                <li><p>Sizes on the menu&apos;s pages: {todaySizes} → the nine steps (the home aside)</p></li>
+                <li><p>font-size rules on a role: 8% → 100% (the type guard test)</p></li>
+                <li><p>Kepler looks: {kLooks} → 1 (the home aside)</p></li>
+                <li><p>No page scrolls sideways at 390, 768, 1440 or 1920</p></li>
               </ul>
             </div>
           </div>
         </Section>
       </main>
-      <CloseScene sub="Agree the scale here, then move the pages onto it one by one." primary={{ label: "Back to today", href: "/design-system" }}
+      <CloseScene sub="One file sets the type of every page. Change it there." primary={{ label: "See before / after", href: "/design-system/compare" }}
         secondary={{ label: "The research", href: "#research" }} ruled />
     </div>
   );

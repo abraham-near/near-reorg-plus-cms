@@ -2,8 +2,8 @@
 import { useState, useSyncExternalStore, type CSSProperties } from "react";
 import { FAM_CSS, FAM_NAME, type Fam } from "../scale";
 
-// The before/after grid: each copy of a component as measured today, next to the same text in its proposed role, at the width picked.
-// Values that differ from the fixed version are marked.
+// The before/now grid: each copy of a component as measured before the scale, next to the same copy as measured now, at the width picked.
+// Values that changed are marked on the before side.
 
 export type W = "1440" | "768" | "390";
 export type Style = { px: Partial<Record<W, number | null>>; fam: Fam; w: number; lh: number | null; tr: number; up?: boolean; acc?: { before: string; word: string; px: Partial<Record<W, number>>; tr: number; lh: string } };
@@ -49,7 +49,7 @@ export function CompareView({ groups }: { groups: Group[] }) {
         <div className="ds-seg" role="radiogroup" aria-label="Screen width">
           {WIDTHS.map((x) => <button key={x.w} type="button" role="radio" aria-checked={w === x.w} onClick={() => setW(x.w)}>{x.label}</button>)}
         </div>
-        <p className="ds-meta">Sizes as measured at that width; the fixed side is the proposed scale at the same width. <span className="cmp-bad">Marked</span>: differs from the fix.</p>
+        <p className="ds-meta">Sizes as measured at that width, before and now. <span className="cmp-bad">Marked</span>: what changed.</p>
       </div>
       {groups.map((g) => {
         const sizes = new Set(g.rows.map((r) => r.today.px[w]).filter((x) => x != null).map((x) => r1(x!))).size;
@@ -60,20 +60,20 @@ export function CompareView({ groups }: { groups: Group[] }) {
             <header className="cmp-g__h">
               <div><h3 id={`${g.id}-h`}>{g.name}</h3><p className="ds-meta">{g.problem}</p></div>
               <dl className="cmp-tally">
-                <div><dt>Today</dt><dd><b>{sizes}</b> sizes · <b>{looks}</b> styles</dd></div>
-                <div><dt>Fixed</dt><dd><b>{fixedSizes}</b> {fixedSizes === 1 ? "size" : "sizes"} · {g.fix}</dd></div>
+                <div><dt>Before</dt><dd><b>{sizes}</b> sizes · <b>{looks}</b> styles</dd></div>
+                <div><dt>Now</dt><dd><b>{fixedSizes}</b> {fixedSizes === 1 ? "size" : "sizes"} · {g.fix}</dd></div>
               </dl>
             </header>
-            <div className="cmp-cols" aria-hidden="true"><span>Today (broken)</span><span>Fixed</span></div>
+            <div className="cmp-cols" aria-hidden="true"><span>Before</span><span>Now</span></div>
             {g.rows.map((r) => (
               <div key={r.where + r.cls + r.text} className="cmp-row">
-                <div className="cmp-cell" data-label="Today">
+                <div className="cmp-cell" data-label="Before">
                   <p className="cmp-where"><a href={r.where}>{r.where}</a> <code>.{r.cls || "—"}</code></p>
                   <Specimen s={r.today} w={w} text={r.text} />
                   <Meta s={r.today} against={r.fixed} w={w} />
                   {r.note && <p className="ds-meta">{r.note}</p>}
                 </div>
-                <div className="cmp-cell cmp-cell--fix" data-label="Fixed">
+                <div className="cmp-cell cmp-cell--fix" data-label="Now">
                   <p className="cmp-where"><code>{r.to}</code></p>
                   <Specimen s={r.fixed} w={w} text={r.text} />
                   <Meta s={r.fixed} against={r.fixed} w={w} fixed />

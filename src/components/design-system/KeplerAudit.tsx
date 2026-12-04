@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
-import data from "./data/kepler-audit.json";
-import { ACCENT, FAM_CSS } from "./scale";
+import data from "./data/baseline/kepler-audit.json";
+import { ACCENT } from "@/design-system/type";
+import { FAM_CSS } from "./scale";
 
 // The Kepler accent as the nav's pages set it today (data/kepler-audit.json, scripts/design-system-audit.mjs): every Kepler word measured against
 // the text it sits in, grouped by how it looks (factor, tracking, line height), with the CSS rules that produce it. Above it, the one rule to move to.
@@ -73,8 +74,8 @@ export function KeplerAudit() {
   font-family: var(--font-acc);
   font-style: italic;
   font-weight: 500;
-  font-size: var(--accent-scale);       /* ${ACCENT.value} of the heading */
-  letter-spacing: var(--tracking-accent); /* -0.02em */
+  font-size: var(--type-accent);       /* ${ACCENT.factor}em of the heading */
+  letter-spacing: var(--type-accent-tr); /* -0.02em */
   line-height: 0;                       /* never opens the line */
 }`}</code></pre>
           <p className="ds-meta">Then delete every page&apos;s own <code>.accent</code> rule ({selectors.length} selectors today) and the line-height patches on the
@@ -85,7 +86,7 @@ export function KeplerAudit() {
             <div key={label}>
               <span className="ds-meta">{label}</span>
               <div style={{ fontFamily: FAM_CSS.book, fontSize: size, fontWeight: 500, letterSpacing: "-0.03em", lineHeight: 1.04 }}>
-                {t} <span style={{ fontFamily: FAM_CSS.kepler, fontStyle: "italic", fontWeight: 500, fontSize: ACCENT.value, letterSpacing: "-0.02em", lineHeight: 0 }}>{a}</span>
+                {t} <span style={{ fontFamily: FAM_CSS.kepler, fontStyle: "italic", fontWeight: 500, fontSize: `${ACCENT.factor}em`, letterSpacing: "-0.02em", lineHeight: 0 }}>{a}</span>
               </div>
             </div>
           ))}

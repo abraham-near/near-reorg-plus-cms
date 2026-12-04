@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState, type CSSProperties } from "react";
-import audit from "./data/type-audit.json";
+import audit from "./data/baseline/type-audit.json";
 import { FAM_CSS, FAM_NAME, matchToken, type Fam } from "./scale";
 
 // Every text style the nav's pages render, measured in the browser at 1440, 768 and 390 px (data/type-audit.json, scripts/design-system-audit.mjs).

@@ -1,61 +1,11 @@
-// The type proposal behind /design-system/proposed: one fluid scale (Utopia's method), the roles that read it, the research it rests on, and the
-// map from every style measured today (data/type-audit.json) to the step that replaces it. Nothing on the site reads this yet.
+// The type proposal behind /design-system/proposed: the research it rests on, the map from every style measured before the change
+// (data/baseline/type-audit.json) to the role that replaces it, and the plan. The scale itself lives in src/design-system/type.ts, the one source.
 
-import type { Fam } from "../scale";
-
-/** the scale is drawn between 390 and 1440 px (the anchors: the sizes the design is checked at) and keeps growing at the same rate up to 1920;
- *  below 390 and above 1920 the sizes stop */
-export const VW = { min: 390, anchor: 1440, max: 1920 } as const;
-export const BASE = { min: 16, max: 18 } as const;
-export const RATIO = { min: 1.2, max: 1.333 } as const;
-
-const r = (n: number, d = 3) => Math.round(n * 10 ** d) / 10 ** d;
-
-/** no step ends more than 2.5× its phone size: past that, 200% browser zoom stops being reachable (WCAG 1.4.4; Smashing, Nov 2023) */
-export const MAX_GROWTH = 2.5;
-
-/** the size a line through (390, minPx) and (1440, atPx) reaches at 1920, held to MAX_GROWTH */
-export const extend = (minPx: number, atPx: number) => r(Math.min(atPx + ((atPx - minPx) / (VW.anchor - VW.min)) * (VW.max - VW.anchor), minPx * MAX_GROWTH), 1);
-
-/** a clamp() through minPx at 390 and atPx at 1440, in rem plus a viewport unit (vw for the page, cqi inside a preview frame); it keeps growing
- *  to 1920 unless `stop` (today's styles, measured only up to 1440) */
-export function fluid(minPx: number, atPx: number, unit: "vw" | "cqi" = "vw", stop = false): string {
-  if (minPx === atPx) return `${r(minPx / 16, 4)}rem`;
-  const slope = (atPx - minPx) / (VW.anchor - VW.min);
-  const base = minPx - slope * VW.min;
-  const top = stop ? atPx : extend(minPx, atPx);
-  return `clamp(${r(minPx / 16, 4)}rem, ${r(base / 16, 4)}rem + ${r(slope * 100, 4)}${unit}, ${r(top / 16, 4)}rem)`;
-}
-
-/** min: at 390 · max: at 1440 · top: at 1920 (where it stops) */
-export type Step = { n: number; min: number; max: number; top: number; note?: string };
-/** the steps: base × ratio^n at 390 and 1440, then on to 1920 at the same rate; the two below the base are set by hand (the ratio would shrink them under 13 px) */
-const DRAWN: Omit<Step, "top">[] = [6, 5, 4, 3, 2, 1, 0].map((n) => ({ n, min: r(BASE.min * RATIO.min ** n, 1), max: r(BASE.max * RATIO.max ** n, 1) }));
-const BY_HAND: Omit<Step, "top">[] = [{ n: -1, min: 14, max: 15, note: "set by hand: the ratio gives 13.3 → 13.5" }, { n: -2, min: 13, max: 13, note: "set by hand: the floor, nothing smaller" }];
-export const STEPS: Step[] = [...DRAWN, ...BY_HAND]
-  .map((s) => ({ ...s, top: s.min === s.max ? s.max : extend(s.min, s.max) }));
+import { ACCENT, MAX_GROWTH, STEPS } from "@/design-system/type";
+export { ACCENT, BASE, extend, fluid, MAX_GROWTH, RATIO, role, ROLES, step, STEPS, VW } from "@/design-system/type";
+export type { Role, Step } from "@/design-system/type";
+export const ACCENT_RULE = ACCENT;
 const growth = Math.max(...STEPS.map((s) => s.top / s.min));
-export const step = (n: number) => STEPS.find((s) => s.n === n)!;
-
-export type Role = { name: string; label: string; step: number; fam: Fam; w: number; lh: number; tr: number; upper?: boolean; job: string; sample: string };
-/** the roles the components read: one size, face, weight, line height and tracking each */
-export const ROLES: Role[] = [
-  { name: "--type-display", label: "Display", step: 6, fam: "book", w: 500, lh: 0.96, tr: -0.035, job: "The Close's line, the biggest statements", sample: "Built for you" },
-  { name: "--type-h1", label: "H1", step: 5, fam: "book", w: 500, lh: 0.98, tr: -0.035, job: "Every page hero", sample: "An economy that grows stronger" },
-  { name: "--type-h2", label: "H2", step: 4, fam: "book", w: 500, lh: 1.04, tr: -0.025, job: "Section headings, big figures", sample: "Real usage, real revenue" },
-  { name: "--type-h3-lg", label: "H3 large", step: 3, fam: "book", w: 500, lh: 1.08, tr: -0.02, job: "Step titles, mid statements", sample: "Settled in one block" },
-  { name: "--type-h3", label: "H3", step: 2, fam: "book", w: 500, lh: 1.12, tr: -0.015, job: "Sub-sections, big card titles", sample: "The settlement asset" },
-  { name: "--type-h4", label: "H4", step: 1, fam: "regular", w: 500, lh: 1.25, tr: -0.008, job: "Card and feature titles", sample: "Chain signatures" },
-  { name: "--type-lede", label: "Lede", step: 1, fam: "regular", w: 400, lh: 1.45, tr: -0.006, job: "The paragraph under a heading", sample: "One account, every chain, no bridges." },
-  { name: "--type-body", label: "Body", step: 0, fam: "regular", w: 400, lh: 1.55, tr: 0, job: "Running text", sample: "Validators stake NEAR to produce blocks and earn rewards." },
-  { name: "--type-small", label: "Small", step: -1, fam: "regular", w: 400, lh: 1.5, tr: 0, job: "Card copy, notes, the footer", sample: "Fees burn 70% of every transaction." },
-  { name: "--type-button", label: "Button", step: -1, fam: "regular", w: 500, lh: 1, tr: 0, job: "Buttons, tabs, pills", sample: "Get started" },
-  { name: "--type-label", label: "Label", step: -2, fam: "regular", w: 500, lh: 1.3, tr: 0.06, upper: true, job: "Eyebrows, kickers (uppercase)", sample: "Protocol" },
-  { name: "--type-caption", label: "Caption", step: -2, fam: "regular", w: 400, lh: 1.4, tr: 0, job: "Captions, figure sources", sample: "Source: NEAR Blocks, Dec 2026" },
-  { name: "--type-mono", label: "Mono", step: -2, fam: "mono", w: 400, lh: 1.5, tr: 0, job: "Code, numbers in tables", sample: "verify(report)" },
-];
-export const role = (name: string) => ROLES.find((x) => x.name === name)!;
-export const ACCENT_RULE = { factor: 1.18, tr: -0.02, lh: 0, w: 500 };
 
 /** what the research says and what the proposal does with it */
 export const RESEARCH: { title: string; says: string; we: string; src: { t: string; u: string }[] }[] = [
@@ -95,16 +45,21 @@ export const CANDIDATES: Record<string, string[]> = {
 };
 
 export const PHASES: { t: string; d: string }[] = [
-  { t: "Agree the scale here", d: "Correct steps, roles and the accent on this page (proposed/proposal.ts). The site doesn't change." },
-  { t: "Add the tokens", d: "--step-* and --type-* go into styles/tokens.css; today's --text-* become aliases of them. No visual change." },
-  { t: "Shared components", d: "Header, footer, CloseScene, Go deeper, blog: their local --t-* point at the roles." },
-  { t: "Page by page", d: "Most off-scale first (Community, Brand, legal). Each move is checked against screenshots at 1920, 1440, 768 and 390, and at 200% zoom." },
-  { t: "Lock it", d: "Stylelint allows only var(--type-*) (and em inside the accent) for font-size; remove the dead tokens and the font-size @media overrides." },
+  { t: "One source", d: "src/design-system/type.ts holds the scale, the roles and the accent; `npm run tokens` writes styles/type.css and a test fails if the two differ." },
+  { t: "The before, frozen", d: "The audit taken before the change lives in data/baseline; scripts/type-snapshots.mjs takes every menu page at 390, 768, 1440 and 1920 for checking changes." },
+  { t: "Shared pieces", d: "Header, footer, Close, Go deeper, the blog shell, buttons: their local tokens (--t-h2, --t-small …) now point at the roles." },
+  { t: "Every page in the menu", d: "~420 font sizes moved onto roles (a codemod by measured size and context, then by hand); @media size switches removed; 18 page-level .accent rules gone." },
+  { t: "Locked", d: "The old --text-* and --accent-scale are aliases in type.css; tests/site/type-guard.test.ts fails on any hand-written font size in the menu's CSS." },
 ];
 
+/** the calls made for the scale, and why */
 export const DECISIONS = [
-  "Ratio: 1.2 on phones → 1.333 on desktop (recommended, closest to today) or a quieter 1.2 → 1.25.",
-  "Kepler as running text (the blog's dek and pull quote): its own steps, or Montreal.",
-  "The home's hero lives in components/v1 and v7, which stay untouched: an exception, or open them for type only.",
-  "Line heights rounded to a 4 px grid, or kept as ratios.",
+  "Ratio 1.2 on phones → 1.333 on desktop: the closest to the site as it was, with a clear step between every heading level.",
+  "The hero H1 takes the scale's 75.8 px at 1440 (it was 79.7): one ratio from H2 to H1, and 92 px at 1920 as before.",
+  "Big figures are --type-h2 in rows of stats, --type-h1 in a hero; the proof-row figures --type-h3-lg. Numbers read as data, not decoration.",
+  "Kepler is only an accent word. The post's dek is --type-lede and its pull quote --type-h3-lg, in Montreal.",
+  "The accent is 1.18em because Montreal Book's x-height measures 1.18× Kepler's: the lowercase lines up.",
+  "One role per element: no font-size changes in @media; the fluid steps already shrink.",
+  "Tabs on the blog are --type-h3 (they name sections); pills and buttons are --type-button; labels never go under 13 px.",
+  "The home (components/v1, v7) is not moved yet: it waits for the go-ahead to touch those folders.",
 ];

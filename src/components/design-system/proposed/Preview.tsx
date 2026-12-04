@@ -10,7 +10,7 @@ export type Look = { size: string; fam: Fam; w: number; lh: number; tr: number; 
 export type Looks = Record<string, Look>;
 
 const WIDTHS = [{ w: 390, label: "Phone 390" }, { w: 768, label: "Tablet 768" }, { w: 1440, label: "Desktop 1440" }, { w: 1920, label: "Wide 1920" }];
-const MODES = [{ k: "today", label: "Today" }, { k: "proposed", label: "Proposed" }, { k: "both", label: "Side by side" }] as const;
+const MODES = [{ k: "today", label: "Before" }, { k: "proposed", label: "The scale" }, { k: "both", label: "Side by side" }] as const;
 
 const st = (l: Look, extra?: CSSProperties): CSSProperties => ({
   fontFamily: FAM_CSS[l.fam], fontSize: l.size, fontWeight: l.w, lineHeight: l.lh, letterSpacing: `${l.tr}em`, textTransform: l.upper ? "uppercase" : "none", margin: 0, ...extra,
@@ -99,8 +99,8 @@ export function Preview({ today, proposed, accentToday, accentProposed }: { toda
         </div>
       </div>
       <div ref={box} className={`pv-frames${two ? " pv-frames--2" : ""}`}>
-        {mode !== "proposed" && <Frame width={w} looks={today} accent={accentToday} fit={fit} title="Today: the most common style per role" />}
-        {mode !== "today" && <Frame width={w} looks={proposed} accent={accentProposed} fit={fit} title="Proposed: the nine-step scale" />}
+        {mode !== "proposed" && <Frame width={w} looks={today} accent={accentToday} fit={fit} title="Before: the most common style per role" />}
+        {mode !== "today" && <Frame width={w} looks={proposed} accent={accentProposed} fit={fit} title="The scale: nine steps, thirteen roles" />}
       </div>
     </div>
   );
