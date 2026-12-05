@@ -37,6 +37,13 @@ function mount(root: HTMLElement, ctx: MotionCtx) {
   return () => split?.revert();
 }
 
+/** the responsive view takes the post's 9:16 cut (when it has one): a portrait screen up to tablet width, where the cover fills the screen; else its 16:9 cover */
+const TALL = "(orientation: portrait) and (max-width: 1199px)";
+function Cover({ src, tall, alt, cls, lazy }: { src: string; tall?: string | null; alt: string; cls?: string; lazy?: boolean }) {
+  const img = <img className={cls} src={src} alt={alt} loading={lazy ? "lazy" : undefined} />;
+  return tall ? <picture><source media={TALL} srcSet={tall} />{img}</picture> : img;
+}
+
 export function PostB({ article: A }: { article: Article }) {
   const ref = useRef<HTMLDivElement>(null), art = useRef<HTMLDivElement>(null), bar = useRef<HTMLDivElement>(null);
   useScrollMotion(ref, mount);
@@ -50,7 +57,7 @@ export function PostB({ article: A }: { article: Article }) {
       <div ref={bar} className="pbv-bar" aria-hidden="true"><i /></div>
       <article aria-labelledby="pbv-t">
         <header className={`pb-cover pbv-cover${A.hero ? "" : " pbv-cover--plain"}`}>
-          <div className="pbv-cover__ph">{A.hero && <img className="pbv-cover__img" src={A.hero.src} alt={A.hero.alt} />}</div>
+          <div className="pbv-cover__ph">{A.hero && <Cover src={A.hero.src} tall={A.hero.tall} alt={A.hero.alt} cls="pbv-cover__img" />}</div>
           <div className="pbv-cover__veil" aria-hidden="true" />
           <div className="pbv-cover__in">
             {label && <p className="pbv-cover__label"><span className="pbv-dot" aria-hidden="true" />{label}</p>}
@@ -91,7 +98,7 @@ export function PostB({ article: A }: { article: Article }) {
       {next && (
         <section className="pbv-next" aria-labelledby="pbv-next-t">
           <a className="pbv-next__a" href={next.href} data-ui-host="">
-            <div className="pbv-next__ph">{next.img && <img src={next.img} alt="" loading="lazy" />}</div>
+            <div className="pbv-next__ph">{next.img && <Cover src={next.img} tall={next.imgTall} alt="" lazy />}</div>
             <div className="pbv-next__in">
               <p className="pbv-next__l">Up next · {next.label}</p>
               <h2 id="pbv-next-t" className="pbv-next__t">{next.title}</h2>

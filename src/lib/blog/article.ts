@@ -28,7 +28,7 @@ export const cardType = (p: Pick<PostCard, "video" | "category">): Post["type"] 
 
 /** a post card as the layouts' "more posts"; `layout` keeps the reader in the layout they are comparing */
 export const toMore = (p: PostCard, layout = DEFAULT_LAYOUT): MorePost => ({
-  key: p.slug, title: p.title, href: postHref(p.slug, layout), img: p.image?.src ?? null,
+  key: p.slug, title: p.title, href: postHref(p.slug, layout), img: p.image?.src ?? null, imgTall: p.cuts?.tall?.src ?? null,
   label: p.category?.name ?? (p.video ? "Watch" : "Blog"), source: longDate(p.publishedAt),
   ...(p.video ? { type: "watch" as const } : {}),
 });
@@ -43,7 +43,7 @@ export function toArticle(p: LivePost, more: PostCard[], layout = DEFAULT_LAYOUT
     date: longDate(p.publishedAt),
     dateIso: p.publishedAt.slice(0, 10),
     tags: p.tags.map((t) => ({ name: t.name, href: "" })),
-    hero: p.image ? { src: p.image.src, alt: p.image.alt, w: p.image.w ?? undefined, h: p.image.h ?? undefined } : null,
+    hero: p.image ? { src: p.image.src, alt: p.image.alt, w: p.image.w ?? undefined, h: p.image.h ?? undefined, tall: p.cuts?.tall?.src ?? undefined } : null,   // tall: the 9:16 cut, for phones (PostB)
     takeaways: p.takeaways,
     body: { html: p.html },
     notes: p.notes,
