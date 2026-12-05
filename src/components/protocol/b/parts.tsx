@@ -32,7 +32,7 @@ export const Spacer = ({ after }: { after?: boolean }) => <div className="l-row 
 /** the chapter's four steps on the lanes: `kind` is the scene's step (motion.ts: stepParams), `of` the property it belongs to (the index) */
 export const STEPS = [
   { k: "nightshade", kind: 0, of: 0, c: NIGHTSHADE, scene: "Consensus above the shards: each new chunk sends a state witness up to the block, and validators check it without holding the state." },
-  { k: "resharding", kind: 1, of: 0, c: RESHARDING, scene: "One shard fills up; at its threshold it splits in two at the now line, with no vote." },
+  { k: "resharding", kind: 1, of: 0, c: RESHARDING, scene: "One shard fills with traffic; at its threshold it splits in two at the now line, and the two quieter shards extend to the left." },
   { k: "private", kind: 2, of: 1, c: PRIVATE_SHARD, scene: "The private shard's chunks are shielded; a lens opens one window on their contents." },
   { k: "quantum", kind: 3, of: 2, c: QUANTUM, scene: "An account rotates its key from Ed25519 to ML-DSA in a single transaction." },
 ] as const;
@@ -98,7 +98,7 @@ export function Band({ steps = ["nightshade", "resharding", "private", "quantum"
           <div className="pb-steps">
             {on.map((s) => (
               <article key={s.k} id={ids ? s.k : undefined} className="pb-step" data-step={s.kind} data-of={s.of} aria-labelledby={`pb-st-${s.k}`}>
-                <p className="pb-step__n" aria-hidden="true">{AI_SCALE.items[s.of].name.replace(/\.$/, "")}</p>
+                {/* no eyebrow over the step (Dec 4, Lawrence: «lose eyebrows»): the index above already names the property */}
                 <h3 id={`pb-st-${s.k}`} className="pb-step__h">{s.c.h}</h3>
                 <p className="pb-step__sub">{s.c.sub}</p>
                 <p className="pb-step__b">{s.c.body}</p>
@@ -210,7 +210,8 @@ export function AiAndNearOne() {
   return (
     <section className="l-sec pb-two" aria-label="NEAR for AI, and the team that builds it">
       <Spacer />
-      {/* the shared FeatureCard (components/ui) on the system grid; h2: these two have no section head above them */}
+      {/* the shared FeatureCard (components/ui) on the system grid, as /near-foundation's three cards: icon, then Private Shard's three layers (title,
+          subtitle, body; Dec 3 call, Lawrence's P5; ./protocol-b.css .pb-two); h2: these two have no section head above them */}
       <CardRow label="NEAR for AI, and the team that builds it">
         {[{ c: AI_LAYER, k: "ai", ic: "near-ai", a: AI_LAYER.cta }, { c: NEAR_ONE, k: "one", ic: "people", a: NEAR_ONE.link }].map(({ c, k, ic, a }) => (
           <FeatureCard key={k} size="lg" as="h2" icon={<i data-icon={ic} />} title={c.h} sub={c.sub} body={c.body} link={{ label: a.label, href: a.href, external: isExt(a.href) }} />
@@ -220,7 +221,7 @@ export function AiAndNearOne() {
   );
 }
 
-/** 8 · Secure NEAR. Evolve NEAR.: validators | NEPs */
+/** 8 · Secure NEAR. Evolve NEAR.: validators | NEPs, as cards */
 export function Secure() {
   return (
     <section className="l-sec pb-sec" aria-labelledby="pb-se-t">
@@ -228,14 +229,12 @@ export function Secure() {
       <div className="l-row l-head pb-head" data-row="">
         <div className="l-cell l-head__cell"><h2 id="pb-se-t" className="l-h2 pb-h2" data-split="">{SECURE.h}</h2></div>
       </div>
-      <ul className="l-row pb-sec__row" data-row="">
+      {/* Dec 5: the shared FeatureCard, as the AI / NEAR One cards right above (icon, title, body); the names lose their full stop as titles */}
+      <CardRow label={SECURE.h}>
         {SECURE.items.map((it) => (
-          <li key={it.k} className="l-cell pb-sec__i">
-            <i className="pb-card__ic" data-icon={it.k === "validators" ? "near-protocol" : "governance"} aria-hidden="true" />
-            <p data-rv=""><b>{it.name}</b> {it.body}</p>
-          </li>
+          <FeatureCard key={it.k} size="lg" icon={<i data-icon={it.k === "validators" ? "near-protocol" : "governance"} />} title={it.name.replace(/\.$/, "")} body={it.body} />
         ))}
-      </ul>
+      </CardRow>
     </section>
   );
 }

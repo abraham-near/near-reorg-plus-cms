@@ -36,19 +36,19 @@ export const CHAPTER = {
   body: "NEAR designed accounts so that becoming quantum-safe is a single transaction, not a full migration.",
   steps: [
     {
-      id: "qs-threat", n: "Quantum threat", h: "The quantum threat to blockchains",
+      id: "qs-threat", h: "The quantum threat to blockchains",
       body: "Most blockchains derive account ownership from elliptic-curve cryptography. A quantum computer running Shor's algorithm could derive a private key from any address with an exposed public key to steal assets. Bloomberg puts as much as $470 billion of Bitcoin at risk to the quantum threat.",
       link: { label: "How NEAR is preparing for the quantum era", href: POST },
       scene: "Most blockchains' accounts as cells; where an address's public key is exposed, Shor's algorithm derives the private key and the assets slip away.",
     },
     {
-      id: "qs-rotation", n: "Single key rotation", h: "NEAR defends against quantum attack through a single key rotation",
+      id: "qs-rotation", h: "NEAR defends against quantum attack through a single key rotation",
       body: "NEAR accounts are decoupled from cryptography, so an account holder can rotate to quantum-safe keys in a single transaction.",
       link: { label: "How the NEAR account model works", href: ACCOUNTS },
       scene: "A NEAR account and its access key are two parts of one record; one transaction rotates the key from Ed25519 to ML-DSA, and the account and its assets stay.",
     },
     {
-      id: "qs-live", n: "Live on mainnet", h: "Post-quantum signing, live on mainnet",
+      id: "qs-live", h: "Post-quantum signing, live on mainnet",
       body: "NEAR supports FIPS-204 (ML-DSA), a NIST-approved lattice-based post-quantum signature scheme, at the protocol level. Any account holder rotates to quantum-safe keys through the NEAR CLI.",
       points: [
         { t: "Signature agility.", b: "The protocol already supported EdDSA and ECDSA. A post-quantum scheme extends a model built for multiple signature types." },
@@ -64,7 +64,6 @@ export const CHAPTER = {
 export const AHEAD = {
   h: "One rotation ahead.", a: "ahead",
   body: "Every blockchain will have to upgrade its cryptography. Only NEAR was architected from day one to become quantum-safe in a single transaction, not a full migration.",
-  img: "/r43/qs/qs-ahead.webp",
 };
 
 export const BEYOND = {
@@ -81,7 +80,7 @@ export const BEYOND = {
 export const CONTRAST = {
   h: "How is NEAR different from other quantum-safe chains?", a: "",   // Montreal only (Dec 3 review)
   body: "Most post-quantum protection in production today is narrower than it sounds. On NEAR, quantum safety is a default account-level property, live in production, not an opt-in tool or a roadmap item.",
-  img: "/r43/qs/qs-vs.webp",
+  img: "/quantum-r46/qs-vs-near.webp",   // the glass cube with the NEAR mark inside (Lawrence, Dec 3: «make this be the near logo in the glass»)
   head: ["Alternatives", "On NEAR"],
   rows: [
     ["A quantum-safe vault or account users opt into, separate from the default wallet", "Quantum-safe keys secure the account itself, by default"],
@@ -109,18 +108,17 @@ export const PRESS = {
   h: "Blockchain quantum security in the news",
   sub: "How the industry is covering the quantum threat, and NEAR’s readiness",
   items: [
-    { n: "$470", u: "billion", src: "Bloomberg", sep: "— ", t: "as much as $470 billion of Bitcoin could be at risk as quantum computing advances.",
+    { n: "$470", u: "billion", src: "Bloomberg", t: "as much as $470 billion of Bitcoin could be at risk as quantum computing advances.",
       link: { label: "bloomberg.com", href: "https://www.bloomberg.com/news/articles/2026-07-07/will-quantum-computers-hack-bitcoin-and-other-cryptocurrencies?srnd=homepage-americas" } },
-    { n: "7", u: "million BTC", src: "Project Eleven", sep: "— ", t: "research estimating over 7 million BTC in quantum-exposed addresses.",
+    { n: "7", u: "million BTC", src: "Project Eleven", t: "research estimating over 7 million BTC in quantum-exposed addresses.",
       link: { label: "bitcoin-risq-list.projecteleven.com", href: "https://bitcoin-risq-list.projecteleven.com/" } },
-    { n: "2.13", u: "upgrade", src: "NEAR Protocol Brings Quantum-Safe Signing to Mainnet.", sep: "", t: "With the 2.13 upgrade, NEAR becomes one of the first blockchains to add a NIST-approved post-quantum signature scheme in production.",
+    { n: "2.13", u: "upgrade", src: "NEAR Protocol Brings Quantum-Safe Signing to Mainnet.", t: "With the 2.13 upgrade, NEAR becomes one of the first blockchains to add a NIST-approved post-quantum signature scheme in production.",
       link: { label: "prnewswire.com", href: "https://www.prnewswire.com/news-releases/near-protocol-brings-quantum-safe-signing-to-mainnet-302829646.html" } },
   ],
 };
 
 export const FAQ = {
-  h: "Quantum security FAQ", a: "FAQ",
-  img: "/r43/qs/qs-faq.webp",
+  h: "Quantum security FAQ", a: "",   // no italics, as /community (Dec 3 review)
   items: [
     { q: "Is NEAR quantum-safe?", a: "Yes. NEAR supports post-quantum signing with FIPS-204 (ML-DSA), a NIST-approved signature scheme, live on mainnet. Any NEAR account holder can rotate to quantum-safe keys in a single transaction." },
     { q: "What is post-quantum cryptography?", a: "Post-quantum cryptography, also called quantum-safe or quantum-resistant cryptography, refers to signature and encryption schemes designed to stay secure against both classical and quantum computers. NEAR uses FIPS-204 (ML-DSA), a lattice-based scheme approved by NIST." },

@@ -2,20 +2,24 @@
 // [data-rv] rises, the photo plates); the Protocol page's art (../protocol/final/art.ts) builds every plate as it arrives and lands the count of chains
 // cell by cell. On top of it:
 //   - the h1 rises word by word on load, each h2 ([data-split]) as it arrives; the hero's [data-in] lines follow the h1; [data-up] rises as it arrives;
-//   - Unlocks: the step whose top has passed 60 % of the view is on (the others step back), and the sticky plate shows its state: 1 the account's dots
-//     pop in, 2 the route draws and its mark pops, 3 the asset travels along its track. Focus inside a step turns it on too;
+//   - the three cards' icons (./WhyIcons.tsx) are the site's own: the grid's motion draws them from dots as they arrive and again on hover, as /community;
+//   - Unlocks: the step whose top has passed 60 % of the view is on (the others step back), and the isometric beside it (./AccountHub.tsx) eases into
+//     that step's state (0 out to every chain and back, 1 a swap through the account, 2 chain to chain), its coins running while it is near the view.
+//     Focus inside a step turns it on too;
 //   - System: a legend line (hover or focus) lights its layer of the plate; a layer (hover) lights its line;
-//   - next: the scene of one account, today to tomorrow, runs while near the view;
+//   - next: the isometric of one account, today to tomorrow (./NextIso.tsx), runs while near the view;
 //   - the chapter (desktop, motion on): the stage pins for about 0.9 screen per step; the scroll drives the scene through lock and mint, the account
 //     signing on the chains, the signers sharing the key (each morphing into the next); the step's copy and the index follow; a hairline shows how far
 //     along it is; an index link scrolls to its step's share of the pin. Phones: the steps stacked, each scene running its own step on a loop.
-// Reduced motion: no split, no pin, no loop: every plate finished, every scene at a finished frame, the Unlocks states switch without their moves.
+// Reduced motion: no split, no pin, no loop: every plate finished, every icon drawn, every scene at a finished frame, the Unlocks states switch as stills.
 import { SplitText } from "gsap/SplitText";
 import type { MotionCtx } from "@/lib/motion/scroll";
 import { mount as gridMount } from "../v3/proof-deeper/motion";
 import { mountArt } from "../protocol/final/art";
 import { faces, stage, type Stage } from "../protocol/b/stage";
-import { atProgress, createNext, createSignatures, NEXT_STILL, STILL, stepParams, type SigClock } from "./scenes";
+import { atProgress, createSignatures, STILL, stepParams, type SigClock } from "./scenes";
+import { collectHub, hubGeo, paintHub } from "./AccountHub";
+import { collectNext, nextGeo, paintNext } from "./NextIso";
 
 export function mount(root: HTMLElement, ctx: MotionCtx) {
   const { reduced, gsap, ScrollTrigger } = ctx;
@@ -44,39 +48,20 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
     $$("[data-up]").forEach((el) => ScrollTrigger.create({ trigger: el, start: "top 90%", once: true, onEnter: () => el.classList.add("is-in") }));
   }
 
-  /* ── Unlocks: the step at the view's 60 % line sets the plate's state ── */
+  /* the cards' icons are the site's own (<i data-icon>): ../v3/proof-deeper/motion.ts mounts them with the rest of the page's icons (round 47, V6) */
+
+  /* ── Unlocks: the step at the view's 60 % line sets the scene's state ── */
   const unl = $("[data-steps]");
   if (unl) {
     const steps = $$("[data-s]", unl).filter((el) => !el.closest("svg"));
-    const fig = $<HTMLElement>("figure[data-art='unlocks']", unl);
-    let cur = "";
-    const play = (s: string) => {
-      const g = fig?.querySelector(`svg [data-s="${s}"]`);
-      if (!g || reduced) return;
-      if (s === "1") gsap.fromTo(g.querySelectorAll(".dt"), { scale: 0.3, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.5, ease: "back.out(2.2)", stagger: { each: 0.018, from: "start" }, overwrite: true });
-      if (s === "2") {
-        const route = g.querySelector(".route"), mark = g.querySelector(".hi-ln");
-        if (route) gsap.fromTo(route, { strokeDashoffset: 64 }, { strokeDashoffset: 0, duration: 1.1, ease: "power2.out", overwrite: true });
-        if (mark) gsap.fromTo(mark, { scale: 0.4, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.55, ease: "back.out(2.4)", delay: 0.45, overwrite: true });
-      }
-      if (s === "3") {
-        const track = g.querySelector<SVGGeometryElement>(".trk"), asset = g.querySelector("[data-asset]");
-        if (track && asset) {
-          const len = track.getTotalLength(), end = track.getPointAtLength(len), o = { u: 0 };
-          gsap.fromTo(o, { u: 0 }, {
-            u: 1, duration: 0.95, ease: "power2.inOut", overwrite: true,
-            onUpdate: () => { const pt = track.getPointAtLength(o.u * len); asset.setAttribute("transform", `translate(${(pt.x - end.x).toFixed(2)} ${(pt.y - end.y).toFixed(2)})`); },
-          });
-        }
-      }
-    };
-    const set = (el: HTMLElement) => {
-      const s = el.dataset.s || "1";
-      if (s === cur) return;
-      cur = s;
-      if (fig) fig.dataset.state = s;
-      steps.forEach((x) => x.classList.toggle("is-on", x === el));
-      play(s);
+    const svg = $<SVGSVGElement>("figure[data-hub] svg", unl), el = svg ? collectHub(svg) : null;
+    let cur = "", target = 0, s = 0, time = 0, near = false;
+    const set = (x: HTMLElement) => {
+      const k = x.dataset.s || "1";
+      if (k === cur) return;
+      cur = k; target = Number(k) - 1;
+      steps.forEach((y) => y.classList.toggle("is-on", y === x));
+      if (reduced && el) paintHub(el, hubGeo(target, 0));
     };
     const pick = () => {
       const line = innerHeight * 0.6;
@@ -88,10 +73,37 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; pick(); }); };
     addEventListener("scroll", onScroll, passive);
     addEventListener("resize", onScroll, on);
-    unl.addEventListener("focusin", (e) => { const x = steps.find((s) => s.contains(e.target as Node)); if (x) set(x); }, on);
+    unl.addEventListener("focusin", (e) => { const x = steps.find((y) => y.contains(e.target as Node)); if (x) set(x); }, on);
     unl.classList.add("is-live");
     pick();
-    offs.push(() => { cancelAnimationFrame(raf); unl.classList.remove("is-live"); });
+    s = target;
+    // the scene: eased toward the step's state, its clock running only while it is near the view
+    if (el && svg && !reduced) {
+      const io = new IntersectionObserver(([e]) => { near = e.isIntersecting; }, { rootMargin: "15% 0px" });
+      io.observe(svg);
+      const tick = (_t: number, dt: number) => {
+        if (!near) return;
+        time += dt / 1000;
+        s += (target - s) * (1 - Math.pow(0.93, dt / 16.7));
+        paintHub(el, hubGeo(s, time));
+      };
+      gsap.ticker.add(tick);
+      offs.push(() => { gsap.ticker.remove(tick); io.disconnect(); });
+    } else if (el) paintHub(el, hubGeo(target, 0));
+    offs.push(() => { cancelAnimationFrame(raf); unl.classList.toggle("is-live", false); });
+    // phones: each step's own plate runs its state while it is near the view (hidden on desktop, so never near there)
+    if (!reduced) {
+      $$<HTMLElement>("figure[data-hub-m]", unl).forEach((fig) => {
+        const msvg = $<SVGSVGElement>("svg", fig), mel = msvg ? collectHub(msvg) : null, k = Number(fig.dataset.hubM);
+        if (!mel || !msvg) return;
+        let mnear = false, mt = 0;
+        const io = new IntersectionObserver(([e]) => { mnear = e.isIntersecting; }, { rootMargin: "10% 0px" });
+        io.observe(msvg);
+        const tick = (_t: number, dt: number) => { if (!mnear) return; mt += dt / 1000; paintHub(mel, hubGeo(k, mt)); };
+        gsap.ticker.add(tick);
+        offs.push(() => { gsap.ticker.remove(tick); io.disconnect(); });
+      });
+    }
   }
 
   /* ── System: a legend line lights its layer, a layer its line ── */
@@ -116,9 +128,20 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
     });
   }
 
-  /* ── next: one account, today to tomorrow ── */
-  const nextCv = $<HTMLCanvasElement>("canvas[data-scene='next']");
-  if (nextCv) { const draw = createNext({ mono }); stages.push(stage(nextCv, (c, w, h, t) => draw(c, w, h, t), { reduced, still: NEXT_STILL })); }
+  /* ── next: one account, today to tomorrow (the markup is its still; the loop runs while near the view) ── */
+  const nextSvg = $<SVGSVGElement>("figure[data-next] svg");
+  if (nextSvg && !reduced) {
+    const el = collectNext(nextSvg);
+    let near = false, time = 0;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !near) time = 0.01;   // each time it comes near, the story starts from today
+      near = e.isIntersecting;
+    }, { rootMargin: "10% 0px" });
+    io.observe(nextSvg);
+    const tick = (_t: number, dt: number) => { if (!near) return; time += dt / 1000; paintNext(el, nextGeo(time)); };
+    gsap.ticker.add(tick);
+    offs.push(() => { gsap.ticker.remove(tick); io.disconnect(); paintNext(el, nextGeo(0)); });
+  }
 
   /* ── the chapter ── */
   const band = $(".ca-chap"), stageEl = band ? $("[data-stage]", band) : null;
