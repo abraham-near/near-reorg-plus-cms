@@ -63,4 +63,12 @@ export const listSchema = z.object({
   categoryId: z.string().max(100).optional(),
   tagId: z.string().max(100).optional(),
   scheduled: z.enum(['true', 'false']).optional(),
+  // Dec 4, 2026 (the MCP's list_posts; rules in list-where.ts)
+  state: z.enum(['draft', 'scheduled', 'live', 'archived']).optional(),
+  visibility: z.enum(['PUBLIC', 'UNLISTED']).optional(),
+  searchIn: z.enum(['title', 'text']).default('title'),
+  retired: z.enum(['true', 'false']).optional(),
+  sort: z.enum(['updatedAt', 'publishedAt', 'createdAt', 'title']).default('updatedAt'),
+  order: z.enum(['asc', 'desc']).optional(),
+  counts: z.enum(['true', 'false']).optional(),
 })
