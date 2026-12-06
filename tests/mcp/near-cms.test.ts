@@ -49,6 +49,41 @@ const post = (over: Record<string, unknown> = {}) => ({
 beforeEach(() => { stubFetch() })
 afterEach(() => { vi.unstubAllGlobals(); clearTokenCache() })
 
+describe('list_posts', () => {
+  it('passes every filter to the API and marks each post\'s state and removal', async () => {
+    const now = Date.now()
+    respond = () => ({ json: { total: 3, page: 1, limit: 20, counts: { all: 3, draft: 0, scheduled: 1, live: 1, archived: 1, retiredToArchive: 0 }, posts: [
+      post({ id: 'a', slug: '2020-near-in-review-ecosystem-tour', status: 'ARCHIVED' }),
+      post({ id: 'b', slug: 'legends-of-near-expansion-from-4-to-6-shards', status: 'PUBLISHED', publishedAt: new Date(now + 86_400_000).toISOString() }),
+      post({ id: 'c', slug: 'ok', status: 'PUBLISHED', publishedAt: new Date(now - 86_400_000).toISOString() }),
+    ] } })
+    const { call } = await connect()
+    const r = await call('list_posts', {
+      q: 'agents', searchIn: 'text', state: 'live', scheduled: false, categoryId: 'c1', tagId: 't1', visibility: 'PUBLIC', retired: true,
+      sort: 'publishedAt', order: 'asc', counts: true, limit: 5,
+    })
+    expect(r.isError).toBe(false)
+    const url = new URL(`http://x${calls[0].url}`)
+    expect(url.pathname).toBe('/api/admin/posts')
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      q: 'agents', searchIn: 'text', state: 'live', scheduled: 'false', categoryId: 'c1', tagId: 't1', visibility: 'PUBLIC', retired: 'true',
+      sort: 'publishedAt', order: 'asc', counts: 'true', limit: '5',
+    })
+    const out = JSON.parse(r.text.slice(r.text.indexOf('{')))
+    expect(out.counts).toMatchObject({ live: 1, archived: 1, retiredToArchive: 0 })
+    expect(out.posts.map((p: { state: string; retired: string | null; movedTo: string | null }) => [p.state, p.retired, p.movedTo])).toEqual([
+      ['archived', 'removed', null], ['scheduled', 'moved', 'phase-2-of-near-sharding-launches'], ['live', null, null],
+    ])
+  })
+
+  it('sends only what was asked', async () => {
+    respond = () => ({ json: { total: 0, page: 1, limit: 20, posts: [] } })
+    const { call } = await connect()
+    await call('list_posts', {})
+    expect(calls[0].url).toBe('/api/admin/posts?limit=20')
+  })
+})
+
 describe('tool list', () => {
   it('exposes the expected tools and nothing that deletes, restores or bulk-edits', async () => {
     const { client } = await connect()
