@@ -1,13 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
-  <!-- NEAR Intents (Figma TJ38G7245lEghviUBaCTFJ 1324:4879, the Dec 2 review: "three arcs converging to a point"): three intents start at three
-       places (the rings, bottom right), each bends round on its own arc, and all three meet in one point (the green settlement, top). Redrawn
-       from the 14 x 26 frame at 0.86, centred, in the set's stroke. -->
-  <style>.g{fill:#00dc8d;stroke:none}.f{fill:#262626;stroke:none}</style>
-  <path d="M15.27 21.72C10.3 21.72 6.27 17.43 6.27 12.14C6.27 6.85 10.3 2.56 15.27 2.56"/>
-  <path d="M15.38 18.8C11.41 18.56 8.26 15.02 8.26 10.69C8.26 6.2 11.64 2.56 15.81 2.56"/>
-  <path d="M15.29 15.28C12.42 14.9 10.19 12.18 10.19 8.89C10.19 5.75 12.21 3.13 14.89 2.56"/>
-  <circle cx="16.27" cy="15.28" r="1"/>
-  <circle cx="16.27" cy="18.56" r="1"/>
-  <circle cx="16.27" cy="21.84" r="1"/>
-  <circle class="g" cx="16.14" cy="2.56" r="1.74"/>
+  <!-- NEAR Intents (Figma TJ38G7245lEghviUBaCTFJ 1416:34, Dec 7): three arcs leave one point (the green settlement, top) and open down and to the
+       left, each ending further out than the last. Centrelines of the 25 x 28 frame's outlined arcs, at 0.84, centred, in the set's stroke. -->
+  <style>.g{fill:#00dc8d;stroke:none}</style>
+  <path d="M11.95 2.91C7.59 3.75 4.48 9.06 5.52 14.81C5.84 16.39 6.43 17.84 7.21 19.09"/>
+  <path d="M12.45 3.15C8.09 4.82 6.14 10.66 8.51 16.29C9.27 18.11 10.36 19.67 11.64 20.93"/>
+  <path d="M13.50 2.68C9.13 5.25 8.42 11.75 11.91 17.26C13.65 19.98 16.12 21.93 18.68 22.88"/>
+  <circle class="g" cx="13.50" cy="2.53" r="1.74"/>
 </svg>
