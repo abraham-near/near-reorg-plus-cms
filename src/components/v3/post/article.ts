@@ -5,7 +5,8 @@
 import type { Video } from "@/lib/blog/video";
 import { POSTS, TYPE_LABEL, href, img, type Type } from "../blog/data";
 
-export type Img = { src: string; alt: string; cap?: string; w?: number; h?: number };
+/** tall: the cover's own 9:16 cut (the CMS's imageTall), shown in place of `src` on portrait screens up to tablet width (layout B's full-screen cover) */
+export type Img = { src: string; alt: string; cap?: string; w?: number; h?: number; tall?: string };
 export type Block =
   | { k: "p"; t: string; note?: string }
   | { k: "h2"; id: string; t: string }
@@ -20,7 +21,7 @@ export type Block =
 
 export type Section = { id: string; t: string };
 /** a post in Keep reading / Up next / Related */
-export type MorePost = { key: string; title: string; href: string; img: string | null; label: string; source: string; type?: Type; note?: string };
+export type MorePost = { key: string; title: string; href: string; img: string | null; imgTall?: string | null; label: string; source: string; type?: Type; note?: string };
 export type Article = {
   category: string;
   type: string;

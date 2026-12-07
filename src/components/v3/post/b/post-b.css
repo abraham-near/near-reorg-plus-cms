@@ -8,6 +8,7 @@
 /* the cover */
 .pbv-cover { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-height: max(640px, 100svh); overflow: hidden; background: #111; color: var(--paper-0); }
 .pbv-cover__ph { position: absolute; z-index: -2; inset: 0; }
+.pbv-cover__ph picture, .pbv-next__ph picture { display: contents; }
 .pbv-cover__img { width: 100%; height: 100%; object-fit: cover; object-position: right center; display: block; }   /* cropped from the left: the right edge (where the focal green sits) stays */
 .pbv-cover__veil { position: absolute; z-index: -1; inset: 0; opacity: 0.35; background: #0d0f0e; }
 .pbv-cover::after { content: ""; position: absolute; z-index: -1; inset: 40% 0 0; background: linear-gradient(to top, rgb(10 12 11 / 0.82), rgb(10 12 11 / 0)); }
@@ -110,6 +111,8 @@
   .pbv-rest li + li { border-left: 0; border-top: var(--hair) solid var(--l-line); }
   .pst-b .pb-pair__row { grid-template-columns: 1fr; }
 }
+/* the 9:16 cut (PostB's TALL) is composed for the portrait screen: centred, not held to the right edge as the 16:9 cover is */
+@media (orientation: portrait) and (max-width: 1199px) { .pbv-cover__ph picture .pbv-cover__img { object-position: center; } }
 @media (prefers-reduced-motion: reduce) { .pbv-cue i { animation: none; } }
 
 /* no photo: the cover is a dark panel, a green glow in its corner, a little shorter */
