@@ -83,7 +83,8 @@ export function FoundationE() {
           <div className="l-cell fe-box__txt fb-tr__txt">
             <h2 id="fb-tr-t" className="fb-h2" data-fb-rv="">Transparency is at the heart of who we are</h2>
             <p className="l-lede fb-tr__p" data-fb-rv="">The NEAR Foundation is a Swiss Stiftung. It is neither simple nor flexible to operate, by design: Swiss jurisdiction imposes strict regulatory oversight, and a Stiftung is legally bound to pursue its purpose. Funds given to it cannot be removed for any reason except the fulfillment of that purpose.</p>
-            <p className="fb-tr__pull" data-fb-rv="">Transparency is not a value we chose. It is a condition of how we are built.</p>
+            {/* the conclusion (Dec 7): the system's h3 in ink, set apart by its size and the room above it, not by a rule */}
+            <p className="t-h3 fe-tr__close" data-fb-rv="">Transparency is not a value we chose. It is a condition of how we are built.</p>
             <b className="l-x fe-x" aria-hidden="true" /><b className="l-x fe-x fe-x--r" aria-hidden="true" />
           </div>
         </div>

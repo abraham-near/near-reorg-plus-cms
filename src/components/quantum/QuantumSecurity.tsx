@@ -8,12 +8,12 @@
 //   4 the light run: One rotation ahead. (type only) · Beyond accounts (the isometric account and its three surfaces: ./BeyondIso.tsx) · How is
 //     NEAR different (the glass cube with the NEAR mark, then the table) · the roadmap (the /history timeline: big stages on one line);
 //   5 in the news: three sourced figures in the system's StatRow (as /analytics);
-//   6 the FAQ (the /community pattern: heading | questions, no numbers, no photo) and the upgrade line with its button, given room;
+//   6 the FAQ (the /community pattern: heading | questions, no numbers, no photo); the upgrade line under it is gone (Dec 7);
 //   7 Go deeper (B's: two covers | the rows): the CMS's newest posts (lib/blog/deeper.ts, read by the route), the reference's four items filling any gap;
 //     the close is the route's (./QsClose.tsx).
 // Copy: ./content.ts. Motion: ./motion.ts. Styles: protocol B's and final's (the page runs under .pr-b .pr-f) and ./quantum.css (.qs).
 import { Acc, Btn, Deeper, More, Spacer, type DeeperItem } from "../protocol/b/parts";
-import { AHEAD, BEYOND, CHAPTER, CONTRAST, FAQ, HERO, PRESS, PROOF, ROADMAP, UPGRADE } from "./content";
+import { AHEAD, BEYOND, CHAPTER, CONTRAST, FAQ, HERO, PRESS, PROOF, ROADMAP } from "./content";
 import { BeyondArt } from "./BeyondIso";
 import { HeroLattice } from "./HeroLattice";
 import { QsRoot } from "./QsRoot";
@@ -204,7 +204,7 @@ export function QuantumSecurity({ deeper = [] }: { deeper?: readonly DeeperItem[
         }))} />
       </section>
 
-      {/* ───────────── 6 · the FAQ and the upgrade line */}
+      {/* ───────────── 6 · the FAQ */}
       <div className="pf-light">
         <section id="faq" className="l-sec qs-faq" aria-labelledby="qs-fq-t">
           <Spacer after />
@@ -213,22 +213,6 @@ export function QuantumSecurity({ deeper = [] }: { deeper?: readonly DeeperItem[
             <div className="l-cell qs-faq__in">
               <div className="qs-faq__head"><h2 id="qs-fq-t" className="qs-faq__h" data-split=""><Acc h={FAQ.h} a={FAQ.a} /></h2></div>
               <div className="qs-faq__list"><Faq items={FAQ.items} name="qs-faq" /></div>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <div className="pf-light">
-        <section className="l-sec qs-up" aria-labelledby="qs-up-t">
-          <Spacer after />
-          <div className="l-row" data-row="">
-            <div className="l-cell qs-up__in">
-              {/* round 47 (the call, Lawrence 35:55: «add some air on it, maybe put an icon … no crazy animation»): the site's own Quantum Security
-                  icon, the one the menu and the footer use (public/nav/icons via v3/header/icons.ts: drawn from dots as it arrives), at the system's
-                  icon size */}
-              <span className="qs-up__ic" aria-hidden="true" data-rv=""><i data-icon="quantum" /></span>
-              <h2 id="qs-up-t" className="l-h2 pb-h2 qs-up__h" data-split=""><Acc h={UPGRADE.h} a={UPGRADE.a} /></h2>
-              <p className="qs-up__act" data-rv=""><Btn l={UPGRADE.cta} /></p>
             </div>
           </div>
         </section>

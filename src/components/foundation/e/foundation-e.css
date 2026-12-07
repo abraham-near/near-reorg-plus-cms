@@ -51,6 +51,9 @@
 .fe-small__body { display: flex; flex-direction: column; gap: 28px; max-width: 40em; }
 .fe-small__lead { font-family: var(--type-h3-font); font-weight: var(--type-h3-w); font-size: var(--type-h3); line-height: var(--type-h3-lh); letter-spacing: var(--type-h3-tr); color: var(--ink); }
 .fe-small__lead .fe-sn + .fe-sn { color: var(--green-text, #1f6b45); }
+/* the lead's two sentences on two lines (Dec 7); every paragraph here wraps "pretty" (no word left alone on the last line) */
+.fe-small__lead .fe-sn { display: block; }
+.fe-small__body p { text-wrap: pretty; }
 .fe-small__p { font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); color: var(--graphite); text-wrap: pretty; }
 .fe-small__end { padding-top: 24px; border-top: var(--hair) solid var(--line-strong); font-size: var(--type-h4); line-height: var(--type-h4-lh); font-weight: var(--type-h4-w); color: var(--ink); }
 .fe-sn { display: inline; transition: opacity 0.3s linear; }
@@ -81,6 +84,11 @@
 .fe-page .fe-tr .fb-tr__art .fb-art { max-width: min(620px, 70vh); }
 .fe-page .fe-council .fb-council__art .fb-art { max-width: min(500px, 60vh); }
 .fe-page .fe-box__txt { display: flex; flex-direction: column; justify-content: center; padding: clamp(48px, 8vh, 96px) clamp(24px, 3vw, 48px); }
+/* Transparency (Dec 7): heading (--type-h2), the lede in graphite, then the conclusion in --type-h3, ink: the hierarchy is in the sizes, the
+   colours and the room between them; no rule inside the cell, so the only lines are the grid's. (Statement's --type-h3-lg is for a line between
+   sections: in this column it rivals the heading) */
+.fe-page .fb-tr__p { color: var(--graphite); text-wrap: pretty; }
+.fe-page .fe-tr__close { margin: clamp(40px, 6vh, 64px) 0 0; max-width: 20em; color: var(--ink); text-wrap: pretty; }
 /* the + at the bottom: a cell's bottom-left (and the last cell's bottom-right) */
 .fe-page .fe-x { top: 100%; left: 0; margin: -5px 0 0 -4px; --xd: 1.6; }
 .fe-page .fe-x--r { left: 100%; }

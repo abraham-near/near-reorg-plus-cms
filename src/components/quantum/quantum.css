@@ -104,13 +104,6 @@
 .qs .qs-faq__in { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:40px clamp(40px,6vw,112px); align-items:start; padding-top:clamp(64px,10vh,112px); padding-bottom:clamp(64px,10vh,112px)}
 .qs .qs-faq__h { max-width:7em; margin:0; font-family:var(--type-h1-font); font-weight:var(--type-h1-w); font-size:var(--type-h1); line-height:var(--type-h1-lh); letter-spacing:var(--type-h1-tr)}
 
-/* the upgrade line (round 46, Q12): given room above and below, the heading and its button as one centred group */
-.qs .qs-up__in { display:flex; flex-direction:column; align-items:center; gap:clamp(28px,4vh,40px); padding-top:clamp(96px,15vh,168px); padding-bottom:clamp(96px,15vh,168px); text-align:center}
-.qs .qs-up__h { max-width:16em; margin:0; text-wrap:balance}
-/* round 47 (V8): the menu's Quantum Security icon over the heading, at the system's icon size, a little closer to the heading than the button is */
-.qs .qs-up__ic { display:block; width:var(--ui-icon); height:var(--ui-icon); color:var(--ink); line-height:0; margin-bottom:calc(clamp(28px,4vh,40px) * -0.4)}
-.qs .qs-up__ic > i { display:block; width:100%; height:100%}
-.qs .qs-up__act { margin:0}
 
 @media (max-width:1099px){
   .qs .qs-tl__track { grid-template-columns:repeat(4, minmax(260px,1fr))}   /* the stages keep one line each: narrower screens scroll the line sideways */
@@ -131,7 +124,6 @@
   .qs .qs-tl__y { padding-bottom:16px}
   .qs .qs-tl__body { padding:22px 24px 0 0}
   .qs .qs-faq__in { grid-template-columns:minmax(0,1fr); gap:32px}
-  .qs .qs-up__in { padding-top:72px; padding-bottom:72px}
 }
 .qs .qs-idx .pb-idx__i b { font-weight:500}
 .qs .qs-idx__go { color:inherit; text-decoration:none}
