@@ -2,16 +2,17 @@
 // Figma art (node 1237:56079, "R02_V3"; ./hero-art.ts). NEAR's economy on a plinth: a green glass base, a white slab on it, glass towers and white blocks
 // round the edge (the things people use), the network's glass chip in the middle with its green stack of value, and small fichas (fees) between the blocks
 // and the chip, each on its dotted guide.
-// The loop (T = 10 s, src/lib/motion/loop.ts; no scroll, no pointer):
-//   1 use (0.2–6.1 s): one by one, four fichas slide from their block along their guide into the chip (the back two pass under its glass, the front two
-//     fade at its edge); the chip glows faintly as each arrives and a coin drops onto the stack, which grows 9 → 13; the towers rise with it, a little
-//     each, staggered, the value inside the tall one most; a new ficha comes out of its block a beat later and slides to its place;
-//   2 value back to the network (7–9.3 s): the stack sinks four coins into the chip (cut along its foot, so it reads as going in), the towers settle, and
-//     a soft light runs along the green base's front edge;
-//   3 rest (9.3–10.2 s): the drawing as drawn. The stack's last frame is the first one (four clone coins on the top, the sunk ones out of sight), so the loop
-//     closes without a jump.
+// The loop (T = 15 s, src/lib/motion/loop.ts; no scroll, no pointer). Dec 7 review: the stack used to sink back into the chip, which read as money lost;
+// now it grows from nothing and rises out of frame:
+//   1 grow (0.8–9.7 s): the chip starts empty; one by one, twelve fichas slide from their blocks along their guides into the chip (the four take turns,
+//     the back two passing under its glass, the front two fading at its edge); the chip glows faintly as each arrives and the stack is pushed up one
+//     coin out of the chip (a new coin from below, not dropped from above), 1 → 12; the towers rise with it, a little each, staggered, the value inside the tall one most; each ficha comes out of its block again a beat later;
+//   2 rise (10–12.6 s): the stack lifts away, the top coin first, each a beat behind the one above, up and out of the frame, fading as it goes; a soft light
+//     runs along the green base's front edge and the towers settle;
+//   3 rest (12.6–15 s): the chip empty, and the loop starts again from nothing.
+// The drawn art keeps its nine coins (the still state for reduced motion); the loop hides them at t = 0, before the lines draw in.
 // Only transforms and opacity move. make() reads and writes only inside the svg it is given (ArrivingIso has just put ART.svg in): the extra pieces (the
-// clone coins, the stack's foot, the chip's glow, the edge light) are added then, copied from the Figma paths; no layout reads (no getBBox / lengths).
+// clone coins, the chip's glow, the edge light) are added then, copied from the Figma paths; no layout reads (no getBBox / lengths).
 // reset() puts the markup back as drawn. Reduced motion: the art, still (ArrivingIso). Decorative: the headline carries the meaning.
 import { bump, ramp, setO, setT, type Loop } from "@/lib/motion/loop";
 import { ART } from "./hero-art";
@@ -19,19 +20,24 @@ import { ART } from "./hero-art";
 export { ART };
 
 const NS = "http://www.w3.org/2000/svg";
-const T = 10;
+const T = 15;
 /** a coin's height in the stack (Figma: 9 coins, 811.5 → 695.3) */
 const STEP = (811.5 - 695.3) / 8;
-/** the four arrivals (s): the back-left, front-right, back-right and front-left fichas */
-const ARRIVE = [1.3, 2.9, 4.5, 6.1];
-/** the fichas by data-n, in arrival order: travel direction into the chip (screen units per unit), how far in, how far back into the block */
+/** coins drawn in the art, and coins at the stack's fullest (the rest are clones of the top one) */
+const DRAWN = 9, FULL = 12;
+/** the arrivals (s), one coin each: every 0.75 s from 0.8 s */
+const ARRIVE = Array.from({ length: FULL }, (_, j) => 0.8 + 0.75 * j);
+/** the fichas by data-n, taking turns: travel direction into the chip (screen units per unit), how far in, how far back into the block */
 const FICHA: { n: string; d: [number, number]; into: number; out: number }[] = [
   { n: "ficha_1", d: [1, 0.5774], into: 58, out: 40 },
   { n: "ficha_5", d: [-1, -0.5774], into: 44, out: 34 },
   { n: "ficha_2", d: [-1, 0.5774], into: 58, out: 40 },
   { n: "ficha_4", d: [1, -0.5774], into: 44, out: 34 },
 ];
-const SETTLE: [number, number] = [7, 9.3];
+/** the rise: when the top coin leaves, the beat between coins, each coin's flight (s), and how far it goes up (out of the frame) */
+const RISE = { at: 10, beat: 0.09, fly: 1.5, dy: 620 };
+/** a coin's push out of the chip (s after its ficha arrives) */
+const DROP: [number, number] = [0.1, 0.75];
 /** the towers: how much each rises (scaleY from its foot) at the stack's fullest, and its lag (s) */
 const TOWERS: { n: string; amp: number; lag: number }[] = [
   { n: "valor", amp: 0.14, lag: 0.1 },
@@ -43,15 +49,17 @@ const TOWERS: { n: string; amp: number; lag: number }[] = [
 
 const ease = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
 const out3 = (u: number) => 1 - (1 - u) ** 3;
+const in3 = (u: number) => u * u * u;
 /** u (0..1) through [a, b] seconds, wrapped into the loop */
 const win = (t: number, a: number, b: number) => { let x = t - a; if (x < 0) x += T; return x <= b - a ? x / (b - a) : -1; };
+/** when coin k (0 = the bottom one) leaves in the rise */
+const leaves = (k: number) => RISE.at + (FULL - 1 - k) * RISE.beat;
 
-/** coins on the stack beyond the drawn nine, at t (0..4, eased; back to 0 as the stack sinks) */
+/** the coins on the stack at t, 0..1 of the fullest (eased): in as they drop, out as they rise */
 function value(t: number) {
-  const s = ramp(t, SETTLE[0], SETTLE[1]);
   let v = 0;
-  for (const a of ARRIVE) v += ramp(t, a + 0.1, a + 0.75);
-  return v - 4 * s;
+  ARRIVE.forEach((a, k) => { v += ramp(t, a + DROP[0], a + DROP[1]) - ramp(t, leaves(k), leaves(k) + RISE.fly * 0.6); });
+  return v / FULL;
 }
 
 function el<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>) {
@@ -69,22 +77,25 @@ export function make(svg: SVGSVGElement): Loop | null {
   const add = <E extends Element>(e: E, parent: Element, before: Node | null = null) => { parent.insertBefore(e, before); added.push(e); return e; };
   const defs = add(el("defs", {}), svg, svg.firstChild);
 
-  // the stack: its coins in one group that sinks; four clones of the top coin over them; the whole cut along the bottom coin's foot (a sleeve in the chip)
-  const coins = [...pile.children];
-  const top = coins.slice(-4);
+  // the stack: each drawn coin (four paths: side, top, their two outlines) in its own group, three clones of the top coin over them, all in one column
+  // cut along the bottom coin's foot (a sleeve in the chip), so the column can rise out of the chip; the foot's outline drawn over it
+  const parts = [...pile.children];
   const clip = add(el("clipPath", { id: "economics-x-foot", clipPathUnits: "userSpaceOnUse" }), defs);
   clip.appendChild(el("path", { d: "M800 826H822.6A59.2 34.2 0 0 0 941 826H964V0H800Z" }));
-  const stack = add(el("g", { "clip-path": "url(#economics-x-foot)" }), pile);
-  const col = el("g", {}); stack.appendChild(col);
-  coins.forEach((c) => col.appendChild(c));
-  const clones = ARRIVE.map((_, k) => {
-    const g = el("g", {}); top.forEach((p) => g.appendChild(p.cloneNode(true)));
-    g.style.transform = `translateY(${-(k + 1) * STEP}px)`;
-    const drop = el("g", {}); drop.appendChild(g); drop.style.opacity = "0";
-    col.appendChild(drop);
-    return drop;
-  });
-  add(el("path", { d: "M822.6 826A59.2 34.2 0 0 0 941 826", stroke: "#111111", "stroke-width": 1.8, "stroke-linecap": "round" }), pile);
+  const sleeve = add(el("g", { "clip-path": "url(#economics-x-foot)" }), pile);
+  const col = el("g", {}); sleeve.appendChild(col);
+  const coins: SVGGElement[] = [];
+  for (let k = 0; k < DRAWN; k++) {
+    const g = el("g", {}); parts.slice(4 * k, 4 * k + 4).forEach((p) => g.appendChild(p));
+    col.appendChild(g); coins.push(g);
+  }
+  const top = parts.slice(-4);
+  for (let k = DRAWN; k < FULL; k++) {
+    const inner = el("g", {}); top.forEach((p) => inner.appendChild(p.cloneNode(true)));
+    inner.style.transform = `translateY(${-(k - DRAWN + 1) * STEP}px)`;
+    const g = el("g", {}); g.appendChild(inner); col.appendChild(g); coins.push(g);
+  }
+  const foot = add(el("path", { d: "M822.6 826A59.2 34.2 0 0 0 941 826", stroke: "#111111", "stroke-width": 1.8, "stroke-linecap": "round", fill: "none" }), pile);
   // the chip's glow: its top face again, green, under its edges
   const face = [...chip.querySelectorAll("path")].find((p) => p.getAttribute("fill") === "white");
   const glow = add(el("path", { d: face?.getAttribute("d") ?? "", fill: "#00DC8D", opacity: 0 }), chip, chip.querySelector('path[stroke="#111111"]'));
@@ -102,38 +113,44 @@ export function make(svg: SVGSVGElement): Loop | null {
   return {
     T,
     frame(t) {
-      // 1 the fichas: in along the guide and gone under / at the chip; out of the block a beat later and to their place
+      // 1 the fichas take turns: in along the guide and gone under / at the chip; out of the block a beat later and back to their place
       FICHA.forEach((f, i) => {
-        const a = ARRIVE[i], g = fichas[i];
-        const go = win(t, a - 1.1, a), back = win(t, a + 1.0, a + 2.2);
         let u = 0, o = 1;
-        if (go >= 0) { const e = ease(go); u = e * f.into; o = 1 - ramp(go, 0.55, 1); }
-        else if (back >= 0) { const e = ease(back); u = -(1 - e) * f.out; o = ramp(back, 0, 0.6); }
-        else if (win(t, a, a + 1.0) >= 0) { o = 0; }
-        setT(g, u ? `translate(${(f.d[0] * u).toFixed(2)}px,${(f.d[1] * u).toFixed(2)}px)` : "");
-        setO(g, o);
+        for (let j = i; j < FULL; j += FICHA.length) {
+          const a = ARRIVE[j], go = win(t, a - 0.9, a), back = win(t, a + 0.4, a + 1.4);
+          if (go >= 0) { u = ease(go) * f.into; o = 1 - ramp(go, 0.55, 1); break; }
+          if (back >= 0) { u = -(1 - ease(back)) * f.out; o = ramp(back, 0, 0.6); break; }
+          if (win(t, a, a + 0.4) >= 0) { o = 0; break; }
+        }
+        setT(fichas[i], u ? `translate(${(f.d[0] * u).toFixed(2)}px,${(f.d[1] * u).toFixed(2)}px)` : "");
+        setO(fichas[i], o);
       });
-      // the chip glows as each arrives; each arrival drops a coin
-      let gl = 0;
+      // the chip glows as each arrives; each arrival pushes the stack up one coin out of the chip (the column starts a coin low, its new bottom coin
+      // hidden in the sleeve, and rises a step); then the coins rise away, the top one first
+      let gl = 0, push = 0, footO = 0;
       ARRIVE.forEach((a, k) => {
-        gl = Math.max(gl, bump(t / T, (a - 0.25) / T, (a + 0.9) / T));
-        const d = win(t, a + 0.1, a + 0.75), on = t >= a + 0.1 && t < SETTLE[1] + 0.2;
-        const u = d >= 0 && t < a + 0.75 ? out3(d) : on ? 1 : 0;
-        setO(clones[k], on ? Math.min(1, u * 1.6) : 0);
-        setT(clones[k], u > 0 && u < 1 ? `translateY(${(-(1 - u) * 22).toFixed(2)}px)` : "");
+        gl = Math.max(gl, bump(t / T, (a - 0.2) / T, (a + 0.7) / T));
+        const c = coins[k];
+        if (t < a + DROP[0]) { setO(c, 0); setT(c, ""); return; }
+        if (t < a + DROP[1]) push = 1 - out3((t - a - DROP[0]) / (DROP[1] - DROP[0]));
+        const r = (t - leaves(k)) / RISE.fly;
+        if (k === 0) footO = r <= 0 ? 1 : 1 - ramp(r, 0, 0.12);   // the foot's outline goes with the bottom coin, the last to leave
+        if (r >= 1) { setO(c, 0); setT(c, ""); return; }
+        if (r <= 0) { setO(c, 1); setT(c, ""); return; }
+        setO(c, 1 - ramp(r, 0.35, 0.9));
+        setT(c, `translateY(${(-in3(r) * RISE.dy).toFixed(2)}px)`);
       });
+      setT(col, push > 0.0005 ? `translateY(${(push * STEP).toFixed(2)}px)` : "");
+      setO(foot, footO);
       setO(glow, gl * 0.2);
-      // 2 the stack sinks four coins into the chip
-      const s = ease(Math.min(1, Math.max(0, (t - SETTLE[0]) / (SETTLE[1] - SETTLE[0]))));
-      setT(col, s > 0 && t < SETTLE[1] + 0.2 ? `translateY(${(4 * STEP * s).toFixed(2)}px)` : "");
       // the towers follow the value, each a little later
       TOWERS.forEach((w, i) => {
         let tt = t - w.lag; if (tt < 0) tt += T;
-        const v = value(tt) / 4;
+        const v = value(tt);
         setT(towers[i], v > 0.001 ? `scaleY(${(1 + w.amp * v).toFixed(4)})` : "");
       });
-      // the light along the base's front edge, while the value goes back in
-      const gu = win(t, 7.2, 9.8);
+      // 2 the light along the base's front edge, as the value rises
+      const gu = win(t, RISE.at, RISE.at + 2.6);
       setT(band, gu >= 0 ? `translateX(${(180 + ease(gu) * 1440).toFixed(1)}px)` : "translateX(0px)");
       setO(glint, gu >= 0 ? bump(gu, 0, 1) : 0);
     },

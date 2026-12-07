@@ -2,13 +2,15 @@
 // then loops): the Figma art (node 1279:13117, "C4_umbral_17"; ./hero-art.ts). One account's signature over every chain: a white plinth on the dotted
 // floor, the signer's chip in its middle with the green seal floating over it on a dotted guide, seventeen chains round it on a dotted ring (the tall ones
 // with a hole have signed, the short ones wait), and high above, a green stack of two coins: the user's one action.
-// The loop (T = 10 s of beats, played PACE = 1.2 times as fast since Dec 7, so 8.3 s on screen; src/lib/motion/loop.ts; no scroll, no pointer):
-//   1 the action comes down (0.5–2.3 s): the stack, hovering softly, descends the column and settles on the seal;
-//   2 one signature (2.25–4.2 s): seal and stack press down the guide together, its dots light green from the seal to the chip, the chip's face glows;
-//     the seal floats back up;
-//   3 every chain answers (3.0–7.6 s): a small green spark leaves from under the seal and runs once round the dotted ring, clockwise, under the chains;
-//     each chain lifts a little and its top flushes green as the spark reaches it (the waiting ones a touch more), then settles;
-//   4 the stack rises back to its place (3.7–6.0 s), and the drawing rests as drawn until the loop closes (7.6–10 s).
+// The loop (T = 10 s of beats, played PACE = 1.2 times as fast since Dec 7, so 8.3 s on screen; src/lib/motion/loop.ts; no scroll, no pointer). Dec 7
+// review: the top (the stack of two coins, the user's one action) and the bottom (the chip) stay still; only the middle one, the seal, moves, bouncing
+// between them:
+//   1 up (0.5–1.6 s): the seal leaves its place and rises to touch the stack;
+//   2 down (1.6–2.6 s): it falls from the stack, gathering speed, down its dotted guide onto the chip, the dots lighting green as it passes;
+//   3 the bounce (2.6–3.8 s): it springs back from the chip to its place; the chip's face glows;
+//   4 every chain answers (2.7–7.3 s): a small green spark leaves from under the seal and runs once round the dotted ring, clockwise, under the chains;
+//     each chain lifts a little and its top flushes green as the spark reaches it (the waiting ones a touch more), then settles; the drawing rests as
+//     drawn until the loop closes.
 // Only transforms and opacity move. make() reads and writes only inside the svg it is given (ArrivingIso has just put ART.svg in): the extra pieces (the
 // chip's glow, the guide's green dots, the chains' green tops, the spark) are added then, copied from the Figma paths or placed from the constants below;
 // no layout reads (no getBBox / lengths). reset() puts the markup back as drawn. Reduced motion: the art, still (ArrivingIso). Decorative: the headline
@@ -25,10 +27,9 @@ const PACE = 1.2;
 const GREEN = "#00DC8D";
 /** the dotted ring on the plinth (Base_anillo): centre and radii, in the art's units */
 const RING = { cx: 834.2, cy: 702.9, rx: 250.9, ry: 144.8 };
-/** the stack's drop onto the seal: its lower coin's foot (175.4) to the seal's top (557.1) */
-const DROP = 557.1 - 175.4;
-/** how far seal and stack press down the guide */
-const PRESS = 22;
+/** the seal's way up: its top (557.1) to the stack's foot (175.4); and down: its foot (578.8) to the middle of the chip's face (671.9) */
+const UP_BY = 557.1 - 175.4;
+const DOWN_BY = 671.9 - 578.8;
 /** the guide's dots (Firma_guia), from the seal down to the chip */
 const GUIDE = [578.8, 590.4, 602.1, 613.7, 625.3, 637, 648.6, 660.2, 671.8];
 /** the chains by data-n with their angle on the ring (degrees, 0 = right, clockwise on screen); the waiting ones answer a touch more */
@@ -38,16 +39,17 @@ const CHAINS: { n: string; a: number }[] = [
   ["15_espera", -1.3], ["16_espera", 19.8], ["17_espera", 41],
 ].map(([n, a]) => ({ n: `Nodo_${n}`, a: a as number }));
 /** the beats (s) */
-const DOWN: [number, number] = [0.5, 2.3];
-const PRESS_IN: [number, number] = [2.25, 2.65];
-const PRESS_OUT: [number, number] = [3.4, 4.2];
-const UP: [number, number] = [3.7, 6.0];
-const LAP: [number, number] = [3.0, 7.6];
+const RISE: [number, number] = [0.5, 1.6];
+const FALL: [number, number] = [1.6, 2.6];
+const BACK: [number, number] = [2.6, 3.8];
+const LAP: [number, number] = [2.7, 7.3];
 /** the spark: where it starts (the ring's back, under the seal) and its tail (degrees behind the head) */
 const START = -90;
 const TAIL = [7, 13, 18];
 
 const r1 = (n: number) => n.toFixed(2);
+const inOut = (u: number) => (u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2);
+const out2 = (u: number) => 1 - (1 - u) ** 2;
 /** 0..1 through [a, b] s, -1 outside */
 const span = (t: number, [a, b]: [number, number]) => (t < a || t > b ? -1 : (t - a) / (b - a));
 /** a point on the ring at `deg` */
@@ -61,16 +63,9 @@ function el<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, 
 
 export function make(svg: SVGSVGElement): Loop | null {
   const q = (n: string) => svg.querySelector<SVGGElement>(`[data-n="${n}"]`);
-  const firma = q("Firma"), base = q("Firma_base"), guide = q("Firma_guia"), seal = q("Firma_sello"), ring = q("Base_anillo");
+  const base = q("Firma_base"), guide = q("Firma_guia"), seal = q("Firma_sello"), ring = q("Base_anillo");
   const chains = CHAINS.map((c) => q(c.n));
-  if (!firma || !base || !guide || !seal || !ring || chains.some((c) => !c)) return null;
-
-  // the stack: Firma's two unnamed coin groups (Firma_sello 2 and 3), in one group that moves
-  const coins = [...firma.children].filter((c) => c.tagName === "g" && !c.hasAttribute("data-n"));
-  if (coins.length !== 2) return null;
-  const stack = el("g", {});
-  firma.insertBefore(stack, coins[0]);
-  coins.forEach((c) => stack.appendChild(c));
+  if (!base || !guide || !seal || !ring || chains.some((c) => !c)) return null;
 
   // the chip's glow: its top face again, green, under its outlines
   const face = [...base.querySelectorAll("path")].find((p) => p.getAttribute("fill") === "#F8F7F7");
@@ -105,16 +100,19 @@ export function make(svg: SVGSVGElement): Loop | null {
     T: T / PACE,
     frame(time) {
       const t = time * PACE;
-      // 1–4 the stack: hovering while up; down onto the seal, then back up
-      const k = ramp(t, DOWN[0], DOWN[1]) - ramp(t, UP[0], UP[1]);
-      const press = PRESS * (ramp(t, PRESS_IN[0], PRESS_IN[1]) - ramp(t, PRESS_OUT[0], PRESS_OUT[1]));
-      const sealY = 2.5 * wave(t, T, 0.25, 2) * (1 - k) + press;
-      const stackY = k * (DROP + sealY) + (1 - k) * 4 * wave(t, T, 0, 2);
-      setT(seal, `translateY(${r1(sealY)}px)`);
-      setT(stack, `translateY(${r1(stackY)}px)`);
-      // 2 the guide lights from the seal down to the chip; the chip's face glows
-      lit.forEach((p, i) => { const a = 2.3 + i * 0.075; setO(p, bump(t / T, a / T, (a + 0.55) / T)); });
-      setO(glow, 0.42 * bump(t / T, 2.55 / T, 4.6 / T));
+      // 1–3 the seal: floating softly at its place; up to the stack, down onto the chip, back to its place
+      let y = 2.5 * wave(t, T, 0.25, 2);
+      const r = span(t, RISE), d = span(t, FALL), b = span(t, BACK);
+      if (r >= 0) y = (1 - r) * y - UP_BY * inOut(r);
+      else if (d >= 0) y = -UP_BY + (UP_BY + DOWN_BY) * d * d;
+      else if (b >= 0) y = DOWN_BY * (1 - out2(b)) + 2.5 * wave(t, T, 0.25, 2) * out2(b);
+      setT(seal, `translateY(${r1(y)}px)`);
+      // the guide lights as the falling seal passes each dot; the chip's face glows as it lands
+      lit.forEach((p, i) => {
+        const a = FALL[0] + Math.sqrt((GUIDE[i] - 578.8 + UP_BY) / (UP_BY + DOWN_BY)) * (FALL[1] - FALL[0]);
+        setO(p, bump(t / T, (a - 0.05) / T, (a + 0.9) / T));
+      });
+      setO(glow, 0.42 * bump(t / T, (FALL[1] - 0.1) / T, (FALL[1] + 2.0) / T));
       // 3 the spark runs once round the ring; each chain answers as it passes
       const u = span(t, LAP);
       if (u >= 0) {
@@ -133,7 +131,7 @@ export function make(svg: SVGSVGElement): Loop | null {
         setO(tops[i], r * (wait ? 0.6 : 0.45));
       });
     },
-    // the markup as drawn again (the added pieces, the regrouped coins and every inline transform gone), so a second mount starts clean
+    // the markup as drawn again (the added pieces and every inline transform gone), so a second mount starts clean
     reset() { svg.innerHTML = ART.svg; },
   };
 }

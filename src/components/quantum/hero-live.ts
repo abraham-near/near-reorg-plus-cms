@@ -3,22 +3,25 @@
 // scripts/iso-clean.mjs drops it and the drawing sits on the page's paper). A round white dish on the dotted floor with a dashed ring, a lattice of
 // white nodes standing on it (the lattice of lattice-based, post-quantum cryptography) with one node ringed in green (the account's key), and a curved
 // wall of green glass wrapping it (the shield), open at the back right.
-// The loop (T = 10 s of beats, played PACE = 1.2 times as fast since Dec 7, so 8.3 s on screen; src/lib/motion/loop.ts; no scroll, no pointer):
-//   1 the key rotates (0.5–7.3 s): the green ring hops round one face of the lattice, node to node along its edges, four hops of 0.8 s with 1.2 s
-//     rests: down-left behind the glass (0.5 s), up out of it (2.5 s), up-right to the face's top (4.5 s), down home (6.5 s). Each edge it crosses
-//     lights green as it goes and fades after; the ring gives a small pulse as it lands;
-//   2 the shield holds (7.7–9.7 s): a soft light runs across the glass, left to right, while the key rests at home;
-//   all the time: the lattice's nodes breathe (a slow 4 % swell, rippling down the lattice twice a loop; with the frost on, not the ones behind the
-//     glass, which only its still copy shows) and the dish's dashed ring crawls round by two
+// The loop (T = 14 s of beats, played PACE = 1.2 times as fast, so 11.7 s on screen; src/lib/motion/loop.ts; no scroll, no pointer). Dec 7 review: the
+// wall turns, so the lattice at its middle shows:
+//   the wall turns round the dish, softly and without stopping, one whole turn a loop at an even speed; its opening faces us halfway through (5.25 s);
+//   the key rotates, also without stopping: the green ring hops round one face of the lattice, node to node along its edges (down-left, up, up-right,
+//     down home), twice round a loop, eight hops back to back of 1.75 s each. Each edge it crosses lights green as it goes and fades after; the ring
+//     gives a small pulse as it leaves each node;
+//   all the time: the lattice's nodes breathe (a slow 4 % swell, rippling down the lattice twice a loop) and the dish's dashed ring crawls round by two
 //     dashes a loop (it is redrawn as one dashed ellipse, so a whole-dash offset lands on itself).
+// The wall is drawn here, not taken from the Figma export, so it can turn: the export's faceted cylinder measured (the WALL constants: a 252° arc of 36
+// facets of 7°, 403 tall, its glass 12 units thick) and rebuilt each frame at its turn, the facets facing us drawn on the outside, the far ones on the
+// inside, with the same fills and outlines. At turn 0 it is the export, to within a fraction of a unit.
 // The glass (client, Dec 3): FROST = what stands behind the front of the wall is seen frosted: a blurred copy of the floor, the dish and the lattice
-// (as drawn: that copy never changes, so nothing in it asks for a new blur) clipped to the front panels, and over it a blurred twin of the moving pieces (the key and
+// (as drawn: that copy never changes, so nothing in it asks for a new blur) clipped to the front panels (the clip follows the turn), and over it a blurred twin of the moving pieces (the key and
 // its lit edges) that gets the same transforms each frame. GRAIN = a faint fixed grain on the whole wall: feTurbulence noise, drawn once into an
 // image (an SVG data URL) and tiled with a pattern, so it is not re-filtered when the scene under it moves. Either can be switched off below.
-// Only transforms, opacity and stroke-dashoffset move. make() reads and writes only inside the svg it is given (ArrivingIso has just put ART.svg in):
+// Transforms, opacity and stroke-dashoffset move, and the wall's paths are rewritten as it turns. make() reads and writes only inside the svg it is given (ArrivingIso has just put ART.svg in):
 // the extra pieces are added then, from the markup and the constants below; no layout reads. reset() puts the markup back as drawn. Reduced motion:
 // the art, still (ArrivingIso). Decorative: the headline carries the meaning.
-import { bump, cyc, ramp, setO, setT, wave, type Loop } from "@/lib/motion/loop";
+import { bump, ramp, setO, setT, wave, type Loop } from "@/lib/motion/loop";
 import { ART } from "./hero-art";
 
 export { ART };
@@ -29,7 +32,7 @@ const FROST = true;
 const GRAIN = true;
 
 const NS = "http://www.w3.org/2000/svg";
-const T = 10;
+const T = 14;
 /** the beats below are written in seconds of the Dec 3 loop; it plays them this many times as fast (Nikita, Dec 7: the heroes waited too long) */
 const PACE = 1.2;
 /** the frost's blur (drawing units; the drawing shows at ~0.37 css px a unit on desktop) */
@@ -39,20 +42,65 @@ const GRAIN_O = 0.07;
 /** the key's face of the lattice, in hop order: home (the green ring), down-left, up, up-right, home again (every edge is 129.3 long) */
 const PATH: [number, number][] = [[868.3, 541.3], [756.3, 605.9], [756.3, 476.6], [868.3, 412], [868.3, 541.3]];
 const EDGE = 129.3;
-const HOP0 = 0.5, HOP_EVERY = 2, HOP = 0.8;   // the hops start at 0.5, 2.5, 4.5, 6.5 s and take 0.8 s
-const LIFT = 14;                              // how high a hop arcs
-const SWEEP: [number, number] = [7.7, 9.7];   // the light across the glass
+const LAPS = 2, HOP = T / (4 * LAPS);   // eight hops a loop, back to back
+const LIFT = 14;                                // how high a hop arcs
+/** the wall, measured from the export: centre, the top and bottom rims' y, the outside and inside radii, the arc (deg) and its facets */
+const WALL = { cx: 868.3, top: 308.6, bot: 711.9, out: [430.6, 248.6], in: [418.2, 241.4], from: 9, facets: 36, step: 7 } as const;
 /** the dish's dashed ring (Figma: 188 dashes of ~4.6 round an ellipse, the first centred on its right end) */
 const RING = { cx: 868.3, cy: 711.9, rx: 455.9, ry: 263.3, n: 188, dash: 0.376 };
-/** the wall's top front edge (y at x), for which nodes stand behind the front panels */
-const RIM: [number, number][] = [[644.4, 521.7], [756.3, 546], [868.3, 556.8], [980.2, 548], [1092.1, 520]];
 const PAPER = "#F5F4F1";
 
 const ease = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
-const rimY = (x: number) => {
-  for (let i = 1; i < RIM.length; i++) if (x <= RIM[i][0]) { const [x0, y0] = RIM[i - 1], [x1, y1] = RIM[i]; return y0 + ((x - x0) / (x1 - x0)) * (y1 - y0); }
-  return RIM[RIM.length - 1][1];
+const D2R = Math.PI / 180;
+const f1 = (n: number) => n.toFixed(1);
+/** a point on one of the wall's rims: angle (deg), y of the rim, radii */
+const at = (deg: number, y: number, r: readonly [number, number]) => `${f1(WALL.cx + r[0] * Math.cos(deg * D2R))} ${f1(y + r[1] * Math.sin(deg * D2R))}`;
+/** a run of points along a rim from a to b (deg), every facet corner between them included */
+const arcPts = (a: number, b: number, y: number, r: readonly [number, number], corners: number[]) => {
+  const ks = [a, ...corners.filter((c) => (a < b ? c > a && c < b : c < a && c > b)), b];
+  if (a > b) ks.sort((x, z) => z - x); else ks.sort((x, z) => x - z);
+  return ks.map((k) => at(k, y, r));
 };
+/** where sin(deg) changes sign (0° and 180° on each turn) inside [a, b]: the wall's silhouettes */
+const turns = (a: number, b: number) => { const o: number[] = []; for (let k = Math.ceil(a / 180) * 180; k < b; k += 180) if (k > a) o.push(k); return o; };
+const facing = (deg: number) => Math.sin(deg * D2R) > 0;   // the outside faces us (the near half)
+
+/** the wall at turn phi (deg): its fills (the bottom and top rims, the far facets inside, the near facets outside) and its outlines, as path data */
+function wallAt(phi: number) {
+  const a0 = WALL.from + phi, a1 = a0 + WALL.facets * WALL.step;
+  const corners = Array.from({ length: WALL.facets + 1 }, (_, k) => a0 + k * WALL.step);
+  const quad = (a: number, b: number, r: readonly [number, number]) => `M${at(a, WALL.top, r)}L${at(b, WALL.top, r)}L${at(b, WALL.bot, r)}L${at(a, WALL.bot, r)}Z`;
+  let near = "", far = "";
+  for (let k = 0; k < WALL.facets; k++) {
+    const a = corners[k], b = corners[k + 1];
+    if (facing((a + b) / 2)) near += quad(a, b, WALL.out); else far += quad(a, b, WALL.in);
+  }
+  const rim = (y: number) => `M${[...arcPts(a0, a1, y, WALL.out, corners), ...arcPts(a1, a0, y, WALL.in, corners)].join("L")}Z`;
+  // outlines: both top rims, end to end; the bottom rims where they are seen (the outside's near half, the inside's far half); the ends' caps and
+  // edges; the silhouettes where the outside turns away
+  const sil = turns(a0, a1);
+  const spans = (want: boolean) => {
+    const cuts = [a0, ...sil, a1], o: [number, number][] = [];
+    for (let i = 0; i < cuts.length - 1; i++) if (facing((cuts[i] + cuts[i + 1]) / 2) === want) o.push([cuts[i], cuts[i + 1]]);
+    return o;
+  };
+  const run = (a: number, b: number, y: number, r: readonly [number, number]) => `M${arcPts(a, b, y, r, corners).join("L")}`;
+  let lines = run(a0, a1, WALL.top, WALL.out) + run(a0, a1, WALL.top, WALL.in);
+  spans(true).forEach(([a, b]) => { lines += run(a, b, WALL.bot, WALL.out); });
+  spans(false).forEach(([a, b]) => { lines += run(a, b, WALL.bot, WALL.in); });
+  const v = (deg: number, r: readonly [number, number]) => `M${at(deg, WALL.top, r)}L${at(deg, WALL.bot, r)}`;
+  // the two cut ends: the glass's thickness as a face of its own (outside and inside edges, top and bottom caps), so the wall reads as a solid sheet
+  let ends = "";
+  for (const e of [a0, a1]) {
+    ends += `M${at(e, WALL.top, WALL.out)}L${at(e, WALL.top, WALL.in)}L${at(e, WALL.bot, WALL.in)}L${at(e, WALL.bot, WALL.out)}Z`;
+    lines += `M${at(e, WALL.top, WALL.out)}L${at(e, WALL.top, WALL.in)}M${at(e, WALL.bot, WALL.out)}L${at(e, WALL.bot, WALL.in)}`;
+    lines += v(e, WALL.out) + v(e, WALL.in);
+  }
+  sil.forEach((k) => { lines += v(k, WALL.out) + v(k, WALL.in); });
+  return { near, far, ends, top: rim(WALL.top), bot: rim(WALL.bot), lines };
+}
+/** the wall's turn at t (deg, the way the drawing's angles run: from the right, towards us): one whole turn a loop, at an even speed */
+const turnAt = (t: number) => (360 * t) / T;
 
 function el<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>) {
   const e = document.createElementNS(NS, tag);
@@ -91,15 +139,30 @@ export function make(svg: SVGSVGElement): Loop | null {
   const defs = add(el("defs", {}), svg, svg.firstChild);
   const P = "quantum-hero";
 
-  // the wall's pieces: the twelve-odd front panels (they stand in front of the lattice), and the whole wall (every glass fill: panels and rim strips)
-  const fills = [...wall.querySelectorAll("path[fill]")];
-  const front = fills.filter((p) => p.getAttribute("fill-opacity") === "0.12" && centre(p, 0)[1] > 321.5);
-  const clipOf = (id: string, ps: Element[]) => { const c = add(el("clipPath", { id, clipPathUnits: "userSpaceOnUse" }), defs); ps.forEach((p) => c.appendChild(bare(p))); return c; };
+  // the wall, drawn here so it can turn (wallAt): the export's paths out, ours in, in the same order (the fills, then the outlines over them)
+  wall.replaceChildren();
+  const G = "#00DC8D", line = { stroke: "#111111", "stroke-width": 1.8, "stroke-linecap": "round", "stroke-linejoin": "round", fill: "none" };
+  const wBot = add(el("path", { fill: G, "fill-opacity": 0.05 }), wall), wFar = add(el("path", { fill: G, "fill-opacity": 0.12 }), wall);
+  const wNear = add(el("path", { fill: G, "fill-opacity": 0.12 }), wall), wEnds = add(el("path", { fill: G, "fill-opacity": 0.3 }), wall);
+  const wTop = add(el("path", { fill: G, "fill-opacity": 0.07 }), wall);
+  const wLines = add(el("path", line), wall);
+  // the clips that follow it: the near facets (the frost shows through them), and every glass fill (the grain)
+  const clipOf = (id: string) => { const c = add(el("clipPath", { id, clipPathUnits: "userSpaceOnUse" }), defs); const p = el("path", {}); c.appendChild(p); return p; };
+  const cFront = clipOf(`${P}-front`), cWall = clipOf(`${P}-wall`);
+  let phiNow = "";
+  const drawWall = (phi: number) => {
+    const k = phi.toFixed(2);
+    if (k === phiNow) return;
+    phiNow = k;
+    const w = wallAt(phi);
+    wBot.setAttribute("d", w.bot); wFar.setAttribute("d", w.far); wNear.setAttribute("d", w.near); wEnds.setAttribute("d", w.ends); wTop.setAttribute("d", w.top); wLines.setAttribute("d", w.lines);
+    cFront.setAttribute("d", w.near || "M0 0Z"); cWall.setAttribute("d", w.bot + w.far + w.near + w.ends + w.top);
+  };
+  drawWall(0);
 
   // the frost's source: the scene under the glass as drawn (paper, floor, dish, lattice without the key), kept in <defs> and never touched again
   let frostSrc: SVGGElement | null = null;
   if (FROST) {
-    clipOf(`${P}-front`, front);
     const f = add(el("filter", { id: `${P}-frost`, filterUnits: "userSpaceOnUse", x: 380, y: 260, width: 980, height: 760, "color-interpolation-filters": "sRGB" }), defs);
     f.appendChild(el("feGaussianBlur", { stdDeviation: FROST_SD }));
     const g = add(el("filter", { id: `${P}-frost-twin`, x: "-50%", y: "-50%", width: "200%", height: "200%", "color-interpolation-filters": "sRGB" }), defs);
@@ -112,7 +175,6 @@ export function make(svg: SVGSVGElement): Loop | null {
     if (fn) { fn.children[13]?.remove(); fn.lastElementChild?.remove(); }
     defs.appendChild(frostSrc);
   }
-  clipOf(`${P}-wall`, fills);
 
   // the key and the edges it lights: the trails under the nodes, the ring (its green disc and white cap) above them all
   const mkTrails = () => {
@@ -146,55 +208,48 @@ export function make(svg: SVGSVGElement): Loop | null {
     keys.push(tk); trails.push([...tt.children]);
   }
 
-  // over the glass fills, under its outlines: the grain, and the light that runs across it
-  const firstLine = wall.querySelector("path[stroke]");
-  const over = add(el("g", { "clip-path": `url(#${P}-wall)` }), wall, firstLine);
+  // over the glass fills, under its outlines: the grain
   if (GRAIN) {
+    const over = add(el("g", { "clip-path": `url(#${P}-wall)` }), wall, wLines);
     const pat = add(el("pattern", { id: `${P}-grain`, patternUnits: "userSpaceOnUse", width: 560, height: 560 }), defs);
     pat.appendChild(el("image", { href: NOISE, width: 560, height: 560, preserveAspectRatio: "none" }));
     over.appendChild(el("rect", { x: 430, y: 55, width: 870, height: 915, fill: `url(#${P}-grain)`, opacity: GRAIN_O }));
   }
-  const grad = add(el("linearGradient", { id: `${P}-sweep-g` }), defs);
-  [[0, 0], [0.5, 1], [1, 0]].forEach(([o, a]) => grad.appendChild(el("stop", { offset: o, "stop-color": "#fff", "stop-opacity": a })));
-  const sweep = el("g", {});
-  const band = el("rect", { x: 230, y: 40, width: 200, height: 960, fill: `url(#${P}-sweep-g)` });
-  sweep.appendChild(band); over.appendChild(sweep);
 
-  // the nodes that breathe: not the key's two, nor (with the frost on) the ones behind the front panels, which only the frost's still copy shows
+  // the nodes that breathe: all but the key's two (behind the near facets the frost's still copy covers them; as the wall turns they come out)
   const breathe = nodes.filter((n) => n !== keyCap && n !== keyFill).map((n) => {
     const [x, y] = centre(n, 17.6);
     (n as SVGElement).style.transformBox = "fill-box"; (n as SVGElement).style.transformOrigin = "50% 50%";
-    return { n, ph: (y - 282.7) / 1100 + (x - 644.4) / 3600, hidden: FROST && y > rimY(x) + 4 };
-  }).filter((b) => !b.hidden);
+    return { n, ph: (y - 282.7) / 1100 + (x - 644.4) / 3600 };
+  });
   keys.forEach((k) => { (k as SVGElement).style.transformBox = "fill-box"; (k as SVGElement).style.transformOrigin = "50% 50%"; });
 
   return {
     T: T / PACE,
     frame(time) {
       const t = time * PACE;
-      // 1 the key's hops, and the edge under each lighting as it goes
-      let dx = 0, dy = 0, pulse = 0;
+      // 2 the key's hops, back to back, and the edge under each lighting as it goes
+      const j = Math.floor(t / HOP) % (4 * LAPS), u = t / HOP - Math.floor(t / HOP), e = ease(u);
+      const [a, b] = [PATH[j % 4], PATH[(j % 4) + 1]];
+      const dx = a[0] - PATH[0][0] + (b[0] - a[0]) * e, dy = a[1] - PATH[0][1] + (b[1] - a[1]) * e - Math.sin(Math.PI * u) * LIFT;
+      const pulse = bump(u, 0, 0.35);
       const lit = [0, 0, 0, 0], drawn = [0, 0, 0, 0];
       for (let i = 0; i < 4; i++) {
-        const s = HOP0 + i * HOP_EVERY, [a, b] = [PATH[i], PATH[i + 1]];
-        const u = Math.min(1, Math.max(0, (t - s) / HOP));
-        if (t >= s && t < s + HOP) { const e = ease(u); dx = a[0] - PATH[0][0] + (b[0] - a[0]) * e; dy = a[1] - PATH[0][1] + (b[1] - a[1]) * e - Math.sin(Math.PI * u) * LIFT; }
-        else if (t >= s + HOP && (i === 3 || t < s + HOP_EVERY)) { dx = b[0] - PATH[0][0]; dy = b[1] - PATH[0][1]; }
-        drawn[i] = ease(u);
-        lit[i] = t < s ? 0 : t < s + HOP ? 0.15 + 0.85 * ramp(u, 0, 0.4) : 1 - ramp(t, s + HOP + 0.3, s + HOP + 1.5);
-        pulse = Math.max(pulse, bump(cyc(t, T), (s + HOP - 0.05) / T, (s + HOP + 0.5) / T));
+        // the time since this edge's last crossing began (it is crossed once a lap)
+        let since = Infinity;
+        for (let l = 0; l < LAPS; l++) { let d = t - (i + 4 * l) * HOP; if (d < 0) d += T; since = Math.min(since, d); }
+        if (since < HOP) { drawn[i] = ease(since / HOP); lit[i] = 0.15 + 0.85 * ramp(since / HOP, 0, 0.4); }
+        else { drawn[i] = 1; lit[i] = 1 - ramp(since, HOP + 0.2, HOP + 1.4); }
       }
-      const kt = dx || dy || pulse ? `translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px) scale(${(1 + 0.1 * pulse).toFixed(4)})` : "";
+      const kt = `translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px) scale(${(1 + 0.06 * pulse).toFixed(4)})`;
       keys.forEach((k) => setT(k, kt));
       trails.forEach((tr) => tr.forEach((p, i) => {
         setO(p, lit[i]);
         const off = (EDGE * (1 - drawn[i])).toFixed(1), s = (p as SVGElement).style;
         if (s.strokeDashoffset !== off) s.strokeDashoffset = off;
       }));
-      // 2 the light across the glass
-      const w = Math.min(1, Math.max(0, (t - SWEEP[0]) / (SWEEP[1] - SWEEP[0])));
-      setT(band, w > 0 && w < 1 ? `translateX(${(ease(w) * 1120).toFixed(1)}px)` : "");
-      setO(sweep, w > 0 && w < 1 ? bump(w, 0, 1) * 0.55 : 0);
+      // 1 the wall turns
+      drawWall(turnAt(t));
       // the nodes breathe; the ring crawls
       breathe.forEach((b) => setT(b.n, `scale(${(1 + 0.02 * (1 - wave(t, T, b.ph, 2))).toFixed(4)})`));
       const off = (RING.dash / 2 - (2 * t) / T).toFixed(3);
