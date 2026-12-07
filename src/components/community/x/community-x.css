@@ -58,7 +58,7 @@
 /* a step under --t-h1 so the line holds two rows beside the drawing ("The people building / the open web.") from 1280 px up */
 .cmx-h1 { font-family: var(--type-h1-font); font-size: var(--type-h1); line-height: var(--type-h1-lh); letter-spacing: var(--type-h1-tr); max-width: 10.5em; }
 .cmx-hero__sub { max-width: 31em; font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); color: var(--graphite); text-wrap: pretty; }
-/* the drawing (./HeroWeb.tsx: Figma 1237:62419, loaded after the page transition into an empty svg whose viewBox holds the box, then drawn in and on its own
+/* the drawing (./HeroWeb.tsx: Figma 1440:82, loaded after the page transition into an empty svg whose viewBox holds the box, then drawn in and on its own
    ambient loop; no [data-rv] reveal, its intro is its own): wide, so it fills the hero's right half, centred beside the text */
 .cmx-hero__art { justify-self: center; width: min(100%, 680px); margin: 0; }
 .cmx-hero__art svg { display: block; width: 100%; height: auto; overflow: visible; }

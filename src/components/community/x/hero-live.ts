@@ -1,51 +1,46 @@
 // Community X's hero drawing, loaded after the arrival (HeroWeb.tsx renders its box; shared/iso/ArrivingIso.tsx loads this, draws it in, then loops):
-// Figma 1237:62419 ("Fv3alt_intercambio"), inlined from ./hero-art.ts (built by scripts/iso-community-hero.mjs).
-// "The people building the open web": five communities (the cylinders) on their orbits, joined to the hub by four glass bridges; the spheres are
-// their people and ideas, one of them green. Decorative (aria-hidden): the headline carries the meaning.
-// The loop (12 s, seamless, self-running; no scroll or pointer; src/lib/motion/loop.ts):
-//   - exchange: the spheres on each bridge roll over it to the hub, rest, and roll back to their platform, the four bridges out of step so one is
-//     always moving; the pair on the east bridge (white, then green) travel together;
+// Figma 1440:82 ("Fv3alt_intercambio 1", the Dec 7 review), inlined from ./hero-art.ts (built by scripts/iso-community-hero.mjs).
+// "The people building the open web": four communities (the platforms) joined by glass bridges to the hub, a glass cylinder; the spheres are their
+// people. Decorative (aria-hidden): the headline carries the meaning.
+// The loop (12 s, seamless, self-running; no scroll or pointer; src/lib/motion/loop.ts). Everything flows inward, nothing ever comes back (Dec 7):
+//   - on each platform a small sphere appears beside its bridge (on its foot, up top, where there is no room beside it), waits, rolls over the
+//     bridge to the hub, across the lid to its middle, and sinks down through the glass into the sphere at the bottom, which takes it in with a small
+//     pulse. Two riders a bridge, half a loop apart (the next one appears once the last has left); the bridges an eighth of a loop apart, so two
+//     spheres are always on the bridges (three at times) and the bottom sphere pulses every 1.5 s;
 //   - while a bridge carries someone, its glass warms (a faint emerald on its top face) and a light runs along its green band beside the sphere;
-//   - the people at rest on the platforms lift and settle, slowly (once a loop each) and out of step, their contact shadows tightening as they lift;
-//   - the satellites float, their dotted rings crawl round them (three dots a loop, the two rings opposite ways);
+//   - the big spheres on the platforms lift and settle, slowly (once a loop each) and out of step, their contact shadows tightening as they lift;
+//   - the green sphere floats over the hub;
 //   - the outer orbit's four nodes glide a quarter turn (each ends on the next one's spot); the middle orbit's two nodes sway along it.
-// Every phase ends where it starts, so t = 12 s is the drawing as drawn. Reduced motion: the drawing as drawn, still (ArrivingIso).
-// make() runs once the markup is in: it reads the parts from the svg, samples the four ride lines (getTotalLength + 161 getPointAtLength each) and
-// returns the loop; its reset puts the markup back.
+// The spheres drawn on the bridges and the two small ones waiting are the drawing as drawn (reduced motion: that, still); the loop hides them and
+// moves its own eight. make() runs once the markup is in: it reads the parts from the svg, samples the four ride lines (getTotalLength + 161
+// getPointAtLength each) and returns the loop; its reset puts the markup back.
 import { cyc, wave, bump, ramp, setT, setO, type Loop } from "@/lib/motion/loop";
-import { ART, ORBIT, MID } from "./hero-art";
+import { ART, ORBIT, MID, LID_C, INNER, WAIT, RIDER_R } from "./hero-art";
 
 export { ART };
 
 const T = 12;
-/** the bridges, their riders (front of the queue last) and where each one's trip sits in the loop (ph, 0..1; up = rolling hubward at t = 0) */
-const BRIDGES = [
-  { k: "WC", riders: ["sph3"], up: true },
-  { k: "NC", riders: ["sph4"], up: false },
-  { k: "CE", riders: ["sph7", "sph9"], up: true },
-  { k: "CS", riders: ["sph8"], up: false },
-] as const;
-/** a trip over one loop: roll hubward over [0, .3], rest, roll back over [.5, .8], rest. 0 = the platform end of the range, 1 = the hub end */
-const trip = (p: number) => ramp(p, 0, 0.3) - ramp(p, 0.5, 0.8);
-const moving = (p: number) => bump(p, 0, 0.3) + bump(p, 0.5, 0.8);
-/** the phase on the hubward (or homeward) roll where trip() equals s */
-function phaseAt(s: number, up: boolean) {
-  let lo = up ? 0 : 0.5, hi = up ? 0.3 : 0.8;
-  for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if ((trip(m) < s) === up) lo = m; else hi = m; }
-  return (lo + hi) / 2;
-}
-/** the people at rest: [sphere, when its lift starts (0..1 of the loop; each lift takes .4 of it and ends before the loop does), lift in drawing
- *  units]; the shadow, if any, is shd-<sphere>. At t = 0 every one is down, as drawn */
-const REST: [string, number, number][] = [["sph1", 0.05, 5], ["sph2", 0.3, 5], ["sph5", 0.5, 4], ["sph6", 0.15, 3.5], ["sph10", 0.4, 4.5], ["sph11", 0.2, 5], ["sph12", 0.55, 3.5]];
+type K = "WC" | "NC" | "CE" | "CS";
+/** the bridges, round the hub, an eighth of a loop apart (each one's two riders repeat every half loop) */
+const BRIDGES: { k: K; ph: number }[] = [{ k: "WC", ph: 0 }, { k: "NC", ph: 0.125 }, { k: "CE", ph: 0.25 }, { k: "CS", ph: 0.375 }];
+/** one rider's trip over the loop (phase 0..1): appear, wait, roll to the bridge, over it (3.5 s), across the lid, sink, taken in, unseen */
+const J = { appear: [0, 0.06], leave: [0.28, 0.33], bridge: [0.33, 0.62], lid: [0.62, 0.68], sink: [0.68, 0.84] } as const;
+/** the bottom sphere's pulse, as a rider is taken in */
+const PULSE = [0.8, 0.9] as const;
+/** the big spheres at rest: [name, when its lift starts (0..1 of the loop; each lift takes .4 of it), lift in drawing units] */
+const REST: [string, number, number][] = [["big-nw", 0.05, 5], ["big-ne", 0.3, 4.5], ["big-se", 0.55, 5], ["big-sw", 0.8, 4]];
 type Ell = { cx: number; cy: number; rx: number; ry: number };
-/** the satellites: [sphere, float phase (0 or .5: level at t = 0, as drawn), ring direction] */
-const SATS: [string, number, number][] = [["sph13", 0, 1], ["sph14", 0.5, -1]];
+const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
+const ease = (u: number) => u * u * (3 - 2 * u);
+const span = (p: number, [a, b]: readonly [number, number]) => Math.min(1, Math.max(0, (p - a) / (b - a)));
 
 export function make(svg: SVGSVGElement): Loop | null {
   const q = (n: string) => svg.querySelector<SVGGraphicsElement>(`[data-n="${n}"]`);
-  const centre = (el: Element) => (el.getAttribute("data-c") || "0 0 0").split(" ").map(Number);
+  const centre = (el: Element | null) => (el?.getAttribute("data-c") || "0 0 0").split(" ").map(Number);
 
-  // bridges: sample each ride line once (arc length), find where each rider sits on it, and the range the pair can roll over
+  // the drawing's own riders step aside; ours take over
+  svg.querySelectorAll<SVGElement>("[data-rider]").forEach((el) => { el.style.display = "none"; const s = q(`shd-${el.getAttribute("data-n")}`); if (s) s.style.display = "none"; });
+
   const bridges = BRIDGES.map((b) => {
     const ride = q(`ride-${b.k}`) as SVGPathElement | null;
     if (!ride) return null;
@@ -53,21 +48,24 @@ export function make(svg: SVGSVGElement): Loop | null {
     const lut = Array.from({ length: N + 1 }, (_, i) => { const p = ride.getPointAtLength((i / N) * L); return [p.x, p.y]; });
     const at = (u: number) => { const f = Math.min(N, Math.max(0, u * N)), i = Math.min(N - 1, Math.floor(f)), k = f - i;
       return [lut[i][0] + (lut[i + 1][0] - lut[i][0]) * k, lut[i][1] + (lut[i + 1][1] - lut[i][1]) * k]; };
-    const riders = b.riders.map((n) => {
-      const el = q(n), [cx, cy, r] = el ? centre(el) : [0, 0, 0];
-      // the rider rests on the glass: its nearest ride point, a radius below its centre
-      let best = 0, bd = Infinity;
-      lut.forEach(([x, y], i) => { const d = Math.hypot(x - cx, y - cy - r); if (d < bd) { bd = d; best = i; } });
-      const u0 = best / N, [px, py] = at(u0);
-      return { el, u0, dx: cx - px, dy: cy - py, cx, cy };
-    });
-    const lo = 0.1 - Math.min(...riders.map((r) => r.u0)), hi = 0.9 - Math.max(...riders.map((r) => r.u0));
-    const ph = phaseAt(-lo / (hi - lo), b.up);
-    return { riders, at, lo, hi, ph, glow: q(`glow-${b.k}`), glint: q(`glint-${b.k}`) };
+    // a sphere rolling on the glass: its centre stands off the ride line as the drawing's own rider on this bridge does
+    const [cx, cy] = centre(q(`on-${b.k}`));
+    let best = 0, bd = Infinity;
+    lut.forEach(([x, y], i) => { const d = Math.hypot(x - cx, y - cy); if (d < bd) { bd = d; best = i; } });
+    const off = [cx - lut[best][0], cy - lut[best][1]];
+    const [x0, y0] = at(0), [x1, y1] = at(1), w = WAIT[b.k], start = [x0 + off[0], y0 + off[1]];
+    return {
+      ...b, at, off, start,
+      wait: w ? [x0 + w[0], y0 + w[1]] : start,
+      end: [x1 + off[0], y1 + off[1]],
+      riders: [0, 1].map((i) => ({ ph: b.ph + i * 0.5, el: q(`rider-${b.k}-${i}`), sink: q(`sink-${b.k}-${i}`), shd: q(`rshd-${b.k}-${i}`) })),
+      glow: q(`glow-${b.k}`), glint: q(`glint-${b.k}`),
+    };
   }).filter((b) => b !== null);
 
+  const inner = q("inner");
   const rest = REST.map(([n, ph, a]) => ({ el: q(n), shd: q(`shd-${n}`), ph, a }));
-  const sats = SATS.map(([n, ph, dir]) => ({ el: q(n), ring: q(`ring-${n}`), ph, dir }));
+  const green = q("green");
   // orbit nodes: their angle on their ellipse (parametric), measured once
   const nodes = (sel: string, e: Ell) =>
     [...svg.querySelectorAll<SVGCircleElement>(`[data-n="${sel}"]`)].map((el) => {
@@ -77,32 +75,55 @@ export function make(svg: SVGSVGElement): Loop | null {
   const outer = nodes("node-o", ORBIT), mid = nodes("node-m", MID);
   const onEllipse = (n: { x: number; y: number; a: number; e: Ell }, da: number) =>
     `translate(${(n.e.cx + n.e.rx * Math.cos(n.a + da) - n.x).toFixed(2)}px, ${(n.e.cy + n.e.ry * Math.sin(n.a + da) - n.y).toFixed(2)}px)`;
+  const place = (el: Element | null, x: number, y: number, s = 1) => setT(el, `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${s.toFixed(3)})`);
+  // the lid's middle, a sphere resting on it; the bottom sphere's middle
+  const top = [LID_C[0], LID_C[1] - RIDER_R];
 
   return {
     T,
     frame(t) {
+      let pulse = 0;
       for (const b of bridges) {
-        const p = cyc(t, T, b.ph), d = b.lo + (b.hi - b.lo) * trip(p), m = moving(p);
-        let lead = 0;
+        let m = 0, u = 0;
         for (const r of b.riders) {
-          const u = r.u0 + d, [x, y] = b.at(u);
-          lead = u;
-          setT(r.el, `translate(${(x + r.dx - r.cx).toFixed(2)}px, ${(y + r.dy - r.cy).toFixed(2)}px)`);
+          const p = cyc(t, T, r.ph);
+          // where it is: waiting, rolling to the bridge, over it, across the lid; then sinking (the copy inside the glass)
+          let x = b.wait[0], y = b.wait[1], s = 1, on = 1, depth = -1;
+          if (p < J.appear[1]) { s = ease(span(p, J.appear)); on = s; }
+          else if (p < J.leave[1]) { const k = ease(span(p, J.leave)); x = lerp(b.wait[0], b.start[0], k); y = lerp(b.wait[1], b.start[1], k); }
+          else if (p < J.bridge[1]) { const v = ease(span(p, J.bridge)); const [rx, ry] = b.at(v); x = rx + b.off[0]; y = ry + b.off[1]; u = v; }
+          else if (p < J.lid[1]) { const k = ease(span(p, J.lid)); x = lerp(b.end[0], top[0], k); y = lerp(b.end[1], top[1], k); }
+          else if (p < J.sink[1]) { depth = span(p, J.sink); x = top[0]; y = top[1]; }
+          else { on = 0; }
+          // waiting: a soft contact shadow under it, which it leaves behind as it rolls off
+          place(r.shd, b.wait[0], b.wait[1], Math.max(0.01, s));
+          setO(r.shd, p < J.leave[1] ? on * (1 - ramp(p, J.leave[0], J.leave[0] + 0.03)) : 0);
+          if (depth >= 0) {
+            // through the lid (the top copy hands over to the one behind the glass), down to the bottom sphere, shrinking into it
+            const hand = ramp(depth, 0, 0.2), take = ramp(depth, 0.72, 1);
+            place(r.el, x, y, 1); setO(r.el, 1 - hand);
+            place(r.sink, top[0], lerp(top[1], INNER.y, ease(depth)), lerp(1, 0.55, take)); setO(r.sink, hand * (1 - take));
+          } else {
+            place(r.el, x, y, Math.max(0.01, s)); setO(r.el, on);
+            setO(r.sink, 0);
+          }
+          m = Math.max(m, bump(p, J.leave[1] - 0.02, J.bridge[1] + 0.02));
+          pulse = Math.max(pulse, bump(p, PULSE[0], PULSE[1]));
         }
+        // the bridge warms while it carries someone
         setO(b.glow, 0.2 * m);
         setO(b.glint, 0.95 * m);
-        if (b.glint) (b.glint as SVGElement).style.strokeDashoffset = (4.5 - lead * 100).toFixed(2);
+        if (b.glint) (b.glint as SVGElement).style.strokeDashoffset = (4.5 - u * 100).toFixed(2);
       }
+      const ps = 1 + 0.05 * pulse;   // round its own middle
+      setT(inner, `translate(${(INNER.x * (1 - ps)).toFixed(2)}px, ${(INNER.y * (1 - ps)).toFixed(2)}px) scale(${ps.toFixed(4)})`);
       for (const r of rest) {
-        const lift = bump(cyc(t, T), r.ph, r.ph + 0.4);   // 0..1..0, once a loop
+        const lift = bump(cyc(t, T), r.ph, (r.ph + 0.4) % 1);   // 0..1..0, once a loop
         setT(r.el, `translate(0px, ${(-r.a * lift).toFixed(2)}px)`);
         setT(r.shd, `scale(${(1 - 0.14 * lift).toFixed(3)})`);
         setO(r.shd, 1 - 0.3 * lift);
       }
-      for (const s of sats) {
-        setT(s.el, `translate(0px, ${(-4 * wave(t, T, s.ph)).toFixed(2)}px)`);
-        if (s.ring) (s.ring as SVGElement).style.strokeDashoffset = (-s.dir * 3 * t / T).toFixed(3);
-      }
+      setT(green, `translate(0px, ${(-7 * wave(t, T, 0, 2)).toFixed(2)}px)`);
       const quarter = (Math.PI / 2) * (t / T);
       for (const n of outer) setT(n.el, onEllipse(n, quarter));
       for (const [i, n] of mid.entries()) setT(n.el, onEllipse(n, 0.12 * wave(t, T, i * 0.5)));
