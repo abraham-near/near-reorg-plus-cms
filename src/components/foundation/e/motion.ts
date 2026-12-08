@@ -37,7 +37,7 @@ function mountSmall(root: HTMLElement, { reduced, ScrollTrigger }: MotionCtx) {
   if (!sec || reduced || !matchMedia("(min-width: 860px)").matches) return;
   const stage = sec.querySelector<HTMLElement>(".fe-small__stage")!, h = sec.querySelector<HTMLElement>(".fe-small__h")!, body = sec.querySelector<HTMLElement>(".fe-small__body")!;
   const acc = sec.querySelector<HTMLElement>(".fe-small__acc")!, sq = sec.querySelector<HTMLElement>(".fe-small__sq")!;
-  const sns = Array.from(sec.querySelectorAll<HTMLElement>(".fe-sn")), probe = root.querySelector<HTMLElement>(".fb-tr .fb-h2");
+  const sns = Array.from(sec.querySelectorAll<HTMLElement>(".fe-sn")), probe = root.querySelector<HTMLElement>(".fe-tr .ui-head__h");
   const end = sec.querySelector<HTMLElement>(".fe-small__end")!;   // its rule arrives with its line
   sec.classList.add("is-scene");
   let vh = innerHeight, big = 1, target = 0.5, H = 1, accW = 0;

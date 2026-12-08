@@ -4,7 +4,9 @@
    Scoped under .fe-op. */
 .fe-op { --fe-gap: clamp(40px, 6vw, 112px); --fe-now: 55vh; --fe-ax: 64px; --fe-figh: min(37vw, 64vh, 580px); --fe-dot: rgb(38 38 38 / 0.5);
   padding: clamp(96px, 15vh, 176px) var(--margin) clamp(48px, 8vh, 96px); }
-.fe-op__head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--fe-gap); align-items: end; }
+/* the head is the system's SectionHead: its row already sits inside this section's side padding, and closes at the bottom (the story under it has
+   no grid of its own) */
+.l-page .fe-op > .ui-head { margin-inline: 0; border-bottom: 1px solid var(--ui-line); }
 .fe-op__story { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--fe-gap); margin-top: clamp(48px, 8vh, 96px); }
 
 /* ---------------------------------------------------------------- the drawing */
@@ -76,8 +78,7 @@
 /* ---------------------------------------------------------------- phones: no pin; each step carries the drawing at its own state */
 @media (max-width: 859px) {
   .fe-op { --fe-ax: 26px; }
-  .fe-op__head, .fe-op__story { grid-template-columns: minmax(0, 1fr); }
-  .fe-op__head .l-lede { margin-top: 24px !important; }
+  .fe-op__story { grid-template-columns: minmax(0, 1fr); }
   .fe-op__story { margin-top: 32px; }
   .fe-op__fig { display: none; }
   .fe-op__mfig { display: block; margin: 0 -10px 18px calc(8px - var(--fe-ax)); }

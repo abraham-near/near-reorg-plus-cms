@@ -15,7 +15,7 @@
 // Copy and links: ../content.ts (the doc, verbatim; [[TBD]] there).
 import { useRef } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
-import { Button, CardRow, Faq, FeatureCard, LinkCard, TextLink } from "@/components/ui";
+import { Button, CardRow, DarkBand, Faq, FeatureCard, LinkCard, SectionHead, TextLink } from "@/components/ui";
 import { EVENTS, EVENTS_HEAD, LUMA, type Event, FAQ, HERO, LEGION, SOCIALS, SOCIALS_HEAD, STATS, WAYS, WAYS_HEAD } from "../content";
 import { Acc, Count, Ext, NewTab, WipeWords } from "./parts";
 import { mount } from "./motion";
@@ -86,19 +86,13 @@ export function CommunityX({ events = null }: { events?: { upcoming: Event[]; pa
         </ul>
       </section>
 
-      {/* ───────────── 3 · events: the head held on the left, the dates on the right */}
+      {/* ───────────── 3 · events: the system's SectionHead (aside): the head held on the left, the dates on the right */}
       <section className="cmx-sec cmx-events" id="events" aria-labelledby="cmx-events-t">
-        <div className="cmx-events__head">
-          <div className="cmx-sticky">
-            <h2 id="cmx-events-t" className="cmx-h2" data-rise=""><Acc t={EVENTS_HEAD.h} a="meets" /></h2>
-            <p className="cmx-lede" data-rv="">{EVENTS_HEAD.sub}</p>
-            <p className="cmx-actions cmx-actions--col" data-rv="">
-              <Button href={EVENTS_HEAD.cta.href} external variant="secondary">{EVENTS_HEAD.cta.label}<NewTab /></Button>
-              <TextLink href={EVENTS_HEAD.host.href} external>{EVENTS_HEAD.host.label}<NewTab /></TextLink>
-            </p>
-          </div>
-        </div>
-        <div className="cmx-events__list">
+        <SectionHead layout="aside" id="cmx-events-t" title={EVENTS_HEAD.h} accent="meets" lede={EVENTS_HEAD.sub}
+          actions={<>
+            <Button href={EVENTS_HEAD.cta.href} external variant="secondary">{EVENTS_HEAD.cta.label}<NewTab /></Button>
+            <TextLink href={EVENTS_HEAD.host.href} external>{EVENTS_HEAD.host.label}<NewTab /></TextLink>
+          </>}>
           {upcoming.length > 0 ? <ol className="cmx-ev">{upcoming.map(row)}</ol> : (
             <p className="cmx-ev__none" data-rv="">No upcoming events right now. <a href={LUMA} {...ext}>Follow the calendar on Luma</a> to hear about the next one.<NewTab /></p>
           )}
@@ -106,11 +100,11 @@ export function CommunityX({ events = null }: { events?: { upcoming: Event[]; pa
             <p className="cmx-ev__past-h" data-rv="">Past events</p>
             <ol className="cmx-ev cmx-ev--past">{past.map(row)}</ol>
           </>}
-        </div>
+        </SectionHead>
       </section>
 
-      {/* ───────────── 4 · the Legion: the dark band, its statement wiped from faint to paper */}
-      <section className="cmx-legion" id="legion" aria-labelledby="cmx-legion-t" data-nav-tone="dark" data-ui-tone="dark">
+      {/* ───────────── 4 · the Legion: the system's DarkBand, its statement wiped from faint to paper */}
+      <DarkBand id="legion" labelledBy="cmx-legion-t" className="cmx-legion">
         <div className="cmx-legion__in">
           <LegionBadge className="cmx-legion__badge" />
           <h2 id="cmx-legion-t" className="cmx-legion__h" data-rise=""><Acc t={LEGION.h} a="Legion" sq /></h2>
@@ -122,14 +116,11 @@ export function CommunityX({ events = null }: { events?: { upcoming: Event[]; pa
             <Button href={LEGION.cta.href}>{LEGION.cta.label}</Button>
           </div>
         </div>
-      </section>
+      </DarkBand>
 
       {/* ───────────── 5 · socials: the channels, each with its dot icon */}
       <section className="cmx-sec cmx-socials" id="socials" aria-labelledby="cmx-socials-t">
-        <div className="cmx-socials__head">
-          <h2 id="cmx-socials-t" className="cmx-h2" data-rise="">{SOCIALS_HEAD.h}</h2>
-          <p className="cmx-lede" data-rv="">{SOCIALS_HEAD.sub}</p>
-        </div>
+        <SectionHead id="cmx-socials-t" title={SOCIALS_HEAD.h} lede={SOCIALS_HEAD.sub} />
         {/* the channels: the shared LinkCard (components/ui), four to a row on the system grid */}
         <CardRow cols={4} label="NEAR on social" className="cmx-ch">
           {WITH_ICON.map((s) => (
@@ -148,7 +139,7 @@ export function CommunityX({ events = null }: { events?: { upcoming: Event[]; pa
 
       {/* ───────────── 6 · ways to get involved: four short ways, each with its dot icon */}
       <section className="cmx-sec cmx-ways" id="get-involved" aria-labelledby="cmx-ways-t">
-        <h2 id="cmx-ways-t" className="cmx-h2 cmx-ways__h" data-rise="">{WAYS_HEAD.h}</h2>
+        <SectionHead id="cmx-ways-t" title={WAYS_HEAD.h} />
         {/* the shared FeatureCard (components/ui) on the system grid; a way without a link yet shows none */}
         <CardRow label={WAYS_HEAD.h} className="cmx-ways__list">
           {WAYS.map((w) => (
@@ -160,12 +151,9 @@ export function CommunityX({ events = null }: { events?: { upcoming: Event[]; pa
 
       {/* [[TBD: section from the homepage (Lawrence)]] */}
 
-      {/* ───────────── 7 · the FAQ: a quiet accordion */}
+      {/* ───────────── 7 · the FAQ: a quiet accordion beside its heading (SectionHead aside) */}
       <section className="cmx-sec cmx-faq" id="faq" aria-labelledby="cmx-faq-t">
-        <div className="cmx-faq__head">
-          <h2 id="cmx-faq-t" className="cmx-h2" data-rise="">Frequently asked questions</h2>
-        </div>
-        <div className="cmx-faq__list"><Faq items={FAQ} name="cmx-faq" /></div>
+        <SectionHead layout="aside" id="cmx-faq-t" title="Frequently asked questions"><Faq items={FAQ} name="cmx-faq" /></SectionHead>
       </section>
     </div>
   );

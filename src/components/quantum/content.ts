@@ -129,8 +129,6 @@ export const FAQ = {
   ],
 };
 
-export const UPGRADE = { h: "Upgrade to a quantum-safe account", a: "quantum-safe", cta: { label: "Rotate your keys", href: CLI } };
-
 
 export const CLOSE = {
   sub: "Post-quantum signing is live on NEAR mainnet. Rotate your keys today, and read how NEAR is securing the ecosystem for the quantum era.",
