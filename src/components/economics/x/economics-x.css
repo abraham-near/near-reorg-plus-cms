@@ -20,19 +20,17 @@
 /* round the dark band: no bare paper; the grid runs to its edges, an empty ruled row (.l-spacer) on each side gives it room */
 .ec-x { --ex-gap: clamp(72px, 10vh, 128px); }
 .ec-x .l-spacer .l-cell { height: var(--ex-gap); padding: 0; }
-.ec-x .ex-sec.ex-dark, .ec-x .ex-sec.ex-center { margin-top: 0; }
+.ec-x .ex-sec.ex-center { margin-top: 0; }
 .ec-x .ex-center { padding-top: 0; }
 .ec-x .ex-w { will-change: transform, opacity; }
 :where(.ec-x[data-motion]) [data-in]:not(.is-in) { opacity: 0; translate: 0 18px; }
 :where(.ec-x[data-motion]) [data-in].is-in { transition: opacity 0.8s var(--ease-glide) var(--d, 0s), translate 1s var(--ease-settle) var(--d, 0s); }
 /* the dot icons, at a size they read at (v3/header/icons.ts draws them; the stroke follows currentColor) */
 .ec-x .ex-ic { flex: none; display: block; width: 48px; height: 48px; color: var(--ink); }
-/* the head rows, on the grid (the homepage's .l-head): the heading | the lede */
-.ec-x .ex-head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-.ec-x .ex-head--one { grid-template-columns: minmax(0, 1fr); }
-.ec-x .ex-head > .l-cell { padding: 56px var(--l-pad) 28px; }
-.ec-x .ex-head .l-h2--m { max-width: 11em; }
-.ec-x .ex-head > .ex-head__end { display: flex; flex-direction: column; justify-content: flex-end; }
+/* sections 2–5 are the system's components (components/ui: SectionHead, StatRow, Steps, Statement, DarkBand, CardRow, Row · Cell, Spacer); what
+   follows only places them on this page. A section's last row closes on its own rule, as the page's grid does */
+.ec-x :is(.ui-stats, .ex-close, .ex-ctr) { border-bottom: 1px solid var(--ui-line); }
+.ec-x .ex-close .ui-cell { padding-top: 44px; padding-bottom: 48px; }
 
 /* ---------------------------------------------------------------- the drawings ([[TBD: graphic by Ali]]): the site's isometric hand */
 .ec-x .ex-svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -57,23 +55,12 @@
 .ec-x .ex-hero__art { padding: 0; margin-right: calc(-0.4 * var(--margin)); pointer-events: none; }
 .ec-x .ex-hx svg { display: block; width: 100%; height: auto; max-height: min(70vh, 660px); overflow: visible; }
 
-/* ---------------------------------------------------------------- 2 · mature: four facts in one ruled row */
+/* ---------------------------------------------------------------- 2 · mature: the facts are a StatRow (components/ui) */
 .ec-x .ex-mature { margin-top: clamp(24px, 4vh, 48px); }
-.ec-x .ex-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.ec-x .ex-fact { display: flex; flex-direction: column; padding: 36px var(--l-pad) 40px; }
-.ec-x .ex-fact__v { font-family: var(--type-h2-font); font-weight: var(--type-h2-w); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.ec-x .ex-fact__l { margin-top: 12px; font-size: var(--type-small); line-height: var(--type-small-lh); color: var(--muted); }
-.ec-x .ex-fact__t { margin-top: 44px; font-family: var(--sans-display); font-weight: var(--type-h4-w); font-size: var(--type-h4); line-height: var(--type-h4-lh); letter-spacing: var(--type-h4-tr); text-wrap: balance; }
-.ec-x .ex-fact__b { margin-top: 12px; font-size: var(--type-small); line-height: var(--type-small-lh); color: var(--graphite); text-wrap: pretty; }
-.ec-x .ex-fact__a { margin-top: auto; padding-top: 18px; }
-:where(.ec-x[data-motion]) .ex-facts .ex-fact > * { opacity: 0; translate: 0 12px; }
-:where(.ec-x[data-motion]) .ex-facts.is-in .ex-fact > * { opacity: 1; translate: none;
-  transition: opacity 0.9s var(--ease-glide) calc(0.2s + var(--i) * 0.09s), translate 1.1s var(--ease-settle) calc(0.2s + var(--i) * 0.09s); }
 
 /* ---------------------------------------------------------------- 3 · the loop: the drawing | the steps, ruled */
-.ec-x .ex-loop__row { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-.ec-x .ex-lp__c { padding: 0; }
-.ec-x .ex-lp { position: sticky; top: max(96px, calc(50vh - 220px)); padding: 40px clamp(8px, 1.4vw, 24px) 48px; }
+/* the loop: the system's Steps (on the ruled grid) in one cell; its pin holds the drawing, so the drawing's own stick is off */
+.ec-x .ui-steps .ex-lp { position: static; padding: 0; }
 .ec-x .ex-lp__fig { position: relative; }
 .ec-x .ex-lp__lb { position: absolute; z-index: 1; translate: -50% -100%;
   font-family: var(--sans-display); font-weight: 500; font-size: var(--type-small); line-height: var(--type-small-lh); letter-spacing: var(--type-small-tr); color: var(--muted); white-space: nowrap;
@@ -98,102 +85,41 @@
 .ec-x [data-done] :is([data-st="2"] .ex-lp-obj :is(polygon, path, ellipse), [data-lb="2"]) { transition-delay: 0.15s; }
 .ec-x [data-done] :is([data-st="3"] .ex-lp-obj :is(polygon, path, ellipse), [data-lb="3"]) { transition-delay: 0.3s; }
 /* the steps: the title and its text; on wide screens the one on show at full ink */
-.ec-x .ex-steps { padding: 0; list-style: none; }
-.ec-x .ex-st { display: flex; flex-direction: column; justify-content: center; gap: 16px; min-height: clamp(240px, 36vh, 340px); padding: 48px var(--l-pad) 48px calc(var(--l-pad) * 2); }
-.ec-x .ex-st + .ex-st { border-top: var(--hair) solid var(--l-line); }
-.ec-x .ex-st__t { max-width: 18em; font-family: var(--type-h3-font); font-weight: var(--type-h3-w); font-size: var(--type-h3); line-height: var(--type-h3-lh); letter-spacing: var(--type-h3-tr); text-wrap: balance; }
-.ec-x .ex-st__b { max-width: 34em; font-size: var(--type-body); line-height: var(--type-body-lh); color: var(--graphite); text-wrap: pretty; }
-.ec-x [data-live] .ex-st :is(.ex-st__t, .ex-st__b) { opacity: 0.4; transition: opacity 0.5s var(--ease-tick); }
-.ec-x [data-live] .ex-st[data-on] :is(.ex-st__t, .ex-st__b) { opacity: 1; }
-:where(.ec-x[data-motion]) .ex-loop__row .ex-lp { opacity: 0; translate: 0 16px; }
-:where(.ec-x[data-motion]) .ex-loop__row.is-in .ex-lp { opacity: 1; translate: none; transition: opacity 0.9s var(--ease-glide) 0.3s, translate 1.1s var(--ease-settle) 0.3s; }
-/* the flywheel line, in the row under the steps */
-.ec-x .ex-loop__end { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-.ec-x .ex-loop__end > .l-cell { padding: 48px var(--l-pad) 52px calc(var(--l-pad) * 2); }
-.ec-x .ex-statement { max-width: 30em; font-family: var(--type-h3-font); font-weight: var(--type-h3-w); font-size: var(--type-h3); line-height: var(--type-h3-lh); letter-spacing: var(--type-h3-tr); text-wrap: pretty; }
+/* the step on show at full ink, the others faded (motion.ts: data-on on the step, data-live on wide screens) */
+.ec-x [data-live] .ui-step { opacity: 0.4; transition: opacity 0.5s var(--ease-tick); }
+.ec-x [data-live] .ui-step[data-on] { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
-  .ec-x .ex-lp__lb, .ec-x .ex-lp-obj :is(polygon, path, ellipse), .ec-x :is(.ex-lp-side__p, .ex-lp-side__h), .ec-x .ex-st :is(.ex-st__t, .ex-st__b) { transition: none !important; }
+  .ec-x .ex-lp__lb, .ec-x .ex-lp-obj :is(polygon, path, ellipse), .ec-x :is(.ex-lp-side__p, .ex-lp-side__h), .ec-x .ui-step { transition: none !important; }
 }
 
-/* ---------------------------------------------------------------- 4 · sources: the two products in one ruled row */
-.ec-x .ex-src__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.ec-x .ex-so { display: flex; flex-direction: column; gap: 16px; padding: 36px var(--l-pad) 40px; }
-.ec-x .ex-so__k { display: flex; align-items: center; gap: 16px; font-family: var(--sans-display); font-weight: var(--type-h4-w); font-size: var(--type-h4); line-height: var(--type-h4-lh); letter-spacing: var(--type-h4-tr); }
-.ec-x .ex-so__t { max-width: 13em; margin-top: 32px; font-family: var(--type-h3-lg-font); font-weight: var(--type-h3-lg-w); font-size: var(--type-h3-lg); line-height: var(--type-h3-lg-lh); letter-spacing: var(--type-h3-lg-tr); text-wrap: balance; }
-.ec-x .ex-so__b { max-width: 32em; font-size: var(--type-body); line-height: var(--type-body-lh); color: var(--graphite); text-wrap: pretty; }
-.ec-x .ex-so__a { margin-top: auto; padding-top: 12px; }
-:where(.ec-x[data-motion]) .ex-src__row .ex-so > * { opacity: 0; translate: 0 14px; }
-:where(.ec-x[data-motion]) .ex-src__row.is-in .ex-so > * { opacity: 1; translate: none;
-  transition: opacity 0.9s var(--ease-glide) calc(0.2s + var(--j) * 0.1s), translate 1.1s var(--ease-settle) calc(0.2s + var(--j) * 0.1s); }
-.ec-x .ex-tie .l-cell { padding: 48px var(--l-pad) 0; }
+/* ---------------------------------------------------------------- 4 · sources: a DarkBand (components/ui), the products a CardRow of FeatureCards */
+.ec-x .ex-src { padding: clamp(96px, 13vh, 152px) 0 clamp(88px, 12vh, 136px); }
+.ec-x .ex-src .ui-row { --ui-line: rgb(245 244 241 / 0.2); }
+.ec-x .ex-tie .ui-cell { padding-top: 40px; padding-bottom: 0; }
+.ec-x .ex-tie { border-inline: 0; border-top: 0; }
+.ec-x .ex-tie .ui-cell::before, .ec-x .ex-tie .ui-cell::after { display: none; }
 /* a quiet closing note under the products: body size, muted, so it doesn't compete with them */
-.ec-x .ex-tie__t { max-width: 38em; font-size: var(--type-body); line-height: var(--type-body-lh); color: var(--muted); text-wrap: pretty; }
+.ec-x .ex-tie__t { max-width: 38em; margin: 0; color: var(--on-dark-2); text-wrap: pretty; }
 
-/* ---------------------------------------------------------------- the dark band (4 · sources), off the grid */
-.ec-x .ex-dark { padding-top: clamp(96px, 13vh, 152px); padding-bottom: clamp(88px, 12vh, 136px); background: var(--ink); color: var(--paper-0);
-  --line-strong: rgb(245 244 241 / 0.2); --graphite: rgb(245 244 241 / 0.76); --muted: rgb(245 244 241 / 0.6); }
-.ec-x .ex-dark :focus-visible { outline-color: var(--paper-0); }
-.ec-x .ex-dark .l-lede { color: var(--graphite); }
-.ec-x .ex-dark .ex-ic { color: var(--paper-0); }
-.ec-x .ex-dark .ex-head > .l-cell { padding: 0 var(--l-pad) 56px; }
-.ec-x .ex-dark .ex-head > .ex-head__end { justify-content: flex-start; padding-top: 12px; }
-.ec-x .ex-dark .ex-tie__t { color: var(--muted); }
-/* a hairline over each product (off the grid: the cell's own top line, inset to its text) */
-.ec-x .ex-dark .ex-so { padding-top: 32px; padding-bottom: 0; }
-.ec-x .ex-dark .ex-so::after { content: ""; position: absolute; top: 0; left: var(--l-pad); right: var(--l-pad); height: var(--hair); background: var(--line-strong); }
-
-/* ---------------------------------------------------------------- 5 · the centre: one asset, three jobs, on the grid */
-.ec-x .ex-lead .l-cell { padding: 44px var(--l-pad) 48px; }
-.ec-x .ex-lead__t { font-family: var(--type-h3-lg-font); font-size: var(--type-h3-lg); line-height: var(--type-h3-lg-lh); letter-spacing: var(--type-h3-lg-tr); text-wrap: balance; }
-.ec-x .ex-ctr { grid-template-columns: 7fr 5fr; }
-.ec-x .ex-ctr > .l-cell { padding: 44px var(--l-pad) 48px; }
-.ec-x .ex-ctr__b p { max-width: 38em; font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); color: var(--graphite); text-wrap: pretty; }
+/* ---------------------------------------------------------------- 5 · the centre: the body | the forward line, in the row that closes the grid */
+.ec-x .ex-ctr .ui-cell { padding-top: 44px; padding-bottom: 48px; }
+.ec-x .ex-ctr__b { max-width: 38em; margin: 0; color: var(--graphite); text-wrap: pretty; }
 .ec-x .ex-ctr__f { display: flex; align-items: flex-end; }
-.ec-x .ex-ctr__fw { font-family: var(--sans-display); font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); color: var(--ink); text-wrap: pretty; }
+.ec-x .ex-ctr__fw { margin: 0; color: var(--ink); text-wrap: pretty; }
 
 /* ---------------------------------------------------------------- below 1100 / 860 / 600 */
 @media (max-width: 1099px) {
-  .ec-x .ex-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ec-x .ex-facts > .l-cell:nth-child(n + 3) { border-top: var(--hair) solid var(--l-line); }
-  .ec-x .ex-facts > .l-cell:nth-child(3)::before { display: none; }
-  .ec-x .ex-loop__row, .ec-x .ex-loop__end { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 @media (max-width: 859px) {
-  .ec-x .ex-hero__row, .ec-x .ex-head, .ec-x .ex-loop__row, .ec-x .ex-loop__end, .ec-x .ex-src__row, .ec-x .ex-ctr { grid-template-columns: minmax(0, 1fr); }
+  .ec-x .ex-hero__row { grid-template-columns: minmax(0, 1fr); }
   .ec-x .ex-hero__row { min-height: 0; padding-top: 112px; padding-bottom: 24px; }
   .ec-x .ex-hero__art { margin: 32px auto 0; width: 100%; max-width: 520px; }
   .ec-x .ex-hx svg { max-height: 420px; }
   .ec-x .ex-sec { margin-top: 88px; }
   .ec-x { --ex-gap: 52px; }
   .ec-x .ex-mature { margin-top: 24px; }
-  /* the head rows: the heading over its lede, in one ruled box */
-  .ec-x .ex-head > .l-cell { padding: 36px var(--l-pad) 8px; }
-  .ec-x .ex-head > .l-cell + .l-cell { padding-top: 12px; padding-bottom: 28px; }
-  .ec-x .ex-head--one > .l-cell { padding-bottom: 28px; }
-  .ec-x .ex-head > .l-cell + .l-cell::before { display: none; }
-  /* stacked cells: the divider between them becomes a rule */
-  .ec-x :is(.ex-loop__row, .ex-src__row) > .l-cell + .l-cell { border-top: var(--hair) solid var(--l-line); }
-  .ec-x :is(.ex-loop__row, .ex-src__row) > .l-cell + .l-cell::before { display: none; }
-  .ec-x .ex-lp { position: relative; top: auto; max-width: 480px; margin: 0 auto; padding: 44px 8px 24px; }
-  .ec-x .ex-st { min-height: 0; padding: 32px var(--l-pad); }
-  .ec-x .ex-loop__end > .l-cell:first-child { display: none; }
-  .ec-x .ex-loop__end > .l-cell { padding: 32px var(--l-pad) 36px; }
-  .ec-x .ex-loop__end > .l-cell::before { display: none; }
-  .ec-x .ex-dark .ex-head > .l-cell { padding-bottom: 0; }
-  .ec-x .ex-dark .ex-head > .l-cell:last-child { padding-top: 20px; padding-bottom: 40px; }
-  .ec-x .ex-dark .ex-src__row { row-gap: 40px; }
-  .ec-x .ex-dark .ex-src__row > .l-cell + .l-cell { border-top: 0; }
-  .ec-x .ex-tie .l-cell { padding-top: 40px; }
-  /* the centre's stacked cells: the divider between them becomes a rule */
-  .ec-x .ex-ctr > .l-cell + .l-cell { border-top: var(--hair) solid var(--l-line); }
-  .ec-x .ex-ctr > .l-cell + .l-cell::before { display: none; }
-  .ec-x .ex-ctr > .l-cell { padding: 32px var(--l-pad) 36px; }
+  .ec-x .ui-steps .ex-lp { max-width: 480px; margin: 0 auto; }
 }
 @media (max-width: 599px) {
-  .ec-x .ex-facts { grid-template-columns: minmax(0, 1fr); }
-  .ec-x .ex-facts > .l-cell:nth-child(n + 2) { border-top: var(--hair) solid var(--l-line); }
-  .ec-x .ex-facts > .l-cell::before { display: none; }
-  .ec-x .ex-fact { padding: 28px var(--l-pad) 32px; }
-  .ec-x .ex-fact__t { margin-top: 28px; }
   .ec-x .ex-ic { width: 40px; height: 40px; }
 }

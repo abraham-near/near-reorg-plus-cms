@@ -88,7 +88,7 @@ export const INVENTORY: Entry[] = [
     usage: `<DarkBand labelledBy="legion-h"><SectionHead id="legion-h" title="Join the Legion" accent="Legion" /></DarkBand>` },
   { id: "steps", name: "Steps beside a drawing", component: "Steps", file: "ui/Steps.tsx", copies: 3, pages: 5,
     replaces: "ex-loop (the Economics loop), Band's pb-steps (protocol/b/parts, re-inlined by CA and QS), ca-unl (Chain Abstraction)",
-    props: [["steps", "{ kicker?, title, sub?, body?, link? }[]", "numbered 01, 02 … automatically"],
+    props: [["steps", "{ kicker?, title, sub?, body?, link? }[]", "no step numbers; the kicker is an optional label"],
       ["art", "ReactNode | ReactNode[]", "one drawing (it reads data-active on the root) or one per step (the pinned frame swaps; phones show each above its step)"],
       ["side", "left | right", "where the drawing sits"], ["as", "h3 | h4", "the titles' level"]],
     usage: `<Steps art={<LoopIso />} steps={LOOP.steps.map((s) => ({ title: s.h, body: s.body }))} />

@@ -90,6 +90,15 @@
 .ui-stat__c { margin: 12px 0 0; color: var(--ink-2); text-wrap: pretty; }
 .ui-stat__n { margin: 6px 0 0; color: var(--ink-2); }
 [data-ui-tone="dark"] :is(.ui-stat__u, .ui-stat__c, .ui-stat__n) { color: var(--on-dark-2); }
+/* detail: the fact explained under its figure; the note (a link) pinned to the bottom of the cell */
+.ui-stat--detail { height: 100%; }
+.ui-stat__t { margin: 40px 0 0; text-wrap: balance; }
+.ui-stat__b { margin: 12px 0 0; color: var(--ink-2); text-wrap: pretty; }
+.ui-stat--detail .ui-stat__n { margin-top: auto; padding-top: 18px; }
+/* a link in the note keeps the links' own ink (TextLink inherits its colour, and the note is muted); on a DarkBand, the dark tone's */
+.ui-stat__n .ui-link { color: var(--ink); }
+[data-ui-tone="dark"] .ui-stat__n .ui-link { color: var(--ui-fg); }
+[data-ui-tone="dark"] .ui-stat__b { color: var(--on-dark-2); }
 
 /* ── card grid that wraps (CardRow cols): no left rule at a row's start, a top rule from the second row */
 @media (min-width: 860px) { .ui-row--wrap2 > .ui-cell:nth-child(2n + 1), .ui-row--wrap3 > .ui-cell:nth-child(3n + 1) { border-left: 0; }
@@ -111,6 +120,8 @@
 .ui-card__s { margin: 0; text-wrap: pretty; }
 .ui-card__a { margin: auto 0 0; padding-top: 16px; }
 [data-ui-tone="dark"] :is(.ui-card__b, .ui-card__m) { color: var(--on-dark-2); }
+/* on a DarkBand the card's own ink (its title, its kicker) and its icon turn to paper */
+[data-ui-tone="dark"] :is(.ui-card, .ui-card__ic, .ui-lcard__ic, .ui-lrow__ic) { color: var(--on-dark); }
 .ui-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* link card: the whole card is the <a>; icon on the title's line, then the line, then what you get there with the arrow (Community's channels) */
 .ui-lcard { position: relative; display: grid; grid-template-columns: var(--ui-icon) minmax(0, 1fr); grid-template-areas: "ic t" ". b" ". a"; align-content: start; gap: 6px 14px;
@@ -151,14 +162,21 @@
 .ui-statement__fig { margin: 0; }
 .ui-statement__cite { margin-top: 20px; color: var(--ink-2); }
 
-/* ── steps: the drawing pinned beside the list */
-.ui-steps { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px clamp(32px, 5vw, 96px); align-items: start; }
+/* ── steps: the drawing pinned beside the list, on the ruled grid: a rule between the drawing and the list, one between steps (put it in a
+   Row's cell with pad="none"; the row draws the frame) */
+.ui-steps { --ui-line: var(--line); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
 .ui-steps--right { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .ui-steps--right .ui-steps__art { order: 1; }
 .ui-steps--bare { grid-template-columns: minmax(0, 1fr); }
+/* the drawing's column runs the list's full height, so its pin has room to stick */
+.ui-steps__art { align-self: stretch; padding: 40px clamp(8px, 1.4vw, 24px); border-right: 1px solid var(--ui-line); }
+.ui-steps--right .ui-steps__art { border-right: 0; border-left: 1px solid var(--ui-line); }
+[data-ui-tone="dark"] .ui-steps { --ui-line: rgb(245 244 241 / 0.16); }
 .ui-steps__pin { position: sticky; top: calc(var(--nav-h, 64px) + 32px); }
-.ui-steps__list { display: grid; gap: clamp(56px, 10vh, 120px); margin: 0; padding: 0; list-style: none; }
-.ui-step { display: flex; flex-direction: column; gap: 14px; max-width: 34em; }
+.ui-steps__list { display: grid; margin: 0; padding: 0; list-style: none; }
+.ui-step { display: flex; flex-direction: column; justify-content: center; gap: 14px; min-height: clamp(240px, 36vh, 340px); padding: 48px clamp(24px, 4vw, 64px); }
+.ui-step + .ui-step { border-top: 1px solid var(--ui-line); }
+.ui-step > * { max-width: 34em; }
 .ui-step__t, .ui-step__sub, .ui-step__b { margin: 0; text-wrap: pretty; }
 .ui-step__b { color: var(--ink-2); }
 .ui-step__a { margin-top: 6px; }
@@ -171,6 +189,8 @@
 .ui-step__art { display: none; }
 @media (max-width: 859.98px) {
   .ui-steps, .ui-steps--right { grid-template-columns: minmax(0, 1fr); } .ui-steps--right .ui-steps__art { order: 0; } .ui-steps__pin { position: static; }
+  .ui-steps__art, .ui-steps--right .ui-steps__art { border: 0; border-bottom: 1px solid var(--ui-line); }
+  .ui-step { min-height: 0; padding: 32px 24px; }
   .ui-steps--each .ui-steps__art { display: none; }
   .ui-steps--each .ui-step__art { display: block; margin-bottom: 12px; }
 }

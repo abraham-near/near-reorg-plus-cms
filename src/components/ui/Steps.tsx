@@ -5,7 +5,8 @@ import "./system.css";
 
 // Numbered steps beside a drawing that stays in view and follows the step being read. Replaces ex-loop (Economics), Band's pb-steps
 // (protocol/b/parts, re-inlined by CA and QS) and ca-unl. A sideways run of dated milestones is a Timeline, not this.
-//   steps  { kicker?, title, sub?, body?, link? }: the kicker is the step's label (numbered 01, 02 … automatically)
+//   steps  { kicker?, title, sub?, body?, link? }: the kicker is an optional label over the title. No step numbers (Dec 8: the list is in
+//          order already, an <ol>; the numbers added nothing the reading order doesn't give)
 //   art    one drawing, or one per step:
 //            one     pinned; the root carries data-active="1" … so the drawing can change with the step (ex-loop, ca-unl)
 //            a list  the pinned frame swaps to the active step's drawing; on phones each step shows its own above its text (pb-steps)
@@ -30,7 +31,7 @@ export function Steps({ steps, art, side = "left", as: H = "h3", id }: StepsProp
         {steps.map((s, i) => (
           <li key={s.title} className="ui-step" aria-current={i === 0 ? "step" : undefined}>
             {each?.[i] && <div className="ui-step__art">{each[i]}</div>}
-            <Eyebrow as="p" index={String(i + 1).padStart(2, "0")} tone="green">{s.kicker}</Eyebrow>
+            {s.kicker && <Eyebrow as="p" tone="green">{s.kicker}</Eyebrow>}
             <H className="ui-step__t t-h3-lg">{s.title}</H>
             {s.sub && <p className="ui-step__sub t-h4">{s.sub}</p>}
             {s.body && <p className="ui-step__b t-body">{s.body}</p>}

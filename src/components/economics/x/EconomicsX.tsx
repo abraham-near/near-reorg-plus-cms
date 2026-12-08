@@ -3,18 +3,17 @@
 // Figma; the loop, a placeholder); the dot icons only where they name something (the two products, the three jobs). No eyebrows, no step or index numbers, no rules
 // near the header: the hero sits on bare paper, the homepage's ruled grid (proof-deeper.css, at its own weight) starts with the second section. From the top:
 //   1 hero: the H1, the subhead, the two actions | the plinth (HeroIso.tsx: the Figma art, NEAR's economy, fees running into the network's stack), off the grid;
-//   2 mature, on the grid: the head row (the heading | the lede), then the four structural facts in one ruled row (figure, what it measures, the fact);
-//   3 the loop, on the grid: the head row; the loop (LoopIso.tsx: four stations on a slab, the path round them) sticking beside the four steps; the
-//     flywheel line in the row under them;
-//   4 sources, on the dark band, off the grid (data-nav-tone="dark"): the head; the two products side by side, a hairline over each (their dot icon and
-//     name, the claim, the body, the link); the line that ties them to the loop;
-//   5 the centre, on the grid: the head row (the heading | the intro), the lead, the three jobs in one ruled row (dot icon each), the body | the
-//     forward line closing the grid;
+//   2 mature: SectionHead, then the four structural facts as a StatRow (each Stat: figure, what it measures, the fact, its link);
+//   3 the loop: SectionHead; the loop (LoopIso.tsx: four stations on a slab, the path round them) sticking beside the four steps (Steps), the
+//     flywheel line (Statement), a Spacer;
+//   4 sources, on a DarkBand: SectionHead; the two products (CardRow, FeatureCard: dot icon, name, claim, body, link); the line that ties them to the loop;
+//   5 the centre: a Spacer, SectionHead, the lead (Statement), the three jobs (CardRow, FeatureCard), the body | the forward line (Row · Cell);
+//   (sections 2–5 on the shared components, Dec 8: components/ui; the hero is still the page's own until PageHero)
 //   6 the close: the homepage's scene (shared/CloseScene), after this component in the route (app/(site)/economics-x/page.tsx), off the grid.
 // Copy and links: ../content.ts (the doc, verbatim). Motion: ./motion.ts.
 import { useRef } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
-import { Button, TextLink, CardRow, FeatureCard } from "@/components/ui";
+import { Button, CardRow, Cell, DarkBand, FeatureCard, Row, SectionHead, Spacer, StatRow, Statement, Steps, TextLink } from "@/components/ui";
 import { CENTER, HERO, LOOP, MATURE, SOURCES } from "../content";
 import { mount } from "./motion";
 import { HeroIso } from "./HeroIso";
@@ -58,92 +57,57 @@ export function EconomicsX() {
         </div>
       </section>
 
-      {/* ───────────── 2 · mature: the head row, the four facts in one ruled row */}
+      {/* ───────────── 2 · mature (components/ui): the head (SectionHead), the four facts as figures explained (StatRow, Stat with title and body) */}
       <section className="l-sec ex-sec ex-mature" id={MATURE.id} aria-labelledby="ex-mt-t">
-        <div className="l-row ex-head" data-row="">
-          <div className="l-cell"><h2 id="ex-mt-t" className="l-h2 l-h2--m" data-split=""><Acc h={MATURE.h} a="foundation" /></h2></div>
-          <div className="l-cell ex-head__end"><p className="l-lede" data-rv="">{MATURE.intro}</p></div>
-        </div>
-        <ul className="l-row ex-ruled ex-facts" data-row="">
-          {MATURE.facts.map((f, i) => (
-            <li key={f.k} className="l-cell ex-fact" style={{ ["--i" as string]: i }}>
-              <p className="ex-fact__v">{f.figure}</p>
-              <p className="ex-fact__l">{f.figureLabel}</p>
-              <h3 className="ex-fact__t">{f.title}</h3>
-              <p className="ex-fact__b">{f.body}</p>
-              {"href" in f && f.href && (
-                <p className="ex-fact__a"><TextLink href={f.href} external={isExt(f.href)} icon="ext">{host(f.href)}<ExtSr h={f.href} /></TextLink></p>
-              )}
-            </li>
-          ))}
-        </ul>
+        <SectionHead id="ex-mt-t" title={MATURE.h} accent="foundation" lede={MATURE.intro} />
+        <StatRow items={MATURE.facts.map((f) => ({
+          value: f.figure, caption: f.figureLabel, title: f.title, body: f.body,
+          note: "href" in f && f.href ? <TextLink href={f.href} external={isExt(f.href)} icon="ext">{host(f.href)}<ExtSr h={f.href} /></TextLink> : undefined,
+        }))} />
       </section>
 
-      {/* ───────────── 3 · the loop: the head row, the drawing | the steps, the flywheel line */}
+      {/* ───────────── 3 · the loop (components/ui): the head, the drawing sticking beside the four steps (Steps; the motion still drives the drawing
+          from the scroll: data-loop / data-step on the wrapper, ./motion.ts), the flywheel line (Statement), room before the band (Spacer) */}
       <section className="l-sec ex-sec ex-loop" id={LOOP.id} aria-labelledby="ex-lp-t">
-        <div className="l-row ex-head" data-row="">
-          <div className="l-cell"><h2 id="ex-lp-t" className="l-h2 l-h2--m" data-split=""><Acc h={LOOP.h} a="loop" /></h2></div>
-          <div className="l-cell ex-head__end"><p className="l-lede" data-rv="">{LOOP.intro}</p></div>
-        </div>
-        <div className="l-row ex-loop__row" data-row="" data-loop="" data-step="1">
-          {/* [[TBD: graphic by Ali]] the loop: four stations on a slab, the path round them (a placeholder in the site's isometric hand) */}
-          <div className="l-cell ex-lp__c"><LoopIso /></div>
-          <ol className="l-cell ex-steps">
-            {LOOP.steps.map((s, i) => (
-              <li key={s.n} className="ex-st" data-step-i={i}>
-                <h3 className="ex-st__t">{s.title}</h3>
-                <p className="ex-st__b">{s.body}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div className="l-row ex-loop__end" data-row="">
-          <div className="l-cell" aria-hidden="true" />
-          <div className="l-cell"><p className="ex-statement" data-rv="">{LOOP.close}</p></div>
-        </div>
-        {/* a spacer row on the grid between the flywheel line and the dark band: the grid runs down to the band, with room before it */}
-        <div className="l-row l-spacer" data-row="" aria-hidden="true"><div className="l-cell" /></div>
+        <SectionHead id="ex-lp-t" title={LOOP.h} accent="loop" lede={LOOP.intro} />
+        <Row className="ex-loop__row">
+          <Cell pad="none">
+            {/* [[TBD: graphic by Ali]] the loop: four stations on a slab, the path round them (a placeholder in the site's isometric hand) */}
+            <div data-loop="" data-step="1">
+              <Steps art={<LoopIso />} steps={LOOP.steps.map((st) => ({ title: st.title, body: st.body }))} />
+            </div>
+          </Cell>
+        </Row>
+        <Row className="ex-close"><Cell><Statement text={LOOP.close} /></Cell></Row>
+        <Spacer />
       </section>
 
-      {/* ───────────── 4 · sources, on the dark band (off the grid): the head, the two products side by side, the tie */}
-      <section className="l-sec ex-sec ex-dark ex-src" id={SOURCES.id} aria-labelledby="ex-sr-t" data-nav-tone="dark">
-        <div className="l-row ex-plain ex-head ex-head--one" data-row="">
-          <div className="l-cell"><h2 id="ex-sr-t" className="l-h2" data-split=""><Acc h={SOURCES.h} a="revenue" /></h2></div>
-        </div>
-        <ul className="l-row ex-plain ex-src__row" data-row="">
-          {SOURCES.items.map((s, i) => (
-            <li key={s.k} className="l-cell ex-so" style={{ ["--j" as string]: i }}>
-              <p className="ex-so__k"><i className="ex-ic" data-icon={SOURCE_ICON[s.k]} aria-hidden="true" />{s.name}</p>
-              <h3 className="ex-so__t">{s.title}</h3>
-              <p className="ex-so__b">{s.body}</p>
-              <p className="ex-so__a"><TextLink href={s.link.href} external={isExt(s.link.href)} icon="ext">{s.link.label}<ExtSr h={s.link.href} /></TextLink></p>
-            </li>
+      {/* ───────────── 4 · sources (components/ui): a DarkBand; the head, the two products (CardRow, FeatureCard: icon, name, claim, body, link),
+          the quiet line that ties them to the loop */}
+      <DarkBand id={SOURCES.id} labelledBy="ex-sr-t" className="ex-src">
+        <SectionHead id="ex-sr-t" title={SOURCES.h} accent="revenue" />
+        <CardRow label="Where the revenue comes from">
+          {SOURCES.items.map((it) => (
+            <FeatureCard key={it.k} size="lg" icon={<i data-icon={SOURCE_ICON[it.k]} />} kicker={it.name} title={it.title} body={it.body}
+              link={{ label: it.link.label, href: it.link.href, external: isExt(it.link.href) }} />
           ))}
-        </ul>
-        <div className="l-row ex-plain ex-tie" data-row="">
-          <div className="l-cell"><p className="ex-tie__t" data-rv="">{SOURCES.tie}</p></div>
-        </div>
-      </section>
+        </CardRow>
+        <Row className="ex-tie"><Cell><p className="t-body ex-tie__t">{SOURCES.tie}</p></Cell></Row>
+      </DarkBand>
 
-      {/* ───────────── 5 · the centre, on the grid: the head row, the lead, the three jobs in one ruled row, the body | the forward line */}
+      {/* ───────────── 5 · the centre (components/ui): room after the band (Spacer), the head, the lead (Statement), the three jobs (CardRow,
+          FeatureCard), the body | the forward line closing the grid (Row · Cell) */}
       <section className="l-sec ex-sec ex-center" id={CENTER.id} aria-labelledby="ex-ct-t">
-        {/* a spacer row under the band (no rule on the band's edge): the grid picks up straight after it, with room before the head */}
-        <div className="l-row l-spacer" data-row="" data-after-bleed="" aria-hidden="true"><div className="l-cell" /></div>
-        <div className="l-row ex-head" data-row="">
-          <div className="l-cell"><h2 id="ex-ct-t" className="l-h2 l-h2--m" data-split=""><Acc h={CENTER.h} a="together" /></h2></div>
-          <div className="l-cell ex-head__end"><p className="l-lede" data-rv="">{CENTER.intro}</p></div>
-        </div>
-        <div className="l-row ex-lead" data-row="">
-          <div className="l-cell"><p className="ex-lead__t" data-rv="">{CENTER.lead}</p></div>
-        </div>
-        {/* NEAR's three jobs: the shared FeatureCard (components/ui) on the system grid */}
+        <Spacer />
+        <SectionHead id="ex-ct-t" title={CENTER.h} accent="together" lede={CENTER.intro} />
+        <Row className="ex-close"><Cell><Statement text={CENTER.lead} /></Cell></Row>
         <CardRow label={CENTER.lead}>
           {CENTER.jobs.map((j) => <FeatureCard key={j.k} size="lg" icon={<i data-icon={JOB_ICON[j.k]} />} title={j.title} body={j.body} meta={j.more} />)}
         </CardRow>
-        <div className="l-row ex-ruled ex-ctr" data-row="">
-          <div className="l-cell ex-ctr__b"><p data-rv="">{CENTER.body}</p></div>
-          <div className="l-cell ex-ctr__f"><p className="ex-ctr__fw" data-rv="">{CENTER.forward}</p></div>
-        </div>
+        <Row cols="7fr 5fr" className="ex-ctr">
+          <Cell><p className="t-lede ex-ctr__b">{CENTER.body}</p></Cell>
+          <Cell className="ex-ctr__f"><p className="t-lede ex-ctr__fw">{CENTER.forward}</p></Cell>
+        </Row>
       </section>
     </div>
   );
