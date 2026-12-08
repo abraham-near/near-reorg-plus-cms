@@ -15,20 +15,31 @@
 [data-ui-tone="dark"] .ui-eyebrow--muted { color: var(--on-dark-2); }
 [data-ui-tone="dark"] .ui-eyebrow--green { color: var(--green); }
 
+/* ── the grid as a context (Dec 8). Every rule a component draws is var(--ui-rule) thick, every + where rules meet shows as var(--ui-marks),
+   and a content cell's own hairline is var(--ui-sep). On the grid (the default): 1px, shown, none. Off it (a DarkBand, or any element given
+   .ui-off-grid): no rules, no +, and a hairline over each content cell's text instead, so the dark band is a rest from the grid whatever goes
+   in it. Off the grid the cells lose their side padding too (--ui-pad-x), so the text starts where the grid's line would be, as the other dark
+   bands do, and the columns are kept apart by a gap (--ui-gap) instead of a rule. A new component that draws lines with these variables follows the context with no exception of its own. */
+:root { --ui-rule: 1px; --ui-marks: block; --ui-sep: 0px; --ui-pad-x: 24px; --ui-gap: 0px; }
+.ui-off-grid, .ui-dark-band { --ui-rule: 0px; --ui-marks: none; --ui-sep: 1px; --ui-pad-x: 0px; --ui-gap: clamp(32px, 4vw, 64px); }
+
 /* ── the ruled grid */
 .ui-row { --ui-line: var(--line); position: relative; display: grid; grid-template-columns: var(--ui-cols, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none;
-  border-top: 1px solid var(--ui-line); border-inline: 1px solid var(--ui-line); }
-.ui-cell { position: relative; min-width: 0; padding: 32px 24px 36px; }
-.ui-cell + .ui-cell { border-left: 1px solid var(--ui-line); }
+  border-top: var(--ui-rule) solid var(--ui-line); border-inline: var(--ui-rule) solid var(--ui-line); column-gap: var(--ui-gap); }
+.ui-cell { position: relative; min-width: 0; padding: 32px var(--ui-pad-x) 36px; }
+.ui-cell + .ui-cell { border-left: var(--ui-rule) solid var(--ui-line); }
 /* the + where rules meet: a 9 px ink cross on each cell's top corners (shared corners overlap), as Community and the homepage grid */
 .ui-row { --ui-mark: var(--ink); }
 [data-ui-tone="dark"] .ui-row { --ui-mark: var(--on-dark); }
 .ui-cell::before, .ui-cell::after { content: ""; position: absolute; z-index: 2; top: -5px; width: 9px; height: 9px; pointer-events: none;
   background: linear-gradient(var(--ui-mark), var(--ui-mark)) 50% 0 / 1px 100% no-repeat, linear-gradient(var(--ui-mark), var(--ui-mark)) 0 50% / 100% 1px no-repeat; }
+.ui-cell::before, .ui-cell::after { display: var(--ui-marks); }
 .ui-cell::before { left: -5px; }
 .ui-cell::after { right: -5px; }
+/* off the grid: a hairline over each content cell's text (heads keep none: they open the section), across the cell's text width */
+.ui-row:not(.ui-head) > .ui-cell { background: linear-gradient(var(--ui-line), var(--ui-line)) 50% 0 / calc(100% - 2 * var(--ui-pad-x)) var(--ui-sep) no-repeat; }
 .ui-cell--none { padding: 0; }
-.ui-cell--lg { padding: clamp(40px, 6vw, 96px) 24px; }
+.ui-cell--lg { padding: clamp(40px, 6vw, 96px) var(--ui-pad-x); }
 .ui-spacer { height: clamp(40px, 6vw, 96px); }
 .ui-spacer--sm { height: clamp(24px, 3vw, 48px); }
 .ui-spacer--lg { height: clamp(64px, 9vw, 144px); }
@@ -36,15 +47,15 @@
 @media (max-width: 1099.98px) {
   .ui-row--s1100 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ui-row--s1100 > .ui-cell:nth-child(2n + 1) { border-left: 0; }
-  .ui-row--s1100 > .ui-cell:nth-child(n + 3) { border-top: 1px solid var(--ui-line); }
+  .ui-row--s1100 > .ui-cell:nth-child(n + 3) { border-top: var(--ui-rule) solid var(--ui-line); }
 }
 @media (max-width: 859.98px) {
   .ui-row--s860 { grid-template-columns: minmax(0, 1fr); }
-  .ui-row--s860 > .ui-cell + .ui-cell { border-left: 0; border-top: 1px solid var(--ui-line); }
+  .ui-row--s860 > .ui-cell + .ui-cell { border-left: 0; border-top: var(--ui-rule) solid var(--ui-line); }
 }
 @media (max-width: 599.98px) {
   .ui-row--s600, .ui-row--s1100 { grid-template-columns: minmax(0, 1fr); }
-  :is(.ui-row--s600, .ui-row--s1100) > .ui-cell + .ui-cell { border-left: 0; border-top: 1px solid var(--ui-line); }
+  :is(.ui-row--s600, .ui-row--s1100) > .ui-cell + .ui-cell { border-left: 0; border-top: var(--ui-rule) solid var(--ui-line); }
 }
 
 /* ── section head */
@@ -64,7 +75,7 @@
 .ui-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 28px; }
 .ui-head__end > .ui-head__actions { margin-top: 0; }
 /* aside: the head held on the left (sticky under the header) while the content runs on the right; the row closes at the bottom */
-.ui-head--aside { border-bottom: 1px solid var(--ui-line); }
+.ui-head--aside { border-bottom: var(--ui-rule) solid var(--ui-line); }
 .ui-head--aside .ui-cell { padding-bottom: clamp(40px, 5vw, 64px); }
 .ui-head__side { position: sticky; top: calc(var(--nav-h, 64px) + 48px); }
 .ui-head--aside .ui-head__h { max-width: 9em; }
@@ -102,8 +113,8 @@
 
 /* ── card grid that wraps (CardRow cols): no left rule at a row's start, a top rule from the second row */
 @media (min-width: 860px) { .ui-row--wrap2 > .ui-cell:nth-child(2n + 1), .ui-row--wrap3 > .ui-cell:nth-child(3n + 1) { border-left: 0; }
-  .ui-row--wrap2 > .ui-cell:nth-child(n + 3), .ui-row--wrap3 > .ui-cell:nth-child(n + 4) { border-top: 1px solid var(--ui-line); } }
-@media (min-width: 1100px) { .ui-row--wrap4 > .ui-cell:nth-child(4n + 1) { border-left: 0; } .ui-row--wrap4 > .ui-cell:nth-child(n + 5) { border-top: 1px solid var(--ui-line); } }
+  .ui-row--wrap2 > .ui-cell:nth-child(n + 3), .ui-row--wrap3 > .ui-cell:nth-child(n + 4) { border-top: var(--ui-rule) solid var(--ui-line); } }
+@media (min-width: 1100px) { .ui-row--wrap4 > .ui-cell:nth-child(4n + 1) { border-left: 0; } .ui-row--wrap4 > .ui-cell:nth-child(n + 5) { border-top: var(--ui-rule) solid var(--ui-line); } }
 
 /* ── the icon size every component uses (FeatureCard, MediaCard, LinkCard, ListRow): one token, 40 px, 32 px on phones */
 :root { --ui-icon: 40px; }
@@ -169,13 +180,13 @@
 .ui-steps--right .ui-steps__art { order: 1; }
 .ui-steps--bare { grid-template-columns: minmax(0, 1fr); }
 /* the drawing's column runs the list's full height, so its pin has room to stick */
-.ui-steps__art { align-self: stretch; padding: 40px clamp(8px, 1.4vw, 24px); border-right: 1px solid var(--ui-line); }
-.ui-steps--right .ui-steps__art { border-right: 0; border-left: 1px solid var(--ui-line); }
+.ui-steps__art { align-self: stretch; padding: 40px clamp(8px, 1.4vw, 24px); border-right: var(--ui-rule) solid var(--ui-line); }
+.ui-steps--right .ui-steps__art { border-right: 0; border-left: var(--ui-rule) solid var(--ui-line); }
 [data-ui-tone="dark"] .ui-steps { --ui-line: rgb(245 244 241 / 0.16); }
 .ui-steps__pin { position: sticky; top: calc(var(--nav-h, 64px) + 32px); }
 .ui-steps__list { display: grid; margin: 0; padding: 0; list-style: none; }
 .ui-step { display: flex; flex-direction: column; justify-content: center; gap: 14px; min-height: clamp(240px, 36vh, 340px); padding: 48px clamp(24px, 4vw, 64px); }
-.ui-step + .ui-step { border-top: 1px solid var(--ui-line); }
+.ui-step + .ui-step { border-top: var(--ui-rule) solid var(--ui-line); }
 .ui-step > * { max-width: 34em; }
 .ui-step__t, .ui-step__sub, .ui-step__b { margin: 0; text-wrap: pretty; }
 .ui-step__b { color: var(--ink-2); }
@@ -189,7 +200,7 @@
 .ui-step__art { display: none; }
 @media (max-width: 859.98px) {
   .ui-steps, .ui-steps--right { grid-template-columns: minmax(0, 1fr); } .ui-steps--right .ui-steps__art { order: 0; } .ui-steps__pin { position: static; }
-  .ui-steps__art, .ui-steps--right .ui-steps__art { border: 0; border-bottom: 1px solid var(--ui-line); }
+  .ui-steps__art, .ui-steps--right .ui-steps__art { border: 0; border-bottom: var(--ui-rule) solid var(--ui-line); }
   .ui-step { min-height: 0; padding: 32px 24px; }
   .ui-steps--each .ui-steps__art { display: none; }
   .ui-steps--each .ui-step__art { display: block; margin-bottom: 12px; }

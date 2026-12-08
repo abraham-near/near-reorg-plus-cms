@@ -54,7 +54,7 @@
 
 /* ---------------------------------------------------------------- 4 · Speed. Scale. Access. (Dec 5, Lawrence's P6): /near-foundation's pillars row
    (foundation/e/foundation-e.css .ff-pillars__row): the shared FeatureCards on the system grid, on its faint paper wash, closed by a rule below */
-.pr-f .pf-speed__row { border-bottom: 1px solid var(--ui-line); background: rgb(245 244 241 / 0.6); }
+.pr-f .pf-speed__row { border-bottom: var(--ui-rule) solid var(--ui-line); background: rgb(245 244 241 / 0.6); }
 
 /* ---------------------------------------------------------------- 5 · the light run (V's quantum, Chain Signatures and dev band, in the page's light
    tokens): the ruled grid with its + for the two feature rows, the dev band off the grid; ink type on the page's paper */

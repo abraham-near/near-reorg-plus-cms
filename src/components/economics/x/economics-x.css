@@ -29,7 +29,7 @@
 .ec-x .ex-ic { flex: none; display: block; width: 48px; height: 48px; color: var(--ink); }
 /* sections 2–5 are the system's components (components/ui: SectionHead, StatRow, Steps, Statement, DarkBand, CardRow, Row · Cell, Spacer); what
    follows only places them on this page. A section's last row closes on its own rule, as the page's grid does */
-.ec-x :is(.ui-stats, .ex-close, .ex-ctr) { border-bottom: 1px solid var(--ui-line); }
+.ec-x :is(.ui-stats, .ex-close, .ex-ctr) { border-bottom: var(--ui-rule) solid var(--ui-line); }
 .ec-x .ex-close .ui-cell { padding-top: 44px; padding-bottom: 48px; }
 
 /* ---------------------------------------------------------------- the drawings ([[TBD: graphic by Ali]]): the site's isometric hand */
@@ -92,12 +92,10 @@
   .ec-x .ex-lp__lb, .ec-x .ex-lp-obj :is(polygon, path, ellipse), .ec-x :is(.ex-lp-side__p, .ex-lp-side__h), .ec-x .ui-step { transition: none !important; }
 }
 
-/* ---------------------------------------------------------------- 4 · sources: a DarkBand (components/ui), the products a CardRow of FeatureCards */
+/* ---------------------------------------------------------------- 4 · sources: a DarkBand (components/ui: off the grid), the products a CardRow of FeatureCards */
 .ec-x .ex-src { padding: clamp(96px, 13vh, 152px) 0 clamp(88px, 12vh, 136px); }
 .ec-x .ex-src .ui-row { --ui-line: rgb(245 244 241 / 0.2); }
-.ec-x .ex-tie .ui-cell { padding-top: 40px; padding-bottom: 0; }
-.ec-x .ex-tie { border-inline: 0; border-top: 0; }
-.ec-x .ex-tie .ui-cell::before, .ec-x .ex-tie .ui-cell::after { display: none; }
+.ec-x .ex-tie { margin: 0 var(--margin); padding: 40px var(--ui-pad-x) 0; }
 /* a quiet closing note under the products: body size, muted, so it doesn't compete with them */
 .ec-x .ex-tie__t { max-width: 38em; margin: 0; color: var(--on-dark-2); text-wrap: pretty; }
 

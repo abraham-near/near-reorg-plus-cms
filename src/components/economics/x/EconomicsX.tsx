@@ -6,7 +6,8 @@
 //   2 mature: SectionHead, then the four structural facts as a StatRow (each Stat: figure, what it measures, the fact, its link);
 //   3 the loop: SectionHead; the loop (LoopIso.tsx: four stations on a slab, the path round them) sticking beside the four steps (Steps), the
 //     flywheel line (Statement), a Spacer;
-//   4 sources, on a DarkBand: SectionHead; the two products (CardRow, FeatureCard: dot icon, name, claim, body, link); the line that ties them to the loop;
+//   4 sources, on a DarkBand (off the grid: no rules, no +, a hairline over each product): SectionHead; the two products (CardRow, FeatureCard:
+//     dot icon, name, claim, body, link); the line that ties them to the loop;
 //   5 the centre: a Spacer, SectionHead, the lead (Statement), the three jobs (CardRow, FeatureCard), the body | the forward line (Row · Cell);
 //   (sections 2–5 on the shared components, Dec 8: components/ui; the hero is still the page's own until PageHero)
 //   6 the close: the homepage's scene (shared/CloseScene), after this component in the route (app/(site)/economics-x/page.tsx), off the grid.
@@ -92,7 +93,7 @@ export function EconomicsX() {
               link={{ label: it.link.label, href: it.link.href, external: isExt(it.link.href) }} />
           ))}
         </CardRow>
-        <Row className="ex-tie"><Cell><p className="t-body ex-tie__t">{SOURCES.tie}</p></Cell></Row>
+        <div className="ex-tie"><p className="t-body ex-tie__t">{SOURCES.tie}</p></div>
       </DarkBand>
 
       {/* ───────────── 5 · the centre (components/ui): room after the band (Spacer), the head, the lead (Statement), the three jobs (CardRow,

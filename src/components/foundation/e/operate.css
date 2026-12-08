@@ -6,7 +6,7 @@
   padding: clamp(96px, 15vh, 176px) var(--margin) clamp(48px, 8vh, 96px); }
 /* the head is the system's SectionHead: its row already sits inside this section's side padding, and closes at the bottom (the story under it has
    no grid of its own) */
-.l-page .fe-op > .ui-head { margin-inline: 0; border-bottom: 1px solid var(--ui-line); }
+.l-page .fe-op > .ui-head { margin-inline: 0; border-bottom: var(--ui-rule) solid var(--ui-line); }
 .fe-op__story { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--fe-gap); margin-top: clamp(48px, 8vh, 96px); }
 
 /* ---------------------------------------------------------------- the drawing */
