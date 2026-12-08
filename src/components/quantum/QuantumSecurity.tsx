@@ -208,13 +208,8 @@ export function QuantumSecurity({ deeper = [] }: { deeper?: readonly DeeperItem[
       <div className="pf-light">
         <section id="faq" className="l-sec qs-faq" aria-labelledby="qs-fq-t">
           <Spacer after />
-          {/* the /community FAQ (community/x: cmx-faq): the heading at its size on the left, the questions on the right, no numbers, none open */}
-          <div className="l-row" data-row="">
-            <div className="l-cell qs-faq__in">
-              <div className="qs-faq__head"><h2 id="qs-fq-t" className="qs-faq__h" data-split=""><Acc h={FAQ.h} a={FAQ.a} /></h2></div>
-              <div className="qs-faq__list"><Faq items={FAQ.items} name="qs-faq" /></div>
-            </div>
-          </div>
+          {/* the system's SectionHead (aside), as /community's FAQ: the heading on the left, the questions on the right, no numbers, none open */}
+          <SectionHead layout="aside" id="qs-fq-t" title={FAQ.h} accent={FAQ.a}><Faq items={FAQ.items} name="qs-faq" /></SectionHead>
         </section>
       </div>
 

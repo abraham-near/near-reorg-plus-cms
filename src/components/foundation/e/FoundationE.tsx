@@ -5,13 +5,13 @@
 //   2 the pillars (F): one ruled row, three cells, each with its icon and a mono label (Structure / Focus / Direction);
 //   3 "Our goal is to make ourselves smaller." (E): C's statement on two lines, the size of the screen, shrinking to the left as the text arrives on
 //     the right; then the page scrolls on;
-//   4 transparency (E): the glass Stiftung in a box on the ruled grid;
-//   5 the Council (F): the Stack's dark, the heading | the text and who reports to whom;
+//   4 transparency (E): the glass Stiftung | its head, on the system's ruled grid (Row · Cell, SectionHead);
+//   5 the Council (F): a DarkBand, the system's SectionHead (heading | the text and who reports to whom);
 //   6–8 how the Foundation operates, the ecosystem and the close (E).
 // Copy: the October 2026 doc, verbatim (the pillars' labels and the Council's chain are the Figma page's, via F).
 import { useRef } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
-import { Button, CardRow, FeatureCard, TextLink } from "@/components/ui";
+import { Button, CardRow, Cell, DarkBand, FeatureCard, Row, SectionHead, TextLink } from "@/components/ui";
 import { LOCKUP_LETTERS, LOCKUP_TILE, LOCKUP_VIEWBOX } from "../../v3/proof-deeper/lockup";
 import { ArtGlass } from "../b/Art";
 import { CAREERS, COMMUNITY, ECOSYSTEM, Words } from "./parts";
@@ -73,56 +73,45 @@ export function FoundationE() {
         </div>
       </section>
 
-      {/* 4 · transparency: the glass Stiftung, a box on the ruled grid (drawing | text), on the page's paper */}
-      <section className="l-sec fb-tr fe-box fe-tr" id="fb-transparency" aria-labelledby="fb-tr-t">
-        <div className="l-row fe-box__row" data-row="">
-          <div className="l-cell fe-box__art">
-            <figure className="fb-tr__art" data-glass=""><ArtGlass /></figure>
-            <b className="l-x fe-x" aria-hidden="true" /><b className="l-x fe-x fe-x--r fe-x--m" aria-hidden="true" />
-          </div>
-          <div className="l-cell fe-box__txt fb-tr__txt">
-            <h2 id="fb-tr-t" className="fb-h2" data-fb-rv="">Transparency is at the heart of who we are</h2>
-            <p className="l-lede fb-tr__p" data-fb-rv="">The NEAR Foundation is a Swiss Stiftung. It is neither simple nor flexible to operate, by design: Swiss jurisdiction imposes strict regulatory oversight, and a Stiftung is legally bound to pursue its purpose. Funds given to it cannot be removed for any reason except the fulfillment of that purpose.</p>
-            {/* the conclusion (Dec 7): the system's h3 in ink, set apart by its size and the room above it, not by a rule */}
-            <p className="t-h3 fe-tr__close" data-fb-rv="">Transparency is not a value we chose. It is a condition of how we are built.</p>
-            <b className="l-x fe-x" aria-hidden="true" /><b className="l-x fe-x fe-x--r" aria-hidden="true" />
-          </div>
-        </div>
+      {/* 4 · transparency: the glass Stiftung | the head (components/ui: Row · Cell, SectionHead bare), on the page's paper. The conclusion (Dec 7) is
+          the system's h3 in ink, set apart by its size and the room above it, not by a rule */}
+      <section className="l-sec fe-tr" id="fb-transparency" aria-labelledby="fb-tr-t">
+        <Row cols="7fr 5fr" className="fe-tr__row" reveal>
+          <Cell pad="none" className="fe-tr__art"><figure className="fb-tr__art" data-glass=""><ArtGlass /></figure></Cell>
+          <Cell pad="none" className="fe-tr__txt">
+            <SectionHead layout="bare" id="fb-tr-t" title="Transparency is at the heart of who we are"
+              lede="The NEAR Foundation is a Swiss Stiftung. It is neither simple nor flexible to operate, by design: Swiss jurisdiction imposes strict regulatory oversight, and a Stiftung is legally bound to pursue its purpose. Funds given to it cannot be removed for any reason except the fulfillment of that purpose." />
+            <p className="t-h3 fe-tr__close">Transparency is not a value we chose. It is a condition of how we are built.</p>
+          </Cell>
+        </Row>
       </section>
 
-      {/* 5 · the Council: Foundation F's, on the Stack's dark (../foundation.css): the heading | the text and who reports to whom */}
-      <section className="l-sec f-council" id="fb-council" aria-labelledby="fb-council-t">
-        <div className="l-row f-council__row" data-row="">
-          <div className="l-cell f-council__h">
-            <i className="l-ic" data-icon="governance" data-icon-size="20" aria-hidden="true" />
-            <h2 id="fb-council-t" className="l-h2 l-h2--m" data-rv="">The NEAR Foundation Council</h2>
-          </div>
-          <div className="l-cell f-council__b">
-            <p className="l-lede" data-rv="">The NEAR Foundation Council is the governing body of the Foundation, responsible for its ultimate oversight and its most significant decisions. The Council is separate from the executive team, which the Council empowers to manage day-to-day operations and which reports back to it.</p>
-            <ol className="f-chain" data-rv="" aria-label="Who reports to whom">
-              <li><span className="f-chain__n">Council</span><span className="f-chain__r">Oversight and the most significant decisions</span></li>
-              <li><span className="f-chain__n">Executive team</span><span className="f-chain__r">Day-to-day operations, reporting back to the Council</span></li>
-            </ol>
-          </div>
-        </div>
-      </section>
+      {/* 5 · the Council (components/ui: DarkBand, SectionHead split with its icon): the heading | the text and who reports to whom */}
+      <DarkBand id="fb-council" labelledBy="fb-council-t" className="fe-cn">
+        <SectionHead id="fb-council-t" title="The NEAR Foundation Council" icon={<i data-icon="governance" />}
+          lede="The NEAR Foundation Council is the governing body of the Foundation, responsible for its ultimate oversight and its most significant decisions. The Council is separate from the executive team, which the Council empowers to manage day-to-day operations and which reports back to it.">
+          {/* who reports to whom: no system component (a two-item chain, this page only) */}
+          <ol className="f-chain" aria-label="Who reports to whom">
+            <li><span className="f-chain__n">Council</span><span className="f-chain__r">Oversight and the most significant decisions</span></li>
+            <li><span className="f-chain__n">Executive team</span><span className="f-chain__r">Day-to-day operations, reporting back to the Council</span></li>
+          </ol>
+        </SectionHead>
+      </DarkBand>
 
       {/* 6 · how the Foundation operates: one scene that morphs through the three activities (Operate.tsx) */}
       <OperateSection />
 
-      {/* 7 · the ecosystem: the dApps grid as near.foundation shows it, on the ruled grid */}
+      {/* 7 · the ecosystem (components/ui: SectionHead split, Row · Cell): the dApps grid as near.foundation shows it */}
       <section className="l-sec fb-eco" id="fb-ecosystem" aria-labelledby="fb-eco-t">
-        <div className="l-row fb-eco__head" data-row="">
-          <div className="l-cell fb-eco__h"><h2 id="fb-eco-t" className="fb-h2" data-rv="">Built by an <span className="accent">ecosystem</span>, not a company</h2></div>
-          <div className="l-cell fb-eco__end">
-            <p className="l-lede" data-rv="">Hundreds of applications, wallets, and protocols build on NEAR. The Foundation supports the ecosystem that builds them. The builders own what they make.</p>
-            <p className="fb-eco__link" data-rv=""><TextLink href={ECOSYSTEM}>Explore the ecosystem</TextLink></p>
-          </div>
-        </div>
-        <div className="l-row fb-eco__logos" data-row="">
+        <SectionHead id="fb-eco-t" title="Built by an ecosystem, not a company" accent="ecosystem"
+          lede="Hundreds of applications, wallets, and protocols build on NEAR. The Foundation supports the ecosystem that builds them. The builders own what they make.">
+          <TextLink href={ECOSYSTEM}>Explore the ecosystem</TextLink>
+        </SectionHead>
+        <Row reveal>
           {/* [[TBD: the grid as our own files]] near.foundation's image, as the doc asks ("retain dApps logo grid from current site") */}
-          <div className="l-cell fb-eco__cell"><img src="https://near.foundation/dapps-icons.svg" alt="Apps supported by NEAR Foundation" loading="lazy" decoding="async" data-rv="" /></div>
-        </div>
+          {/* eslint-disable-next-line @next/next/no-img-element -- an external SVG, shown as it is */}
+          <Cell className="fb-eco__cell"><img src="https://near.foundation/dapps-icons.svg" alt="Apps supported by NEAR Foundation" loading="lazy" decoding="async" /></Cell>
+        </Row>
       </section>
 
       {/* 8 · NEAR belongs to you: the close scene of the homepage (its stack of mail, shared/close-mail.css), with the doc's subhead and two buttons */}

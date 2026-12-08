@@ -55,6 +55,21 @@
 .ui-head__lede { margin: 0; max-width: 32em; color: var(--ink); text-wrap: pretty; }
 .ui-head .ui-cell:only-child .ui-head__lede { margin-top: 20px; }
 [data-ui-tone="dark"] .ui-head__lede { color: var(--on-dark); }
+/* the icon over the heading (an <i data-icon>, drawn by the site's icon set), at the system's icon size */
+.ui-head__icon { display: block; width: var(--ui-icon); height: var(--ui-icon); margin-bottom: 20px; line-height: 0; color: currentColor; }
+.ui-head__icon > i { display: block; width: 100%; height: 100%; }
+/* bare: no row of its own (a head inside a cell beside a drawing) */
+.ui-head--bare .ui-head__lede { margin-top: 24px; }
+/* actions under the lede: buttons and links in a row that wraps */
+.ui-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 28px; }
+.ui-head__end > .ui-head__actions { margin-top: 0; }
+/* aside: the head held on the left (sticky under the header) while the content runs on the right; the row closes at the bottom */
+.ui-head--aside { border-bottom: 1px solid var(--ui-line); }
+.ui-head--aside .ui-cell { padding-bottom: clamp(40px, 5vw, 64px); }
+.ui-head__side { position: sticky; top: calc(var(--nav-h, 64px) + 48px); }
+.ui-head--aside .ui-head__h { max-width: 9em; }
+.ui-head--aside .ui-head__lede { margin-top: 20px; max-width: 22em; }
+@media (max-width: 859.98px) { .ui-head__side { position: static; } }
 
 /* ── page hero */
 .ui-hero { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 32px clamp(24px, 4vw, 64px); align-items: center;

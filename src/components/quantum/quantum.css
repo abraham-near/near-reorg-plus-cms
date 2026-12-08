@@ -101,8 +101,6 @@
 .qs .qs-press .ui-cell { padding-inline:var(--l-pad)}   /* the system's cells at this page's text inset, so the figures line up with the rows above */
 
 /* the FAQ (round 46, Q11): the /community pattern (community/x/community-x.css: cmx-faq), inside this page's ruled frame */
-.qs .qs-faq__in { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:40px clamp(40px,6vw,112px); align-items:start; padding-top:clamp(64px,10vh,112px); padding-bottom:clamp(64px,10vh,112px)}
-.qs .qs-faq__h { max-width:7em; margin:0; font-family:var(--type-h1-font); font-weight:var(--type-h1-w); font-size:var(--type-h1); line-height:var(--type-h1-lh); letter-spacing:var(--type-h1-tr)}
 
 
 @media (max-width:1099px){
@@ -123,8 +121,7 @@
   .qs .qs-tl__track { grid-template-columns:repeat(4, min(78vw, 320px))}
   .qs .qs-tl__y { padding-bottom:16px}
   .qs .qs-tl__body { padding:22px 24px 0 0}
-  .qs .qs-faq__in { grid-template-columns:minmax(0,1fr); gap:32px}
-}
+  }
 .qs .qs-idx .pb-idx__i b { font-weight:500}
 .qs .qs-idx__go { color:inherit; text-decoration:none}
 .qs .qs-idx__go:hover b,.qs .qs-idx__go:focus-visible b { color:var(--emerald)}
