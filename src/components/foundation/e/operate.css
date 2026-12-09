@@ -2,11 +2,10 @@
    activities its Steps (components/ui: the ruler, the reading line, the marks); this sheet only draws the scene (the drawing Steps pins, and each
    activity's own on phones). Scoped under .fe-op. */
 .fe-op { --fe-figh: min(37vw, 64vh, 580px);   /* the pinned drawing's height */
-  padding: clamp(96px, 15vh, 176px) var(--margin) clamp(48px, 8vh, 96px); }
-/* the head (SectionHead) and the steps (Steps) are rows of the system's grid; the section's side padding already holds them, and the steps'
-   row is the last one, closed at the bottom */
-.l-page .fe-op > :is(.ui-head, .ui-steps) { margin-inline: 0; }
-.fe-op > .ui-steps { border-bottom: var(--ui-rule) solid var(--ui-line); }
+  padding: 0 var(--margin); }   /* no room of its own above or below: the grid's spacer rows give it (no bare paper while there is a grid) */
+/* the spacer, the head (SectionHead) and the steps (Steps) are rows of the system's grid; the section's side padding already holds them. The
+   next section's spacer row closes the steps */
+.l-page .fe-op > :is(.ui-spacer, .ui-head, .ui-steps) { margin-inline: 0; }
 
 /* ---------------------------------------------------------------- the drawing */
 .fe-op-art { display: block; width: 100%; height: auto; overflow: visible; }

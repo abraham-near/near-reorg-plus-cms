@@ -70,6 +70,7 @@ export function EconomicsX() {
       {/* ───────────── 3 · the loop (components/ui): the head, the drawing sticking beside the four steps (Steps; the motion still drives the drawing
           from the scroll: data-loop / data-step on the wrapper, ./motion.ts), the flywheel line (Statement), room before the band (Spacer) */}
       <section className="l-sec ex-sec ex-loop" id={LOOP.id} aria-labelledby="ex-lp-t">
+        <Spacer size="lg" />
         <SectionHead id="ex-lp-t" title={LOOP.h} accent="loop" lede={LOOP.intro} />
         {/* [[TBD: graphic by Ali]] the loop: four stations on a slab, the path round them (a placeholder in the site's isometric hand) */}
         <div data-loop="" data-step="1">

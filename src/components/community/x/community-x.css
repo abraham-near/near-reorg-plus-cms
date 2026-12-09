@@ -76,6 +76,8 @@
 
 /* ================================================================ sections */
 .cmx-sec { padding: clamp(104px, 16vh, 184px) var(--gut) 0; }
+/* sections that follow another on the grid pick up through a ruled spacer row (their first child), not bare paper */
+.cmx-ways, .cmx-faq { padding-top: 0; }
 
 /* ================================================================ 2 · the four figures */
 .cmx-stats { padding-top: clamp(96px, 14vh, 160px); }
@@ -121,7 +123,6 @@
 .cmx-legion__stat { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font-size: var(--type-lede); line-height: var(--type-lede-lh); color: rgb(245 244 241 / 0.86); }
 
 /* ================================================================ 5 · socials: the channels with the site's dot icons, four across, the icon beside the name (tighter grid, review Dec 2) */
-.cmx-ch { border-bottom: var(--ui-rule) solid var(--ui-line); }   /* the system grid (CardRow) under its SectionHead, closed below as the page's grids are */
 .cmx .ic { display: block; width: 100%; height: 100%; overflow: visible; }
 .cmx .ic-ln * { fill: none; stroke: currentColor; stroke-width: var(--ic-sw, 1.25); stroke-linecap: round; stroke-linejoin: round; }
 .cmx .ic-dots circle, .cmx .ic-f { fill: currentColor; stroke: none; }
@@ -129,7 +130,6 @@
 .cmx-also { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; margin-top: 28px; font-size: var(--type-small); color: var(--muted); }
 
 /* ================================================================ 6 · ways to get involved: four short ways, text only */
-.cmx-ways__list { border-bottom: var(--ui-rule) solid var(--ui-line); }   /* the system grid (CardRow) under its SectionHead */
 
 /* ================================================================ 7 · the FAQ: a quiet accordion */
 

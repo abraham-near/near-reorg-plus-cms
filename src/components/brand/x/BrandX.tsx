@@ -204,6 +204,7 @@ export function BrandX() {
 
       {/* ───────────── 3 · color: the head row, the neutrals, the greens */}
       <section className="l-sec bx-sec bx-color" aria-labelledby="bx-cl-t">
+        <Spacer />
         <div className="l-row bx-head" data-row="">
           <div className="l-cell"><h2 id="bx-cl-t" className="l-h2 l-h2--m" data-split="">{COLOR.h}</h2></div>
           <div className="l-cell bx-head__end"><p className="l-lede" data-rv="">{COLOR.intro}</p></div>
@@ -215,6 +216,7 @@ export function BrandX() {
 
       {/* ───────────── 4 · type: the head row, the two faces */}
       <section className="l-sec bx-sec bx-type" aria-labelledby="bx-ty-t">
+        <Spacer />
         <div className="l-row bx-head" data-row="">
           <div className="l-cell"><h2 id="bx-ty-t" className="l-h2 l-h2--m" data-split="">{TYPE.h}</h2></div>
           <div className="l-cell bx-head__end"><p className="l-lede" data-rv="">{TYPE.intro}</p></div>

@@ -18,7 +18,7 @@
 /* on the grid: a section's last row closes on its own rule */
 .br-x :is(.bx-rules, .bx-sws--g)::after { border-bottom: var(--hair) solid var(--l-line); }
 .br-x .l-spacer .l-cell { height: var(--bx-gap); padding: 0; }
-.br-x .bx-sec.bx-dark, .br-x .bx-sec.bx-draw { margin-top: 0; }
+.br-x .bx-sec.bx-dark, .br-x .bx-sec.bx-draw, .br-x .bx-sec.bx-color, .br-x .bx-sec.bx-type { margin-top: 0; }   /* color and type pick up through a spacer row: no bare paper while there is a grid */
 .br-x .bx-draw { padding-top: 0; }
 /* the head rows, on the grid: the heading | the lede */
 .br-x .bx-head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }

@@ -29,7 +29,7 @@
 .ec-x .ex-ic { flex: none; display: block; width: 48px; height: 48px; color: var(--ink); }
 /* sections 2–5 are the system's components (components/ui: SectionHead, StatRow, Steps, Statement, DarkBand, CardRow, Row · Cell, Spacer); what
    follows only places them on this page. A section's last row closes on its own rule, as the page's grid does */
-.ec-x :is(.ui-stats, .ex-close, .ex-ctr) { border-bottom: var(--ui-rule) solid var(--ui-line); }
+.ec-x :is(.ex-close, .ex-ctr) { border-bottom: var(--ui-rule) solid var(--ui-line); }   /* (the facts are closed by the loop's spacer row) */
 .ec-x .ex-close .ui-cell { padding-top: 44px; padding-bottom: 48px; }
 
 /* ---------------------------------------------------------------- the drawings ([[TBD: graphic by Ali]]): the site's isometric hand */
@@ -55,7 +55,9 @@
 .ec-x .ex-hero__art { padding: 0; margin-right: calc(-0.4 * var(--margin)); pointer-events: none; }
 .ec-x .ex-hx svg { display: block; width: 100%; height: auto; max-height: min(70vh, 660px); overflow: visible; }
 
-/* ---------------------------------------------------------------- 2 · mature: the facts are a StatRow (components/ui) */
+/* ---------------------------------------------------------------- 2 · mature: the facts are a StatRow (components/ui); the loop follows through a
+   ruled spacer row, not bare paper */
+.ec-x .ex-loop { margin-top: 0; padding-top: 0; }
 .ec-x .ex-mature { margin-top: clamp(24px, 4vh, 48px); }
 
 /* ---------------------------------------------------------------- 3 · the loop: the drawing | the steps, ruled */

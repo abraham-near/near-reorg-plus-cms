@@ -108,6 +108,8 @@
 @media (max-width: 859.98px) {
   .f-chain li { grid-template-columns: 1fr; gap: 6px; }
 }
+/* the ecosystem: its room above is the spacer row it starts with (no bare paper while there is a grid) */
+.fe-page .fb-eco { padding-top: 0; }
 /* no badges on the drawings: the dark label chips and the dotted leads that point to them (the hero, the glass Stiftung, the operations scene).
    Hidden, not removed: the motion still drives them (motion.ts, operate-motion.ts). */
 .fe-page .fc-chip, .fe-page .fc-h-lead,

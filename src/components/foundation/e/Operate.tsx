@@ -8,7 +8,7 @@
 // The geometry is one function of a stage s (−1 empty, 0, 1, 2 = the three states) and a clock t, so the markup (any fixed stage) and the motion (every
 // frame) draw the same thing. The steps sit beside it on a dotted axis whose dots join into a line as the reader passes them.
 import { useId, type ReactNode } from "react";
-import { SectionHead, Steps } from "@/components/ui";
+import { SectionHead, Spacer, Steps } from "@/components/ui";
 import { ACTS } from "./parts";
 import "./operate.css";
 import { P, f, line, box, coin, floorDots, onTop, smooth, ease3, INK, TOP, SIDE_L, SIDE_R, GREEN, C, type V } from "../b/iso";
@@ -225,6 +225,8 @@ export function OperateArt({ stage, className = "", vb = VB }: { stage: number; 
 export function OperateSection() {
   return (
     <section className="fe-op" id="fb-operates" aria-labelledby="fb-op-t">
+      {/* the grid picks up after the Council's band through an empty ruled row (no bare paper while there is a grid) */}
+      <Spacer size="lg" />
       {/* the head: the system's SectionHead (components/ui, split: heading | lede in two ruled cells) */}
       <SectionHead id="fb-op-t" title="How the Foundation operates" accent="operates"
         lede="As one of the larger nodes supporting a decentralized ecosystem, the Foundation limits itself to indirect support. Its primary lever is the financial resources in its treasury, and its operations are deliberately lightweight, directed at three activities." />

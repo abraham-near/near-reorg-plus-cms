@@ -11,7 +11,7 @@
 // Copy: the October 2026 doc, verbatim (the pillars' labels and the Council's chain are the Figma page's, via F).
 import { useRef } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
-import { Button, CardRow, Cell, DarkBand, FeatureCard, Row, SectionHead, TextLink } from "@/components/ui";
+import { Button, CardRow, Cell, DarkBand, FeatureCard, Row, SectionHead, Spacer, TextLink } from "@/components/ui";
 import { LOCKUP_LETTERS, LOCKUP_TILE, LOCKUP_VIEWBOX } from "../../v3/proof-deeper/lockup";
 import { ArtGlass } from "../b/Art";
 import { CAREERS, COMMUNITY, ECOSYSTEM, Words } from "./parts";
@@ -103,6 +103,7 @@ export function FoundationE() {
 
       {/* 7 · the ecosystem (components/ui: SectionHead split, Row · Cell): the dApps grid as near.foundation shows it */}
       <section className="l-sec fb-eco" id="fb-ecosystem" aria-labelledby="fb-eco-t">
+        <Spacer size="lg" />
         <SectionHead id="fb-eco-t" title="Built by an ecosystem, not a company" accent="ecosystem"
           lede="Hundreds of applications, wallets, and protocols build on NEAR. The Foundation supports the ecosystem that builds them. The builders own what they make.">
           <TextLink href={ECOSYSTEM}>Explore the ecosystem</TextLink>
