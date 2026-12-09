@@ -17,7 +17,7 @@ import { AHEAD, BEYOND, CHAPTER, CONTRAST, FAQ, HERO, PRESS, PROOF, ROADMAP } fr
 import { BeyondArt } from "./BeyondIso";
 import { HeroLattice } from "./HeroLattice";
 import { QsRoot } from "./QsRoot";
-import { DarkBand, Faq, SectionHead, StatRow } from "@/components/ui";
+import { Cell, DarkBand, Faq, Row, SectionHead, StatRow, Timeline } from "@/components/ui";
 import "../v3/proof-deeper/proof-deeper.css";
 import "../protocol/b/protocol-b.css";
 import "../protocol/final/protocol-final.css";
@@ -157,36 +157,18 @@ export function QuantumSecurity({ deeper = [] }: { deeper?: readonly DeeperItem[
 
         <section id="roadmap" className="l-sec qs-rm" aria-labelledby="qs-rm-t">
           <Spacer />
-          <div className="l-row qs-pair qs-rm__head" data-row="">
-            <div className="l-cell pf-feat__text"><h2 id="qs-rm-t" className="l-h2 pf-h2" data-split=""><Acc h={ROADMAP.h} a={ROADMAP.a} /></h2></div>
-            <div className="l-cell qs-rm__side">
-              <p className="qs-rm__sub" data-rv="">{ROADMAP.sub}</p>
-              <p className="pf-body qs-body" data-rv="">{ROADMAP.body}</p>
-            </div>
-          </div>
-          {/* the /history timeline (history/x: hx-rail): each stage large over one line, a square on the line, its text under it; the live stage in
-              mint, the line dashed past the work in progress. Phones: the line scrolls sideways under the finger, snapping to each stage */}
-          <div className="l-row qs-tl__row" data-row="">
-            <div className="l-cell qs-tl" tabIndex={0} role="region" aria-labelledby="qs-rm-t">
-              <ol className="qs-tl__track" data-tl="">
-                {ROADMAP.cols.map((c, i) => (
-                  <li key={c.t} className={`qs-tl__st${i === 0 ? " is-now" : i > 1 ? " is-next" : ""}`} style={{ ["--i" as string]: i }} aria-current={i === 0 ? "step" : undefined}>
-                    <h3 className="qs-tl__y">{c.t}</h3>
-                    <div className="qs-tl__body">
-                      <i className="qs-tl__dot" aria-hidden="true" />
-                      <p className="qs-tl__b">{c.b}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
-          <div className="l-row qs-rm__foot" data-row="">
-            <div className="l-cell qs-rm__after">
-              <p className="pf-body" data-rv="">{ROADMAP.after}</p>
-              <p data-rv=""><More l={ROADMAP.link} /></p>
-            </div>
-          </div>
+          {/* the system's head, Timeline (History's line: each stage large over one line, a square on it, its text under it; the live stage green,
+              the ones not yet muted with the line dashed) and a row for the follow-up (components/ui) */}
+          <SectionHead id="qs-rm-t" title={ROADMAP.h} accent={ROADMAP.a} lede={ROADMAP.sub}>
+            <p className="t-body qs-rm__body">{ROADMAP.body}</p>
+          </SectionHead>
+          <Timeline labelledBy="qs-rm-t" items={ROADMAP.cols.map((c, i) => ({ when: c.t, body: c.b, status: i === 0 ? "now" : i > 1 ? "next" : undefined }))} />
+          <Row className="qs-rm__foot">
+            <Cell className="qs-rm__after">
+              <p className="t-body">{ROADMAP.after}</p>
+              <p><More l={ROADMAP.link} /></p>
+            </Cell>
+          </Row>
         </section>
       </div>
 

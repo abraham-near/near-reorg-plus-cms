@@ -268,24 +268,65 @@ html:not([data-home]) .l-row { margin-top: calc(-1 * var(--ui-rule)); }
   .ui-steps__frame, .ui-steps[data-run] .ui-step, .ui-steps[data-run] .ui-step__tick::after, .ui-steps[data-run] .ui-step__tick i { transition: none; }
 }
 
-/* ── timeline: one rail, read sideways */
-.ui-tl { contain: inline-size; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: thin; }
-.ui-tl:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-.ui-tl__track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min(280px, 78vw), 1fr); margin: 0; padding: 0; list-style: none; }
-.ui-tl__i { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 0 clamp(20px, 2.4vw, 32px) 8px 0; scroll-snap-align: start; }
-.ui-tl__when { margin: 0; color: var(--ink-2); }
-.ui-tl__dot { position: relative; display: block; height: 11px; margin: 6px 0 10px; }
-.ui-tl__dot::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; border-top: 1px solid var(--rule); }
-.ui-tl__i:last-child .ui-tl__dot::before { right: auto; width: 24px; }
-.ui-tl__dot::after { content: ""; position: absolute; left: 0; top: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--ink); }
-.ui-tl__i.is-now .ui-tl__dot::after { background: var(--green); box-shadow: 0 0 0 4px rgb(0 220 141 / 0.18); }
-.ui-tl__i.is-now .ui-tl__when { color: var(--green-text); }
-.ui-tl__i.is-next .ui-tl__dot::after { background: var(--paper); box-shadow: inset 0 0 0 1px var(--ink-2); }
-.ui-tl__i.is-next .ui-tl__dot::before { border-top-style: dashed; }
-.ui-tl__t { margin: 0; max-width: 14em; text-wrap: balance; }
-.ui-tl__b { margin: 0; max-width: 24em; color: var(--ink-2); text-wrap: pretty; }
-.ui-tl__i.is-next :is(.ui-tl__t, .ui-tl__b) { color: var(--ink-2); }
+/* ── timeline: moments along one line, read sideways (History's rail, Dec 8). Each moment large (--type-h2), a square on the line, its title and
+   text under it; the line runs end to end and fades out past the last. now: the green square; next: muted, the line dashed. The grid comes with
+   it: the stage is a row of the ruled grid (a closed box pulled up by one rule, a + at its top corners), off the grid on a DarkBand. Pinned
+   (data-pin, TimelineSync.tsx: the line doesn't fit, wide screens, motion on), the root runs --ui-tl-run of scroll while the stage holds at the
+   middle of the screen and the moments travel sideways, three in view, the one at the centre at full ink */
+.ui-tl { --ui-bg: var(--paper); --ui-line: var(--line); --ui-tl-mx: 0px; position: relative; }
+.l-page .ui-tl { --ui-tl-mx: var(--margin); }
+[data-ui-tone="dark"] .ui-tl { --ui-bg: var(--dark); --ui-line: rgb(245 244 241 / 0.16); }
+/* pinned, the root's run keeps the grid's side lines where the stage's are, so the scroll it adds is never bare paper */
+.ui-tl[data-pin] { height: calc(var(--ui-tl-h, 0px) + var(--ui-tl-run, 0px));
+  background: linear-gradient(var(--ui-line), var(--ui-line)) var(--ui-tl-mx) 0 / var(--ui-rule) 100% no-repeat,
+    linear-gradient(var(--ui-line), var(--ui-line)) calc(100% - var(--ui-tl-mx)) 0 / var(--ui-rule) 100% no-repeat; }
+.ui-tl__stage { --ui-mark: currentColor; position: relative; background: var(--ui-bg); margin-top: calc(-1 * var(--ui-rule)); border: var(--ui-rule) solid var(--ui-line); }
+.ui-tl__stage::before, .ui-tl__stage::after { content: ""; display: var(--ui-marks); position: absolute; z-index: 2; top: -5px; width: 9px; height: 9px; pointer-events: none;
+  background: linear-gradient(var(--ui-mark), var(--ui-mark)) 50% 0 / 1px 100% no-repeat, linear-gradient(var(--ui-mark), var(--ui-mark)) 0 50% / 100% 1px no-repeat; }
+.ui-tl__stage::before { left: -5px; }
+.ui-tl__stage::after { right: -5px; }
+.ui-tl__stage { margin-inline: var(--ui-tl-mx); }
+.ui-tl[data-pin] .ui-tl__stage { position: sticky; top: max(calc(var(--nav-h, 64px) + 16px), calc(50svh - var(--ui-tl-h, 0px) / 2)); }
+/* the rail: sideways by hand (snapping to each moment) when the line doesn't fit and isn't pinned */
+.ui-tl__rail { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  padding: clamp(40px, 6vh, 64px) 0 clamp(40px, 6vh, 64px) max(var(--ui-pad-x), 24px); }
+.ui-tl__rail::-webkit-scrollbar { display: none; }
+.ui-tl__rail:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.ui-tl__track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min(300px, 78vw), 1fr); grid-template-rows: auto auto;
+  margin: 0; padding: 0 max(var(--ui-pad-x), 24px) 0 0; list-style: none; }
+.ui-tl__i { display: grid; grid-row: span 2; grid-template-rows: subgrid; scroll-snap-align: start; scroll-margin-left: max(var(--ui-pad-x), 24px); }
+.ui-tl__when { align-self: end; margin: 0; padding: 0 clamp(24px, 3vw, 48px) 24px 0; font-variant-numeric: tabular-nums; text-wrap: balance; }
+/* the line: each moment's stretch of it, end to end; its square where the moment starts */
+.ui-tl__body { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 32px clamp(32px, 4vw, 64px) 0 0; border-top: 1px solid currentColor; }
+.ui-tl__i:last-child .ui-tl__body { border-top-color: transparent; }
+.ui-tl__i:last-child .ui-tl__body::before { content: ""; position: absolute; left: 0; top: -1px; width: 40%; height: 1px; background: linear-gradient(90deg, currentColor, transparent); }
+.ui-tl__dot { position: absolute; z-index: 1; left: 0; top: -5px; width: 9px; height: 9px; background: var(--ui-bg); box-shadow: inset 0 0 0 1px currentColor; }
+.ui-tl__t { margin: 0; max-width: 16em; text-wrap: balance; }
+.ui-tl__b { margin: 0; max-width: 26em; color: var(--ink-2); text-wrap: pretty; }
 [data-ui-tone="dark"] .ui-tl__b { color: var(--on-dark-2); }
+/* status: now, the green square; next, muted and the line dashed (not yet) */
+.ui-tl__i.is-now .ui-tl__dot { background: var(--green); box-shadow: inset 0 0 0 1px currentColor, 0 0 0 3px rgb(0 220 141 / 0.18); scale: 1.35; }
+.ui-tl__i.is-next :is(.ui-tl__when, .ui-tl__t, .ui-tl__b) { color: var(--ink-2); }
+.ui-tl__i.is-next .ui-tl__body { border-top-color: transparent; }
+.ui-tl__i.is-next .ui-tl__body::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px;
+  background: linear-gradient(90deg, color-mix(in srgb, currentColor 60%, transparent) 0 3px, transparent 3px 7px) 0 0 / 7px 1px repeat-x; }
+.ui-tl__i.is-next:last-child .ui-tl__body::before { -webkit-mask: linear-gradient(90deg, #000 35%, transparent); mask: linear-gradient(90deg, #000 35%, transparent); }
+.ui-tl__i.is-next .ui-tl__dot { box-shadow: inset 0 0 0 1px var(--ink-2); }
+/* pinned: three moments in view, the one at the centre at full ink with its square green, the others faint */
+.ui-tl[data-pin] .ui-tl__rail { container-type: inline-size; overflow: hidden; scroll-snap-type: none; padding-left: 0; padding-right: 0; }
+.ui-tl[data-pin] .ui-tl__track { grid-auto-columns: 33.333cqi; padding-right: 0; will-change: transform; }
+.ui-tl[data-pin] .ui-tl__i :is(.ui-tl__when, .ui-tl__t, .ui-tl__b) { opacity: 0.22; transition: opacity 0.5s var(--ease); }
+.ui-tl[data-pin] .ui-tl__i.is-on :is(.ui-tl__when, .ui-tl__t, .ui-tl__b) { opacity: 1; }
+.ui-tl[data-pin] .ui-tl__dot { transition: background-color 0.3s var(--ease), scale 0.4s var(--ease); }
+.ui-tl[data-pin] .ui-tl__i.is-on .ui-tl__dot { background: var(--green); scale: 1.35; }
+@media (max-width: 859.98px) {
+  .ui-tl__rail { padding: 32px 0 32px 16px; }
+  .ui-tl__track { grid-auto-columns: min(80vw, 340px); padding-right: 16px; }
+  .ui-tl__i { scroll-margin-left: 16px; }
+  .ui-tl__when { padding-bottom: 16px; }
+  .ui-tl__body { padding: 24px 24px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { .ui-tl[data-pin] :is(.ui-tl__when, .ui-tl__t, .ui-tl__b, .ui-tl__dot) { transition: none; } }
 
 /* ── faq */
 .ui-faq { border-top: 1px solid var(--rule); interpolate-size: allow-keywords; }
