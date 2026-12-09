@@ -13,8 +13,8 @@ import { videoMime } from "@/lib/blog/video";
 
 // A post published in the CMS, in one of the post layouts: the one chosen in the CMS (B, Cover, when none), or ?layout=a / b / c / d.
 // Rendered on request (the slug and the layout are only known then; the database is not reachable at build), its reads cached by
-// the CMS's tags (lib/blog/posts.ts). A slug that is not live gets the not-found page: a 404 in dev; in production Next has already sent the route's
-// (empty) prerendered shell, so it is a 200 with noindex, as on the CMS's own [id] pages.
+// the CMS's tags (lib/blog/posts.ts). A slug that is not live never reaches this page: src/proxy.ts answers it with a real 404 (here, in
+// production, Next has already sent the route's prerendered shell, so notFound() would be a 200 with noindex). notFound() stays as the fallback.
 // A video post (the CMS's Format: Video) always opens in PostV, the video layout: no ?layout=.
 export const instant = false;
 

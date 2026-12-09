@@ -11,9 +11,10 @@ import { PATCH as patchRoute } from '@/app/(cms)/api/admin/posts/[id]/route'
 import { GET as reportRoute, POST as retireRoute } from '@/app/(cms)/api/admin/posts/removed/route'
 import type { RetireReport } from '@/cms/lib/posts/retire'
 
-const mocks = vi.hoisted(() => ({ getSession: vi.fn(), revalidatePost: vi.fn() }))
+const mocks = vi.hoisted(() => ({ getSession: vi.fn(), revalidatePost: vi.fn(), isLiveSlug: vi.fn() }))
 vi.mock('@/cms/lib/session', () => ({ getSession: mocks.getSession }))
 vi.mock('@/cms/lib/cache-tags', () => ({ revalidatePost: mocks.revalidatePost }))
+vi.mock('@/cms/lib/posts/live-slug', () => ({ isLiveSlug: mocks.isLiveSlug }))
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const removed = [...REMOVED_POSTS]
@@ -46,8 +47,9 @@ describe('posts removed in the rebuild: the site', () => {
   const run = (path: string, headers: Record<string, string> = {}) => proxy(new NextRequest(`http://localhost${path}`, { headers }))
 
   it('answers 410 Gone for a removed post, not indexed, with a way back', async () => {
-    const res = run(`/blog/${removed[0]}`)
+    const res = await run(`/blog/${removed[0]}`)
     expect(res.status).toBe(410)
+    expect(mocks.isLiveSlug).not.toHaveBeenCalled()
     expect(res.headers.get('content-type')).toMatch(/^text\/html/)
     expect(res.headers.get('x-robots-tag')).toBe('noindex')
     const html = await res.text()
@@ -55,17 +57,29 @@ describe('posts removed in the rebuild: the site', () => {
     expect(html).toContain('href="/blog"')
   })
 
-  it('lets every other blog address through untouched', () => {
-    for (const path of ['/blog/phase-2-of-near-sharding-launches', '/blog/some-new-post', `/blog/${removed[0]}-2`]) {
-      const res = run(path)
+  it('lets a live post through untouched', async () => {
+    mocks.isLiveSlug.mockResolvedValue(true)
+    for (const path of ['/blog/phase-2-of-near-sharding-launches', `/blog/${removed[0]}-2`]) {
+      const res = await run(path)
       expect(res.status).toBe(200)
       expect(res.headers.get('x-middleware-next')).toBe('1')
     }
   })
 
-  it('still guards the CMS as before', () => {
-    expect(run('/admin/posts').status).toBe(307)
-    expect(run('/api/admin/posts').status).toBe(401)
+  it('answers a real 404 for a slug with no live post: a rewrite to a path no route matches (the global not-found page)', async () => {
+    mocks.isLiveSlug.mockResolvedValue(false)
+    for (const slug of ['some-missing-post', 'A-Developers-Blockchain']) {
+      const res = await run(`/blog/${slug}`)
+      expect(res.headers.get('x-middleware-rewrite')).toBe('http://localhost/_blog-post-not-found')
+      expect(mocks.isLiveSlug).toHaveBeenLastCalledWith(slug)
+    }
+    await run('/blog/%E0%A4%A')   // a malformed escape: asked as written, never thrown
+    expect(mocks.isLiveSlug).toHaveBeenLastCalledWith('%E0%A4%A')
+  })
+
+  it('still guards the CMS as before', async () => {
+    expect((await run('/admin/posts')).status).toBe(307)
+    expect((await run('/api/admin/posts')).status).toBe(401)
     expect(proxyConfig.matcher).toEqual(['/admin', '/admin/:path*', '/api/admin/:path*', '/blog/:slug'])
   })
 
