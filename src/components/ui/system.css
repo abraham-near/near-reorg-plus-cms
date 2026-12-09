@@ -178,9 +178,18 @@
    reading line (--ui-now, StepsSync.tsx), a green cursor riding it with a dotted line across to the drawing, and each step's black mark level
    with its title, its dotted leader straightening once the reading line reaches it. No numbers. Colours follow the text (currentColor), so it
    reads the same on paper and on a DarkBand. Without the script (no data-run) the ruler is drawn solid and every mark reached. */
+/* the grid comes with it: Steps is a row of the ruled grid (a rule on top and at both sides, a + at the top corners), drawn with the grid
+   context's variables, so on a DarkBand it is off the grid like everything else; the row under it, or the page, closes it, as with any row */
 .ui-steps { --ui-now: 55svh; --ui-ax: 64px; --ui-dot: color-mix(in srgb, currentColor 50%, transparent);
-  --ui-tick: color-mix(in srgb, currentColor 32%, transparent);
-  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+  --ui-tick: color-mix(in srgb, currentColor 32%, transparent); --ui-mark: currentColor; --ui-line: var(--line);
+  position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start;
+  border-top: var(--ui-rule) solid var(--ui-line); border-inline: var(--ui-rule) solid var(--ui-line); }
+.ui-steps::before, .ui-steps::after { content: ""; display: var(--ui-marks); position: absolute; z-index: 2; top: -5px; width: 9px; height: 9px; pointer-events: none;
+  background: linear-gradient(var(--ui-mark), var(--ui-mark)) 50% 0 / 1px 100% no-repeat, linear-gradient(var(--ui-mark), var(--ui-mark)) 0 50% / 100% 1px no-repeat; }
+.ui-steps::before { left: -5px; }
+.ui-steps::after { right: -5px; }
+.l-page .ui-steps { margin-inline: var(--margin); }
+[data-ui-tone="dark"] .ui-steps { --ui-line: rgb(245 244 241 / 0.16); }
 .ui-steps--right { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .ui-steps--right .ui-steps__art { order: 1; }
 .ui-steps--bare { grid-template-columns: minmax(0, 1fr); }

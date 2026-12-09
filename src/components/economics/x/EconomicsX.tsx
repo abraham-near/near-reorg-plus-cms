@@ -71,14 +71,10 @@ export function EconomicsX() {
           from the scroll: data-loop / data-step on the wrapper, ./motion.ts), the flywheel line (Statement), room before the band (Spacer) */}
       <section className="l-sec ex-sec ex-loop" id={LOOP.id} aria-labelledby="ex-lp-t">
         <SectionHead id="ex-lp-t" title={LOOP.h} accent="loop" lede={LOOP.intro} />
-        <Row className="ex-loop__row">
-          <Cell pad="none">
-            {/* [[TBD: graphic by Ali]] the loop: four stations on a slab, the path round them (a placeholder in the site's isometric hand) */}
-            <div data-loop="" data-step="1">
-              <Steps art={<LoopIso />} steps={LOOP.steps.map((st) => ({ title: st.title, body: st.body }))} />
-            </div>
-          </Cell>
-        </Row>
+        {/* [[TBD: graphic by Ali]] the loop: four stations on a slab, the path round them (a placeholder in the site's isometric hand) */}
+        <div data-loop="" data-step="1">
+          <Steps art={<LoopIso />} steps={LOOP.steps.map((st) => ({ title: st.title, body: st.body }))} />
+        </div>
         <Row className="ex-close"><Cell><Statement text={LOOP.close} /></Cell></Row>
         <Spacer />
       </section>

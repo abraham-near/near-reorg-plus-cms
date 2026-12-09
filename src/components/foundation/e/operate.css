@@ -3,9 +3,10 @@
    activity's own on phones). Scoped under .fe-op. */
 .fe-op { --fe-figh: min(37vw, 64vh, 580px);   /* the pinned drawing's height */
   padding: clamp(96px, 15vh, 176px) var(--margin) clamp(48px, 8vh, 96px); }
-/* the head is the system's SectionHead: its row already sits inside this section's side padding, and closes at the bottom (the story under it has
-   no grid of its own) */
-.l-page .fe-op > .ui-head { margin-inline: 0; border-bottom: var(--ui-rule) solid var(--ui-line); }
+/* the head (SectionHead) and the steps (Steps) are rows of the system's grid; the section's side padding already holds them, and the steps'
+   row is the last one, closed at the bottom */
+.l-page .fe-op > :is(.ui-head, .ui-steps) { margin-inline: 0; }
+.fe-op > .ui-steps { border-bottom: var(--ui-rule) solid var(--ui-line); }
 
 /* ---------------------------------------------------------------- the drawing */
 .fe-op-art { display: block; width: 100%; height: auto; overflow: visible; }
