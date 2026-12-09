@@ -9,7 +9,6 @@
 :where(.rs-x[data-motion]) :is(.ui-hero__lede, .ui-hero__actions).is-in { transition: opacity 0.8s var(--ease-glide) var(--d, 0s), translate 1s var(--ease-settle) var(--d, 0s); }
 
 /* ---------------------------------------------------------------- 1 · hero (PageHero): the Kepler word's line height once split */
-.rs-x .ui-hero__h .accent .rx-w, .rs-x .ui-hero__h .accent { line-height: 0.92; }
 /* the hero drawing waits, hidden, until its motion has set every starting state (motion.ts adds .is-ready), so the finished frame never flashes before
    the build (a page reached through a page transition shows it first otherwise); if the script never runs, it shows after 3 s */
 @media (prefers-reduced-motion: no-preference) {

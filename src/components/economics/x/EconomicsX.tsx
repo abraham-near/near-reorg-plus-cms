@@ -14,7 +14,7 @@
 // Copy and links: ../content.ts (the doc, verbatim). Motion: ./motion.ts.
 import { useRef } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
-import { Button, CardRow, Cell, DarkBand, FeatureCard, Row, SectionHead, Spacer, StatRow, Statement, Steps, TextLink } from "@/components/ui";
+import { CardRow, Cell, DarkBand, FeatureCard, PageHero, Row, SectionHead, Spacer, StatRow, Statement, Steps, TextLink } from "@/components/ui";
 import { CENTER, HERO, LOOP, MATURE, SOURCES } from "../content";
 import { mount } from "./motion";
 import { HeroIso } from "./HeroIso";
@@ -22,11 +22,6 @@ import { LoopIso } from "./LoopIso";
 import "../../v3/proof-deeper/proof-deeper.css";
 import "./economics-x.css";
 
-/** a heading from the content file with its Kepler word marked (the last occurrence of `a`) */
-const Acc = ({ h, a }: { h: string; a: string }) => {
-  const i = h.lastIndexOf(a);
-  return i < 0 ? <>{h}</> : <>{h.slice(0, i)}<span className="accent">{a}</span>{h.slice(i + a.length)}</>;
-};
 const isExt = (h: string) => /^https?:/.test(h);
 const host = (u: string) => (isExt(u) ? new URL(u).hostname.replace(/^www\./, "") : "near.org");
 
@@ -42,21 +37,11 @@ export function EconomicsX() {
 
   return (
     <div ref={ref} className="l-page ec-x">
-      {/* ───────────── 1 · hero: the type | the plinth, off the grid (bare paper) */}
-      <section className="l-sec ex-hero" aria-labelledby="ex-h1">
-        <div className="l-row ex-plain ex-hero__row" data-row="">
-          <div className="l-cell ex-hero__c">
-            <h1 id="ex-h1" className="ex-h1" data-h1=""><Acc h={HERO.h1} a={HERO.accent} /></h1>
-            <p className="ex-sub" data-in="">{HERO.sub}</p>
-            <p className="ex-acts" data-in="">
-              <Button href={HERO.primary.href} external={isExt(HERO.primary.href)} icon="ext">{HERO.primary.label}<ExtSr h={HERO.primary.href} /></Button>
-              <TextLink href={HERO.secondary.href} className="ex-down">{HERO.secondary.label}</TextLink>
-            </p>
-          </div>
-          {/* the hero's drawing: NEAR's economy on a plinth (Figma 1237:56079, its own loop) */}
-          <div className="l-cell ex-hero__art"><HeroIso /></div>
-        </div>
-      </section>
+      {/* ───────────── 1 · hero (PageHero): the type | the plinth (Figma 1237:56079, its own loop), off the grid (bare paper) */}
+      <PageHero id="ex-h1" title={HERO.h1} accent={HERO.accent} lede={HERO.sub}
+        primary={{ label: HERO.primary.label, href: HERO.primary.href, external: isExt(HERO.primary.href) }}
+        secondary={{ label: HERO.secondary.label, href: HERO.secondary.href }}
+        art={<div className="ex-hero__art"><HeroIso /></div>} />
 
       {/* ───────────── 2 · mature (components/ui): the head (SectionHead), the four facts as figures explained (StatRow, Stat with title and body) */}
       <section className="l-sec ex-sec ex-mature" id={MATURE.id} aria-labelledby="ex-mt-t">

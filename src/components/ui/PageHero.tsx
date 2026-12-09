@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Accent } from "./Accent";
 import { Button } from "./Button";
-import { Eyebrow } from "./Eyebrow";
 import { TextLink } from "./TextLink";
 import "./system.css";
 
@@ -9,15 +8,14 @@ import "./system.css";
 // hx-hero, rx-hero, sx-hero, bx-hero, cmx-hero, anx-hero, fb-hero and the text-only be-head, ct-about, lg-hero.
 //   primary    the ink pill; secondary: a text link beside it (the site's pairing); both { label, href, external? }
 //   art        the drawing (an ArrivingIso hero, an <img>); without it the text takes the full width
-//   name       the page's name over the H1 when the H1 is a sentence (Protocol: "Protocol" / "The settlement layer …")
+//   no eyebrow over the H1 on any page (Dec 9); the vertical rule (where the H1 starts, the hero's height) is system.css's, one for every page
 type Action = { label: string; href: string; external?: boolean };
-export type PageHeroProps = { title: string; accent?: string | string[]; square?: boolean; name?: string; lede?: ReactNode; primary?: Action; secondary?: Action; art?: ReactNode; id?: string };
+export type PageHeroProps = { title: string; accent?: string | string[]; square?: boolean; lede?: ReactNode; primary?: Action; secondary?: Action; art?: ReactNode; id?: string };
 
-export function PageHero({ title, accent, square, name, lede, primary, secondary, art, id = "hero-h" }: PageHeroProps) {
+export function PageHero({ title, accent, square, lede, primary, secondary, art, id = "hero-h" }: PageHeroProps) {
   return (
     <header className={`ui-hero${art ? "" : " ui-hero--text"}`}>
       <div className="ui-hero__text">
-        {name && <Eyebrow as="p" tone="ink" className="ui-hero__name">{name}</Eyebrow>}
         <h1 id={id} className="ui-hero__h t-h1"><Accent text={title} accent={accent} square={square} /></h1>
         {lede && <p className="ui-hero__lede t-lede">{lede}</p>}
         {(primary || secondary) && (

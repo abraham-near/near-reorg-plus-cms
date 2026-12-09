@@ -1,16 +1,13 @@
 /* The Foundation page (FoundationE.tsx, /near-foundation): B's page styles (../b/foundation-b.css) with C's columns in the hero, F's pillars and Council,
    C's shrinking statement on two lines. Scoped under .fe-page. */
 
-/* ================================================================ 1 · the hero: one screen, no pin; the drawing can travel over the section below */
-.fe-page .fe-hero { position: relative; z-index: 3; height: auto !important; }
-.fe-page .fe-hero .fb-hero__stage { position: relative !important; overflow: visible; }
-.fe-art { position: absolute; z-index: 1; right: calc(var(--margin) - 2vw); top: clamp(230px, 28vh, 280px); width: min(50vw, 820px); height: min(70vh, 640px);
-  pointer-events: none; }
+/* ================================================================ 1 · the hero (PageHero): the orbit in the drawing's column, at the Figma frame's shape */
+.fe-page .ui-hero { position: relative; z-index: 3; }
+.fe-art { width: 100%; aspect-ratio: 1310 / 940; pointer-events: none; }
 /* the Figma orbit (HeroOrbit.tsx): the art keeps its own strokes and fills; the loop moves its parts with transforms (no CSS transitions on them) */
 .fe-orbit__svg { display: block; width: 100%; height: 100%; overflow: visible; }
-@media (max-width: 859px) {
-  .fe-art { position: relative; right: auto; top: auto; width: auto; height: min(96vw, 480px); margin: 8px calc(var(--margin) * 0.5) 0; }
-  .fe-page .fe-hero .fb-hero__stage { padding-bottom: 24px; }
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-js] .fe-page .ui-hero:not(.is-ready) :is(.ui-hero__h, .ui-hero__lede, .ui-hero__actions) { opacity: 0; }
 }
 
 /* ================================================================ 2 · the pillars: three boxes, a descending stair (the steps above them stay empty) */

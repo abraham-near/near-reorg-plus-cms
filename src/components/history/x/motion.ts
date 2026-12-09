@@ -19,13 +19,13 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
 
   /* the h1, word by word */
   let split: SplitText | null = null;
-  const h = root.querySelector<HTMLElement>("[data-h1]");
+  const h = root.querySelector<HTMLElement>("[data-h1], .ui-hero__h");
   if (h) {
     gsap.registerPlugin(SplitText);
     split = SplitText.create(h, { type: "words", wordsClass: "hx-w" });
     gsap.from(split.words, { yPercent: 40, autoAlpha: 0, duration: 1.1, ease: "expo.out", stagger: 0.06, delay: 0.1 });
   }
-  root.querySelectorAll<HTMLElement>("[data-in]").forEach((el, i) => {
+  root.querySelectorAll<HTMLElement>("[data-in], .ui-hero__lede, .ui-hero__actions").forEach((el, i) => {
     el.style.setProperty("--d", `${(0.35 + i * 0.1).toFixed(2)}s`);
     requestAnimationFrame(() => requestAnimationFrame(() => { if (!dead) el.classList.add("is-in"); }));
   });
@@ -45,7 +45,7 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
 
   return () => {
     dead = true; split?.revert(); io.disconnect(); root.removeEventListener("focusin", onFocus);
-    root.querySelectorAll("[data-in], [data-up]").forEach((el) => el.classList.remove("is-in", "is-now"));
+    root.querySelectorAll("[data-in], [data-up], .ui-hero__lede, .ui-hero__actions").forEach((el) => el.classList.remove("is-in", "is-now"));
     undo();
   };
 }

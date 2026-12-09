@@ -4,6 +4,7 @@
 //   · "smaller" (desktop): the two lines start the width of the screen and shrink to the left; the text beside them arrives on the right; the section
 //     then scrolls on.
 // Reduced motion: everything in its final state, still.
+import { SplitText } from "gsap/SplitText";
 import type { Mount, MotionCtx } from "@/lib/motion/scroll";
 import { mount as gridMount } from "../../v3/proof-deeper/motion";
 import { mountGlass, mountReveals } from "../b/motion";
@@ -15,20 +16,22 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 
 const f = (n: number) => n.toFixed(3);
 
 /* ==================================================================== the hero */
-// The headline's words rise, the line under them follows. The drawing comes after, on its own (HeroOrbit.tsx: it loads, draws in and loops once they have).
+// The headline's words rise (SplitText on PageHero's H1), the lede follows. The drawing comes after, on its own (HeroOrbit.tsx: it loads, draws in and
+// loops once they have).
 function mountHero(root: HTMLElement, { reduced, gsap }: MotionCtx) {
-  const hero = root.querySelector<HTMLElement>(".fe-hero");
-  if (!hero) return;
-  const words = Array.from(hero.querySelectorAll<HTMLElement>(".fb-wi")), after = Array.from(hero.querySelectorAll<HTMLElement>("[data-hero-rv]"));
+  const hero = root.querySelector<HTMLElement>(".ui-hero"), h1 = hero?.querySelector<HTMLElement>(".ui-hero__h");
+  if (!hero || !h1) return;
   if (reduced) { hero.classList.add("is-ready"); return () => hero.classList.remove("is-ready"); }
-
+  gsap.registerPlugin(SplitText);
+  const split = SplitText.create(h1, { type: "words", wordsClass: "fb-wi" });
+  const words = split.words as HTMLElement[], after = Array.from(hero.querySelectorAll<HTMLElement>(".ui-hero__lede, .ui-hero__actions"));
   gsap.set(words, { yPercent: 40, autoAlpha: 0 });   /* unmasked: the words rise a little and fade in, so no letter is ever clipped */
   gsap.set(after, { autoAlpha: 0, y: 18 });
   hero.classList.add("is-ready");
   const tl = gsap.timeline({ delay: 0.1 });
   tl.to(words, { yPercent: 0, autoAlpha: 1, duration: 1.1, ease: "power4.out", stagger: 0.04 }, 0)
     .to(after, { autoAlpha: 1, y: 0, duration: 0.9, ease: "power3.out", stagger: 0.1 }, 0.45);
-  return () => { tl.kill(); hero.classList.remove("is-ready"); };
+  return () => { tl.kill(); split.revert(); hero.classList.remove("is-ready"); };
 }
 
 /* ==================================================================== smaller */

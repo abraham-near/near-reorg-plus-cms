@@ -17,7 +17,7 @@
 // Copy and links: ../content.ts (the doc, verbatim). No local labels.
 import { useRef } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
-import { Button, DarkBand, ListRow, ListRows } from "@/components/ui";
+import { Button, DarkBand, ListRow, ListRows, PageHero } from "@/components/ui";
 import { BUILDERS, CLOSE, HERO, PROOF, SOLUTIONS, SPOTLIGHT } from "../content";
 import { HeroHub } from "../b/Hero";
 import { ShardWall } from "./ShardWall";
@@ -48,19 +48,12 @@ export function SolutionsX() {
 
   return (
     <div ref={ref} className="l-page so-x">
-      {/* ───────────── 1 · hero: copy on the paper, one drawing */}
-      <section className="sx-hero" aria-labelledby="sx-h1">
-        <div className="sx-hero__copy">
-          <h1 id="sx-h1" className="sx-h1" data-h1=""><Acc h={HERO.h1} a={HERO.accent} /></h1>
-          <p className="sx-hero__sub" data-in="">{HERO.sub}</p>
-          <p className="sx-acts" data-in="">
-            <Button href={HERO.primary.href} external={isExt(HERO.primary.href)}>{HERO.primary.label}<ExtSr href={HERO.primary.href} /></Button>
-            <Button href={CLOSE.primary.href} external={isExt(CLOSE.primary.href)} variant="secondary">{CLOSE.primary.label}<ExtSr href={CLOSE.primary.href} /></Button>
-          </p>
-        </div>
-        {/* [[TBD: graphic by Ali]] placeholder: Solutions B's hub (NEAR and the five solutions round it), still, its labels hidden */}
-        <figure className="sx-hero__art sx-art" data-in="" aria-hidden="true"><HeroHub /></figure>
-      </section>
+      {/* ───────────── 1 · hero (PageHero): copy on the paper, one drawing. [[TBD: graphic by Ali]] placeholder: Solutions B's hub (NEAR and the five
+          solutions round it), still, its labels hidden */}
+      <PageHero id="sx-h1" title={HERO.h1} accent={HERO.accent} lede={HERO.sub}
+        primary={{ label: HERO.primary.label, href: HERO.primary.href, external: isExt(HERO.primary.href) }}
+        secondary={{ label: CLOSE.primary.label, href: CLOSE.primary.href, external: isExt(CLOSE.primary.href) }}
+        art={<figure className="sx-hero__art sx-art" aria-hidden="true"><HeroHub /></figure>} />
 
       {/* ───────────── 2 · proof: the homepage's strip, five figures */}
       <section className="l-sec sx-proof" aria-label="NEAR in numbers">

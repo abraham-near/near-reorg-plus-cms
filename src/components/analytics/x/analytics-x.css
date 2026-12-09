@@ -27,7 +27,6 @@
 .an-x .anx-hero__art .anx-svg { max-height: min(70vh, 680px); }
 .an-x .anx-hero__cam { will-change: transform; }
 .an-x .anx-w { display: inline-block; will-change: transform; }
-.an-x .ui-hero__h .accent, .an-x .ui-hero__h .accent .anx-w { line-height: 0.9; }
 @media (prefers-reduced-motion: no-preference) {
   :root[data-js] .an-x .ui-hero:not(.is-ready) :is(.ui-hero__h, .ui-hero__lede, .ui-hero__actions, .anx-hero__art) { opacity: 0; }
 }
@@ -45,7 +44,6 @@
 .an-x .anx-hx-ring { fill: none; stroke: var(--emerald); stroke-width: 1.4; }
 
 /* ================================================================ 2 · core stats */
-.an-x .anx-stats { padding-top: clamp(16px, 3vh, 40px); }
 .an-x .anx-stats .ui-stat__n { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }   /* the 24h / 30d chips, in Stat's note */
 /* the legal line: a quiet ruled row of its own, the grid's last */
 .an-x .anx-foot > .ui-cell { padding-top: 16px; padding-bottom: 18px; }

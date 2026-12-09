@@ -14,7 +14,7 @@ export const INVENTORY: Entry[] = [
   { id: "hero", name: "Page hero", component: "PageHero", file: "ui/PageHero.tsx", copies: 12, pages: 15,
     replaces: "pf-hero (Protocol, CA, QS), ex-hero, hx-hero, rx-hero, sx-hero, bx-hero, cmx-hero, anx-hero, fb-hero; text-only be-head, ct-about, lg-hero",
     props: [["title", "string", "the H1, one string"], ["accent", "string | string[]", "the word(s) in Kepler"], ["square", "boolean", "ends on the green square"],
-      ["name", "string", "the page's name over a sentence-long H1"], ["lede", "ReactNode", "the paragraph under it (--type-lede)"],
+      ["lede", "ReactNode", "the paragraph under it (--type-lede)"],
       ["primary / secondary", "{ label, href, external? }", "ink pill and the text link beside it"], ["art", "ReactNode", "the drawing; leave out for a text hero"]],
     usage: `<PageHero title="An economy that grows stronger the more it's used" accent="stronger"
   lede="NEAR isn't just a blockchain …" primary={{ label: "See the live numbers", href: "/analytics" }}

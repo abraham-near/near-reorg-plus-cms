@@ -11,10 +11,10 @@
 // Copy: the October 2026 doc, verbatim (the pillars' labels and the Council's chain are the Figma page's, via F).
 import { useRef } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
-import { Button, CardRow, Cell, DarkBand, FeatureCard, Row, SectionHead, Spacer, TextLink } from "@/components/ui";
+import { Button, CardRow, Cell, DarkBand, FeatureCard, PageHero, Row, SectionHead, Spacer, TextLink } from "@/components/ui";
 import { LOCKUP_LETTERS, LOCKUP_TILE, LOCKUP_VIEWBOX } from "../../v3/proof-deeper/lockup";
 import { ArtGlass } from "../b/Art";
-import { CAREERS, COMMUNITY, ECOSYSTEM, Words } from "./parts";
+import { CAREERS, COMMUNITY, ECOSYSTEM } from "./parts";
 import { HeroOrbit } from "./HeroOrbit";
 import { OperateSection } from "./Operate";
 import { mountAll } from "./motion";
@@ -35,16 +35,10 @@ export function FoundationE() {
   useScrollMotion(ref, mountAll);
   return (
     <div ref={ref} className="l-page fb-page fe-page">
-      {/* 1 · hero: the Figma orbit (crews round the core, the members around), on its own ambient loop */}
-      <section className="fb-hero fe-hero" aria-labelledby="fb-h1">
-        <div className="fb-hero__stage">
-          <HeroOrbit />
-          <div className="fb-hero__copy">
-            <h1 id="fb-h1" className="fb-h1"><Words text="Enabling community-driven innovation to benefit people around the world" accent="around the world" sq /></h1>
-            <p className="fb-hero__sub" data-hero-rv="">NEAR Foundation is a Swiss nonprofit supporting the open infrastructure for the agent economy, where you own your assets, your intelligence, and your world. Our mandate is to place that infrastructure in the hands of the community it serves.</p>
-          </div>
-        </div>
-      </section>
+      {/* 1 · hero (PageHero): the headline | the Figma orbit (crews round the core, the members around), on its own ambient loop */}
+      <PageHero id="fb-h1" title="Enabling community-driven innovation to benefit people around the world" accent="around the world" square
+        lede="NEAR Foundation is a Swiss nonprofit supporting the open infrastructure for the agent economy, where you own your assets, your intelligence, and your world. Our mandate is to place that infrastructure in the hands of the community it serves."
+        art={<HeroOrbit />} />
 
       {/* 2 · three pillars: Foundation F's ruled row (an icon, a mono label, the title and the text in each cell) */}
       <section className="l-sec ff-pillars" id="fb-pillars" aria-labelledby="fb-pillars-t">

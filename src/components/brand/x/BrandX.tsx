@@ -17,8 +17,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
 import { COLOR, HERO, LOGOS, TYPE, VOICE, type Asset, type Swatch } from "../content";
-import { Acc, Btn, Spacer } from "../../protocol/b/parts";
-import { Cell, DarkBand, Row, SectionHead } from "@/components/ui";
+import { Acc, Spacer } from "../../protocol/b/parts";
+import { Cell, DarkBand, PageHero, Row, SectionHead } from "@/components/ui";
 import { mount } from "./motion";
 import { HeroIso } from "./HeroIso";
 import { StyleIso } from "./StyleIso";
@@ -140,21 +140,11 @@ export function BrandX() {
 
   return (
     <div ref={ref} className="l-page br-x">
-      {/* ───────────── 1 · hero: the type | the brand kit, off the grid (bare paper) */}
-      <section className="l-sec bx-hero" aria-labelledby="bx-h1">
-        <div className="l-row bx-plain bx-hero__row" data-row="">
-          <div className="l-cell bx-hero__c">
-            <h1 id="bx-h1" className="bx-h1" data-h1=""><Acc h={HERO.h1} a={HERO.accent} /></h1>
-            <p className="bx-sub" data-in="">{HERO.sub}</p>
-            <p className="bx-acts" data-in="">
-              <Btn l={HERO.primary} />
-              <Btn l={HERO.secondary} line />
-            </p>
-          </div>
-          {/* [[TBD: graphic by Ali]] the hero's drawing: the brand kit on a plinth (a placeholder in the site's isometric hand) */}
-          <div className="l-cell bx-hero__art"><HeroIso /></div>
-        </div>
-      </section>
+      {/* ───────────── 1 · hero (PageHero): the type | the brand kit, off the grid (bare paper). [[TBD: graphic by Ali]] the drawing: the brand kit on a
+          plinth (a placeholder in the site's isometric hand) */}
+      <PageHero id="bx-h1" title={HERO.h1} accent={HERO.accent} lede={HERO.sub}
+        primary={{ label: HERO.primary.label, href: HERO.primary.href }} secondary={{ label: HERO.secondary.label, href: HERO.secondary.href }}
+        art={<div className="bx-hero__art"><HeroIso /></div>} />
 
       {/* ───────────── 2 · logo: the head row, the two covers, the files, do | don't */}
       <section className="l-sec bx-sec bx-logo" id={LOGOS.id} aria-labelledby="bx-lg-t">

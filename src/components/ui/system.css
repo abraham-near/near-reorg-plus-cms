@@ -88,16 +88,26 @@ html:not([data-home]) .l-row { margin-top: calc(-1 * var(--ui-rule)); }
 .ui-head--aside .ui-head__lede { margin-top: 20px; max-width: 22em; }
 @media (max-width: 859.98px) { .ui-head__side { position: static; } }
 
-/* ── page hero */
-.ui-hero { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 32px clamp(24px, 4vw, 64px); align-items: center;
-  min-height: min(86svh, 860px); padding: clamp(132px, 16vh, 176px) 0 clamp(56px, 9vh, 104px); }
+/* ── page hero (Dec 9: one vertical rule for every page's hero). The H1 starts at the same distance under the nav on every page (--hero-top), the
+   text held to the top of its column (never centred, so the H1 sits on one line across pages), the drawing centred in its column; the hero is the
+   same height everywhere (92% of the screen, at most 920 px) and the grid's first row follows it straight away. Phones: no set height, the drawing
+   under the text, --hero-bottom of paper, then the grid. */
+:root { --hero-top: clamp(152px, 20vh, 216px); --hero-bottom: clamp(56px, 9vh, 104px); }
+.ui-hero { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 32px clamp(24px, 4vw, 64px); align-items: start;
+  min-height: min(92svh, 920px); padding: var(--hero-top) 0 var(--hero-bottom); }
 .ui-hero--text { grid-template-columns: minmax(0, 1fr); }
-.ui-hero__name { margin-bottom: 16px; }
 .ui-hero__h { margin: 0; max-width: 11em; text-wrap: balance; }
+.ui-hero__h .accent, .ui-hero__h .accent * { line-height: 0.7; }   /* the Kepler word is set larger and sits lower: at 0.7 its line stays the H1's (split into words or not) */
 .ui-hero__lede { max-width: 32em; margin: clamp(24px, 3.5vh, 40px) 0 0; color: var(--ink); text-wrap: pretty; }
 .ui-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: clamp(28px, 4vh, 44px); }
-.ui-hero__art { min-width: 0; }
-@media (max-width: 859.98px) { .ui-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-top: 132px; } .ui-hero__art { order: 1; max-width: 560px; } }
+.ui-hero__art { align-self: center; min-width: 0; }
+/* the grid's first row follows the hero straight away: no section spacing of a page's own between them */
+.ui-hero + * { margin-top: 0 !important; padding-top: 0 !important; }
+@media (max-width: 859.98px) {
+  :root { --hero-top: 148px; --hero-bottom: 56px; }
+  .ui-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .ui-hero__art { order: 1; max-width: 560px; }
+}
 
 /* ── stat */
 .ui-stats .ui-cell { padding-top: 36px; padding-bottom: 40px; }

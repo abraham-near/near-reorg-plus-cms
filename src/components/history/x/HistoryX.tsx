@@ -13,16 +13,14 @@
 // Copy and links: ../content.ts (verbatim).
 import { useRef } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
-import { Button, SectionHead, Spacer, TextLink, Timeline } from "@/components/ui";
+import { PageHero, SectionHead, Spacer, TextLink, Timeline } from "@/components/ui";
 import { HERO, MILESTONES, ORIGIN, TODAY } from "../content";
-import { Acc } from "./parts";
 import { HeroIso } from "./HeroIso";
 import { mount } from "./motion";
 import "../../v3/proof-deeper/proof-deeper.css";
 import "./history-x.css";
 
 const isExt = (h: string) => /^https?:/.test(h);
-const ExtSr = ({ h }: { h: string }) => (isExt(h) ? <span className="sr-only"> (opens another site)</span> : null);
 
 export function HistoryX() {
   const ref = useRef<HTMLDivElement>(null);
@@ -30,18 +28,11 @@ export function HistoryX() {
 
   return (
     <div ref={ref} className="l-page hs-x">
-      {/* ───────────── 1 · hero: the type | the drawing (decorative), no grid */}
-      <section className="hx-hero" aria-labelledby="hx-h1">
-        <div className="hx-hero__text">
-          <h1 id="hx-h1" className="hx-h1" data-h1=""><Acc h={HERO.h1} a={HERO.accent} /></h1>
-          <p className="hx-hero__sub" data-in="">{HERO.sub}</p>
-          <p className="hx-acts" data-in="">
-            <Button href={HERO.primary.href} external={isExt(HERO.primary.href)}>{HERO.primary.label}<ExtSr h={HERO.primary.href} /></Button>
-            <TextLink href={HERO.secondary.href} external={isExt(HERO.secondary.href)}>{HERO.secondary.label}<ExtSr h={HERO.secondary.href} /></TextLink>
-          </p>
-        </div>
-        <div className="hx-hero__art"><HeroIso /></div>
-      </section>
+      {/* ───────────── 1 · hero (PageHero): the type | the drawing (decorative), no grid */}
+      <PageHero id="hx-h1" title={HERO.h1} accent={HERO.accent} lede={HERO.sub}
+        primary={{ label: HERO.primary.label, href: HERO.primary.href, external: isExt(HERO.primary.href) }}
+        secondary={{ label: HERO.secondary.label, href: HERO.secondary.href, external: isExt(HERO.secondary.href) }}
+        art={<div className="hx-hero__art"><HeroIso /></div>} />
 
       {/* ───────────── 2 · Origin, on the grid (components/ui SectionHead, split): the heading | the two paragraphs */}
       <section className="l-sec hx-origin" id="origin" aria-labelledby="hx-or-t">

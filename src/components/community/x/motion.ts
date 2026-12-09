@@ -24,7 +24,7 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
 
   /* ── headings: split now, hidden, and played once ── */
   const plays = new Map<Element, { play: () => void; finish: () => void }>();
-  root.querySelectorAll<HTMLElement>("[data-rise]").forEach((h) => {
+  root.querySelectorAll<HTMLElement>("[data-rise], .ui-hero__h").forEach((h) => {
     const s = SplitText.create(h, { type: "words", wordsClass: "cmx-w" });
     splits.push(s);
     const sq = h.querySelector<HTMLElement>("[data-sq]");
@@ -35,7 +35,7 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
       if (sq) gsap.to(sq, { scale: 1, duration: 0.8, ease: "back.out(2.2)", delay: delay + 0.25 + s.words.length * 0.06 });
     };
     const finish = () => { gsap.set(s.words, { yPercent: 0, autoAlpha: 1 }); if (sq) gsap.set(sq, { scale: 1 }); };
-    if (h.dataset.rise === "now") play(0.1);
+    if (h.dataset.rise === "now" || h.classList.contains("ui-hero__h")) play(0.1);   // the hero's H1 (PageHero) at once
     else plays.set(h, { play: () => play(0), finish });
   });
 
@@ -66,6 +66,7 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
     plays.get(el)?.play();
   }), { rootMargin: "0px 0px -10% 0px" });
   // read every position first, then act: a piece already above the view (a reload partway down) is finished at once, the rest wait for the view
+  root.querySelectorAll<HTMLElement>(".ui-hero__lede, .ui-hero__actions").forEach((el, i) => { el.setAttribute("data-rv", ""); el.style.setProperty("--rv", String(i + 2)); });   // PageHero's lines rise as the old hero's did
   const all = [...root.querySelectorAll<HTMLElement>("[data-rv], [data-count]"), ...(plays.keys() as Iterable<HTMLElement>)];
   const above = all.map((el) => el.getBoundingClientRect().bottom < 0);
   all.forEach((el, i) => {

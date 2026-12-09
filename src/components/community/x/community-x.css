@@ -52,12 +52,9 @@
 /* the pills and the text links are the site's Button and TextLink (components/ui); the Legion's sits on the dark band (data-ui-tone="dark") */
 
 /* ================================================================ 1 · the hero: the text on the left, one drawing on the right; no rules up here */
-.cmx-hero { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px clamp(24px, 3vw, 56px); align-items: center;
-  padding: clamp(148px, 22vh, 220px) var(--gut) 0; }
-.cmx-hero__text { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(28px, 4vh, 44px); }
+/* the hero is PageHero (components/ui, its vertical rule); here only its sides: the page's gutter and the grid's inset, so the text lines up with the rows */
+.cmx .ui-hero { padding-inline: calc(var(--gut) + var(--ui-pad-x, 24px)); }
 /* a step under --t-h1 so the line holds two rows beside the drawing ("The people building / the open web.") from 1280 px up */
-.cmx-h1 { font-family: var(--type-h1-font); font-size: var(--type-h1); line-height: var(--type-h1-lh); letter-spacing: var(--type-h1-tr); max-width: 10.5em; }
-.cmx-hero__sub { max-width: 31em; font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); color: var(--graphite); text-wrap: pretty; }
 /* the drawing (./HeroWeb.tsx: Figma 1440:82, loaded after the page transition into an empty svg whose viewBox holds the box, then drawn in and on its own
    ambient loop; no [data-rv] reveal, its intro is its own): wide, so it fills the hero's right half, centred beside the text */
 .cmx-hero__art { justify-self: center; width: min(100%, 680px); margin: 0; }
@@ -137,7 +134,6 @@
 
 /* ================================================================ phones and portrait tablets */
 @media (max-width: 859px) {
-  .cmx-hero { grid-template-columns: minmax(0, 1fr); }
   .cmx-hero__art { justify-self: center; width: min(100%, 520px); }
   .cmx-stats__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cmx-stat { padding: 24px 16px; }
@@ -156,7 +152,7 @@
 .cmx-legion__body.is-wipe .cmx-ww { color: color-mix(in srgb, var(--paper-0) calc(38% + var(--k, 0) * 62%), var(--band)); }
 /* the hero's line is hidden for the instant before its words are split (a safety brings it back if the script never runs) */
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-js] .cmx:not([data-motion]) [data-rise="now"] { opacity: 0; animation: cmx-safe 0s linear 2.5s forwards; }
+  :root[data-js] .cmx:not([data-motion]) :is([data-rise="now"], .ui-hero__h) { opacity: 0; animation: cmx-safe 0s linear 2.5s forwards; }
 }
 @keyframes cmx-safe { to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
