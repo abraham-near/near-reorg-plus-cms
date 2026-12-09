@@ -13,7 +13,9 @@
 .ca .ca-unl__ph { padding:0; }
 .ca .ca-unl__row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
 .ca .ca-unl__art { padding-top:0; padding-bottom:0; }
-.ca .ca-unl__stick { place-items:center; height:100svh; max-height:820px; padding:clamp(48px,9vh,96px) clamp(16px,3vw,48px); display:grid; position:sticky; top:0; }
+/* the plate held at the middle of the screen (motion.ts measures it into --ca-pin-h), never under the header: no taller than the plate, so it
+   stays held long enough for the third step to show its state */
+.ca .ca-unl__stick { place-items:center; padding:32px clamp(16px,3vw,48px); display:grid; position:sticky; top:max(80px, calc(50svh - var(--ca-pin-h, 0px) / 2)); }
 .ca .ca-unl__list { flex-direction:column; padding-top:0; padding-bottom:0; display:flex; }
 .ca .ca-unl__step { flex-direction:column; justify-content:center; align-items:flex-start; min-height:min(70vh,640px); padding:clamp(48px,8vh,80px) 0; display:flex; }
 .ca .ca-unl__step+.ca-unl__step { border-top:var(--hair) solid var(--l-soft); }

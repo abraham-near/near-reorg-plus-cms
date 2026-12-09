@@ -183,7 +183,9 @@
 .ui-steps__art { align-self: stretch; padding: 40px clamp(8px, 1.4vw, 24px); border-right: var(--ui-rule) solid var(--ui-line); }
 .ui-steps--right .ui-steps__art { border-right: 0; border-left: var(--ui-rule) solid var(--ui-line); }
 [data-ui-tone="dark"] .ui-steps { --ui-line: rgb(245 244 241 / 0.16); }
-.ui-steps__pin { position: sticky; top: calc(var(--nav-h, 64px) + 32px); }
+/* the pin holds the drawing at the middle of the screen (StepsSync measures its height into --ui-pin-h), never under the header; a pin no
+   taller than its drawing stays held longer, so the last step shows its state as long as the others */
+.ui-steps__pin { position: sticky; top: max(calc(var(--nav-h, 64px) + 16px), calc(50svh - var(--ui-pin-h, 0px) / 2)); }
 .ui-steps__list { display: grid; margin: 0; padding: 0; list-style: none; }
 .ui-step { display: flex; flex-direction: column; justify-content: center; gap: 14px; min-height: clamp(240px, 36vh, 340px); padding: 48px clamp(24px, 4vw, 64px); }
 .ui-step + .ui-step { border-top: var(--ui-rule) solid var(--ui-line); }

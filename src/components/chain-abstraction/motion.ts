@@ -75,6 +75,10 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
     addEventListener("resize", onScroll, on);
     unl.addEventListener("focusin", (e) => { const x = steps.find((y) => y.contains(e.target as Node)); if (x) set(x); }, on);
     unl.classList.add("is-live");
+    // the plate's stick: its height, so CSS can hold it at the middle of the screen (chain-abstraction.css .ca-unl__stick)
+    const stick = $<HTMLElement>(".ca-unl__stick", unl);
+    const ro = stick ? new ResizeObserver(() => unl.style.setProperty("--ca-pin-h", `${stick.offsetHeight}px`)) : null;
+    if (stick && ro) { ro.observe(stick); offs.push(() => ro.disconnect()); }
     pick();
     s = target;
     // the scene: eased toward the step's state, its clock running only while it is near the view
