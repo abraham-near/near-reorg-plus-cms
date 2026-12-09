@@ -19,7 +19,7 @@ import { Acc, Arrow, Btn, ext, isExt, More, Spacer } from "../protocol/b/parts";
 import { BUILD, CHAPTER, DEEPER, HERO, NEXT, RAILS, SYSTEM, UNLOCKS, WHY } from "./content";
 import type { DeeperEntry } from "@/lib/blog/deeper";
 import { SYSTEM as SYSTEM_ART } from "./drawings";
-import { CardRow, FeatureCard, StatRow } from "@/components/ui";
+import { CardRow, DarkBand, FeatureCard, StatRow } from "@/components/ui";
 import { HubArt } from "./AccountHub";
 import { NextArt } from "./NextIso";
 import { WhyIcon } from "./WhyIcons";
@@ -100,7 +100,7 @@ export function ChainAbstraction({ deeper = [] }: { deeper?: readonly DeeperEntr
       </section>
 
       {/* ───────────── 4 · the chapter (the Protocol page's dark band and pinned stage, with its own scenes: ./scenes.ts) */}
-      <section id="signatures" className="l-sec pb-band ca-chap" aria-labelledby="ca-ch-t" data-nav-tone="dark" data-ui-tone="dark">
+      <DarkBand id="signatures" className="l-sec pb-band ca-chap" labelledBy="ca-ch-t">
         <div className="pb-band__intro">
           <h2 id="ca-ch-t" className="l-h2 pb-h2" data-split=""><Acc h={CHAPTER.h} a={CHAPTER.accent} /></h2>
           <p className="l-lede" data-up="">{CHAPTER.lede}</p>
@@ -133,7 +133,7 @@ export function ChainAbstraction({ deeper = [] }: { deeper?: readonly DeeperEntr
           </div>
           <div className="pb-stage__bar" aria-hidden="true"><i data-bar="" /></div>
         </div>
-      </section>
+      </DarkBand>
 
       {/* ───────────── 5 · system: a legend line (hover or focus) lights its layer of the plate, and a layer its line */}
       <section id="system" className="l-sec ca-sys" aria-labelledby="ca-sys-t">

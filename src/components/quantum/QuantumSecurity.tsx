@@ -17,7 +17,7 @@ import { AHEAD, BEYOND, CHAPTER, CONTRAST, FAQ, HERO, PRESS, PROOF, ROADMAP } fr
 import { BeyondArt } from "./BeyondIso";
 import { HeroLattice } from "./HeroLattice";
 import { QsRoot } from "./QsRoot";
-import { Faq, SectionHead, StatRow } from "@/components/ui";
+import { DarkBand, Faq, SectionHead, StatRow } from "@/components/ui";
 import "../v3/proof-deeper/proof-deeper.css";
 import "../protocol/b/protocol-b.css";
 import "../protocol/final/protocol-final.css";
@@ -61,7 +61,7 @@ export function QuantumSecurity({ deeper = [] }: { deeper?: readonly DeeperItem[
       </div>
 
       {/* ───────────── 3 · the chapter */}
-      <section className="l-sec pb-band qs-band" aria-labelledby="qs-ch-t" data-nav-tone="dark" data-ui-tone="dark">
+      <DarkBand className="l-sec pb-band qs-band" labelledBy="qs-ch-t">
         <div className="pb-band__intro">
           <h2 id="qs-ch-t" className="l-h2 pb-h2" data-split=""><Acc h={CHAPTER.h} a={CHAPTER.a} /></h2>
           <p className="l-lede" data-up="">{CHAPTER.body}</p>
@@ -99,7 +99,7 @@ export function QuantumSecurity({ deeper = [] }: { deeper?: readonly DeeperItem[
           </div>
           <div className="pb-stage__bar" aria-hidden="true"><i data-bar="" /></div>
         </div>
-      </section>
+      </DarkBand>
 
       {/* ───────────── 4 · the light run */}
       <div className="pf-light">

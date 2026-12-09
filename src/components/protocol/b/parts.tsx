@@ -2,7 +2,7 @@
 // chapter (its steps chosen by the page), Speed. Scale. Access., Chain Signatures, developers, the AI layer | NEAR One, Secure NEAR. Evolve NEAR. and
 // Go deeper, plus the small pieces they share (buttons, links, the Kepler word, the ruled spacer). No hooks here: the parts render on the server or the
 // client alike; the motion is the page's (./motion.ts finds them by their markup). Styles: ./protocol-b.css, under .pr-b.
-import { Button, CardRow, FeatureCard, TextLink } from "@/components/ui";
+import { Button, CardRow, DarkBand, FeatureCard, TextLink } from "@/components/ui";
 import { FitTiles } from "../../v3/proof-deeper/FitTiles";
 import { AI_LAYER, AI_SCALE, CHAIN_SIGNATURES, DEEPER, DEVELOPERS, NEAR_ONE, NIGHTSHADE, PRIVATE_SHARD, QUANTUM, RESHARDING, SECURE, SPEED, type Link } from "../content";
 
@@ -75,7 +75,7 @@ export function Band({ steps = ["nightshade", "resharding", "private", "quantum"
   const on = STEPS.filter((s) => steps.includes(s.k));
   const has = new Set<number>(on.map((s) => s.of));
   return (
-    <section className="l-sec pb-band" aria-labelledby="pb-ai-t" data-nav-tone="dark" data-ui-tone="dark">
+    <DarkBand className="l-sec pb-band" labelledBy="pb-ai-t">
       <div className="pb-band__intro">
         <h2 id="pb-ai-t" className="l-h2 pb-h2" data-split=""><Acc h={AI_SCALE.h} a="day one" /></h2>
         <p className="l-lede" data-up="">{AI_SCALE.body}</p>
@@ -117,7 +117,7 @@ export function Band({ steps = ["nightshade", "resharding", "private", "quantum"
         </div>
         <div className="pb-stage__bar" aria-hidden="true"><i data-bar="" /></div>
       </div>
-    </section>
+    </DarkBand>
   );
 }
 
