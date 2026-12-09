@@ -82,7 +82,7 @@ function mountLoop(root: HTMLElement, { gsap, ScrollTrigger, reduced }: MotionCt
     loop.setAttribute("data-live", "");
     const last = steps.length - 1;
     steps.forEach((s, i) => ScrollTrigger.create({
-      trigger: s, start: "top 60%", end: "bottom 60%",
+      trigger: s, start: "top 55%", end: "bottom 55%",   // the reading line, as Steps' ruler (ui/StepsSync.tsx)
       onUpdate: (st) => { if (st.isActive) show(i, st.progress); },
       onToggle: (st) => { if (st.isActive) { end(false); show(i, st.progress); } },
       onLeave: () => { if (i === last) { show(i, 1); end(true); } },

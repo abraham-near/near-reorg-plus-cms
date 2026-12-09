@@ -173,41 +173,85 @@
 .ui-statement__fig { margin: 0; }
 .ui-statement__cite { margin-top: 20px; color: var(--ink-2); }
 
-/* ── steps: the drawing pinned beside the list, on the ruled grid: a rule between the drawing and the list, one between steps (put it in a
-   Row's cell with pad="none"; the row draws the frame) */
-.ui-steps { --ui-line: var(--line); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+/* ── steps: the drawing pinned at the reading line beside the steps, along a ruler (from Foundation's "How the Foundation operates", Dec 8: one
+   look for every run of steps). The ruler is the line between the drawing and the steps: a dotted axis with ticks that turns solid down to the
+   reading line (--ui-now, StepsSync.tsx), a green cursor riding it with a dotted line across to the drawing, and each step's black mark level
+   with its title, its dotted leader straightening once the reading line reaches it. No numbers. Colours follow the text (currentColor), so it
+   reads the same on paper and on a DarkBand. Without the script (no data-run) the ruler is drawn solid and every mark reached. */
+.ui-steps { --ui-now: 55svh; --ui-ax: 64px; --ui-dot: color-mix(in srgb, currentColor 50%, transparent);
+  --ui-tick: color-mix(in srgb, currentColor 32%, transparent);
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
 .ui-steps--right { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .ui-steps--right .ui-steps__art { order: 1; }
 .ui-steps--bare { grid-template-columns: minmax(0, 1fr); }
-/* the drawing's column runs the list's full height, so its pin has room to stick */
-.ui-steps__art { align-self: stretch; padding: 40px clamp(8px, 1.4vw, 24px); border-right: var(--ui-rule) solid var(--ui-line); }
-.ui-steps--right .ui-steps__art { border-right: 0; border-left: var(--ui-rule) solid var(--ui-line); }
-[data-ui-tone="dark"] .ui-steps { --ui-line: rgb(245 244 241 / 0.16); }
-/* the pin holds the drawing at the middle of the screen (StepsSync measures its height into --ui-pin-h), never under the header; a pin no
-   taller than its drawing stays held longer, so the last step shows its state as long as the others */
-.ui-steps__pin { position: sticky; top: max(calc(var(--nav-h, 64px) + 16px), calc(50svh - var(--ui-pin-h, 0px) / 2)); }
-.ui-steps__list { display: grid; margin: 0; padding: 0; list-style: none; }
-.ui-step { display: flex; flex-direction: column; justify-content: center; gap: 14px; min-height: clamp(240px, 36vh, 340px); padding: 48px clamp(24px, 4vw, 64px); }
-.ui-step + .ui-step { border-top: var(--ui-rule) solid var(--ui-line); }
+/* the drawing's column runs the steps' full height, so its pin has room to stick; the pin holds the drawing at the reading line (StepsSync
+   measures its height into --ui-pin-h), never under the header */
+.ui-steps__art { align-self: stretch; padding: 40px clamp(8px, 1.4vw, 24px); }
+.ui-steps__pin { position: sticky; top: max(calc(var(--nav-h, 64px) + 16px), calc(var(--ui-now) - var(--ui-pin-h, 0px) / 2)); }
+/* the run: the ruler on the steps' leading edge, the steps beside it */
+/* (6 px at its foot: the cursor, 11 px square, stops whole inside the run instead of half over its edge) */
+.ui-steps__run { position: relative; padding-left: var(--ui-ax); padding-right: clamp(24px, 4vw, 64px); padding-bottom: 6px; }
+.ui-steps__axis { position: absolute; left: 0; top: 0; bottom: 0; width: 1px;
+  background: linear-gradient(var(--ui-dot) 0 1.5px, transparent 1.5px) 0 0 / 1px 6px repeat-y; }
+/* the ruler's minor ticks, every 48 px, and a + at its foot */
+.ui-steps__axis::before { content: ""; position: absolute; left: -3px; top: 0; bottom: 0; width: 7px;
+  background: linear-gradient(var(--ui-tick) 0 1px, transparent 1px) 0 0 / 7px 48px repeat-y; }
+.ui-steps__axis::after { content: ""; position: absolute; left: -5px; bottom: -5px; width: 11px; height: 11px;
+  background: linear-gradient(currentColor, currentColor) 50% 0 / 1px 100% no-repeat, linear-gradient(currentColor, currentColor) 0 50% / 100% 1px no-repeat; }
+.ui-steps__fill { position: absolute; left: 0; top: 0; width: 1px; height: 100%; background: currentColor; }
+/* where the line is still joining: dashes, between the line and the dots */
+/* (no longer than what is left of the axis, --ui-steps-rest from StepsSync, so they never run past its foot) */
+.ui-steps__fill::after { content: ""; position: absolute; left: 0; top: 100%; width: 1px; height: min(36px, var(--ui-steps-rest, 36px));
+  background: linear-gradient(currentColor 0 3.5px, transparent 3.5px) 0 0 / 1px 6px repeat-y; opacity: 0.8; }
+.ui-steps[data-run] .ui-steps__fill { height: 0; }
+/* the reading line: the green cursor rides the axis (sticky), a dotted line across to the drawing */
+.ui-steps__now { display: none; }
+.ui-steps[data-run] .ui-steps__now { position: sticky; z-index: 2; top: var(--ui-now); display: block; height: 0; margin-left: calc(-1 * var(--ui-ax)); }
+.ui-steps__cursor { position: absolute; left: -5px; top: -5px; width: 11px; height: 11px; background: var(--green); box-shadow: inset 0 0 0 1px currentColor; }
+.ui-steps__cursor::before { content: ""; position: absolute; right: calc(100% + 6px); top: 5px; width: clamp(64px, 12vw, 200px); height: 1px;
+  background: linear-gradient(to left, var(--ui-dot) 0 1.5px, transparent 1.5px) 100% 0 / 6px 1px repeat-x; }
+.ui-steps--right .ui-steps__cursor::before { display: none; }
+/* the steps: each a screen's worth of reading; the one at the reading line at full ink, the others faded */
+.ui-steps__list { margin: 0; padding: 0; list-style: none; }
+.ui-step { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 14px; min-height: min(76vh, 640px); padding: 40px 0; }
 .ui-step > * { max-width: 34em; }
 .ui-step__t, .ui-step__sub, .ui-step__b { margin: 0; text-wrap: pretty; }
 .ui-step__b { color: var(--ink-2); }
 .ui-step__a { margin-top: 6px; }
 [data-ui-tone="dark"] .ui-step__b { color: var(--on-dark-2); }
+.ui-steps[data-run] .ui-step { opacity: 0.28; transition: opacity 0.6s var(--ease); }
+.ui-steps[data-run] .ui-step[aria-current] { opacity: 1; }
+/* each step's mark: a black square on the axis, level with its title's first line, and a dotted leader across to the title; reached, the leader
+   goes solid and the square fills */
+.ui-step__t { position: relative; }
+.ui-step__tick { position: absolute; left: calc(-1 * var(--ui-ax)); top: 0.5lh; width: calc(var(--ui-ax) - 14px); height: 1px;
+  background: linear-gradient(to right, var(--ui-dot) 0 1.5px, transparent 1.5px) 0 0 / 6px 1px repeat-x; }
+.ui-step__tick::after { content: ""; position: absolute; inset: 0; background: currentColor; transform-origin: 0 50%; }
+.ui-step__tick i { position: absolute; left: -4px; top: -4px; width: 9px; height: 9px; background: currentColor; }
+.ui-steps[data-run] .ui-step__tick::after { transform: scaleX(0); transition: transform 0.7s var(--ease-settle, var(--ease)); }
+.ui-steps[data-run] .ui-step__tick i { background: transparent; box-shadow: inset 0 0 0 1px currentColor; transition: background-color 0.4s var(--ease); }
+.ui-steps[data-run] .ui-step.is-hit .ui-step__tick::after { transform: scaleX(1); }
+.ui-steps[data-run] .ui-step.is-hit .ui-step__tick i { background: currentColor; }
 /* one drawing per step: the pinned frame shows the active one; phones show each step's own */
 .ui-steps__frame { transition: opacity 0.3s var(--ease); }
 .ui-steps--each .ui-steps__pin { display: grid; }
 .ui-steps--each .ui-steps__frame { grid-area: 1 / 1; opacity: 0; }
 .ui-steps--each .ui-steps__frame.is-on { opacity: 1; }
 .ui-step__art { display: none; }
+/* phones: the drawing over the steps (or each step's own over it), the ruler narrower, every step at full ink */
 @media (max-width: 859.98px) {
-  .ui-steps, .ui-steps--right { grid-template-columns: minmax(0, 1fr); } .ui-steps--right .ui-steps__art { order: 0; } .ui-steps__pin { position: static; }
-  .ui-steps__art, .ui-steps--right .ui-steps__art { border: 0; border-bottom: var(--ui-rule) solid var(--ui-line); }
-  .ui-step { min-height: 0; padding: 32px 24px; }
+  .ui-steps, .ui-steps--right { --ui-ax: 26px; grid-template-columns: minmax(0, 1fr); }
+  .ui-steps--right .ui-steps__art { order: 0; }
+  .ui-steps__pin { position: static; }
+  .ui-steps__cursor::before { display: none; }
+  .ui-step { min-height: 0; padding: 32px 0; }
+  .ui-steps[data-run] .ui-step { opacity: 1; }
   .ui-steps--each .ui-steps__art { display: none; }
   .ui-steps--each .ui-step__art { display: block; margin-bottom: 12px; }
 }
-@media (prefers-reduced-motion: reduce) { .ui-steps__frame { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-steps__frame, .ui-steps[data-run] .ui-step, .ui-steps[data-run] .ui-step__tick::after, .ui-steps[data-run] .ui-step__tick i { transition: none; }
+}
 
 /* ── timeline: one rail, read sideways */
 .ui-tl { contain: inline-size; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: thin; }

@@ -85,11 +85,8 @@
 .ec-x [data-done] :is([data-st="2"] .ex-lp-obj :is(polygon, path, ellipse), [data-lb="2"]) { transition-delay: 0.15s; }
 .ec-x [data-done] :is([data-st="3"] .ex-lp-obj :is(polygon, path, ellipse), [data-lb="3"]) { transition-delay: 0.3s; }
 /* the steps: the title and its text; on wide screens the one on show at full ink */
-/* the step on show at full ink, the others faded (motion.ts: data-on on the step, data-live on wide screens) */
-.ec-x [data-live] .ui-step { opacity: 0.4; transition: opacity 0.5s var(--ease-tick); }
-.ec-x [data-live] .ui-step[data-on] { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
-  .ec-x .ex-lp__lb, .ec-x .ex-lp-obj :is(polygon, path, ellipse), .ec-x :is(.ex-lp-side__p, .ex-lp-side__h), .ec-x .ui-step { transition: none !important; }
+  .ec-x .ex-lp__lb, .ec-x .ex-lp-obj :is(polygon, path, ellipse), .ec-x :is(.ex-lp-side__p, .ex-lp-side__h), .ec-x .ex-lp__lb { transition: none !important; }
 }
 
 /* ---------------------------------------------------------------- 4 · sources: a DarkBand (components/ui: off the grid), the products a CardRow of FeatureCards */
