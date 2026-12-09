@@ -40,7 +40,6 @@ export function FoundationE() {
         <div className="fb-hero__stage">
           <HeroOrbit />
           <div className="fb-hero__copy">
-            <p className="fb-kick t-label" data-hero-rv=""><i aria-hidden="true" />NEAR Foundation</p>
             <h1 id="fb-h1" className="fb-h1"><Words text="Enabling community-driven innovation to benefit people around the world" accent="around the world" sq /></h1>
             <p className="fb-hero__sub" data-hero-rv="">NEAR Foundation is a Swiss nonprofit supporting the open infrastructure for the agent economy, where you own your assets, your intelligence, and your world. Our mandate is to place that infrastructure in the hands of the community it serves.</p>
           </div>
