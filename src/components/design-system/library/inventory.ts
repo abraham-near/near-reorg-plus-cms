@@ -44,7 +44,7 @@ export const INVENTORY: Entry[] = [
   <Stat value="62%" caption={REVENUE.metric.label} />
 </MediaCard>` },
   { id: "listrow", name: "List row", component: "ListRow · ListRows", file: "ui/ListRow.tsx", copies: 1, pages: 1,
-    replaces: "sx-sol (Solutions: one ruled row per solution)",
+    replaces: "sx-sol (Solutions: one ruled row per solution), rx-p (Research: one ruled row per paper)",
     props: [["title", "string", "--type-h3, left cell (5/12)"], ["icon", "ReactNode", "--ui-icon over the title; beside it on phones"], ["body", "ReactNode", "--type-body, right cell"],
       ["meta", "ReactNode", "who builds on it, muted"], ["link", "{ label, href, external? }", "a text link under the body"], ["id / as", "string, h3 | h4", "anchor and title level"]],
     usage: `<ListRows label="Solutions">

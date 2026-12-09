@@ -15,7 +15,7 @@ export function ListRow({ title, body, icon, meta, link, id, as: H = "h3", revea
       <Cell className="ui-lrow__b">
         {body && <p className="t-body">{body}</p>}
         {meta && <p className="ui-lrow__m t-small">{meta}</p>}
-        {link && <p className="ui-lrow__a"><TextLink href={link.href} external={link.external} inline>{link.label}{link.external && <span className="ui-sr"> (opens in a new tab)</span>}</TextLink></p>}
+        {link && <p className="ui-lrow__a"><TextLink href={link.href} external={link.external}>{link.label}{link.sr && <span className="ui-sr">{link.sr}</span>}{link.external && <span className="ui-sr"> (opens in a new tab)</span>}</TextLink></p>}
       </Cell>
     </Row>
   );

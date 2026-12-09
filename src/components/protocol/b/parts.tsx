@@ -16,9 +16,9 @@ const ExtSr = ({ href }: { href: string }) => (isExt(href) ? <span className="sr
 export const Btn = ({ l, line = false }: { l: Link; line?: boolean }) => (
   <Button href={l.href} external={isExt(l.href)} variant={line ? "secondary" : "primary"} className="pb-btn">{l.label}<ExtSr href={l.href} /></Button>
 );
-/** the onward link: the site's TextLink (L3), inline so a long label wraps; ↗ and a new tab for another site */
+/** the onward link: the site's TextLink (L3) at the buttons' size; ↗ and a new tab for another site */
 export const More = ({ l }: { l: Link }) => (
-  <TextLink href={l.href} external={isExt(l.href)} inline className="pb-go">{l.label}<ExtSr href={l.href} /></TextLink>
+  <TextLink href={l.href} external={isExt(l.href)} className="pb-go">{l.label}<ExtSr href={l.href} /></TextLink>
 );
 /** a heading with its Kepler word marked (the last occurrence of `a`) */
 export const Acc = ({ h, a }: { h: string; a: string }) => {
