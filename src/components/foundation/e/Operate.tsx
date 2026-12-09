@@ -8,8 +8,8 @@
 // The geometry is one function of a stage s (−1 empty, 0, 1, 2 = the three states) and a clock t, so the markup (any fixed stage) and the motion (every
 // frame) draw the same thing. The steps sit beside it on a dotted axis whose dots join into a line as the reader passes them.
 import { useId, type ReactNode } from "react";
-import { SectionHead } from "@/components/ui";
-import { ACTS, idx } from "./parts";
+import { SectionHead, Steps } from "@/components/ui";
+import { ACTS } from "./parts";
 import "./operate.css";
 import { P, f, line, box, coin, floorDots, onTop, smooth, ease3, INK, TOP, SIDE_L, SIDE_R, GREEN, C, type V } from "../b/iso";
 
@@ -228,27 +228,10 @@ export function OperateSection() {
       {/* the head: the system's SectionHead (components/ui, split: heading | lede in two ruled cells) */}
       <SectionHead id="fb-op-t" title="How the Foundation operates" accent="operates"
         lede="As one of the larger nodes supporting a decentralized ecosystem, the Foundation limits itself to indirect support. Its primary lever is the financial resources in its treasury, and its operations are deliberately lightweight, directed at three activities." />
-      <div className="fe-op__story">
-        <div className="fe-op__fig">
-          <div className="fe-op__sticky">
-            <OperateArt stage={2} className="fe-op-art--main" />
-          </div>
-        </div>
-        <div className="fe-op__list">
-          <span className="fe-op__axis" aria-hidden="true"><span className="fe-op__fill" /></span>
-          <span className="fe-op__now" aria-hidden="true"><span className="fe-op__cursor" /></span>
-          <ol className="fe-op__steps">
-            {ACTS.map((a, i) => (
-              <li key={a.t} className="fe-op__step" data-step={i}>
-                <div className="fe-op__mfig"><OperateArt stage={i} vb={VB_PHONE} /></div>
-                <div className="fe-op__num"><span className="fe-op__tick" aria-hidden="true"><i /></span><span className="fb-n">{idx(i)}</span></div>
-                <h3 className="fb-h3">{a.t}</h3>
-                <p className="fb-body">{a.b}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
+      {/* the three activities: the system's Steps (its ruler and reading line); the drawing pinned beside them morphs with the reading line
+          (operate-motion.ts); on phones each activity shows its own drawing at its own state */}
+      <Steps art={<OperateArt stage={2} className="fe-op-art--main" />}
+        steps={ACTS.map((a, i) => ({ title: a.t, body: a.b, art: <OperateArt stage={i} vb={VB_PHONE} /> }))} />
     </section>
   );
 }

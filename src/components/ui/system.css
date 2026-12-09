@@ -246,8 +246,8 @@
   .ui-steps__cursor::before { display: none; }
   .ui-step { min-height: 0; padding: 32px 0; }
   .ui-steps[data-run] .ui-step { opacity: 1; }
-  .ui-steps--each .ui-steps__art { display: none; }
-  .ui-steps--each .ui-step__art { display: block; margin-bottom: 12px; }
+  :is(.ui-steps--each, .ui-steps--own) .ui-steps__art { display: none; }
+  :is(.ui-steps--each, .ui-steps--own) .ui-step__art { display: block; margin-bottom: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ui-steps__frame, .ui-steps[data-run] .ui-step, .ui-steps[data-run] .ui-step__tick::after, .ui-steps[data-run] .ui-step__tick i { transition: none; }
