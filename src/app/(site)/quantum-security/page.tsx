@@ -4,7 +4,7 @@ import { og } from "@/lib/site";
 import { latestPosts } from "@/lib/blog/deeper";
 import { BlogShell } from "@/components/v3/blog/BlogShell";
 import { QuantumSecurity } from "@/components/quantum/QuantumSecurity";
-import { QsClose } from "@/components/quantum/QsClose";
+import { CloseScene } from "@/components/shared/CloseScene";
 import { CLOSE, META } from "@/components/quantum/content";
 
 // near.org/quantum-security: the reference page (near-homepage-directions.vercel.app/quantum-security) on v3's shell, closing with the homepage's
@@ -22,5 +22,5 @@ export const metadata: Metadata = {
 export default async function QuantumSecurityPage() {
   await connection();
   const deeper = await latestPosts(8, "quantum-security");   // two covers and up to six rows, as many as fit beside them (shared/news: MediaList fit)
-  return <BlogShell home="/"><QuantumSecurity deeper={deeper} /><QsClose sub={CLOSE.sub} primary={CLOSE.primary} /></BlogShell>;
+  return <BlogShell home="/"><QuantumSecurity deeper={deeper} /><CloseScene photo={null} sub={CLOSE.sub} primary={CLOSE.primary} ruled /></BlogShell>;
 }

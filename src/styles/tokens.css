@@ -7,7 +7,7 @@
 
 @theme {
   /* §1 Colour: Abraham's palette under Lawrence's names */
-  --color-surface: #f5f5f5;                 /* paper */
+  --color-surface: #f5f4f1;                 /* paper: the one page white on every page (Dec 9) */
   --color-surface-2: #ececec;               /* the light panel */
   --color-ink: #262626;                     /* the dark (his bands and his text) */
   --color-muted: #6c675f;                   /* warm grey */
