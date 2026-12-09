@@ -15,7 +15,7 @@
 //   7 next: the isometric of one account from today to tomorrow (./NextIso.tsx, C16) | the copy; 8 builders: the copy | a photo; 9 Go deeper: the CMS's
 //     newest posts (lib/blog/deeper.ts, read by the route), the reference's items filling any gap.
 // Copy: ./content.ts. Drawings: ./drawings.ts. Motion: ./motion.ts (CaRoot runs it). A server component: only CaRoot runs in the browser.
-import { Acc, Arrow, Btn, ext, isExt, More, Spacer } from "../protocol/b/parts";
+import { Acc, Btn, Deeper, More, Spacer } from "../protocol/b/parts";
 import { BUILD, CHAPTER, DEEPER, HERO, NEXT, RAILS, SYSTEM, UNLOCKS, WHY } from "./content";
 import type { DeeperEntry } from "@/lib/blog/deeper";
 import { SYSTEM as SYSTEM_ART } from "./drawings";
@@ -25,7 +25,6 @@ import { NextArt } from "./NextIso";
 import { WhyIcon } from "./WhyIcons";
 import { CaRoot } from "./CaRoot";
 import { HeroIso } from "./HeroIso";
-import { FitTiles } from "../v3/proof-deeper/FitTiles";
 import "../v3/proof-deeper/proof-deeper.css";
 import "../protocol/b/protocol-b.css";
 import "../protocol/final/protocol-final.css";
@@ -44,11 +43,8 @@ const Photo = ({ p }: { p: { src: string; alt: string } }) => (
   <div className="l-ph ca-ph ca-ph--169" data-ph=""><img className="l-img" src={p.src} alt={p.alt} loading="lazy" decoding="async" width={1600} height={900} /></div>
 );
 
-/** `deeper`: Go deeper's items, the first two as covers (one without a photo takes the reference's) and the rest as rows (the route reads them:
- *  lib/blog/deeper.ts); none: the reference's own */
+/** `deeper`: News from NEAR's posts, the first two as covers and the rest as the list (the route reads them: lib/blog/deeper.ts); none: no section */
 export function ChainAbstraction({ deeper = [] }: { deeper?: readonly DeeperEntry[] }) {
-  const covers = deeper.slice(0, 2).map((it, i) => ({ ...it, img: (i === 0 ? it.imgWide : it.imgSquare) ?? it.img }));   // the post's 16:9 / 1:1 cut, else its cover
-  const rows = deeper.slice(2);
   return (
     <CaRoot>
       {/* ───────────── 1 · hero */}
@@ -207,45 +203,8 @@ export function ChainAbstraction({ deeper = [] }: { deeper?: readonly DeeperEntr
         </div>
       </section>
 
-      {/* ───────────── 9 · Go deeper (the Protocol page's markup): the CMS's newest posts */}
-      {deeper.length > 0 && <section className="l-sec pb-deeper" aria-labelledby="ca-gd-t">
-        <Spacer />
-        <div className="l-row l-head pb-head" data-row="">
-          <div className="l-cell l-head__cell"><div><h2 id="ca-gd-t" className="l-h2 pb-h2" data-split=""><Acc h={DEEPER.h} a={DEEPER.accent} /></h2></div></div>
-        </div>
-        <div className="l-row pb-deeper__row" data-row="">
-          {covers.map((it) => (
-            <div key={it.href} className="l-cell l-feat-cell">
-              <article className="l-feat">
-                <a className="l-feat__a" href={it.href} {...ext(it.href)}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- the homepage's Go deeper covers, as its own markup */}
-                  <div className="l-ph l-feat__ph" data-ph="">{it.img && <img className="l-img" src={it.img} alt="" loading="lazy" decoding="async" />}</div>
-                  <span className="l-feat__body">
-                    <span className="l-meta t-label">{it.label ?? "Read"}</span>
-                    <span className="l-feat__t">{it.title}{isExt(it.href) && <span className="sr-only"> (another site)</span>}</span>
-                    {it.body && <span className="l-feat__src">{it.body}</span>}
-                  </span>
-                </a>
-              </article>
-            </div>
-          ))}
-          <div className="l-cell l-list-cell">
-            <ol className="l-tiles" aria-label="More deep dives">
-              {rows.map((it, j) => (
-                <li key={it.href} className="l-tile" style={{ ["--j" as string]: j }}>
-                  <a className="l-tile__a" href={it.href} {...ext(it.href)}>
-                    <i className="l-glyph" data-icon="deeper-read" aria-hidden="true" /><span className="l-tile__meta t-label">{it.label ?? "Read"}</span>
-                    <span className="l-tile__t">{it.title}{isExt(it.href) && <span className="sr-only"> (another site)</span>}</span>
-                    {it.body && <span className="l-tile__src">{it.body}</span>}
-                    <span className="l-tile__go" aria-hidden="true"><Arrow /></span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-        <FitTiles />
-      </section>}
+      {/* ───────────── 9 · News from NEAR: the Protocol page's Deeper (shared/news on MediaList), the CMS's newest posts */}
+      <Deeper items={deeper} head={DEEPER} id="ca-gd-t" />
     </CaRoot>
   );
 }

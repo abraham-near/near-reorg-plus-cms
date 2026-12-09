@@ -22,6 +22,6 @@ export const metadata: Metadata = {
 
 export default async function ProtocolPage() {
   await connection();
-  const deeper = await latestPosts(8, "protocol");   // two covers and up to six rows, as many as fit beside them (FitTiles)
+  const deeper = await latestPosts(8, "protocol");   // two covers and up to six rows, as many as fit beside them (shared/news: MediaList fit)
   return <BlogShell home="/"><ProtocolFinal deeper={deeper} /><CloseScene sub={CLOSE.sub} primary={CLOSE.primary} ruled /></BlogShell>;
 }

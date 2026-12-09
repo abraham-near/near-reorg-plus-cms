@@ -299,7 +299,7 @@ export function mount(root: HTMLElement, { reduced, gsap, ScrollTrigger }: Motio
       if (s) p.removeAttribute("aria-hidden"); else p.setAttribute("aria-hidden", "true");
       if (s) { p.classList.remove("is-shown"); void p.offsetWidth; p.classList.add("is-shown"); icons.draw(p); }
     });
-    place(); if (body) cross(body);
+    place(); if (body?.hasAttribute("data-row")) cross(body);   // the panels draw their own rules now (shared/news on MediaList)
   };
   tabs.forEach((b, i) => {
     b.addEventListener("click", () => choose(b.dataset.key || "all"), on);

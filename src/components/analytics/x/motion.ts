@@ -1,9 +1,10 @@
 // Analytics X's motion (markup: AnalyticsX.tsx). The ruled rows' draw-in and crosshairs, the [data-rv] rises and the dot icons (<i data-icon>) are the
 // homepage grid's kit (v3/proof-deeper/motion.ts); figures count once (kit.ts mountCount). The two kept drawings:
-//   · the hero: the words rise; the plinth draws, the columns rise one by one, the trend line draws over their tops; then it lives (the columns breathe,
+//   · the hero (PageHero): the h1's words rise (SplitText), the lede and the action follow; the plinth draws, the columns rise one by one, the trend line draws over their tops; then it lives (the columns breathe,
 //     signals run the plinth's seams, the drawing leans a little to the pointer);
 //   · go deeper: the hub builds as it arrives and signals run out to the instruments (the list's pointer lights one: CSS).
 // Every loop runs only while its drawing is near the screen. Reduced motion: both drawings at their finished frame, still.
+import { SplitText } from "gsap/SplitText";
 import type { Mount, MotionCtx } from "@/lib/motion/scroll";
 import { mount as gridMount } from "../../v3/proof-deeper/motion";
 import { buildTimeline, mountCount, whileNear, tr, f, P } from "./kit";
@@ -17,10 +18,13 @@ const frac = (v: number) => v - Math.floor(v);
 
 /* ==================================================================== the hero */
 function mountHero(root: HTMLElement, { gsap, reduced }: MotionCtx) {
-  const hero = root.querySelector<HTMLElement>(".anx-hero"), svg = hero?.querySelector<SVGSVGElement>("svg.anx-hx"), cam = hero?.querySelector<HTMLElement>(".anx-hero__cam");
+  const hero = root.querySelector<HTMLElement>(".ui-hero"), svg = hero?.querySelector<SVGSVGElement>("svg.anx-hx"), cam = hero?.querySelector<HTMLElement>(".anx-hero__cam");
   if (!hero || !svg || !cam) return;
   if (reduced) { hero.classList.add("is-ready"); return () => hero.classList.remove("is-ready"); }
-  const words = $$<HTMLElement>(hero, ".anx-w"), after = $$<HTMLElement>(hero, "[data-hero-up]");
+  gsap.registerPlugin(SplitText);
+  const h1 = hero.querySelector<HTMLElement>(".ui-hero__h");
+  const split = h1 ? SplitText.create(h1, { type: "words", wordsClass: "anx-w" }) : null;
+  const words = (split?.words ?? []) as HTMLElement[], after = $$<HTMLElement>(hero, ".ui-hero__lede, .ui-hero__actions");
   const cols = $$<SVGGElement>(svg, ".anx-hx-col").sort((a, b) => +a.dataset.k! - +b.dataset.k!).map((g) => g.querySelectorAll("polygon"));
   const line = svg.querySelector<SVGPathElement>(".anx-hx-trend")!, dots = $$<SVGCircleElement>(svg, ".anx-hx-dots circle"), ring = svg.querySelector<SVGCircleElement>(".anx-hx-ring")!;
   const sig = $$<SVGPolygonElement>(svg, ".anx-hx-sig polygon");
@@ -68,7 +72,7 @@ function mountHero(root: HTMLElement, { gsap, reduced }: MotionCtx) {
     });
     ring.setAttribute("r", f(5 + frac(t * 0.5) * 12)); ring.style.opacity = f(1 - frac(t * 0.5));
   });
-  return () => { off(); removeEventListener("pointermove", onMove); tl.kill(); cam.style.transform = ""; hero.classList.remove("is-ready"); };
+  return () => { off(); removeEventListener("pointermove", onMove); tl.kill(); split?.revert(); cam.style.transform = ""; hero.classList.remove("is-ready"); };
 }
 
 /* ==================================================================== go deeper: the hub */

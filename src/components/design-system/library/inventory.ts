@@ -51,6 +51,13 @@ export const INVENTORY: Entry[] = [
   {SOLUTIONS.items.map((s) => <ListRow key={s.k} id={\`sx-\${s.k}\`} title={s.title} body={s.body}
     meta={s.builders.join(" · ")} link={s.link} />)}
 </ListRows>` },
+  { id: "medialist", name: "Media list", component: "MediaList", file: "ui/MediaList.tsx", copies: 3, pages: 5,
+    replaces: "anx-tl (Analytics, Go deeper: hub | tools), l-feat + l-tiles + FitTiles (News from NEAR: home, Protocol, CA, QS), l-gi (Get into NEAR: paths | preview)",
+    props: [["media", "ReactNode | ReactNode[] | (active) => ReactNode", "the picture; several nodes, one cell each; a function answers the item pointed at"],
+      ["items", "{ title, kicker?, icon?, body?, meta?, href? | links? }[]", "the stack: one link per item, or text links"], ["side", "left | right", "where the picture sits"],
+      ["cols", "string", "the row's columns, the picture's first (5fr 7fr)"], ["size", "lg", "titles at --type-h3"], ["fit", "boolean", "only the items that fit beside the picture"]],
+    usage: `<MediaList media={(on) => <ToolsHub on={on} />}
+  items={TOOLS.map((t) => ({ title: t.name, body: t.line, meta: host(t.href), href: t.href, external: true }))} />` },
   { id: "section", name: "Section head", component: "SectionHead", file: "ui/SectionHead.tsx", copies: 9, pages: 13,
     replaces: "l-h2, l-h2--m, pf-h2, pb-h2, sx-h2, rx-h2, anx-h2, cmx-h2, fb-h2; the head rows l-head, ex-head, sx-head, anx-head",
     props: [["title", "string", "--type-h2"], ["accent", "string | string[]", "the Kepler word"], ["lede", "ReactNode", "--type-lede"], ["eyebrow", "string", "a label over the title"],
