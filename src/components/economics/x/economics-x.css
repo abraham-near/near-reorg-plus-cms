@@ -29,7 +29,8 @@
 .ec-x .ex-ic { flex: none; display: block; width: 48px; height: 48px; color: var(--ink); }
 /* sections 2–5 are the system's components (components/ui: SectionHead, StatRow, Steps, Statement, DarkBand, CardRow, Row · Cell, Spacer); what
    follows only places them on this page. A section's last row closes on its own rule, as the page's grid does */
-.ec-x :is(.ex-close, .ex-ctr) { border-bottom: var(--ui-rule) solid var(--ui-line); }   /* (the facts are closed by the loop's spacer row) */
+/* no closing rule of their own: every row here is followed by another (a spacer, the cards, the close's ruled row), whose top rule closes it;
+   one of each would draw a doubled line */
 .ec-x .ex-close .ui-cell { padding-top: 44px; padding-bottom: 48px; }
 
 /* ---------------------------------------------------------------- the drawings ([[TBD: graphic by Ali]]): the site's isometric hand */
