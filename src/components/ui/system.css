@@ -23,9 +23,16 @@
 :root { --ui-rule: 1px; --ui-marks: block; --ui-sep: 0px; --ui-pad-x: 24px; --ui-gap: 0px; }
 .ui-off-grid, .ui-dark-band { --ui-rule: 0px; --ui-marks: none; --ui-sep: 1px; --ui-pad-x: 0px; --ui-gap: clamp(32px, 4vw, 64px); }
 
-/* ── the ruled grid */
-.ui-row { --ui-line: var(--line); position: relative; display: grid; grid-template-columns: var(--ui-cols, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none;
-  border-top: var(--ui-rule) solid var(--ui-line); border-inline: var(--ui-rule) solid var(--ui-line); column-gap: var(--ui-gap); }
+/* ── the ruled grid. Every row is a closed box (a rule on all four sides) pulled up by one rule's width: where two rows meet, the lower one's top
+   rule lies exactly over the upper one's bottom rule, so they read as one line. A row is closed whatever comes after it, no page closes a row by
+   hand, and a doubled line can't happen (Dec 8). Off the grid --ui-rule is 0: no rules, no overlap */
+.ui-row { --ui-line: var(--line); position: relative; display: grid; grid-template-columns: var(--ui-cols, minmax(0, 1fr));
+  margin: calc(-1 * var(--ui-rule)) 0 0; padding: 0; list-style: none;
+  border: var(--ui-rule) solid var(--ui-line); column-gap: var(--ui-gap); }
+/* the homepage grid's rows (.l-row, proof-deeper.css) that still share pages with these: pulled up by one rule too, so their top line lies over
+   the closed box above (or over their own kind's closing rule) instead of beside it. Not on the home (html[data-home]: components/v7 is
+   Lawrence's, coordinate before changing it) */
+html:not([data-home]) .l-row { margin-top: calc(-1 * var(--ui-rule)); }
 .ui-cell { position: relative; min-width: 0; padding: 32px var(--ui-pad-x) 36px; }
 .ui-cell + .ui-cell { border-left: var(--ui-rule) solid var(--ui-line); }
 /* the + where rules meet: a 9 px ink cross on each cell's top corners (shared corners overlap), as Community and the homepage grid */
@@ -75,7 +82,6 @@
 .ui-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 28px; }
 .ui-head__end > .ui-head__actions { margin-top: 0; }
 /* aside: the head held on the left (sticky under the header) while the content runs on the right; the row closes at the bottom */
-.ui-head--aside { border-bottom: var(--ui-rule) solid var(--ui-line); }
 .ui-head--aside .ui-cell { padding-bottom: clamp(40px, 5vw, 64px); }
 .ui-head__side { position: sticky; top: calc(var(--nav-h, 64px) + 48px); }
 .ui-head--aside .ui-head__h { max-width: 9em; }
@@ -178,12 +184,12 @@
    reading line (--ui-now, StepsSync.tsx), a green cursor riding it with a dotted line across to the drawing, and each step's black mark level
    with its title, its dotted leader straightening once the reading line reaches it. No numbers. Colours follow the text (currentColor), so it
    reads the same on paper and on a DarkBand. Without the script (no data-run) the ruler is drawn solid and every mark reached. */
-/* the grid comes with it: Steps is a row of the ruled grid (a rule on top and at both sides, a + at the top corners), drawn with the grid
-   context's variables, so on a DarkBand it is off the grid like everything else; the row under it, or the page, closes it, as with any row */
+/* the grid comes with it: Steps is a row of the ruled grid (a closed box, a + at the top corners), drawn with the grid context's variables, so
+   on a DarkBand it is off the grid like everything else */
 .ui-steps { --ui-now: 55svh; --ui-ax: 64px; --ui-dot: color-mix(in srgb, currentColor 50%, transparent);
   --ui-tick: color-mix(in srgb, currentColor 32%, transparent); --ui-mark: currentColor; --ui-line: var(--line);
   position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start;
-  border-top: var(--ui-rule) solid var(--ui-line); border-inline: var(--ui-rule) solid var(--ui-line); }
+  margin-top: calc(-1 * var(--ui-rule)); border: var(--ui-rule) solid var(--ui-line); }   /* a closed box pulled up by one rule, as every row */
 .ui-steps::before, .ui-steps::after { content: ""; display: var(--ui-marks); position: absolute; z-index: 2; top: -5px; width: 9px; height: 9px; pointer-events: none;
   background: linear-gradient(var(--ui-mark), var(--ui-mark)) 50% 0 / 1px 100% no-repeat, linear-gradient(var(--ui-mark), var(--ui-mark)) 0 50% / 100% 1px no-repeat; }
 .ui-steps::before { left: -5px; }

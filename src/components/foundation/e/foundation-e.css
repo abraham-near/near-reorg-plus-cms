@@ -90,7 +90,7 @@
 .ff-k { margin: 0; font: 400 var(--type-label)/var(--type-label-lh) var(--ff-mono); letter-spacing: var(--type-label-tr); text-transform: uppercase; color: var(--ff-muted); }
 .ff-body { margin: 0; font-size: var(--type-body); line-height: var(--type-body-lh); color: var(--ff-text); text-wrap: pretty; }
 .ff-pillars { padding-top: 0; }
-.ff-pillars__row { border-bottom: var(--ui-rule) solid var(--ui-line); background: rgb(245 244 241 / 0.6); }
+.ff-pillars__row { background: rgb(245 244 241 / 0.6); }
 /* the icons arrive with their row (the grid marks it .is-in), one after another */
 
 /* ---------------------------------------------------------------- 5 · the Council: a DarkBand (components/ui) right under the transparency box, the
