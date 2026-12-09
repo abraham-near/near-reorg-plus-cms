@@ -13,7 +13,7 @@ import "./design-system.css";
 // correct here before changing any page. Not linked, not indexed. Data: ./data (scripts/design-system-audit.mjs regenerates it).
 
 const COLOURS: { name: string; v: string; note: string; dark?: boolean }[] = [
-  { name: "--color-surface", v: "#f5f5f5", note: "Paper" },
+  { name: "--color-surface", v: "#f5f4f1", note: "Paper" },
   { name: "--color-surface-2", v: "#ececec", note: "Panel" },
   { name: "--color-ink", v: "#262626", note: "The dark (bands, Lawrence's text)", dark: true },
   { name: "--ink", v: "#1c1917", note: "Text on paper (versions.css)", dark: true },

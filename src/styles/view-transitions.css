@@ -16,7 +16,7 @@
 .nvh { view-transition-name: nv-header; }
 
 /* what shows between the two snapshots: the paper, never a white flash */
-::view-transition { background: var(--color-surface, #f5f5f5); }
+::view-transition { background: var(--color-surface, #f5f4f1); }
 
 /* the header's layer eases between its two states (the spread bar at the top of a page, the pill once scrolled) */
 ::view-transition-group(nv-header) { animation-duration: 0.6s; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
