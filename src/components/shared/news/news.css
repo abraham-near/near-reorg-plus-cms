@@ -33,8 +33,8 @@
   .news .news__cover--a .l-feat__ph { aspect-ratio: 16 / 9; }
   .news .news__cover--b .l-feat__ph { aspect-ratio: 1 / 1; }
   .news--one .news__cover--a .l-feat__ph { aspect-ratio: 20 / 7; }
-  .news .ui-ml__ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: calc(var(--news-pad) * 2); }
-  .news .ui-ml__i + .ui-ml__i { border-top: 0; }
+  .news .ui-ml__ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .news .ui-ml__i + .ui-ml__i { border-top: 0; border-left: var(--ui-rule) solid var(--ui-line); }
   .news .ui-ml__i:nth-child(n + 4) { display: none; }
 }
 @media (max-width: 859.98px) {
