@@ -41,7 +41,7 @@
 :where(.ca[data-motion]) .ui-rv-in .ca-traj:after { transition:transform 1.6s var(--ease-settle) .2s; transform:none; }
 :where(.ca[data-motion]) .ui-rv-in .ca-traj b { opacity:1; transition:opacity .4s var(--ease-glide) calc(.3s + var(--i,0) * .45s), scale .5s var(--ease-settle) calc(.3s + var(--i,0) * .45s); scale:1; }
 .ca .ca-traj__t { font-family:var(--font-montreal-mono,var(--sans)); letter-spacing:var(--type-mono-tr); color:var(--graphite); font-size:var(--type-mono); line-height:var(--type-mono-lh); }
-.ca .ca-dark { padding:clamp(88px,13vh,152px) 0 clamp(64px,9vh,104px); --ink:#f5f4f1; --graphite:#f5f4f1b3; --muted:#f5f4f18f; --l-line:#f5f4f129; --l-soft:#f5f4f11a; --l-x:#f5f4f180; color:var(--ink); background:#262626; }
+.ca .ca-dark { --ink:#f5f4f1; --graphite:#f5f4f1b3; --muted:#f5f4f18f; --l-line:#f5f4f129; --l-soft:#f5f4f11a; --l-x:#f5f4f180; color:var(--ink); background:#262626; }
 .ca .ca-dark .ca-traj:before { background:#f5f4f13d; }
 .ca .ca-dark .ca-traj b:not(.is-now) { background:#262626; }
 .ca .ca-sys__row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
@@ -113,7 +113,7 @@
 .ca .ca-rails__stats .ui-cell { padding-inline: var(--ui-pad-x); }   /* the grid context: none on the band (the figures at the grid's line) */
 
 /* C14 · C15 the products: a small label | the line at /economics' flywheel role (.t-h3), in its measure and room */
-.ca .ca-eco__l, .ca .ca-eco__r { padding-top: 48px; padding-bottom: 52px; }
+.ca .ca-eco__l, .ca .ca-eco__r { padding-top: 48px; padding-bottom: 0; }   /* the last row: the band's padding is the room under it */
 .ca .ca-eco__lead { max-width: 16em; margin: 0; color: var(--graphite); }
 .ca .ca-eco__names { max-width: 30em; margin: 0; color: var(--ink); text-wrap: pretty; }
 @media (max-width: 859.98px) {

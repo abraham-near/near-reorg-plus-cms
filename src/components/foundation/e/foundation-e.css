@@ -95,8 +95,8 @@
 
 /* ---------------------------------------------------------------- 5 · the Council: a DarkBand (components/ui) right under the transparency box, the
    system's SectionHead (split) in it, and who reports to whom under the text (no system component: a two-item chain, this page only) */
-.fe-page .fe-cn { --l-soft: rgb(245 244 241 / 0.12); padding-bottom: clamp(64px, 10vh, 120px); }
-.fe-page .fe-cn .ui-head .ui-cell { padding-top: clamp(64px, 10vh, 104px); padding-bottom: clamp(40px, 6vh, 56px); }
+.fe-page .fe-cn { --l-soft: rgb(245 244 241 / 0.12); }   /* its room above and below is DarkBand's */
+.fe-page .fe-cn .ui-head .ui-cell { padding-bottom: 0; }
 .fe-page .fe-cn .ui-head__end { gap: 48px; }
 .f-chain { margin: 0; padding: 0; list-style: none; }
 .f-chain li { display: grid; grid-template-columns: 11em 1fr; gap: 16px; align-items: baseline; padding: 16px 0; border-top: var(--hair) solid var(--l-soft); position: relative; }
@@ -106,7 +106,6 @@
 .f-chain li + li .f-chain__n::before { background: transparent; box-shadow: inset 0 0 0 1px var(--on-dark); }
 .f-chain__r { font-size: var(--type-small); line-height: var(--type-small-lh); color: var(--on-dark-2); }
 @media (max-width: 859.98px) {
-  .fe-page .fe-cn .ui-head .ui-cell { padding-top: 48px; padding-bottom: 32px; }
   .f-chain li { grid-template-columns: 1fr; gap: 6px; }
 }
 /* no badges on the drawings: the dark label chips and the dotted leads that point to them (the hero, the glass Stiftung, the operations scene).

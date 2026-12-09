@@ -111,7 +111,7 @@
 /* ================================================================ 4 · the Legion: the dark band, one big statement */
 .cmx-legion { margin-top: clamp(120px, 18vh, 208px); }   /* the system's DarkBand: its ground, its text and the header's tone */
 .cmx-legion :focus-visible { outline-color: var(--paper-0); }
-.cmx-legion__in { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(24px, 3.6vh, 40px); padding: clamp(104px, 17vh, 200px) var(--gut) clamp(80px, 12vh, 136px); }
+.cmx-legion__in { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(24px, 3.6vh, 40px); padding: 0 var(--gut); }   /* above and below: DarkBand's room */
 .cmx-legion__h { font-family: var(--type-display-font); font-size: var(--type-display); line-height: var(--type-display-lh); letter-spacing: var(--type-display-tr); }
 .cmx-legion__sub { margin-top: calc(-1 * clamp(8px, 1.6vh, 18px)); font-size: var(--type-lede); line-height: var(--type-lede-lh); color: rgb(245 244 241 / 0.72); }
 .cmx-legion__support { max-width: 32em; font-size: var(--type-lede); line-height: var(--type-lede-lh); color: rgb(245 244 241 / 0.86); }
@@ -177,11 +177,11 @@
 .cmx-legion__in { --lb-w: clamp(260px, 22vw, 440px); position: relative; }
 .cmx-legion__badge { display: block; width: var(--lb-w); height: auto; aspect-ratio: 958 / 864; pointer-events: none; }
 @media (min-width: 900px) {
-  .cmx-legion__badge { position: absolute; top: clamp(96px, 15vh, 184px); right: var(--gut); }
+  .cmx-legion__badge { position: absolute; top: 0; right: var(--gut); }   /* level with the heading: the band, not the box, gives the room above */
   .cmx-legion__in > :is(.cmx-legion__h, .cmx-legion__sub, .cmx-legion__body, .cmx-legion__support) { max-width: min(var(--mw, 100%), calc(100% - var(--lb-w) - 40px)); }
   .cmx-legion__body { --mw: 25em; }
   .cmx-legion__support { --mw: 32em; }
 }
 @media (max-width: 899.98px) {
-  .cmx-legion__badge { width: min(62vw, 300px); margin: calc(-1 * clamp(24px, 6vh, 64px)) 0 4px -8px; }
+  .cmx-legion__badge { width: min(62vw, 300px); margin: 0 0 4px -8px; }   /* starts at the band's room, as every band's first line does */
 }

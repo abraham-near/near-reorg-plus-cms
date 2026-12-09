@@ -93,7 +93,6 @@
 }
 
 /* ---------------------------------------------------------------- 4 · sources: a DarkBand (components/ui: off the grid), the products a CardRow of FeatureCards */
-.ec-x .ex-src { padding: clamp(96px, 13vh, 152px) 0 clamp(88px, 12vh, 136px); }
 .ec-x .ex-src .ui-row { --ui-line: rgb(245 244 241 / 0.2); }
 .ec-x .ex-tie { margin: 0 var(--margin); padding: 40px var(--ui-pad-x) 0; }
 /* a quiet closing note under the products: body size, muted, so it doesn't compete with them */

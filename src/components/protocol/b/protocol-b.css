@@ -64,7 +64,7 @@
    to the scene (the air sits here, under the three, not above them) */
 .pr-b .pb-band { --muted: rgb(245 244 241 / 0.58); --graphite: rgb(245 244 241 / 0.78); --l-soft: rgb(245 244 241 / 0.12);
   --pb-pin-top: 96px; --pb-tie: clamp(32px, 4.4vh, 44px); --pb-air: clamp(32px, 5vh, 56px);
-  padding: clamp(88px, 13vh, 152px) 0 clamp(64px, 9vh, 104px); }
+}
 .pr-b .pb-band :focus-visible { outline-color: var(--paper-0); }
 /* the chapter's top is one bucket (Dec 3 call, Lawrence: «this box is one concept… it needs three properties, these are the three»; on all three
    pages): the system's stacked section head (SectionHead layout="stack": the heading, the lede 20 px under it), and the lede leads straight into
@@ -213,7 +213,6 @@
   .pr-b .pb-cv--chains { height: 340px; }
   .pr-b .pb-pts { padding-bottom: 4px; }
   .pr-b .pb-code-cell { padding: 24px var(--l-pad); }
-  .pr-b .pb-band { padding: 72px 0 56px; }
   .pr-b .pb-deeper__row { grid-template-columns: minmax(0, 1fr); }
   .pr-b .pb-deeper__row > .l-cell + .l-cell { border-top: var(--hair) solid var(--l-line); }
   .pr-b .pb-deeper__row > .l-cell + .l-cell::before { display: none; }

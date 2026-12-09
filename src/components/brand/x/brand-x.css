@@ -156,7 +156,7 @@
 
 /* ---------------------------------------------------------------- 5 · voice, on the system's DarkBand (off the grid: its ground, its type, the header's
    tone; the rows inside lose their rules and +, each content cell a hairline over its text, the text where the grid's line would be) */
-.br-x .bx-dark { padding-top: clamp(96px, 13vh, 152px); padding-bottom: clamp(88px, 12vh, 136px);
+.br-x .bx-dark {
   --line-strong: rgb(245 244 241 / 0.2); --graphite: rgb(245 244 241 / 0.76); --muted: rgb(245 244 241 / 0.6); }
 .br-x .bx-dark :focus-visible { outline-color: var(--paper-0); }
 .br-x .bx-dark .l-lede { color: var(--graphite); }
