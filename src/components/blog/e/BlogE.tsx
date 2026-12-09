@@ -6,7 +6,8 @@
 //     Blog, Press and Watch only show while a live (CMS) post of that type exists; All always does.
 //   - Search, at the row's right: every word in the title, excerpt, source or tags (accents and case ignored); kept in the URL (?q=) to share; "/" focuses
 //     it, Esc clears it. While a search is on, the lead is listed with the rest (shown only when it matches).
-//   - Tags: pills under them, several at once (a post with any of them shows), × on a chosen pill, then Clear. The four product tags lead (tags.ts).
+//   - Categories: pills under them, several at once (a post in any of them shows), × on a chosen pill, then Clear. The CMS's topic categories the live
+//     posts carry, A to Z (Blog, Press and Watch are the type row's, not pills; live.ts). One row that scrolls sideways, swiped or dragged (Dec 9).
 //   - Cards: the homepage's own (Go deeper, proof-deeper.css): cells of a ruled grid with + where the lines meet, the photo inset 24 px, the type and the
 //     date under it, the title, the source, then the post's tags; a paper fill and the green dot on hover. Nine at a time, with Show more.
 // Posts: the CMS's live ones first (components/blog/live.ts), each with its own photo, date, excerpt and tags; then data.ts's Go deeper items, in black
@@ -15,7 +16,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { BlogItem } from "@/components/blog/live";
 import { Button } from "@/components/ui";
 import { href, isExt, type FilterKey, type Type } from "@/components/v3/blog/data";
-import { DEEPER_TAGS, tagKey, tagList } from "./tags";
+import { DEEPER_TAGS, tagKey } from "./tags";
 import "./blog-e.css";
 
 const STEP = 9;   // cards shown at first, and added by each Show more
@@ -31,10 +32,12 @@ const dateOf = (p: BlogItem) => (p.date ? new Date(p.date).toLocaleDateString("e
 const linkOf = (p: BlogItem) => { const h = href(p); return isExt(h) ? { href: h, target: "_blank", rel: "noreferrer" } : { href: h }; };
 /** a post's tags: the CMS's, or those read off a Go deeper item's title and source */
 const tagsOf = (p: BlogItem) => p.tags ?? DEEPER_TAGS[p.id] ?? [];
+/** a post's topic categories (the pills) */
+const catsOf = (p: BlogItem) => p.cats ?? [];
 /** lower case, without accents: "Café" finds "cafe" */
 const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 /** what a search reads of a post */
-const textOf = (p: BlogItem) => fold([p.title, p.excerpt ?? "", p.source, ...tagsOf(p)].join(" "));
+const textOf = (p: BlogItem) => fold([p.title, p.excerpt ?? "", p.source, ...tagsOf(p), ...catsOf(p)].join(" "));
 /** the line under the title: a Go deeper item's source (a publication); none for the CMS's posts, whose author (NEAR) is not shown */
 const srcOf = (p: BlogItem) => (p.id.startsWith("cms-") ? null : p.source);
 
@@ -49,35 +52,68 @@ function Meta({ p }: { p: BlogItem }) {
   return <span className="be-meta"><span className="be-type">{LABEL[p.type]}</span>{d && <time className="be-date" dateTime={p.date}>{d}</time>}</span>;
 }
 
-/** a post's tags under the pills' names (the CMS's "Near AI" shows as "NEAR AI"), each once */
-function Tags({ p, on, names }: { p: BlogItem; on: Set<string>; names: Map<string, string> }) {
-  const keys = [...new Set(tagsOf(p).map(tagKey))];
-  return keys.length ? <span className="be-ctags">{keys.map((k) => <span key={k} data-on={on.has(k) || undefined}>{names.get(k) ?? k}</span>)}</span> : null;
+/** a post's tags, each once (the CMS's "Near AI" and "NEAR AI" are one) */
+function Tags({ p }: { p: BlogItem }) {
+  const seen = new Map<string, string>();
+  for (const t of tagsOf(p)) if (!seen.has(tagKey(t))) seen.set(tagKey(t), t);
+  return seen.size ? <span className="be-ctags">{[...seen].map(([k, n]) => <span key={k}>{n}</span>)}</span> : null;
+}
+
+/** a row that scrolls sideways: a finger swipes it natively; a mouse drags it (a drag past 5 px is not a click on the pill under it) */
+function useDragScroll<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let x0 = 0, s0 = 0, down = false, moved = false;
+    const onDown = (e: PointerEvent) => { if (e.pointerType !== "mouse" || e.button !== 0 || el.scrollWidth <= el.clientWidth) return; down = true; moved = false; x0 = e.clientX; s0 = el.scrollLeft; };
+    const onMove = (e: PointerEvent) => {
+      if (!down) return;
+      const dx = e.clientX - x0;
+      if (!moved && Math.abs(dx) > 5) { moved = true; el.setPointerCapture(e.pointerId); el.dataset.drag = ""; }
+      if (moved) el.scrollLeft = s0 - dx;
+    };
+    const onUp = () => { down = false; delete el.dataset.drag; };
+    const onClick = (e: MouseEvent) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } };
+    el.addEventListener("pointerdown", onDown);
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerup", onUp);
+    el.addEventListener("pointercancel", onUp);
+    el.addEventListener("click", onClick, true);
+    return () => {
+      el.removeEventListener("pointerdown", onDown); el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerup", onUp); el.removeEventListener("pointercancel", onUp); el.removeEventListener("click", onClick, true);
+    };
+  }, []);
+  return ref;
 }
 
 /** `live`: the CMS's published posts, listed before data.ts's */
 export function BlogE({ live = NONE }: { live?: BlogItem[] }) {
   const all: BlogItem[] = live;   // the CMS's posts only: nothing hard-coded (Dec 3)
   const lead = all[0];
-  const tags = tagList(all.map(tagsOf));
-  const names = new Map(tags.map((t) => [tagKey(t), t]));
+  // the pills: every topic category a live post carries, each once, A to Z
+  const catNames = new Map<string, string>();
+  for (const c of all.flatMap(catsOf)) if (!catNames.has(tagKey(c))) catNames.set(tagKey(c), c);   // the first-listed spelling
+  const cats = [...catNames.values()].sort((a, b) => a.localeCompare(b));
+  const pillsRef = useDragScroll<HTMLDivElement>();
   // a type's tab shows only while a live post has that type; a chosen tab that went away falls back to All
   const liveTypes = new Set(live.map((p) => p.type));
   const tabs = TABS.filter((t) => t.key === "all" || liveTypes.has(t.key));
   const [chosenTab, setTab] = useState<FilterKey>("all");
   const tab = tabs.some((t) => t.key === chosenTab) ? chosenTab : "all";
-  const [picked, setPicked] = useState<string[]>([]);   // tag keys
+  const [picked, setPicked] = useState<string[]>([]);   // category keys
   const [shown, setShown] = useState(STEP);
   const [q, setQ] = useState("");
   const on = new Set(picked);
   const words = fold(q).split(/\s+/).filter(Boolean);
   const searching = words.length > 0;
   // the lead stays on screen whatever type or tag is chosen (D242): those narrow the grid under it. A search lists it with the rest.
-  const matches = (p: BlogItem) => (tab === "all" || p.type === tab) && (!on.size || tagsOf(p).some((t) => on.has(tagKey(t))))
+  const matches = (p: BlogItem) => (tab === "all" || p.type === tab) && (!on.size || catsOf(p).some((c) => on.has(tagKey(c))))
     && (!searching || words.every((w) => textOf(p).includes(w)));
   const list = all.filter((p) => (searching || p !== lead) && matches(p));
   const leadMatches = !searching && !!lead && matches(lead);
-  const chosen = tags.filter((t) => on.has(tagKey(t))).join(" or ");
+  const chosen = cats.filter((c) => on.has(tagKey(c))).join(" or ");
   const pickTab = (k: FilterKey) => { setTab(k); setShown(STEP); };
   const toggle = (k: string) => { setShown(STEP); setPicked((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k])); };
   const clear = () => { setShown(STEP); setPicked([]); };
@@ -135,7 +171,7 @@ export function BlogE({ live = NONE }: { live?: BlogItem[] }) {
             <h2 className="be-lead__title">{lead.title}</h2>
             {lead.excerpt && <span className="be-lead__x">{lead.excerpt}</span>}
             {srcOf(lead) && <span className="be-src">{srcOf(lead)}</span>}
-            <Tags p={lead} on={on} names={names} />
+            <Tags p={lead} />
           </span>
         </a>
       )}
@@ -160,8 +196,8 @@ export function BlogE({ live = NONE }: { live?: BlogItem[] }) {
             <p className="be-n" aria-live="polite">{plural(list.length)}</p>
           </div>
         </div>
-        <div className="be-tags" role="group" aria-label="Show posts by tag">
-          {tags.map((t) => {
+        {cats.length > 0 && <div className="be-tags" role="group" aria-label="Show posts by category" ref={pillsRef}>
+          {cats.map((t) => {
             const k = tagKey(t), sel = on.has(k);
             return (
               <button key={k} type="button" className="be-pill" aria-pressed={sel} onClick={() => toggle(k)}>
@@ -170,7 +206,7 @@ export function BlogE({ live = NONE }: { live?: BlogItem[] }) {
             );
           })}
           {on.size > 0 && <button type="button" className="be-clear" onClick={clear}>Clear</button>}
-        </div>
+        </div>}
       </div>
 
       {list.length > 0 ? (
@@ -182,7 +218,7 @@ export function BlogE({ live = NONE }: { live?: BlogItem[] }) {
                 <Meta p={p} />
                 <h3 className="be-card__title">{p.title}</h3>
                 {srcOf(p) && <span className="be-src">{srcOf(p)}</span>}
-                <Tags p={p} on={on} names={names} />
+                <Tags p={p} />
               </a>
             </li>
           ))}
@@ -196,7 +232,7 @@ export function BlogE({ live = NONE }: { live?: BlogItem[] }) {
               ? `The post above is the only ${tab === "all" ? "" : `${LABEL[tab]} `}post${on.size ? ` on ${chosen}` : ""} so far.`
               : `No ${tab === "all" ? "" : `${LABEL[tab]} `}posts${on.size ? ` on ${chosen}` : ""} yet.`}
           {searching && <>{" "}<button type="button" className="be-clear" onClick={() => search("")}>Clear the search</button></>}
-          {on.size > 0 && <>{" "}<button type="button" className="be-clear" onClick={clear}>Clear tags</button></>}
+          {on.size > 0 && <>{" "}<button type="button" className="be-clear" onClick={clear}>Clear categories</button></>}
         </p>
       )}
       {list.length > shown && (

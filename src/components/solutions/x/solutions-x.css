@@ -76,35 +76,36 @@
 /* ---------------------------------------------------------------- the placeholder drawings: Solutions B's hand (white tops, light grey sides, ink hairlines, one green) */
 .so-x .sb-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .so-x .sb-svg * { vector-effect: non-scaling-stroke; }
-.so-x .sl polygon { stroke: var(--sx-ink); stroke-width: 1; stroke-linejoin: round; }
+/* line weights: History's hero hairline (Dec 9): 0.7 px on screen; .sl__e, .gl__e and the dashes scale with the drawing (× 0.89 at 1440), so they are set in its units */
+.so-x .sl polygon { stroke: var(--sx-ink); stroke-width: 0.7; stroke-linejoin: round; }
 .so-x .sl__t { fill: #fff; } .so-x .sl__l { fill: #f2f2f0; } .so-x .sl__r { fill: #e8e8e6; }
 .so-x .sl--g .sl__t { fill: var(--sx-g1); } .so-x .sl--g .sl__l { fill: var(--sx-g2); } .so-x .sl--g .sl__r { fill: var(--sx-g3); }
 .so-x .sl--lit .sl__t { fill: var(--sx-lit); }
-.so-x .sl__e { fill: none; stroke: var(--sx-ink); stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; vector-effect: none; }
+.so-x .sl__e { fill: none; stroke: var(--sx-ink); stroke-width: 0.77; stroke-linejoin: round; stroke-linecap: round; vector-effect: none; }
 .so-x .gl polygon { stroke: none; }
 .so-x .gl__t { fill: rgb(255 255 255 / 0.32); } .so-x .gl__l { fill: rgb(242 242 240 / 0.42); } .so-x .gl__r { fill: rgb(232 232 230 / 0.5); }
-.so-x .gl__e { fill: none; stroke: var(--sx-ink); stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; vector-effect: none; }
-.so-x .gl__h { fill: none; stroke: var(--sx-ink); stroke-opacity: 0.5; stroke-width: 1; stroke-dasharray: 2 3; }
-.so-x .cn__s { fill: #e8e8e6; stroke: var(--sx-ink); stroke-width: 1; stroke-linejoin: round; }
-.so-x .cn__t { fill: #fff; stroke: var(--sx-ink); stroke-width: 1; }
+.so-x .gl__e { fill: none; stroke: var(--sx-ink); stroke-width: 0.77; stroke-linejoin: round; stroke-linecap: round; vector-effect: none; }
+.so-x .gl__h { fill: none; stroke: var(--sx-ink); stroke-opacity: 0.5; stroke-width: 0.7; stroke-dasharray: 2.15 2.15; }
+.so-x .cn__s { fill: #e8e8e6; stroke: var(--sx-ink); stroke-width: 0.7; stroke-linejoin: round; }
+.so-x .cn__t { fill: #fff; stroke: var(--sx-ink); stroke-width: 0.7; }
 .so-x .cn--g .cn__t { fill: var(--emerald); }
-.so-x .pw__b { fill: #e8e8e6; stroke: var(--sx-ink); stroke-width: 1; stroke-linejoin: round; }
-.so-x .pw__t, .so-x .pw__h { fill: #fff; stroke: var(--sx-ink); stroke-width: 1; }
+.so-x .pw__b { fill: #e8e8e6; stroke: var(--sx-ink); stroke-width: 0.7; stroke-linejoin: round; }
+.so-x .pw__t, .so-x .pw__h { fill: #fff; stroke: var(--sx-ink); stroke-width: 0.7; }
 .so-x .pw__h--g { fill: var(--emerald); }
-.so-x .tk__s { fill: #ecebe8; stroke: var(--sx-ink); stroke-width: 1; stroke-linejoin: round; }
-.so-x .tk__t { fill: #fff; stroke: var(--sx-ink); stroke-width: 1; }
-.so-x .tk__rim { fill: none; stroke: var(--sx-ink); stroke-opacity: 0.28; stroke-width: 1; }
+.so-x .tk__s { fill: #ecebe8; stroke: var(--sx-ink); stroke-width: 0.7; stroke-linejoin: round; }
+.so-x .tk__t { fill: #fff; stroke: var(--sx-ink); stroke-width: 0.7; }
+.so-x .tk__rim { fill: none; stroke: var(--sx-ink); stroke-opacity: 0.28; stroke-width: 0.7; }
 .so-x .tk__n { fill: var(--sx-ink); stroke: none; vector-effect: none; }
-.so-x .ag__ant { fill: none; stroke: var(--sx-ink); stroke-width: 1.1; }
+.so-x .ag__ant { fill: none; stroke: var(--sx-ink); stroke-width: 0.7; }
 .so-x .ag__dot { fill: var(--emerald); stroke: var(--sx-ink); stroke-width: 0.9; }
-.so-x .vt__door circle, .so-x .vt__door path { fill: none; stroke: var(--sx-ink); stroke-width: 1; stroke-linecap: round; }
+.so-x .vt__door circle, .so-x .vt__door path { fill: none; stroke: var(--sx-ink); stroke-width: 0.7; stroke-linecap: round; }
 .so-x .vt__door .vt__hub { fill: var(--sx-ink); }
 .so-x .vt__lamp { fill: var(--emerald); stroke: var(--sx-ink); stroke-width: 0.9; }
-.so-x .pl__b { fill: #fff; stroke: var(--sx-ink); stroke-width: 1; }
+.so-x .pl__b { fill: #fff; stroke: var(--sx-ink); stroke-width: 0.7; }
 .so-x .pl__sh { fill: none; stroke: var(--sx-ink); stroke-width: 1.6; stroke-linecap: round; }
-.so-x .pl__k { fill: var(--sx-ink); stroke: var(--sx-ink); stroke-width: 1; stroke-linecap: round; }
+.so-x .pl__k { fill: var(--sx-ink); stroke: var(--sx-ink); stroke-width: 0.7; stroke-linecap: round; }
 .so-x .sb-dots { fill: none; stroke: var(--sx-ink); stroke-opacity: 0.3; stroke-width: 1.6; stroke-linecap: round; }
-.so-x .sb-route, .so-x .sb-route path { fill: none; stroke: var(--sx-ink); stroke-opacity: 0.55; stroke-width: 1.2; stroke-dasharray: 1 5; stroke-linecap: round; }
+.so-x .sb-route, .so-x .sb-route path { fill: none; stroke: var(--sx-ink); stroke-opacity: 0.7; stroke-width: 0.7; stroke-dasharray: 2.15 2.15; stroke-linecap: butt; }
 .so-x .sb-sigs circle { fill: var(--emerald); stroke: var(--sx-ink); stroke-width: 0.8; }
 .so-x .sh-entry { fill: none; stroke: var(--sx-ink); stroke-opacity: 0.5; stroke-width: 1; stroke-linecap: round; }
 .so-x .sh-bar { fill: var(--sx-ink); stroke: none; }
