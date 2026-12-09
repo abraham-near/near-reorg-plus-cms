@@ -19,7 +19,7 @@ import { Acc, Arrow, Btn, ext, isExt, More, Spacer } from "../protocol/b/parts";
 import { BUILD, CHAPTER, DEEPER, HERO, NEXT, RAILS, SYSTEM, UNLOCKS, WHY } from "./content";
 import type { DeeperEntry } from "@/lib/blog/deeper";
 import { SYSTEM as SYSTEM_ART } from "./drawings";
-import { CardRow, DarkBand, FeatureCard, StatRow } from "@/components/ui";
+import { CardRow, Cell, DarkBand, FeatureCard, Row, SectionHead, StatRow } from "@/components/ui";
 import { HubArt } from "./AccountHub";
 import { NextArt } from "./NextIso";
 import { WhyIcon } from "./WhyIcons";
@@ -154,30 +154,27 @@ export function ChainAbstraction({ deeper = [] }: { deeper?: readonly DeeperEntr
         </div>
       </section>
 
-      {/* ───────────── 6 · the rails (dark) */}
-      <section id="proof" className="l-sec ca-rails ca-rails--dark" aria-labelledby="ca-rails-t" data-nav-tone="dark" data-ui-tone="dark">
-        <Spacer after />
-        <div className="ca-dark">
-          <div className="l-row ca-rails__head" data-row="">
-            <div className="l-cell"><h2 id="ca-rails-t" className="l-h2 pf-h2" data-split=""><Acc h={RAILS.h} a={RAILS.accent} /></h2></div>
-          </div>
-          {/* the figures as /analytics' (the shared StatRow: the same boxes, roles and order, the figure then its name; C13, E2E fix pass) */}
-          <div className="ca-rails__stats"><StatRow items={RAILS.figs.map((f) => ({ value: f.n + f.u, caption: f.c }))} /></div>
-          <div className="l-row ca-rails__traj" data-row="">
-            <div className="l-cell">
-              <i className="ca-traj" aria-hidden="true">
-                {RAILS.traj.map((x, i) => <b key={x} className={i === RAILS.traj.length - 1 ? "is-now" : undefined} style={{ ["--x" as string]: `${x}%`, ["--i" as string]: i }} />)}
-              </i>
-              <p className="ca-traj__t" data-rv="">{RAILS.trajText}</p>
-            </div>
-          </div>
-          {/* the products: a small label | the line at the role of /economics' «That's the flywheel» (Dec 3 review, C14 · C15) */}
-          <div className="l-row ca-rails__eco" data-row="">
-            <div className="l-cell ca-eco__l"><p className="t-small ca-eco__lead" data-rv="">{RAILS.ecoLead}</p></div>
-            <div className="l-cell ca-eco__r"><p className="t-h3 ca-eco__names" data-rv="">{RAILS.ecoNames}</p></div>
-          </div>
-        </div>
-      </section>
+      {/* ───────────── 6 · the rails, on the system's DarkBand (off the grid: no rules, no +, a hairline over each figure, the text at the grid's
+          line): the head (SectionHead), the figures (StatRow), the trajectory, the products (a small label | the line) */}
+      <Spacer after />
+      <DarkBand id="proof" className="l-sec ca-rails ca-rails--dark ca-dark" labelledBy="ca-rails-t">
+        <SectionHead id="ca-rails-t" title={RAILS.h} accent={RAILS.accent} />
+        {/* the figures as /analytics' (the shared StatRow: the same boxes, roles and order, the figure then its name; C13, E2E fix pass) */}
+        <div className="ca-rails__stats"><StatRow items={RAILS.figs.map((f) => ({ value: f.n + f.u, caption: f.c }))} /></div>
+        <Row className="ca-rails__traj" reveal>
+          <Cell>
+            <i className="ca-traj" aria-hidden="true">
+              {RAILS.traj.map((x, i) => <b key={x} className={i === RAILS.traj.length - 1 ? "is-now" : undefined} style={{ ["--x" as string]: `${x}%`, ["--i" as string]: i }} />)}
+            </i>
+            <p className="ca-traj__t">{RAILS.trajText}</p>
+          </Cell>
+        </Row>
+        {/* the products: a small label | the line at the role of /economics' «That's the flywheel» (Dec 3 review, C14 · C15) */}
+        <Row cols="5fr 7fr" className="ca-rails__eco">
+          <Cell className="ca-eco__l"><p className="t-small ca-eco__lead">{RAILS.ecoLead}</p></Cell>
+          <Cell className="ca-eco__r"><p className="t-h3 ca-eco__names">{RAILS.ecoNames}</p></Cell>
+        </Row>
+      </DarkBand>
 
       {/* ───────────── 7 · next: one account, today to tomorrow (./NextIso.tsx) */}
       <section id="next" className="l-sec ca-next" aria-labelledby="ca-next-t">

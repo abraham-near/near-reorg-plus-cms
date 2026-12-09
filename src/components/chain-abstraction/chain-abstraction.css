@@ -28,8 +28,7 @@
 .ca .ca-chap.is-pinned .pb-stage__art { padding:clamp(8px,2vh,20px) 0; }
 /* stacked (phones, short screens): each step's scene a little taller than the Protocol page's, so its story has room */
 @media (max-width:959px) { .ca .ca-step .pb-step__art { height:clamp(320px,88vw,420px); } }
-.ca .ca-rails__head .l-cell { padding-top:clamp(48px,7vh,64px); padding-bottom:clamp(32px,5vh,48px); }
-.ca .ca-rails__traj .l-cell { grid-template-columns:minmax(0,1fr); gap:18px; padding-top:clamp(28px,4vh,40px); padding-bottom:clamp(28px,4vh,40px); display:grid; }
+.ca .ca-rails__traj .ui-cell { grid-template-columns:minmax(0,1fr); gap:18px; padding-top:clamp(28px,4vh,40px); padding-bottom:clamp(28px,4vh,40px); display:grid; }
 .ca .ca-traj { height:9px; display:block; position:relative; }
 .ca .ca-traj:before { content:""; background:#2626263d; height:1px; position:absolute; top:4px; left:0; right:0; }
 /* the line draws in the band's neutral hairline, never green (Dec 3 call, 27:40: «lose the green line on the proof points»); mint stays on the «now» dot only */
@@ -37,12 +36,12 @@
 .ca .ca-traj b { top:0; left:var(--x); width:9px; height:9px; box-shadow:inset 0 0 0 1px var(--ink); z-index:1; background:#ebeae6; border-radius:50%; margin-left:-4.5px; position:absolute; }
 .ca .ca-traj b:first-child { margin-left:0; }
 .ca .ca-traj b.is-now { background:var(--emerald); box-shadow:none; margin-left:-9px; }
-:where(.ca[data-motion]) .ca-traj:after { transform:scaleX(0); }
-:where(.ca[data-motion]) .ca-traj b { opacity:0; scale:.3; }
-:where(.ca[data-motion]) .l-row.is-in .ca-traj:after { transition:transform 1.6s var(--ease-settle) .2s; transform:none; }
-:where(.ca[data-motion]) .l-row.is-in .ca-traj b { opacity:1; transition:opacity .4s var(--ease-glide) calc(.3s + var(--i,0) * .45s), scale .5s var(--ease-settle) calc(.3s + var(--i,0) * .45s); scale:1; }
+:where(.ca[data-motion]) .ui-rv-wait:not(.ui-rv-in) .ca-traj:after { transform:scaleX(0); }   /* hidden only while its row waits (components/ui Reveal) */
+:where(.ca[data-motion]) .ui-rv-wait:not(.ui-rv-in) .ca-traj b { opacity:0; scale:.3; }
+:where(.ca[data-motion]) .ui-rv-in .ca-traj:after { transition:transform 1.6s var(--ease-settle) .2s; transform:none; }
+:where(.ca[data-motion]) .ui-rv-in .ca-traj b { opacity:1; transition:opacity .4s var(--ease-glide) calc(.3s + var(--i,0) * .45s), scale .5s var(--ease-settle) calc(.3s + var(--i,0) * .45s); scale:1; }
 .ca .ca-traj__t { font-family:var(--font-montreal-mono,var(--sans)); letter-spacing:var(--type-mono-tr); color:var(--graphite); font-size:var(--type-mono); line-height:var(--type-mono-lh); }
-.ca .ca-dark { --ink:#f5f4f1; --graphite:#f5f4f1b3; --muted:#f5f4f18f; --l-line:#f5f4f129; --l-soft:#f5f4f11a; --l-x:#f5f4f180; color:var(--ink); background:#262626; }
+.ca .ca-dark { padding:clamp(88px,13vh,152px) 0 clamp(64px,9vh,104px); --ink:#f5f4f1; --graphite:#f5f4f1b3; --muted:#f5f4f18f; --l-line:#f5f4f129; --l-soft:#f5f4f11a; --l-x:#f5f4f180; color:var(--ink); background:#262626; }
 .ca .ca-dark .ca-traj:before { background:#f5f4f13d; }
 .ca .ca-dark .ca-traj b:not(.is-now) { background:#262626; }
 .ca .ca-sys__row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
@@ -75,9 +74,9 @@
 .ca .ca-build__lede { max-width:20em; }
 .ca .ca-build__text .pf-body { font-size:var(--type-body); max-width:32em; }
 @media (max-width:859px) {
-  .ca :is(.ca-unl__head, .ca-unl__row, .ca-rails__eco, .ca-sys__row, .ca-sys__row2, .ca-next__row, .ca-build__row) { grid-template-columns:minmax(0,1fr); }
-  .ca :is(.ca-unl__head, .ca-unl__row, .ca-rails__eco, .ca-sys__row, .ca-sys__row2, .ca-next__row, .ca-build__row)>.l-cell+.l-cell { border-top:var(--hair) solid var(--l-line); }
-  .ca :is(.ca-unl__head, .ca-unl__row, .ca-rails__eco, .ca-sys__row, .ca-sys__row2, .ca-next__row, .ca-build__row)>.l-cell+.l-cell:before { display:none; }
+  .ca :is(.ca-unl__head, .ca-unl__row, .ca-sys__row, .ca-sys__row2, .ca-next__row, .ca-build__row) { grid-template-columns:minmax(0,1fr); }
+  .ca :is(.ca-unl__head, .ca-unl__row, .ca-sys__row, .ca-sys__row2, .ca-next__row, .ca-build__row)>.l-cell+.l-cell { border-top:var(--hair) solid var(--l-line); }
+  .ca :is(.ca-unl__head, .ca-unl__row, .ca-sys__row, .ca-sys__row2, .ca-next__row, .ca-build__row)>.l-cell+.l-cell:before { display:none; }
   .ca .ca-unl__stick { height:auto; padding:32px 0; position:relative; }
   .ca .ca-unl__step { min-height:0; }
   .ca .ca-unl__row.is-live .ca-unl__step:not(.is-on) { opacity:1; }
@@ -111,17 +110,15 @@
 /* C13 the figures: the shared StatRow exactly as /analytics reads it (the figure, then its name under it: ui/Stat's one order, E2E fix pass) */
 .ca .ca-rails__stats .ui-stat__v { color: var(--ink); }
 /* round 47 (V2): the cells at the page's text inset, as QS's «in the news», so the figures line up with the heading above (one spacing for both rows) */
-.ca .ca-rails__stats .ui-cell { padding-inline: var(--l-pad); }
+.ca .ca-rails__stats .ui-cell { padding-inline: var(--ui-pad-x); }   /* the grid context: none on the band (the figures at the grid's line) */
 
 /* C14 · C15 the products: a small label | the line at /economics' flywheel role (.t-h3), in its measure and room */
-.ca .ca-rails__eco { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-.ca .ca-eco__l, .ca .ca-eco__r { padding: 48px var(--l-pad) 52px; }
+.ca .ca-eco__l, .ca .ca-eco__r { padding-top: 48px; padding-bottom: 52px; }
 .ca .ca-eco__lead { max-width: 16em; margin: 0; color: var(--graphite); }
 .ca .ca-eco__names { max-width: 30em; margin: 0; color: var(--ink); text-wrap: pretty; }
 @media (max-width: 859.98px) {
-  .ca .ca-rails__eco { grid-template-columns: minmax(0, 1fr); }
   .ca .ca-eco__l { padding-bottom: 0; }
-  .ca .ca-rails__eco > .l-cell.ca-eco__r { padding-top: 14px; border-top: 0; }
+  .ca .ca-rails__eco > .ui-cell.ca-eco__r { padding-top: 14px; background: none; }
 }
 
 /* C12 the closing line on the system, set as /economics sets its flywheel line (economics-x.css .ex-statement):
