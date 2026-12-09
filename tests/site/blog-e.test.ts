@@ -60,12 +60,11 @@ describe('blog index E', () => {
     expect(tabs([cms({ type: 'story' }), cms({ id: 'cms-2', type: 'watch' })])).toEqual(['all', 'story', 'watch'])
   })
 
-  it('leads the tag pills with the four product tags, in order, then the rest', () => {
-    const out = html([cms({ tags: ['Zebra test tag'] })])
+  it("offers the live posts' topic categories as pills, A to Z, each once, and no pills when there are none", () => {
+    const out = html([cms({ cats: ['Research', 'Ecosystem'], tags: ['Zebra test tag'] }), cms({ id: 'cms-2', cats: ['research'] })])
     const pills = [...between(out, 'be-tags', 'be-grid').matchAll(/class="be-pill"[^>]*>([^<]+)/g)].map((m) => m[1])
-    expect(pills.slice(0, 4)).toEqual([...TOP_TAGS])
-    expect(pills).toContain('Zebra test tag')
-    expect(pills.at(-1)).toBe('Zebra test tag')
+    expect(pills).toEqual(['Ecosystem', 'Research'])
+    expect(html([cms({ tags: ['Privacy'] })])).not.toContain('be-tags')
   })
 })
 
