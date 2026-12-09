@@ -14,7 +14,7 @@ import "./design-system.css";
 
 const COLOURS: { name: string; v: string; note: string; dark?: boolean }[] = [
   { name: "--color-surface", v: "#f5f4f1", note: "Paper" },
-  { name: "--color-surface-2", v: "#ececec", note: "Panel" },
+  { name: "--color-surface-2", v: "#edece8", note: "Panel" },
   { name: "--color-ink", v: "#262626", note: "The dark (bands, Lawrence's text)", dark: true },
   { name: "--ink", v: "#1c1917", note: "Text on paper (versions.css)", dark: true },
   { name: "--color-muted", v: "#6c675f", note: "Warm grey", dark: true },
