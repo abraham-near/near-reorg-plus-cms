@@ -16,3 +16,7 @@
 .cs-page--nl .l-close__nl .l-lede { margin-bottom: 20px; }
 .cs-page--nl .cs-form { margin-top: clamp(24px, 3.6vh, 40px); }
 .cs-page--nl .l-close__nl .l-field { height: 64px; }
+
+/* no picture (photo={null}, the Stack pages): the letters alone on the page's paper, in ink */
+.cs-plain, .cs-plain .l-close__ph, .cs-plain .l-plate { background: var(--paper-0); }
+.cs-plain :is(.l-close__h, .l-close__nl .l-lede) { color: var(--ink); }

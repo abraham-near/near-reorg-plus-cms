@@ -4,7 +4,7 @@ import { og } from "@/lib/site";
 import { latestPosts } from "@/lib/blog/deeper";
 import { BlogShell } from "@/components/v3/blog/BlogShell";
 import { ChainAbstraction } from "@/components/chain-abstraction/ChainAbstraction";
-import { CaClose } from "@/components/chain-abstraction/CaClose";
+import { CloseScene } from "@/components/shared/CloseScene";
 import { CLOSE, META } from "@/components/chain-abstraction/content";
 
 // near.org/chain-abstraction: the reference page (near-homepage-directions.vercel.app/chain-abstraction) ported onto v3's shell, closing with the
@@ -22,5 +22,5 @@ export const metadata: Metadata = {
 export default async function ChainAbstractionPage() {
   await connection();
   const deeper = await latestPosts(8, "chain-abstraction");   // two covers and up to six rows, as many as fit beside them (shared/news: MediaList fit)
-  return <BlogShell home="/"><ChainAbstraction deeper={deeper} /><CaClose sub={CLOSE.sub} primary={CLOSE.primary} /></BlogShell>;
+  return <BlogShell home="/"><ChainAbstraction deeper={deeper} /><CloseScene photo={null} sub={CLOSE.sub} primary={CLOSE.primary} ruled /></BlogShell>;
 }

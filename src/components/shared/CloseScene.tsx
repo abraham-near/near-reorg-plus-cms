@@ -24,8 +24,8 @@ const Arrow = () => <svg className="l-arr" viewBox="0 0 16 16" aria-hidden="true
 
 export function CloseScene({ sub, primary, secondary, newsletter, photo = MAIL, ruled = false }: {
   sub: string; primary: CloseLink; secondary?: CloseLink; newsletter?: CloseNewsletter;
-  /** the picture behind the scene (the homepage's stack of mail by default) */
-  photo?: string;
+  /** the picture behind the scene (the homepage's stack of mail by default); null: no picture, the letters alone on the paper (the Stack pages, Dec 9) */
+  photo?: string | null;
   /** the empty ruled row above it, for pages on the ruled grid (as on the homepage) */
   ruled?: boolean;
 }) {
@@ -56,9 +56,9 @@ export function CloseScene({ sub, primary, secondary, newsletter, photo = MAIL, 
       <section className="l-sec l-close" id="close" aria-labelledby="cs-close-t">
         {ruled && <div className="l-row l-spacer" data-row="" aria-hidden="true"><div className="l-cell" /></div>}
         <div className="l-bleed-wrap">
-          <div className={`l-bleed l-close__bleed${photo === MAIL ? " cs-mail" : ""}`} data-bleed="" data-close="">
+          <div className={`l-bleed l-close__bleed${photo === MAIL ? " cs-mail" : ""}${photo ? "" : " cs-plain"}`} data-bleed="" data-close="">
             <div className="l-close__stage">
-              <div className="l-ph l-bleed__ph l-close__ph" data-ph=""><div className="l-plate"><img className="l-img" src={photo} alt="" loading="lazy" decoding="async" /></div></div>
+              <div className="l-ph l-bleed__ph l-close__ph" data-ph=""><div className="l-plate">{photo && <img className="l-img" src={photo} alt="" loading="lazy" decoding="async" />}</div></div>
               <div className="l-bleed__in l-close__in">
                 <h2 id="cs-close-t" className="l-display l-close__h">
                   <span className="l-close__logo">
