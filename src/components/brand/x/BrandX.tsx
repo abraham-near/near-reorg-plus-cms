@@ -18,6 +18,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
 import { COLOR, HERO, LOGOS, TYPE, VOICE, type Asset, type Swatch } from "../content";
 import { Acc, Btn, Spacer } from "../../protocol/b/parts";
+import { Cell, DarkBand, Row, SectionHead } from "@/components/ui";
 import { mount } from "./motion";
 import { HeroIso } from "./HeroIso";
 import { StyleIso } from "./StyleIso";
@@ -234,22 +235,20 @@ export function BrandX() {
         <Spacer />
       </section>
 
-      {/* ───────────── 5 · voice, on the dark band (off the grid): the head, the rules, the naming table */}
-      <section className="l-sec bx-sec bx-dark bx-voice" aria-labelledby="bx-vo-t" data-nav-tone="dark">
-        <div className="l-row bx-plain bx-head" data-row="">
-          <div className="l-cell"><h2 id="bx-vo-t" className="l-h2" data-split="">{VOICE.h}</h2></div>
-          <div className="l-cell bx-head__end"><p className="l-lede" data-rv="">{VOICE.intro}</p></div>
-        </div>
-        <ol className="l-row bx-plain bx-vr" data-row="">
-          {VOICE.rules.map((r, i) => (
-            <li key={r.title} className="l-cell bx-vr__i" style={{ ["--j" as string]: i }}>
+      {/* ───────────── 5 · voice, on the system's DarkBand (off the grid): the head (SectionHead), the rules (a Row, one cell each: a hairline over each,
+          as every dark band does), the naming table */}
+      <DarkBand className="l-sec bx-sec bx-dark bx-voice" labelledBy="bx-vo-t">
+        <SectionHead id="bx-vo-t" title={VOICE.h} lede={VOICE.intro} />
+        <Row as="ol" cols={VOICE.rules.length} stack={1100} className="bx-vr" reveal>
+          {VOICE.rules.map((r) => (
+            <Cell as="li" key={r.title} className="bx-vr__i">
               <h3 className="bx-vr__t">{r.title}</h3>
               <p className="bx-vr__b">{r.body}</p>
-            </li>
+            </Cell>
           ))}
-        </ol>
-        <div className="l-row bx-plain bx-names" data-row="">
-          <div className="l-cell">
+        </Row>
+        <Row className="bx-names">
+          <Cell>
             <table className="bx-nm">
               <caption className="sr-only">{L.naming}</caption>
               <thead><tr><th scope="col"><Mark ok />{L.right}</th><th scope="col"><Mark ok={false} />{L.wrong}</th></tr></thead>
@@ -262,9 +261,9 @@ export function BrandX() {
                 ))}
               </tbody>
             </table>
-          </div>
-        </div>
-      </section>
+          </Cell>
+        </Row>
+      </DarkBand>
 
       {/* ───────────── 6 · icons and drawings, on the grid: the head row, the icons, the style | its traits */}
       <section className="l-sec bx-sec bx-draw" aria-labelledby="bx-dr-t">
