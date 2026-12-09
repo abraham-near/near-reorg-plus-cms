@@ -15,17 +15,16 @@
 //   7 next: the isometric of one account from today to tomorrow (./NextIso.tsx, C16) | the copy; 8 builders: the copy | a photo; 9 Go deeper: the CMS's
 //     newest posts (lib/blog/deeper.ts, read by the route), the reference's items filling any gap.
 // Copy: ./content.ts. Drawings: ./drawings.ts. Motion: ./motion.ts (CaRoot runs it). A server component: only CaRoot runs in the browser.
-import { Acc, Arrow, Btn, ext, isExt, More, Spacer } from "../protocol/b/parts";
+import { Acc, Btn, Deeper, More, Spacer } from "../protocol/b/parts";
 import { BUILD, CHAPTER, DEEPER, HERO, NEXT, RAILS, SYSTEM, UNLOCKS, WHY } from "./content";
 import type { DeeperEntry } from "@/lib/blog/deeper";
 import { SYSTEM as SYSTEM_ART } from "./drawings";
-import { CardRow, FeatureCard, StatRow } from "@/components/ui";
+import { CardRow, Cell, DarkBand, FeatureCard, Row, SectionHead, StatRow } from "@/components/ui";
 import { HubArt } from "./AccountHub";
 import { NextArt } from "./NextIso";
 import { WhyIcon } from "./WhyIcons";
 import { CaRoot } from "./CaRoot";
 import { HeroIso } from "./HeroIso";
-import { FitTiles } from "../v3/proof-deeper/FitTiles";
 import "../v3/proof-deeper/proof-deeper.css";
 import "../protocol/b/protocol-b.css";
 import "../protocol/final/protocol-final.css";
@@ -44,11 +43,8 @@ const Photo = ({ p }: { p: { src: string; alt: string } }) => (
   <div className="l-ph ca-ph ca-ph--169" data-ph=""><img className="l-img" src={p.src} alt={p.alt} loading="lazy" decoding="async" width={1600} height={900} /></div>
 );
 
-/** `deeper`: Go deeper's items, the first two as covers (one without a photo takes the reference's) and the rest as rows (the route reads them:
- *  lib/blog/deeper.ts); none: the reference's own */
+/** `deeper`: News from NEAR's posts, the first two as covers and the rest as the list (the route reads them: lib/blog/deeper.ts); none: no section */
 export function ChainAbstraction({ deeper = [] }: { deeper?: readonly DeeperEntry[] }) {
-  const covers = deeper.slice(0, 2).map((it, i) => ({ ...it, img: (i === 0 ? it.imgWide : it.imgSquare) ?? it.img }));   // the post's 16:9 / 1:1 cut, else its cover
-  const rows = deeper.slice(2);
   return (
     <CaRoot>
       {/* ───────────── 1 · hero */}
@@ -100,7 +96,7 @@ export function ChainAbstraction({ deeper = [] }: { deeper?: readonly DeeperEntr
       </section>
 
       {/* ───────────── 4 · the chapter (the Protocol page's dark band and pinned stage, with its own scenes: ./scenes.ts) */}
-      <section id="signatures" className="l-sec pb-band ca-chap" aria-labelledby="ca-ch-t" data-nav-tone="dark" data-ui-tone="dark">
+      <DarkBand id="signatures" className="l-sec pb-band ca-chap" labelledBy="ca-ch-t">
         <div className="pb-band__intro">
           <h2 id="ca-ch-t" className="l-h2 pb-h2" data-split=""><Acc h={CHAPTER.h} a={CHAPTER.accent} /></h2>
           <p className="l-lede" data-up="">{CHAPTER.lede}</p>
@@ -133,7 +129,7 @@ export function ChainAbstraction({ deeper = [] }: { deeper?: readonly DeeperEntr
           </div>
           <div className="pb-stage__bar" aria-hidden="true"><i data-bar="" /></div>
         </div>
-      </section>
+      </DarkBand>
 
       {/* ───────────── 5 · system: a legend line (hover or focus) lights its layer of the plate, and a layer its line */}
       <section id="system" className="l-sec ca-sys" aria-labelledby="ca-sys-t">
@@ -154,30 +150,27 @@ export function ChainAbstraction({ deeper = [] }: { deeper?: readonly DeeperEntr
         </div>
       </section>
 
-      {/* ───────────── 6 · the rails (dark) */}
-      <section id="proof" className="l-sec ca-rails ca-rails--dark" aria-labelledby="ca-rails-t" data-nav-tone="dark" data-ui-tone="dark">
-        <Spacer after />
-        <div className="ca-dark">
-          <div className="l-row ca-rails__head" data-row="">
-            <div className="l-cell"><h2 id="ca-rails-t" className="l-h2 pf-h2" data-split=""><Acc h={RAILS.h} a={RAILS.accent} /></h2></div>
-          </div>
-          {/* the figures as /analytics' (the shared StatRow: the same boxes, roles and order, the figure then its name; C13, E2E fix pass) */}
-          <div className="ca-rails__stats"><StatRow items={RAILS.figs.map((f) => ({ value: f.n + f.u, caption: f.c }))} /></div>
-          <div className="l-row ca-rails__traj" data-row="">
-            <div className="l-cell">
-              <i className="ca-traj" aria-hidden="true">
-                {RAILS.traj.map((x, i) => <b key={x} className={i === RAILS.traj.length - 1 ? "is-now" : undefined} style={{ ["--x" as string]: `${x}%`, ["--i" as string]: i }} />)}
-              </i>
-              <p className="ca-traj__t" data-rv="">{RAILS.trajText}</p>
-            </div>
-          </div>
-          {/* the products: a small label | the line at the role of /economics' «That's the flywheel» (Dec 3 review, C14 · C15) */}
-          <div className="l-row ca-rails__eco" data-row="">
-            <div className="l-cell ca-eco__l"><p className="t-small ca-eco__lead" data-rv="">{RAILS.ecoLead}</p></div>
-            <div className="l-cell ca-eco__r"><p className="t-h3 ca-eco__names" data-rv="">{RAILS.ecoNames}</p></div>
-          </div>
-        </div>
-      </section>
+      {/* ───────────── 6 · the rails, on the system's DarkBand (off the grid: no rules, no +, a hairline over each figure, the text at the grid's
+          line): the head (SectionHead), the figures (StatRow), the trajectory, the products (a small label | the line) */}
+      <Spacer after />
+      <DarkBand id="proof" className="l-sec ca-rails ca-rails--dark ca-dark" labelledBy="ca-rails-t">
+        <SectionHead id="ca-rails-t" title={RAILS.h} accent={RAILS.accent} />
+        {/* the figures as /analytics' (the shared StatRow: the same boxes, roles and order, the figure then its name; C13, E2E fix pass) */}
+        <div className="ca-rails__stats"><StatRow items={RAILS.figs.map((f) => ({ value: f.n + f.u, caption: f.c }))} /></div>
+        <Row className="ca-rails__traj" reveal>
+          <Cell>
+            <i className="ca-traj" aria-hidden="true">
+              {RAILS.traj.map((x, i) => <b key={x} className={i === RAILS.traj.length - 1 ? "is-now" : undefined} style={{ ["--x" as string]: `${x}%`, ["--i" as string]: i }} />)}
+            </i>
+            <p className="ca-traj__t">{RAILS.trajText}</p>
+          </Cell>
+        </Row>
+        {/* the products: a small label | the line at the role of /economics' «That's the flywheel» (Dec 3 review, C14 · C15) */}
+        <Row cols="5fr 7fr" className="ca-rails__eco">
+          <Cell className="ca-eco__l"><p className="t-small ca-eco__lead">{RAILS.ecoLead}</p></Cell>
+          <Cell className="ca-eco__r"><p className="t-h3 ca-eco__names">{RAILS.ecoNames}</p></Cell>
+        </Row>
+      </DarkBand>
 
       {/* ───────────── 7 · next: one account, today to tomorrow (./NextIso.tsx) */}
       <section id="next" className="l-sec ca-next" aria-labelledby="ca-next-t">
@@ -210,45 +203,8 @@ export function ChainAbstraction({ deeper = [] }: { deeper?: readonly DeeperEntr
         </div>
       </section>
 
-      {/* ───────────── 9 · Go deeper (the Protocol page's markup): the CMS's newest posts */}
-      {deeper.length > 0 && <section className="l-sec pb-deeper" aria-labelledby="ca-gd-t">
-        <Spacer />
-        <div className="l-row l-head pb-head" data-row="">
-          <div className="l-cell l-head__cell"><div><h2 id="ca-gd-t" className="l-h2 pb-h2" data-split=""><Acc h={DEEPER.h} a={DEEPER.accent} /></h2></div></div>
-        </div>
-        <div className="l-row pb-deeper__row" data-row="">
-          {covers.map((it) => (
-            <div key={it.href} className="l-cell l-feat-cell">
-              <article className="l-feat">
-                <a className="l-feat__a" href={it.href} {...ext(it.href)}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- the homepage's Go deeper covers, as its own markup */}
-                  <div className="l-ph l-feat__ph" data-ph="">{it.img && <img className="l-img" src={it.img} alt="" loading="lazy" decoding="async" />}</div>
-                  <span className="l-feat__body">
-                    <span className="l-meta t-label">{it.label ?? "Read"}</span>
-                    <span className="l-feat__t">{it.title}{isExt(it.href) && <span className="sr-only"> (another site)</span>}</span>
-                    {it.body && <span className="l-feat__src">{it.body}</span>}
-                  </span>
-                </a>
-              </article>
-            </div>
-          ))}
-          <div className="l-cell l-list-cell">
-            <ol className="l-tiles" aria-label="More deep dives">
-              {rows.map((it, j) => (
-                <li key={it.href} className="l-tile" style={{ ["--j" as string]: j }}>
-                  <a className="l-tile__a" href={it.href} {...ext(it.href)}>
-                    <i className="l-glyph" data-icon="deeper-read" aria-hidden="true" /><span className="l-tile__meta t-label">{it.label ?? "Read"}</span>
-                    <span className="l-tile__t">{it.title}{isExt(it.href) && <span className="sr-only"> (another site)</span>}</span>
-                    {it.body && <span className="l-tile__src">{it.body}</span>}
-                    <span className="l-tile__go" aria-hidden="true"><Arrow /></span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-        <FitTiles />
-      </section>}
+      {/* ───────────── 9 · News from NEAR: the Protocol page's Deeper (shared/news on MediaList), the CMS's newest posts */}
+      <Deeper items={deeper} head={DEEPER} id="ca-gd-t" />
     </CaRoot>
   );
 }

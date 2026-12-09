@@ -7,7 +7,7 @@
 
 /* ---------------------------------------------------------------- the grid */
 .ct-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto 1fr; grid-template-areas: "about form" "social form";
-  column-gap: clamp(48px, 7vw, 128px); row-gap: 56px; margin: 0 var(--margin); padding-top: var(--top); }
+  column-gap: clamp(48px, 7vw, 128px); row-gap: 56px; margin: 0 var(--margin); padding-top: var(--hero-top, var(--top)); }   /* the H1 where every page's starts (system.css --hero-top) */
 .ct-about { grid-area: about; min-width: 0; }
 .ct-panel { grid-area: form; min-width: 0; align-self: start; }
 .ct-social { grid-area: social; min-width: 0; align-self: end; }

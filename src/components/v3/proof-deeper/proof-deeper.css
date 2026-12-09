@@ -144,7 +144,7 @@
 .l-tab:hover { color: var(--ink); }
 .l-tabs__dot { position: absolute; left: 0; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--emerald); transition: translate 0.6s var(--ease-settle); }
 
-.l-deeper__body { grid-template-columns: minmax(0, 1fr); }
+.l-deeper__body { display: grid; grid-template-columns: minmax(0, 1fr); }   /* the filters' panels (shared/news on MediaList) share one place */
 .l-panel { grid-area: 1 / 1; display: grid; grid-template-columns: 5fr 3fr 4fr; }
 .l-panel:not([data-on]) { visibility: hidden; }
 .l-panel.is-one .l-feat-cell--a { grid-column: span 2; }
@@ -203,7 +203,7 @@
 :where(.l-page[data-motion]) .l-panel.is-shown .l-feat-cell--b .l-ph { animation-delay: 0.08s; }
 :where(.l-page[data-motion]) .l-panel.is-shown .l-ph > .l-img { animation: l-zoom 1.6s var(--ease-settle) both; }
 :where(.l-page[data-motion]) .l-panel.is-shown .l-feat__body, :where(.l-page[data-motion]) .l-panel.is-shown .l-feat__note { animation: l-rise 0.7s var(--ease-settle) 0.12s both; }
-:where(.l-page[data-motion]) .l-panel.is-shown .l-tile, :where(.l-page[data-motion]) .l-panel.is-shown .l-empty { animation: l-rise 0.7s var(--ease-settle) both; animation-delay: calc(0.1s + var(--j, 0) * 0.05s); }
+:where(.l-page[data-motion]) .l-panel.is-shown .l-tile, :where(.l-page[data-motion]) .l-panel.is-shown .ui-ml__i, :where(.l-page[data-motion]) .l-panel.is-shown .l-empty { animation: l-rise 0.7s var(--ease-settle) both; animation-delay: calc(0.1s + var(--j, var(--ui-j, 0)) * 0.05s); }
 
 /* b10's label and Kepler accent (shared/base.css), for this section */
 .l-page .t-label { font-family: var(--sans); font-weight: var(--type-label-w); text-transform: uppercase; color: var(--muted); font-size: var(--type-label); line-height: var(--type-label-lh); letter-spacing: var(--type-label-tr); }
@@ -361,6 +361,11 @@
 .l-gi__cap { position: relative; flex: none; height: 52px; border-top: var(--hair) solid var(--l-soft); font-size: var(--type-caption); letter-spacing: var(--type-caption-tr); color: var(--muted); }
 .l-gi__cap span { position: absolute; left: var(--l-pad); top: 50%; display: flex; align-items: center; gap: 10px; opacity: 0; transform: translateY(calc(-50% + 6px)); transition: opacity 0.4s var(--ease-settle), transform 0.4s var(--ease-settle); }
 .l-gi__cap span::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); }
+/* Get into NEAR on the shared MediaList (.gi, Dec 9): the preview fills the picture's cell, the photo of the path pointed at shows */
+.gi > .ui-ml__media > .gi__frame { position: relative; top: auto; flex: 1 1 auto; min-height: 320px; aspect-ratio: auto; }
+.gi .l-gi__img.is-on { opacity: 1; z-index: 1; }
+.gi .l-gi__img.is-on img { transform: none; }
+@media (max-width: 859.98px) { .l-page .gi > .ui-ml__media > .gi__frame { flex: none; aspect-ratio: 4 / 3; min-height: 0; } }
 .l-gi__row[data-act="0"] .l-gi__img[data-i="0"], .l-gi__row[data-act="1"] .l-gi__img[data-i="1"], .l-gi__row[data-act="2"] .l-gi__img[data-i="2"] { opacity: 1; z-index: 1; }
 .l-gi__row[data-act="0"] .l-gi__img[data-i="0"] img, .l-gi__row[data-act="1"] .l-gi__img[data-i="1"] img, .l-gi__row[data-act="2"] .l-gi__img[data-i="2"] img { transform: none; }
 .l-gi__row[data-act="0"] .l-gi__cap [data-i="0"], .l-gi__row[data-act="1"] .l-gi__cap [data-i="1"], .l-gi__row[data-act="2"] .l-gi__cap [data-i="2"] { opacity: 1; transform: translateY(-50%); }
@@ -532,3 +537,7 @@
   .l-panel .l-feat-cell--b .l-feat__body { padding-top: 0; }
   .l-panel .l-tile:nth-child(n + 4) { display: none; }
 }
+
+/* the system's rows (News, Get into NEAR: shared MediaList, Dec 9) close their own box; a ruled row right after one overlaps its bottom rule, so the
+   two never draw a doubled line (elsewhere the site does this for every l-row; the homepage keeps its own rows as they are) */
+.l-deeper__body + .l-row, .l-sec:has(> .ui-row:last-child) + .l-sec > .l-row:first-child { margin-top: calc(-1 * var(--ui-rule, 1px)); }

@@ -6,7 +6,7 @@ import "./system.css";
 // Order: top (icon or media) → kicker → title → body → extra → foot; the foot is pushed to the bottom so a row of cards lines up.
 //   size  md (--type-h4 title, --type-small body: rows of 3–4) | lg (--type-h3 title, --type-body body: rows of 2–3)
 export type CardSize = "md" | "lg";
-export type CardLink = { label: string; href: string; external?: boolean };
+export type CardLink = { label: string; href: string; external?: boolean; /** hidden words that finish the label for a screen reader ("Read the paper: Nightshade") */ sr?: string };
 type ShellProps = {
   as?: ElementType; className?: string; size?: CardSize; heading?: "h2" | "h3" | "h4"; sub?: ReactNode;
   top?: ReactNode; kicker?: string; title: ReactNode; body?: ReactNode; extra?: ReactNode; foot?: ReactNode;

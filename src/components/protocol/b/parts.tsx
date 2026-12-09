@@ -2,8 +2,8 @@
 // chapter (its steps chosen by the page), Speed. Scale. Access., Chain Signatures, developers, the AI layer | NEAR One, Secure NEAR. Evolve NEAR. and
 // Go deeper, plus the small pieces they share (buttons, links, the Kepler word, the ruled spacer). No hooks here: the parts render on the server or the
 // client alike; the motion is the page's (./motion.ts finds them by their markup). Styles: ./protocol-b.css, under .pr-b.
-import { Button, CardRow, FeatureCard, TextLink } from "@/components/ui";
-import { FitTiles } from "../../v3/proof-deeper/FitTiles";
+import { Button, CardRow, DarkBand, FeatureCard, SectionHead, Spacer as UiSpacer, TextLink } from "@/components/ui";
+import { News, type NewsPost } from "../../shared/news/News";
 import { AI_LAYER, AI_SCALE, CHAIN_SIGNATURES, DEEPER, DEVELOPERS, NEAR_ONE, NIGHTSHADE, PRIVATE_SHARD, QUANTUM, RESHARDING, SECURE, SPEED, type Link } from "../content";
 
 export const isExt = (h: string) => /^https?:/.test(h);
@@ -16,9 +16,9 @@ const ExtSr = ({ href }: { href: string }) => (isExt(href) ? <span className="sr
 export const Btn = ({ l, line = false }: { l: Link; line?: boolean }) => (
   <Button href={l.href} external={isExt(l.href)} variant={line ? "secondary" : "primary"} className="pb-btn">{l.label}<ExtSr href={l.href} /></Button>
 );
-/** the onward link: the site's TextLink (L3), inline so a long label wraps; ↗ and a new tab for another site */
+/** the onward link: the site's TextLink (L3) at the buttons' size; ↗ and a new tab for another site */
 export const More = ({ l }: { l: Link }) => (
-  <TextLink href={l.href} external={isExt(l.href)} inline className="pb-go">{l.label}<ExtSr href={l.href} /></TextLink>
+  <TextLink href={l.href} external={isExt(l.href)} className="pb-go">{l.label}<ExtSr href={l.href} /></TextLink>
 );
 /** a heading with its Kepler word marked (the last occurrence of `a`) */
 export const Acc = ({ h, a }: { h: string; a: string }) => {
@@ -75,7 +75,7 @@ export function Band({ steps = ["nightshade", "resharding", "private", "quantum"
   const on = STEPS.filter((s) => steps.includes(s.k));
   const has = new Set<number>(on.map((s) => s.of));
   return (
-    <section className="l-sec pb-band" aria-labelledby="pb-ai-t" data-nav-tone="dark" data-ui-tone="dark">
+    <DarkBand className="l-sec pb-band" labelledBy="pb-ai-t">
       <div className="pb-band__intro">
         <h2 id="pb-ai-t" className="l-h2 pb-h2" data-split=""><Acc h={AI_SCALE.h} a="day one" /></h2>
         <p className="l-lede" data-up="">{AI_SCALE.body}</p>
@@ -117,7 +117,7 @@ export function Band({ steps = ["nightshade", "resharding", "private", "quantum"
         </div>
         <div className="pb-stage__bar" aria-hidden="true"><i data-bar="" /></div>
       </div>
-    </section>
+    </DarkBand>
   );
 }
 
@@ -239,55 +239,19 @@ export function Secure() {
   );
 }
 
-/** 9 · Go deeper: the homepage's (two covers, the rest as rows). `items`: the page's own (the first two as covers, a missing cover taking one of the
- *  homepage's photos); none: the doc's, the two with photos as covers */
-export function Deeper({ items }: { items?: readonly DeeperItem[] } = {}) {
+/** 9 · News from NEAR: the shared News (shared/news: two covers | the rest, on MediaList) under the section's head (SectionHead). `items`: the
+ *  page's own (the first two as covers, with their 16:9 / 1:1 cuts); none: the doc's, the two with photos as covers. `head`: another page's heading
+ *  (Chain Abstraction) in place of Protocol's */
+export function Deeper({ items, head = DEEPER, id = "pb-gd-t" }: { items?: readonly DeeperItem[]; head?: { h: string; accent?: string; sub?: string }; id?: string } = {}) {
   if (items && !items.length) return null;   // no CMS posts: no section (nothing hard-coded fills it, Dec 3)
   const featured = items ? items.slice(0, 2).map((it, i) => ({ ...it, img: (i === 0 ? it.imgWide : it.imgSquare) ?? it.img })) : DEEPER_ITEMS.filter((it) => it.img);
   const rows = items ? items.slice(2) : DEEPER_ITEMS.filter((it) => !it.img);
+  const posts: NewsPost[] = [...featured, ...rows].map((it) => ({ href: it.href, title: it.title, kicker: it.label ?? "Read", meta: it.body || undefined, img: it.img }));
   return (
-    <section className="l-sec pb-deeper" aria-labelledby="pb-gd-t">
-      <Spacer />
-      <div className="l-row l-head pb-head" data-row="">
-        <div className="l-cell l-head__cell">
-          <div>
-            <h2 id="pb-gd-t" className="l-h2 pb-h2" data-split=""><Acc h={DEEPER.h} a="News" /></h2>
-            <p className="pb-sub pb-head__sub" data-rv="">{DEEPER.sub}</p>
-          </div>
-        </div>
-      </div>
-      <div className="l-row pb-deeper__row" data-row="">
-        {featured.map((it) => (
-          <div key={it.href} className="l-cell l-feat-cell">
-            <article className="l-feat">
-              <a className="l-feat__a" href={it.href} {...ext(it.href)}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- the homepage's Go deeper covers, as its own markup (lazy, decoded off the main thread) */}
-                <div className="l-ph l-feat__ph" data-ph="">{it.img && <img className="l-img" src={it.img} alt="" loading="lazy" decoding="async" />}</div>
-                <span className="l-feat__body">
-                  <span className="l-meta t-label">{it.label ?? "Read"}</span>
-                  <span className="l-feat__t">{it.title}{isExt(it.href) && <span className="sr-only"> (another site)</span>}</span>
-                  {it.body && <span className="l-feat__src">{it.body}</span>}
-                </span>
-              </a>
-            </article>
-          </div>
-        ))}
-        <div className="l-cell l-list-cell">
-          <ol className="l-tiles" aria-label="More deep dives">
-            {rows.map((it, j) => (
-              <li key={it.href} className="l-tile" style={{ ["--j" as string]: j }}>
-                <a className="l-tile__a" href={it.href} {...ext(it.href)}>
-                  <i className="l-glyph" data-icon="deeper-read" aria-hidden="true" /><span className="l-tile__meta t-label">{it.label ?? "Read"}</span>
-                  <span className="l-tile__t">{it.title}{isExt(it.href) && <span className="sr-only"> (another site)</span>}</span>
-                  {it.body && <span className="l-tile__src">{it.body}</span>}
-                  <span className="l-tile__go" aria-hidden="true"><Arrow /></span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
-      <FitTiles />
+    <section className="l-sec pb-deeper" aria-labelledby={id}>
+      <UiSpacer />
+      <SectionHead id={id} title={head.h} accent={"accent" in head && head.accent ? head.accent : "News"} lede={head.sub} />
+      <News posts={posts} covers={featured.length > 1 ? 2 : 1} label="More deep dives" />
     </section>
   );
 }

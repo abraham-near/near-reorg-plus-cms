@@ -16,4 +16,4 @@ Read `README.md` first. It lists the site's final pages and their addresses, and
   - The site (`src/app/(site)`, `src/components`) and the CMS (`src/app/(cms)`, `src/cms`) don't import each other. Lint enforces this.
   - Home v7 (`src/components/v7`) is Lawrence's; coordinate before changing it.
 - **Media:** big media goes to the bucket and is served from `/cms/...`; never commit large videos. Never print or commit secrets (`.env`, Railway variables, tokens).
-- **Before handing back:** `npm run lint`, `npm run typecheck` (or `npx tsc --noEmit`), `npm test`. Commit only when asked. `main` deploys to production on push.
+- **Before handing back:** `npm run lint`, `npm run typecheck` (or `npx tsc --noEmit`), `npm test`. After touching the ruled grid (rows, spacers, sections), `npm run check:grid` with the dev server on port 3300: no doubled lines, no bare paper between rows. Commit only when asked. `main` deploys to production on push.

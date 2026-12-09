@@ -15,7 +15,7 @@
 // Copy and links: ../content.ts (the doc, verbatim; [[TBD]] there).
 import { useRef } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
-import { Button, CardRow, DarkBand, Faq, FeatureCard, LinkCard, SectionHead, TextLink } from "@/components/ui";
+import { Button, CardRow, DarkBand, Faq, FeatureCard, LinkCard, PageHero, SectionHead, Spacer, TextLink } from "@/components/ui";
 import { EVENTS, EVENTS_HEAD, LUMA, type Event, FAQ, HERO, LEGION, SOCIALS, SOCIALS_HEAD, STATS, WAYS, WAYS_HEAD } from "../content";
 import { Acc, Count, Ext, NewTab, WipeWords } from "./parts";
 import { mount } from "./motion";
@@ -58,18 +58,10 @@ export function CommunityX({ events = null }: { events?: { upcoming: Event[]; pa
 
   return (
     <div ref={ref} className="cmx">
-      {/* ───────────── 1 · hero: the line, the subhead and the actions; one drawing beside them */}
-      <header className="cmx-hero" aria-labelledby="cmx-h1">
-        <div className="cmx-hero__text">
-          <h1 id="cmx-h1" className="cmx-h1" data-rise="now"><Acc t={HERO.h1} a="web" sq /></h1>
-          <p className="cmx-hero__sub" data-rv="" style={{ ["--rv" as string]: 2 }}>{HERO.sub}</p>
-          <p className="cmx-actions" data-rv="" style={{ ["--rv" as string]: 3 }}>
-            <Button href={HERO.primary.href}>{HERO.primary.label}</Button>
-            <TextLink href={HERO.secondary.href}>{HERO.secondary.label}</TextLink>
-          </p>
-        </div>
-        <figure className="cmx-hero__art" aria-hidden="true"><HeroWeb /></figure>
-      </header>
+      {/* ───────────── 1 · hero (PageHero): the line, the subhead and the actions; one drawing beside them */}
+      <PageHero id="cmx-h1" title={HERO.h1} accent="web" square lede={HERO.sub}
+        primary={{ label: HERO.primary.label, href: HERO.primary.href }} secondary={{ label: HERO.secondary.label, href: HERO.secondary.href }}
+        art={<figure className="cmx-hero__art" aria-hidden="true"><HeroWeb /></figure>} />
 
       {/* ───────────── 2 · the community in four figures */}
       <section className="cmx-sec cmx-stats" aria-labelledby="cmx-stats-t">
@@ -139,6 +131,7 @@ export function CommunityX({ events = null }: { events?: { upcoming: Event[]; pa
 
       {/* ───────────── 6 · ways to get involved: four short ways, each with its dot icon */}
       <section className="cmx-sec cmx-ways" id="get-involved" aria-labelledby="cmx-ways-t">
+        <Spacer size="lg" />
         <SectionHead id="cmx-ways-t" title={WAYS_HEAD.h} />
         {/* the shared FeatureCard (components/ui) on the system grid; a way without a link yet shows none */}
         <CardRow label={WAYS_HEAD.h} className="cmx-ways__list">
@@ -153,6 +146,7 @@ export function CommunityX({ events = null }: { events?: { upcoming: Event[]; pa
 
       {/* ───────────── 7 · the FAQ: a quiet accordion beside its heading (SectionHead aside) */}
       <section className="cmx-sec cmx-faq" id="faq" aria-labelledby="cmx-faq-t">
+        <Spacer size="lg" />
         <SectionHead layout="aside" id="cmx-faq-t" title="Frequently asked questions"><Faq items={FAQ} name="cmx-faq" /></SectionHead>
       </section>
     </div>

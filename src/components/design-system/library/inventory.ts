@@ -14,7 +14,7 @@ export const INVENTORY: Entry[] = [
   { id: "hero", name: "Page hero", component: "PageHero", file: "ui/PageHero.tsx", copies: 12, pages: 15,
     replaces: "pf-hero (Protocol, CA, QS), ex-hero, hx-hero, rx-hero, sx-hero, bx-hero, cmx-hero, anx-hero, fb-hero; text-only be-head, ct-about, lg-hero",
     props: [["title", "string", "the H1, one string"], ["accent", "string | string[]", "the word(s) in Kepler"], ["square", "boolean", "ends on the green square"],
-      ["name", "string", "the page's name over a sentence-long H1"], ["lede", "ReactNode", "the paragraph under it (--type-lede)"],
+      ["lede", "ReactNode", "the paragraph under it (--type-lede)"],
       ["primary / secondary", "{ label, href, external? }", "ink pill and the text link beside it"], ["art", "ReactNode", "the drawing; leave out for a text hero"]],
     usage: `<PageHero title="An economy that grows stronger the more it's used" accent="stronger"
   lede="NEAR isn't just a blockchain …" primary={{ label: "See the live numbers", href: "/analytics" }}
@@ -44,13 +44,20 @@ export const INVENTORY: Entry[] = [
   <Stat value="62%" caption={REVENUE.metric.label} />
 </MediaCard>` },
   { id: "listrow", name: "List row", component: "ListRow · ListRows", file: "ui/ListRow.tsx", copies: 1, pages: 1,
-    replaces: "sx-sol (Solutions: one ruled row per solution)",
+    replaces: "sx-sol (Solutions: one ruled row per solution), rx-p (Research: one ruled row per paper)",
     props: [["title", "string", "--type-h3, left cell (5/12)"], ["icon", "ReactNode", "--ui-icon over the title; beside it on phones"], ["body", "ReactNode", "--type-body, right cell"],
       ["meta", "ReactNode", "who builds on it, muted"], ["link", "{ label, href, external? }", "a text link under the body"], ["id / as", "string, h3 | h4", "anchor and title level"]],
     usage: `<ListRows label="Solutions">
   {SOLUTIONS.items.map((s) => <ListRow key={s.k} id={\`sx-\${s.k}\`} title={s.title} body={s.body}
     meta={s.builders.join(" · ")} link={s.link} />)}
 </ListRows>` },
+  { id: "medialist", name: "Media list", component: "MediaList", file: "ui/MediaList.tsx", copies: 3, pages: 5,
+    replaces: "anx-tl (Analytics, Go deeper: hub | tools), l-feat + l-tiles + FitTiles (News from NEAR: home, Protocol, CA, QS), l-gi (Get into NEAR: paths | preview)",
+    props: [["media", "ReactNode | ReactNode[] | (active) => ReactNode", "the picture; several nodes, one cell each; a function answers the item pointed at"],
+      ["items", "{ title, kicker?, icon?, body?, meta?, href? | links? }[]", "the stack: one link per item, or text links"], ["side", "left | right", "where the picture sits"],
+      ["cols", "string", "the row's columns, the picture's first (5fr 7fr)"], ["size", "lg", "titles at --type-h3"], ["fit", "boolean", "only the items that fit beside the picture"]],
+    usage: `<MediaList media={(on) => <ToolsHub on={on} />}
+  items={TOOLS.map((t) => ({ title: t.name, body: t.line, meta: host(t.href), href: t.href, external: true }))} />` },
   { id: "section", name: "Section head", component: "SectionHead", file: "ui/SectionHead.tsx", copies: 9, pages: 13,
     replaces: "l-h2, l-h2--m, pf-h2, pb-h2, sx-h2, rx-h2, anx-h2, cmx-h2, fb-h2; the head rows l-head, ex-head, sx-head, anx-head",
     props: [["title", "string", "--type-h2"], ["accent", "string | string[]", "the Kepler word"], ["lede", "ReactNode", "--type-lede"], ["eyebrow", "string", "a label over the title"],
@@ -88,15 +95,15 @@ export const INVENTORY: Entry[] = [
     usage: `<DarkBand labelledBy="legion-h"><SectionHead id="legion-h" title="Join the Legion" accent="Legion" /></DarkBand>` },
   { id: "steps", name: "Steps beside a drawing", component: "Steps", file: "ui/Steps.tsx", copies: 3, pages: 5,
     replaces: "ex-loop (the Economics loop), Band's pb-steps (protocol/b/parts, re-inlined by CA and QS), ca-unl (Chain Abstraction)",
-    props: [["steps", "{ kicker?, title, sub?, body?, link? }[]", "numbered 01, 02 … automatically"],
+    props: [["steps", "{ kicker?, title, sub?, body?, link? }[]", "no step numbers; the kicker is an optional label"],
       ["art", "ReactNode | ReactNode[]", "one drawing (it reads data-active on the root) or one per step (the pinned frame swaps; phones show each above its step)"],
       ["side", "left | right", "where the drawing sits"], ["as", "h3 | h4", "the titles' level"]],
     usage: `<Steps art={<LoopIso />} steps={LOOP.steps.map((s) => ({ title: s.h, body: s.body }))} />
 // the drawing follows the step: .loop-iso[data-on] ← .ui-steps[data-active="2"]` },
   { id: "timeline", name: "Timeline", component: "Timeline", file: "ui/Timeline.tsx", copies: 2, pages: 2,
     replaces: "hx-rail (History, 2017 → now), the QS roadmap (qs-rm: Live now → On the horizon)",
-    props: [["items", "{ when, datetime?, title?, body?, status? }[]", "in order along one rail"], ["status", "done | now | next", "ink dot, green dot (current), open dot and a dashed rail"],
-      ["label / labelledBy", "string", "names the region; it scrolls sideways and takes focus when it does not fit"], ["as", "h3 | h4", "the titles' level"]],
+    props: [["items", "{ when, datetime?, title?, body?, status? }[]", "in order along one rail"], ["status", "now | next", "the green square (current); muted with the line dashed (not yet); leave out for a plain history"],
+      ["label / labelledBy", "string", "names the region. History's line: each moment large over one line, a square on it. When it does not fit, it pins (wide screens, motion on) and the moments travel sideways, one at the centre; otherwise it scrolls sideways by hand"], ["as", "h3 | h4", "the titles' level"]],
     usage: `<Timeline labelledBy="ms-h" items={MILESTONES.map((m) => ({ when: m.year, datetime: m.year, title: m.title, body: m.body }))} />` },
   { id: "faq", name: "FAQ", component: "Faq", file: "ui/Faq.tsx", copies: 3, pages: 5,
     replaces: "qs-q (QS), cmx-qa (Community), lg-toc-m (legal)",

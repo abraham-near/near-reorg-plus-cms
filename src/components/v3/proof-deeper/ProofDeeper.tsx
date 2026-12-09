@@ -11,11 +11,11 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { DeeperPost } from "@/lib/blog/deeper";
 import { useScrollMotion } from "@/lib/motion/scroll";
-import { Button, TextLink } from "@/components/ui";
+import { Button, MediaList, TextLink } from "@/components/ui";
+import { News, type NewsPost } from "../../shared/news/News";
 import { mount } from "./motion";
 import { LOCKUP_LETTERS, LOCKUP_TILE, LOCKUP_VIEWBOX } from "./lockup";
 import { useDeeperPosts } from "./posts";
-import { FitTiles } from "./FitTiles";
 import "./proof-deeper.css";
 import "./voice-modes.css";
 import { INTENTS, NETWORK } from "@/lib/figures";
@@ -37,7 +37,6 @@ type Item = { id: string; type: Type; title: string; source: string; url?: strin
 // that type, as /blog does), All always
 const FILTERS: { key: "all" | Type; label: string }[] = [{ key: "all", label: "All" }, { key: "read", label: "Blog" }, { key: "story", label: "Press" }, { key: "watch", label: "Watch" }];
 const TYPE_LABEL: Record<Type, string> = { read: "Blog", story: "Press", watch: "Watch" };
-const TILE_LABEL: Record<Type, string> = TYPE_LABEL;
 const img = (id: string, dir = "/v3/deeper") => `${dir}/${id}.webp`;
 const ITEMS: Item[] = [
   { id: "agent-economy", type: "read", title: "The Agent Economy: Who Owns the Rails AI Runs On", source: "NEAR blog" },
@@ -106,7 +105,7 @@ const Who = ({ q }: { q: Voice }) => (
   <figcaption className="l-who"><i className="l-who__dot" aria-hidden="true" /><span className="l-who__n">{q.name}</span>{q.role && <span className="l-who__r">{q.role}</span>}</figcaption>
 );
 
-const FEATURED = 2, MORE = 6;   // one screen: 2 big (16:9 and 1:1) and up to 6 more, as many as fit beside them (FitTiles; Dec 3)
+const FEATURED = 2, MORE = 6;   // one screen: 2 big (16:9 and 1:1) and up to 6 more, as many as fit beside them (News: MediaList fit; Dec 3)
 const BLOG = "https://www.near.org/blog";
 const select = (items: readonly Item[], f: string) => { const l = items.filter((it) => f === "all" || it.type === f); return { featured: l.slice(0, FEATURED), more: l.slice(FEATURED, FEATURED + MORE) }; };
 /** the CMS's posts (posts.tsx, provided by the route), each to its /blog page, its date as the source line */
@@ -117,7 +116,6 @@ const withPosts = (posts: readonly DeeperPost[]): Item[] => {
 };
 const href = (it: Item) => it.url || BLOG;
 const isExt = (h: string) => /^https?:/.test(h);
-const ExtSr = ({ h }: { h: string }) => (isExt(h) ? <span className="sr-only"> (another site)</span> : null);
 
 // the fonts have no → (drawn, as in their GoArrow.tsx)
 const Arrow = () => (
@@ -134,51 +132,23 @@ const Photo = ({ src, cls }: { src: string | null; cls: string }) => {
   );
 };
 
-function Featured({ it, i, wide, photos }: { it: Item; i: number; wide: boolean; photos?: string }) {
+/** a post as News lists it (shared/news): a cover (its 16:9 / 1:1 cut, or a static item's own photo) or a row of the list */
+function toPost(it: Item, i: number, photos?: string): NewsPost {
   // a static item (an old version's page) has its own photo; a CMS post its own or none
   const src = it.pic === undefined ? img(it.id, photos) : ((i === 0 ? it.wide : it.square) ?? it.pic);   // the first cover's 16:9 cut, the second's 1:1, else the photo
-  return (
-    <article className={`l-feat${wide ? " is-wide" : ""}`} data-i={i}>
-      <a className="l-feat__a" href={href(it)}>
-        <Photo src={src} cls="l-feat__ph" />
-        {it.type === "watch" && <span className="l-play" aria-hidden="true"><i data-icon="play" /></span>}
-        <span className="l-feat__body">
-          <span className="l-meta t-label">{TYPE_LABEL[it.type]}</span>
-          <span className="l-feat__t">{it.title}<ExtSr h={href(it)} /></span>
-          <span className="l-feat__src">{it.source}</span>
-        </span>
-      </a>
-      {it.note && <p className="l-feat__note">{it.note}</p>}
-    </article>
-  );
+  const set = src ? srcSetOf(src) : undefined;
+  return { href: href(it), title: it.title, kicker: TYPE_LABEL[it.type], meta: it.source, img: src, srcSet: set, sizes: set ? "(max-width: 859px) 100vw, 42vw" : undefined,
+    icon: `deeper-${it.type}`, note: it.note, play: it.type === "watch" };
 }
 
-function Tile({ it, j }: { it: Item; j: number }) {
-  return (
-    <li className="l-tile" style={{ ["--j" as string]: j }}>
-      <a className="l-tile__a" href={href(it)}>
-        <i className="l-glyph" data-icon={`deeper-${it.type}`} aria-hidden="true" /><span className="l-tile__meta t-label">{TILE_LABEL[it.type]}</span>
-        <span className="l-tile__t">{it.title}<ExtSr h={href(it)} /></span>
-        <span className="l-tile__src">{it.source}</span>
-        <span className="l-tile__go" aria-hidden="true"><Arrow /></span>
-      </a>
-    </li>
-  );
-}
-
+/** one filter's panel: the shared News (shared/news on MediaList: the covers | as many more as fit); every panel shares one place (proof-deeper.css) */
 function Panel({ f, items, all, photos }: { f: (typeof FILTERS)[number]; items: readonly Item[]; all: string; photos?: string }) {
-  const { featured: F, more: M } = select(items, f.key), wide = F.length === 1, on = f.key === "all";
+  const { featured: F, more: M } = select(items, f.key), on = f.key === "all";
   return (
-    <div className={`l-panel${wide ? " is-one" : ""}`} role="tabpanel" id={`l-deeper-p-${f.key}`} aria-labelledby={`l-deeper-tab-${f.key}`} data-key={f.key}
-      data-on={on ? "" : undefined} aria-hidden={on ? undefined : true} inert={!on}>
-      <div className="l-cell l-feat-cell l-feat-cell--a">{F[0] && <Featured it={F[0]} i={0} wide={wide} photos={photos} />}</div>
-      <div className="l-cell l-feat-cell l-feat-cell--b">{F[1] && <Featured it={F[1]} i={1} wide={false} photos={photos} />}</div>
-      <div className="l-cell l-list-cell">
-        {M.length
-          ? <ol className="l-tiles" aria-label={`More in ${f.label}`}>{M.map((it, j) => <Tile key={it.id} it={it} j={j} />)}</ol>
-          : <p className="l-empty">That’s everything in {f.label} for now. <a href={all}>View everything</a></p>}
-      </div>
-    </div>
+    <News posts={[...F, ...M].map((it, i) => toPost(it, i, photos))} covers={F.length > 1 ? 2 : 1} label={`More in ${f.label}`} className="l-panel"
+      empty={<p className="l-empty">That’s everything in {f.label} for now. <a href={all}>View everything</a></p>}
+      rowProps={{ role: "tabpanel", id: `l-deeper-p-${f.key}`, "aria-labelledby": `l-deeper-tab-${f.key}`, "data-key": f.key,
+        "data-on": on ? "" : undefined, "aria-hidden": on ? undefined : true, inert: !on }} />
   );
 }
 
@@ -199,7 +169,6 @@ const V3_CONTENT: DeeperContent = {
 
 export function ProofDeeper({ content: c = V3_CONTENT }: { content?: DeeperContent }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [act, setAct] = useState(0);   // Get into NEAR: the path in the preview (the last one pointed or focused)
   const vm = c.voicesMode;
   // Go deeper: the CMS's posts when the route provides them (posts.tsx), "View everything" then to our /blog; else the static items and near.org/blog
   const posts = useDeeperPosts();
@@ -267,13 +236,12 @@ export function ProofDeeper({ content: c = V3_CONTENT }: { content?: DeeperConte
             </div>
           </div>
         </div>
-        <div className="l-row l-deeper__body" data-row="">
+        <div className="l-deeper__body">
           {filters.map((f) => <Panel key={f.key} f={f} items={items} all={all} photos={c.photos?.deeper} />)}
         </div>
         <div className="l-row l-deeper__foot" data-row="">
           <div className="l-cell"><TextLink href={all}>View everything</TextLink></div>
         </div>
-        <FitTiles />
       </section>}
       {!c.originFirst && origin}
       {c.voicesSlot ?? (
@@ -347,35 +315,15 @@ export function ProofDeeper({ content: c = V3_CONTENT }: { content?: DeeperConte
         <div className="l-row l-head" data-row="">
           <div className="l-cell l-head__cell"><h2 id="l-paths-t" className="l-h2" data-rv="">Get into NEAR</h2></div>
         </div>
-        <div className="l-row l-gi__row" data-row="" data-act={act}>
-          <div className="l-cell l-gi__list">
-            <ul role="list">
-              {c.paths.map((p, i) => (
-                <li key={p.name} className="l-gi__item" data-i={i} onPointerEnter={() => setAct(i)} onFocus={() => setAct(i)}>
-                  <span className="l-gi__idx" aria-hidden="true">{idx(i)}</span>
-                  <div className="l-gi__th"><img src={p.img} alt="" width={800} height={598} loading="lazy" decoding="async" /></div>
-                  <div className="l-gi__txt" data-rv="">
-                    <h3 className="l-gi__name">{p.name}</h3>
-                    <p className="l-gi__line">{p.line}</p>
-                  </div>
-                  <p className={p.links ? "l-gi__act l-gi__act--links" : "l-gi__act"} data-rv="">
-                    {(p.links ?? [{ label: p.label, href: p.href }]).map((l) => (
-                      <TextLink key={l.href} className="l-gi__a" href={l.href} icon="ext">
-                        {l.label}<span className="sr-only"> (another NEAR site)</span>
-                      </TextLink>
-                    ))}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="l-cell l-gi__pv" aria-hidden="true">
-            <div className="l-ph l-gi__frame">
-              {c.paths.map((p, i) => <div key={p.name} className="l-gi__img" data-i={i}><img src={p.img} alt="" width={800} height={598} loading="lazy" decoding="async" /></div>)}
+        {/* the shared MediaList: the paths | the preview, the photo of the path pointed at or focused (the first one otherwise) */}
+        <MediaList side="right" size="lg" cols="7fr 5fr" className="gi" label="Ways to get into NEAR"
+          media={(on) => (
+            <div className="l-ph l-gi__frame gi__frame">
+              {c.paths.map((p, i) => <div key={p.name} className={`l-gi__img${i === (on ?? 0) ? " is-on" : ""}`} data-i={i}><img src={p.img} alt="" width={800} height={598} loading="lazy" decoding="async" /></div>)}
             </div>
-            <p className="l-gi__cap">{c.paths.map((p, i) => <span key={p.name} data-i={i}>{idx(i)} · {p.host}</span>)}</p>
-          </div>
-        </div>
+          )}
+          items={c.paths.map((p) => ({ key: p.name, title: p.name, body: p.line,
+            links: (p.links ?? [{ label: p.label, href: p.href }]).map((l) => ({ label: l.label, href: l.href, external: true })) }))} />
       </section>
       <section className="l-sec l-close" id="close" aria-labelledby="l-close-t">
         <div className="l-row l-spacer" data-row="" aria-hidden="true"><div className="l-cell" /></div>

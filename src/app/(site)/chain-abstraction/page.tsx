@@ -21,6 +21,6 @@ export const metadata: Metadata = {
 
 export default async function ChainAbstractionPage() {
   await connection();
-  const deeper = await latestPosts(8, "chain-abstraction");   // two covers and up to six rows, as many as fit beside them (FitTiles)
+  const deeper = await latestPosts(8, "chain-abstraction");   // two covers and up to six rows, as many as fit beside them (shared/news: MediaList fit)
   return <BlogShell home="/"><ChainAbstraction deeper={deeper} /><CaClose sub={CLOSE.sub} primary={CLOSE.primary} /></BlogShell>;
 }

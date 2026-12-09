@@ -33,7 +33,7 @@
    Stack pages (Dec 3 call, Lawrence: «the top of all of these… not quite aligned»); the text keeps one rhythm under it (the extra room falls below
    the button, Dec 7), the drawing centred */
 .pr-f .pf-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(24px, 4vw, 64px); margin: 0 var(--margin);
-  padding: clamp(136px, 19vh, 184px) var(--l-pad) clamp(40px, 6vh, 64px); }
+  padding: var(--hero-top, 180px) var(--l-pad) var(--hero-bottom, 64px); }   /* the H1's top: PageHero's vertical rule (ui/system.css), the same y as every page */
 .pr-f .pf-hero__text { display: flex; flex-direction: column; align-items: flex-start; }
 .pr-f .pf-h1 { margin: 0; max-width: 8.4em; font-family: var(--type-h1-font); font-weight: var(--type-h1-w); font-size: var(--type-h1); line-height: var(--type-h1-lh);
   letter-spacing: var(--type-h1-tr); text-wrap: balance; }
@@ -43,7 +43,7 @@
   font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); text-wrap: balance; }
 /* the lede and button follow the headline at one gap on the three Stack pages (Dec 7: at their foot they sat 94–184 px lower on /protocol than on CA
    and QS, a jump when clicking through) */
-.pr-f .pf-hero__end { display: flex; flex-direction: column; align-items: flex-start; gap: 32px; padding-top: clamp(36px, 5vh, 56px); }
+.pr-f .pf-hero__end { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(28px, 4vh, 44px); padding-top: clamp(24px, 3.5vh, 40px); }   /* PageHero's rhythm (ui/system.css .ui-hero__lede, .ui-hero__actions) */
 .pr-f .pf-hero__lede { max-width: 25em; font-size: var(--type-lede); line-height: var(--type-lede-lh); color: var(--graphite); text-wrap: pretty; }
 .pr-f .pf-hero__art { display: grid; place-items: center; padding: clamp(8px, 2vh, 24px) 0 0; }
 .pr-f .pf-art--hero { max-width: 640px; }
@@ -54,7 +54,7 @@
 
 /* ---------------------------------------------------------------- 4 · Speed. Scale. Access. (Dec 5, Lawrence's P6): /near-foundation's pillars row
    (foundation/e/foundation-e.css .ff-pillars__row): the shared FeatureCards on the system grid, on its faint paper wash, closed by a rule below */
-.pr-f .pf-speed__row { border-bottom: 1px solid var(--ui-line); background: rgb(245 244 241 / 0.6); }
+.pr-f .pf-speed__row { background: rgb(245 244 241 / 0.6); }
 
 /* ---------------------------------------------------------------- 5 · the light run (V's quantum, Chain Signatures and dev band, in the page's light
    tokens): the ruled grid with its + for the two feature rows, the dev band off the grid; ink type on the page's paper */
@@ -177,7 +177,6 @@
 }
 @media (max-width: 859px) {
   .pr-f { --l-pad: 20px; }
-  .pr-f .pf-hero { padding-top: 124px; padding-bottom: 32px; }
   .pr-f .pf-proof { grid-template-columns: minmax(0, 1fr); }
   .pr-f .pf-proof .pf-fig { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: baseline; column-gap: 16px; padding: 20px var(--l-pad); }
   .pr-f .pf-proof .pf-fig + .pf-fig { border-top: var(--hair) solid var(--l-line); }

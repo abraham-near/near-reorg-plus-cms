@@ -10,6 +10,7 @@ export { FeatureCard, type FeatureCardProps } from "./FeatureCard";
 export { LinkCard, type LinkCardProps } from "./LinkCard";
 export { MediaCard, type MediaCardProps } from "./MediaCard";
 export { ListRow, ListRows, type ListRowProps } from "./ListRow";
+export { MediaList, type MediaListProps, type MediaItem } from "./MediaList";
 export { CardRow } from "./CardRow";
 export type { CardLink, CardSize } from "./CardShell";
 export { Statement, type StatementProps } from "./Statement";

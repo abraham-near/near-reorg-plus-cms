@@ -1,28 +1,18 @@
-/* Research X · MVP (ResearchX.tsx). A calm Research A: a hero with no grid (copy | one header graphic), then the catalogue on a light ruled grid
-   (proof-deeper.css: .l-row / .l-cell, + crosshairs, arrivals), then "Keep reading" with no grid. No kickers, no mono section labels, no row numbers.
-   Motion only under .rs-x[data-motion] (set by the grid's motion unless reduced motion). Scoped under .rs-x. */
+/* Research X · MVP (ResearchX.tsx), on the shared components (components/ui: PageHero, ListRows, Spacer, SectionHead, CardRow). What stays here:
+   the page's paper, the hero's entrance and the header graphic (Stack.tsx). Motion only under .rs-x[data-motion]. Scoped under .rs-x. */
 .rs-x { --rx-ink: #111; --rx-g1: #5fe0ae; --rx-g2: #3cc994; --rx-g3: #22a374; --mono: var(--font-montreal-mono), ui-monospace, monospace;
   background: var(--paper-0); overflow-x: clip; }
 .rs-x :focus-visible:not(.ui-btn, .ui-link) { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
 .rs-x [id] { scroll-margin-top: 96px; }
 .rs-x .rx-w { will-change: transform, opacity; }
-:where(.rs-x[data-motion]) [data-in]:not(.is-in) { opacity: 0; translate: 0 18px; }
-:where(.rs-x[data-motion]) [data-in].is-in { transition: opacity 0.8s var(--ease-glide) var(--d, 0s), translate 1s var(--ease-settle) var(--d, 0s); }
+:where(.rs-x[data-motion]) :is(.ui-hero__lede, .ui-hero__actions):not(.is-in) { opacity: 0; translate: 0 18px; }
+:where(.rs-x[data-motion]) :is(.ui-hero__lede, .ui-hero__actions).is-in { transition: opacity 0.8s var(--ease-glide) var(--d, 0s), translate 1s var(--ease-settle) var(--d, 0s); }
 
-/* ---------------------------------------------------------------- 1 · hero: copy | the header graphic, no grid */
-.rs-x .rx-hero { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; column-gap: clamp(24px, 4vw, 72px);
-  min-height: min(86svh, 860px); padding: clamp(136px, 17vh, 184px) var(--margin) clamp(56px, 9vh, 104px); }
-.rs-x .rx-h1 { max-width: 10em; font-family: var(--type-h1-font); font-weight: var(--type-h1-w); font-size: var(--type-h1); line-height: var(--type-h1-lh);
-  letter-spacing: var(--type-h1-tr); text-wrap: balance; }
-.rs-x .rx-h1 .accent .rx-w, .rs-x .rx-h1 .accent { line-height: 0.92; }
-.rs-x .rx-hero__sub { margin-top: clamp(24px, 3.6vh, 40px); max-width: 32em; font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr);
-  color: var(--graphite); text-wrap: pretty; }
-.rs-x .rx-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(28px, 4.4vh, 48px); }
-.rs-x .rx-hero__art { pointer-events: none; }
+/* ---------------------------------------------------------------- 1 · hero (PageHero): the Kepler word's line height once split */
 /* the hero drawing waits, hidden, until its motion has set every starting state (motion.ts adds .is-ready), so the finished frame never flashes before
    the build (a page reached through a page transition shows it first otherwise); if the script never runs, it shows after 3 s */
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-js] .rs-x .rx-hero__art:not(.is-ready) { opacity: 0; animation: rx-art-safe 0.4s 3s forwards; }
+  :root[data-js] .rs-x .ui-hero__art:not(.is-ready) { opacity: 0; animation: rx-art-safe 0.4s 3s forwards; }
 }
 @keyframes rx-art-safe { to { opacity: 1; } }
 
@@ -44,43 +34,3 @@
 .rs-x .rx-lab text { font: 400 11px/1 var(--sans); letter-spacing: 0.01em; fill: var(--graphite); }
 .rs-x .rx-lab.is-on circle { stroke-opacity: 1; }
 .rs-x .rx-lab.is-on text { fill: var(--ink); }
-
-/* ---------------------------------------------------------------- 2 · the catalogue, on a light grid */
-.rs-x :is(.rx-cat, .rx-more) { --l-line: var(--line); --l-x: rgb(38 38 38 / 0.4); }
-/* the catalogue's grid runs on into keep reading and the close (no closing rule here) */
-
-/* a paper: title and summary | metadata, then the link */
-.rs-x .rx-p { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); transition: background-color 0.35s var(--ease-tick); }
-@media (hover: hover) { .rs-x .rx-p:hover { background: var(--paper-1); } }
-.rs-x .rx-p > .l-cell { padding-top: 36px; padding-bottom: 40px; }
-.rs-x .rx-p__main { padding-right: calc(var(--l-pad) * 2); }
-.rs-x .rx-p__t { max-width: 18em; font-family: var(--type-h3-font); font-weight: var(--type-h3-w); font-size: var(--type-h3); line-height: var(--type-h3-lh); letter-spacing: var(--type-h3-tr); text-wrap: balance; }
-.rs-x .rx-p__b { max-width: 38em; margin-top: 14px; font-size: var(--type-body); line-height: var(--type-body-lh); color: var(--graphite); text-wrap: pretty; }
-.rs-x .rx-m { display: flex; flex-direction: column; gap: 10px; margin: 0; font-size: var(--type-small); line-height: var(--type-small-lh); color: var(--ink); }
-.rs-x .rx-m dd { margin: 0; }
-.rs-x .rx-m__topic { display: flex; align-items: center; gap: 12px; font-weight: var(--t-ui-w); }
-.rs-x .rx-m__ic { position: static; flex: none; width: 20px; height: 20px; }
-.rs-x .rx-m__y { font-variant-numeric: tabular-nums; }
-.rs-x .rx-m__s { color: var(--graphite); overflow-wrap: anywhere; }
-.rs-x .rx-p__meta { display: flex; flex-direction: column; gap: 24px; }
-.rs-x .rx-go { white-space: nowrap; }
-
-/* ---------------------------------------------------------------- 3 · keep reading, on the catalogue's grid */
-.rs-x .rx-more { padding-top: 0; }
-.rs-x .rx-more .l-spacer .l-cell { height: clamp(72px, 10vh, 128px); padding: 0; }
-.rs-x .rx-more__head > .l-cell { padding: clamp(40px, 6vh, 56px) var(--l-pad) clamp(28px, 4vh, 40px); }
-.rs-x .rx-h2 { font-family: var(--type-h2-font); font-weight: var(--type-h2-w); font-size: var(--type-h2); line-height: var(--type-h2-lh); letter-spacing: var(--type-h2-tr); }
-@media (prefers-reduced-motion: reduce) {
-  .rs-x .rx-p { transition: none; }
-}
-
-/* ---------------------------------------------------------------- below 860: one column */
-@media (max-width: 859px) {
-  .rs-x .rx-hero { grid-template-columns: minmax(0, 1fr); row-gap: 40px; min-height: 0; padding-top: 156px; }
-  .rs-x .rx-hero__art { max-width: 520px; }
-  .rs-x .rx-p { grid-template-columns: minmax(0, 1fr); }
-  .rs-x .rx-p > .rx-p__main { padding: 28px var(--l-pad) 16px; }
-  .rs-x .rx-p > .rx-p__meta { padding-top: 0; padding-bottom: 28px; gap: 16px; }
-  .rs-x .rx-p > .l-cell + .l-cell::before { display: none; }
-  .rs-x .rx-more .l-spacer .l-cell { height: 52px; }
-}

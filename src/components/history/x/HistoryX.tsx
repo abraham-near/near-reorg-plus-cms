@@ -4,26 +4,23 @@
 //   1 the hero, on bare paper like the homepage's (no grid, no crosshair near the header): the H1 with its Kepler word, the subhead, the two actions |
 //     beside them (under them on phones), the isometric drawing, decorative: the pieces built from 2017 along a timeline, going into the green glass box
 //     (the Figma art, it arrives after the page transition and loops: HeroIso.tsx);
-//   2 Origin, plain text: the heading | the two paragraphs (no stat block, no photo);
-//   3 the milestones as a short story, after the homepage's rail (simpler): the heading row, then one ruled cell the years travel through sideways while
-//     the section is pinned, three at a time: the year on show at the centre with its title and text (its marker green), the others faint (their text
-//     kept, at low opacity), 2017 first and 2026 last; one ink line through them all. Phones and reduced motion: no pin,
-//     the rail scrolls sideways by hand (snapping to each year);
-//   4 Today, on the grid: the heading | the statement and the link, in one ruled row; the grid runs on into the close;
+//   2 Origin, on the grid: SectionHead (the heading | the two paragraphs);
+//   3 the milestones: SectionHead, then the system's Timeline (2017 → 2026): it pins while the years travel sideways, one at the centre at a time
+//     (its marker green, the others faint); on phones or with reduced motion the line scrolls sideways by hand;
+//   4 Today: SectionHead (the heading | the statement and the link); the grid runs on into the close;
+//   (Origin to the milestones through a spacer row: no bare paper while there is a grid; the timeline and Today meet on one rule)
 // AHEAD is not rendered (its lines are on the homepage already). The close is the homepage's scene (shared/CloseScene.tsx), set after this in the route.
 // Copy and links: ../content.ts (verbatim).
 import { useRef } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
-import { Button, TextLink } from "@/components/ui";
+import { PageHero, SectionHead, Spacer, TextLink, Timeline } from "@/components/ui";
 import { HERO, MILESTONES, ORIGIN, TODAY } from "../content";
-import { Acc } from "./parts";
 import { HeroIso } from "./HeroIso";
 import { mount } from "./motion";
 import "../../v3/proof-deeper/proof-deeper.css";
 import "./history-x.css";
 
 const isExt = (h: string) => /^https?:/.test(h);
-const ExtSr = ({ h }: { h: string }) => (isExt(h) ? <span className="sr-only"> (opens another site)</span> : null);
 
 export function HistoryX() {
   const ref = useRef<HTMLDivElement>(null);
@@ -31,64 +28,32 @@ export function HistoryX() {
 
   return (
     <div ref={ref} className="l-page hs-x">
-      {/* ───────────── 1 · hero: the type | the drawing (decorative), no grid */}
-      <section className="hx-hero" aria-labelledby="hx-h1">
-        <div className="hx-hero__text">
-          <h1 id="hx-h1" className="hx-h1" data-h1=""><Acc h={HERO.h1} a={HERO.accent} /></h1>
-          <p className="hx-hero__sub" data-in="">{HERO.sub}</p>
-          <p className="hx-acts" data-in="">
-            <Button href={HERO.primary.href} external={isExt(HERO.primary.href)}>{HERO.primary.label}<ExtSr h={HERO.primary.href} /></Button>
-            <TextLink href={HERO.secondary.href} external={isExt(HERO.secondary.href)}>{HERO.secondary.label}<ExtSr h={HERO.secondary.href} /></TextLink>
-          </p>
-        </div>
-        <div className="hx-hero__art"><HeroIso /></div>
+      {/* ───────────── 1 · hero (PageHero): the type | the drawing (decorative), no grid */}
+      <PageHero id="hx-h1" title={HERO.h1} accent={HERO.accent} lede={HERO.sub}
+        primary={{ label: HERO.primary.label, href: HERO.primary.href, external: isExt(HERO.primary.href) }}
+        secondary={{ label: HERO.secondary.label, href: HERO.secondary.href, external: isExt(HERO.secondary.href) }}
+        art={<div className="hx-hero__art"><HeroIso /></div>} />
+
+      {/* ───────────── 2 · Origin, on the grid (components/ui SectionHead, split): the heading | the two paragraphs */}
+      <section className="l-sec hx-origin" id="origin" aria-labelledby="hx-or-t">
+        <SectionHead id="hx-or-t" title={ORIGIN.h} accent="AI company" lede={ORIGIN.body[0]}>
+          {ORIGIN.body.slice(1).map((p) => <p key={p.slice(0, 24)} className="t-lede hx-origin__p">{p}</p>)}
+        </SectionHead>
       </section>
 
-      {/* ───────────── 2 · Origin: plain text */}
-      <section className="hx-sec hx-origin" id="origin" aria-labelledby="hx-or-t">
-        <h2 id="hx-or-t" className="l-h2 hx-h2" data-up=""><Acc h={ORIGIN.h} a="AI company" /></h2>
-        <div className="hx-origin__body">
-          {ORIGIN.body.map((p) => <p key={p.slice(0, 24)} data-up="">{p}</p>)}
-        </div>
-      </section>
-
-      {/* ───────────── 3 · the milestones: a quiet rail, sideways (the homepage's rail, simpler): on the grid, pinned while the years go by */}
+      {/* ───────────── 3 · the milestones (components/ui): the head, then the Timeline (2017 → now): it pins while the years travel sideways,
+          one at the centre at a time; on phones or with reduced motion it scrolls sideways by hand */}
       <section className="l-sec hx-ms" id="milestones" aria-labelledby="hx-ms-t">
-        <div className="hx-ms__pin">
-          <div className="l-row hx-ms__head" data-row="">
-            <div className="l-cell hx-ms__h">
-              <h2 id="hx-ms-t" className="l-h2" data-rv="">From 2017 to now</h2>
-            </div>
-          </div>
-          <div className="l-row hx-ms__row" data-row="">
-            {/* not pinned (phones, reduced motion): the rail scrolls sideways under the finger or the keyboard */}
-            <div className="l-cell hx-rail" tabIndex={0} role="region" aria-labelledby="hx-ms-t">
-              <ol className="hx-rail__track">
-                {MILESTONES.map((m) => (
-                  <li key={m.year + m.title} className="hx-st" data-st="">
-                    <p className="hx-st__y">{m.year}</p>
-                    <div className="hx-st__body">
-                      <i className="hx-st__dot" aria-hidden="true" />
-                      <h3 className="hx-st__t">{m.title}</h3>
-                      <p className="hx-st__b">{m.body}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
-        </div>
+        <Spacer size="lg" />
+        <SectionHead id="hx-ms-t" title="From 2017 to now" />
+        <Timeline labelledBy="hx-ms-t" items={MILESTONES.map((m) => ({ when: m.year, datetime: m.year, title: m.title, body: m.body }))} />
       </section>
 
-      {/* ───────────── 4 · Today, on the grid: the heading | the statement and the link, one ruled row */}
+      {/* ───────────── 4 · Today (components/ui SectionHead, split), straight after the timeline: the heading | the statement and the link; the grid
+          runs on into the close */}
       <section className="l-sec hx-today" id="today" aria-labelledby="hx-td-t">
-        <div className="l-row hx-td__head" data-row="">
-          <div className="l-cell"><h2 id="hx-td-t" className="l-h2 hx-h2" data-rv=""><Acc h={TODAY.h} a="blockchain" /></h2></div>
-          <div className="l-cell hx-td__copy">
-            <p className="l-lede" data-rv="">{TODAY.body}</p>
-            <p data-rv=""><TextLink href={TODAY.link.href}>{TODAY.link.label}</TextLink></p>
-          </div>
-        </div>
+        <SectionHead id="hx-td-t" title={TODAY.h} accent="blockchain" lede={TODAY.body}
+          actions={<TextLink href={TODAY.link.href}>{TODAY.link.label}</TextLink>} />
       </section>
     </div>
   );

@@ -43,7 +43,7 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
   gsap.registerPlugin(SplitText);
   let dead = false;
   const splits: SplitText[] = [];
-  const h1 = root.querySelector<HTMLElement>("[data-h1]");
+  const h1 = root.querySelector<HTMLElement>("[data-h1], .ui-hero__h");
   if (h1) {
     const s = SplitText.create(h1, { type: "words", wordsClass: "bx-w" }); splits.push(s);
     gsap.from(s.words, { yPercent: 40, autoAlpha: 0, duration: 1.1, ease: "expo.out", stagger: 0.07, delay: 0.1 });
@@ -52,7 +52,7 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
     const s = SplitText.create(h, { type: "words", wordsClass: "bx-w" }); splits.push(s);
     gsap.from(s.words, { yPercent: 40, autoAlpha: 0, duration: 1, ease: "expo.out", stagger: 0.06, scrollTrigger: { trigger: h, start: "top 92%", once: true } });
   });
-  root.querySelectorAll<HTMLElement>("[data-in]").forEach((el, i) => {
+  root.querySelectorAll<HTMLElement>("[data-in], .ui-hero__lede, .ui-hero__actions").forEach((el, i) => {
     el.style.setProperty("--d", `${(0.35 + i * 0.1).toFixed(2)}s`);
     requestAnimationFrame(() => requestAnimationFrame(() => { if (!dead) el.classList.add("is-in"); }));
   });
@@ -90,7 +90,7 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
     tls.forEach((t) => t.kill());
     splits.forEach((s) => s.revert());
     art?.classList.remove("is-ready");
-    root.querySelectorAll("[data-in]").forEach((el) => el.classList.remove("is-in"));
+    root.querySelectorAll("[data-in], .ui-hero__lede, .ui-hero__actions").forEach((el) => el.classList.remove("is-in"));
     if (typeof grid === "function") grid();
   };
 }

@@ -1,70 +1,37 @@
 "use client";
-// near.org/research, version X · "MVP": Research A (the library catalogue on the ruled grid) made calm, after the Nov 19, 2026 review: mostly copy, one
-// header graphic, no grid near the header, no kickers or decorative numbers, the dot icons only where they help. From the top:
-//   1 hero (no grid): the H1 and the subhead, two CTAs (browse the papers, read the White Paper) | the one header graphic, B's stack of papers
-//     ([[TBD: graphic by Ali]], ./Stack.tsx);
-//   2 the catalogue on a light ruled grid: one ruled row per paper (only four, so no filter): the title and its summary |
-//     its real metadata (topic with its icon, year and note, source and host) and "Read the paper". No row numbers, no column heads;
-//   3 keep reading, on the catalogue's grid: a spacer row, the heading row, then MORE's three links in one ruled row (a cell each, with its dot icon);
+// near.org/research, version X · "MVP": Research A (the library catalogue on the ruled grid) made calm, after the Nov 19, 2026 review, and since
+// Dec 9, 2026 drawn with the shared components (components/ui). From the top:
+//   1 hero (PageHero): the H1 and the subhead, read the White Paper (the pill) | the one header graphic,
+//     B's stack of papers ([[TBD: graphic by Ali]], ./Stack.tsx);
+//   2 the catalogue (ListRows, ListRow): one ruled row per paper (only four, so no filter, no heading): the title under its topic's icon |
+//     the summary, its real metadata (topic, year and note, source and host) and "Read the paper";
+//   3 keep reading, on the catalogue's grid: room (Spacer), the heading (SectionHead), MORE's three links in one ruled row (CardRow, LinkCard);
 //     the grid runs on into the close (CloseScene ruled);
-//   4 the close: the homepage's scene (shared/CloseScene), set after this component in the route (app/(site)/research-x/page.tsx).
-// Copy and links: ../content.ts (verbatim). Local labels only: the CTAs' "Browse the papers", "Papers" (a hidden h2).
+//   4 the close: the homepage's scene (shared/CloseScene), set after this component in the route (app/(site)/research/page.tsx).
+// Copy and links: ../content.ts (verbatim). Local labels only: "Papers" (the list's label).
 import { useRef } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
-import { Button, CardRow, LinkCard, TextLink } from "@/components/ui";
+import { CardRow, LinkCard, ListRow, ListRows, PageHero, SectionHead, Spacer } from "@/components/ui";
 import { HERO, MORE, PAPERS, TOPICS, type Paper, type Topic } from "../content";
 import { mount } from "./motion";
 import { PaperStack } from "./Stack";
 import "../../v3/proof-deeper/proof-deeper.css";
 import "./research-x.css";
 
-/** a heading from the content file with its Kepler word marked (the last occurrence of `a`) */
-const Acc = ({ h, a }: { h: string; a: string }) => {
-  const i = h.lastIndexOf(a);
-  return i < 0 ? <>{h}</> : <>{h.slice(0, i)}<span className="accent">{a}</span>{h.slice(i + a.length)}</>;
-};
 const isExt = (h: string) => /^https?:/.test(h);
 const host = (u: string) => (isExt(u) ? new URL(u).hostname.replace(/^www\./, "") : "near.org");
-
-const NewTab = () => <span className="sr-only"> (opens in a new tab)</span>;
 
 const TOPIC_LABEL = Object.fromEntries(TOPICS.map((t) => [t.k, t.label])) as Record<Topic, string>;
 const TOPIC_ICON: Record<Topic, string> = { protocol: "near-protocol", ai: "near-ai" };
 const MORE_ICON: Record<string, string> = { "/blog": "blog", "/history": "history" };
 const WHITE = PAPERS[0];
 
-/** one paper: a ruled row (the title and summary | its metadata and the link) */
+/** one paper: a ruled row (ListRow): its topic's icon and the title | the summary, the metadata, the link */
 function PaperRow({ p }: { p: Paper }) {
+  const meta = [TOPIC_LABEL[p.topic], p.year, p.note, `${p.source} · ${host(p.href)}`].filter(Boolean).join(" · ");
   return (
-    <li className="l-row rx-p" data-row="">
-      <div className="l-cell rx-p__main">
-        <h3 className="rx-p__t" data-rv="">{p.title}</h3>
-        <p className="rx-p__b" data-rv="">{p.body}</p>
-      </div>
-      <div className="l-cell rx-p__meta">
-        <dl className="rx-m" data-rv="">
-          <div>
-            <dt className="sr-only">Topic</dt>
-            <dd className="rx-m__topic"><i className="l-ic rx-m__ic" data-icon={TOPIC_ICON[p.topic]} data-icon-size="20" aria-hidden="true" />{TOPIC_LABEL[p.topic]}</dd>
-          </div>
-          {(p.year || p.note) && (
-            <div>
-              <dt className="sr-only">Year</dt>
-              <dd>{p.year && <span className="rx-m__y">{p.year}</span>}{p.year && p.note && <span aria-hidden="true"> · </span>}{p.note && <span className="rx-m__s">{p.note}</span>}</dd>
-            </div>
-          )}
-          <div>
-            <dt className="sr-only">Source</dt>
-            <dd className="rx-m__s">{p.source} <span aria-hidden="true">·</span> {host(p.href)}</dd>
-          </div>
-        </dl>
-        <p className="rx-p__go" data-rv="">
-          <TextLink href={p.href} external={isExt(p.href)} icon="ext" className="rx-go">
-            Read the paper<span className="sr-only">: {p.title}</span>{isExt(p.href) && <NewTab />}
-          </TextLink>
-        </p>
-      </div>
-    </li>
+    <ListRow icon={<i data-icon={TOPIC_ICON[p.topic]} />} title={p.title} body={p.body} meta={meta}
+      link={{ label: "Read the paper", sr: `: ${p.title}`, href: p.href, external: isExt(p.href) }} />
   );
 }
 
@@ -74,35 +41,22 @@ export function ResearchX() {
 
   return (
     <div ref={ref} className="l-page rs-x">
-      {/* ───────────── 1 · hero: copy | the one header graphic (no grid) */}
-      <section className="rx-hero" aria-labelledby="rx-h1">
-        <div className="rx-hero__copy">
-          <h1 id="rx-h1" className="rx-h1" data-h1=""><Acc h={HERO.h1} a={HERO.accent} /></h1>
-          <p className="rx-hero__sub" data-in="">{HERO.sub}</p>
-          <p className="rx-ctas" data-in="">
-            <Button href="#rx-papers">Browse the papers</Button>
-            <Button href={WHITE.href} external={isExt(WHITE.href)} variant="secondary">Read the {WHITE.short}{isExt(WHITE.href) && <NewTab />}</Button>
-          </p>
-        </div>
-        {/* [[TBD: graphic by Ali]] placeholder: Research B's stack of papers */}
-        <div className="rx-hero__art" aria-hidden="true"><PaperStack /></div>
-      </section>
+      {/* ───────────── 1 · hero (PageHero): copy | the one header graphic. [[TBD: graphic by Ali]] placeholder: Research B's stack of papers */}
+      <PageHero id="rx-h1" title={HERO.h1} accent={HERO.accent} lede={HERO.sub}
+        primary={{ label: `Read the ${WHITE.short}`, href: WHITE.href, external: isExt(WHITE.href) }}
+        art={<PaperStack />} />
 
-      {/* ───────────── 2 · the catalogue on a light ruled grid: a row per paper */}
-      <section className="l-sec rx-cat" aria-labelledby="rx-cat-t">
-        <h2 id="rx-cat-t" className="sr-only">Papers</h2>
-        <ul id="rx-papers" className="rx-list">
+      {/* ───────────── 2 · the catalogue: a ruled row per paper (ListRows, ListRow) */}
+      <section id="rx-papers" className="l-sec rx-cat" aria-label="Papers">
+        <ListRows label="Papers">
           {PAPERS.map((p) => <PaperRow key={p.k} p={p} />)}
-        </ul>
+        </ListRows>
       </section>
 
-      {/* ───────────── 3 · keep reading, on the same grid as the catalogue: a spacer row, the heading row, then one ruled row with the three links */}
+      {/* ───────────── 3 · keep reading, on the catalogue's grid: room (Spacer), the heading (SectionHead), one ruled row with the three links */}
       <section className="l-sec rx-more" aria-labelledby="rx-mo-t">
-        <div className="l-row l-spacer" data-row="" aria-hidden="true"><div className="l-cell" /></div>
-        <div className="l-row rx-more__head" data-row="">
-          <div className="l-cell"><h2 id="rx-mo-t" className="rx-h2" data-split=""><Acc h={MORE.h} a="reading" /></h2></div>
-        </div>
-        {/* the shared LinkCard (components/ui), one ruled row */}
+        <Spacer />
+        <SectionHead id="rx-mo-t" title={MORE.h} accent="reading" />
         <CardRow label={MORE.h}>
           {MORE.links.map((l) => (
             <LinkCard key={l.href} icon={<i data-icon={MORE_ICON[l.href] ?? "docs"} />} title={l.label} body={l.desc} cta={l.cta} href={l.href} external={isExt(l.href)} />

@@ -15,20 +15,38 @@
 [data-ui-tone="dark"] .ui-eyebrow--muted { color: var(--on-dark-2); }
 [data-ui-tone="dark"] .ui-eyebrow--green { color: var(--green); }
 
-/* ── the ruled grid */
-.ui-row { --ui-line: var(--line); position: relative; display: grid; grid-template-columns: var(--ui-cols, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none;
-  border-top: 1px solid var(--ui-line); border-inline: 1px solid var(--ui-line); }
-.ui-cell { position: relative; min-width: 0; padding: 32px 24px 36px; }
-.ui-cell + .ui-cell { border-left: 1px solid var(--ui-line); }
+/* ── the grid as a context (Dec 8). Every rule a component draws is var(--ui-rule) thick, every + where rules meet shows as var(--ui-marks),
+   and a content cell's own hairline is var(--ui-sep). On the grid (the default): 1px, shown, none. Off it (a DarkBand, or any element given
+   .ui-off-grid): no rules, no +, and a hairline over each content cell's text instead, so the dark band is a rest from the grid whatever goes
+   in it. Off the grid the cells lose their side padding too (--ui-pad-x), so the text starts where the grid's line would be, as the other dark
+   bands do, and the columns are kept apart by a gap (--ui-gap) instead of a rule. A new component that draws lines with these variables follows the context with no exception of its own. */
+:root { --ui-rule: 1px; --ui-marks: block; --ui-sep: 0px; --ui-pad-x: 24px; --ui-gap: 0px; }
+.ui-off-grid, .ui-dark-band { --ui-rule: 0px; --ui-marks: none; --ui-sep: 1px; --ui-pad-x: 0px; --ui-gap: clamp(32px, 4vw, 64px); }
+
+/* ── the ruled grid. Every row is a closed box (a rule on all four sides) pulled up by one rule's width: where two rows meet, the lower one's top
+   rule lies exactly over the upper one's bottom rule, so they read as one line. A row is closed whatever comes after it, no page closes a row by
+   hand, and a doubled line can't happen (Dec 8). Off the grid --ui-rule is 0: no rules, no overlap */
+.ui-row { --ui-line: var(--line); position: relative; display: grid; grid-template-columns: var(--ui-cols, minmax(0, 1fr));
+  margin: calc(-1 * var(--ui-rule)) 0 0; padding: 0; list-style: none;
+  border: var(--ui-rule) solid var(--ui-line); column-gap: var(--ui-gap); }
+/* the homepage grid's rows (.l-row, proof-deeper.css) that still share pages with these: pulled up by one rule too, so their top line lies over
+   the closed box above (or over their own kind's closing rule) instead of beside it. Not on the home (html[data-home]: components/v7 is
+   Lawrence's, coordinate before changing it) */
+html:not([data-home]) .l-row { margin-top: calc(-1 * var(--ui-rule)); }
+.ui-cell { position: relative; min-width: 0; padding: 32px var(--ui-pad-x) 36px; }
+.ui-cell + .ui-cell { border-left: var(--ui-rule) solid var(--ui-line); }
 /* the + where rules meet: a 9 px ink cross on each cell's top corners (shared corners overlap), as Community and the homepage grid */
 .ui-row { --ui-mark: var(--ink); }
 [data-ui-tone="dark"] .ui-row { --ui-mark: var(--on-dark); }
 .ui-cell::before, .ui-cell::after { content: ""; position: absolute; z-index: 2; top: -5px; width: 9px; height: 9px; pointer-events: none;
   background: linear-gradient(var(--ui-mark), var(--ui-mark)) 50% 0 / 1px 100% no-repeat, linear-gradient(var(--ui-mark), var(--ui-mark)) 0 50% / 100% 1px no-repeat; }
+.ui-cell::before, .ui-cell::after { display: var(--ui-marks); }
 .ui-cell::before { left: -5px; }
 .ui-cell::after { right: -5px; }
+/* off the grid: a hairline over each content cell's text (heads keep none: they open the section), across the cell's text width */
+.ui-row:not(.ui-head) > .ui-cell { background: linear-gradient(var(--ui-line), var(--ui-line)) 50% 0 / calc(100% - 2 * var(--ui-pad-x)) var(--ui-sep) no-repeat; }
 .ui-cell--none { padding: 0; }
-.ui-cell--lg { padding: clamp(40px, 6vw, 96px) 24px; }
+.ui-cell--lg { padding: clamp(40px, 6vw, 96px) var(--ui-pad-x); }
 .ui-spacer { height: clamp(40px, 6vw, 96px); }
 .ui-spacer--sm { height: clamp(24px, 3vw, 48px); }
 .ui-spacer--lg { height: clamp(64px, 9vw, 144px); }
@@ -36,15 +54,15 @@
 @media (max-width: 1099.98px) {
   .ui-row--s1100 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ui-row--s1100 > .ui-cell:nth-child(2n + 1) { border-left: 0; }
-  .ui-row--s1100 > .ui-cell:nth-child(n + 3) { border-top: 1px solid var(--ui-line); }
+  .ui-row--s1100 > .ui-cell:nth-child(n + 3) { border-top: var(--ui-rule) solid var(--ui-line); }
 }
 @media (max-width: 859.98px) {
   .ui-row--s860 { grid-template-columns: minmax(0, 1fr); }
-  .ui-row--s860 > .ui-cell + .ui-cell { border-left: 0; border-top: 1px solid var(--ui-line); }
+  .ui-row--s860 > .ui-cell + .ui-cell { border-left: 0; border-top: var(--ui-rule) solid var(--ui-line); }
 }
 @media (max-width: 599.98px) {
   .ui-row--s600, .ui-row--s1100 { grid-template-columns: minmax(0, 1fr); }
-  :is(.ui-row--s600, .ui-row--s1100) > .ui-cell + .ui-cell { border-left: 0; border-top: 1px solid var(--ui-line); }
+  :is(.ui-row--s600, .ui-row--s1100) > .ui-cell + .ui-cell { border-left: 0; border-top: var(--ui-rule) solid var(--ui-line); }
 }
 
 /* ── section head */
@@ -64,23 +82,32 @@
 .ui-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 28px; }
 .ui-head__end > .ui-head__actions { margin-top: 0; }
 /* aside: the head held on the left (sticky under the header) while the content runs on the right; the row closes at the bottom */
-.ui-head--aside { border-bottom: 1px solid var(--ui-line); }
 .ui-head--aside .ui-cell { padding-bottom: clamp(40px, 5vw, 64px); }
 .ui-head__side { position: sticky; top: calc(var(--nav-h, 64px) + 48px); }
 .ui-head--aside .ui-head__h { max-width: 9em; }
 .ui-head--aside .ui-head__lede { margin-top: 20px; max-width: 22em; }
 @media (max-width: 859.98px) { .ui-head__side { position: static; } }
 
-/* ── page hero */
-.ui-hero { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 32px clamp(24px, 4vw, 64px); align-items: center;
-  padding: clamp(48px, 9vh, 120px) 0 clamp(48px, 8vh, 104px); }
+/* ── page hero (Dec 9: one vertical rule for every page's hero). The H1 starts at the same distance under the nav on every page (--hero-top), the
+   text held to the top of its column (never centred, so the H1 sits on one line across pages), the drawing centred in its column; the hero is the
+   same height everywhere (92% of the screen, at most 920 px) and the grid's first row follows it straight away. Phones: no set height, the drawing
+   under the text, --hero-bottom of paper, then the grid. */
+:root { --hero-top: clamp(152px, 20vh, 216px); --hero-bottom: clamp(56px, 9vh, 104px); }
+.ui-hero { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 32px clamp(24px, 4vw, 64px); align-items: start;
+  min-height: min(92svh, 920px); padding: var(--hero-top) 0 var(--hero-bottom); }
 .ui-hero--text { grid-template-columns: minmax(0, 1fr); }
-.ui-hero__name { margin-bottom: 16px; }
 .ui-hero__h { margin: 0; max-width: 11em; text-wrap: balance; }
+.ui-hero__h .accent, .ui-hero__h .accent * { line-height: 0.7; }   /* the Kepler word is set larger and sits lower: at 0.7 its line stays the H1's (split into words or not) */
 .ui-hero__lede { max-width: 32em; margin: clamp(24px, 3.5vh, 40px) 0 0; color: var(--ink); text-wrap: pretty; }
 .ui-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: clamp(28px, 4vh, 44px); }
-.ui-hero__art { min-width: 0; }
-@media (max-width: 859.98px) { .ui-hero { grid-template-columns: minmax(0, 1fr); } .ui-hero__art { order: 1; max-width: 560px; } }
+.ui-hero__art { align-self: center; min-width: 0; }
+/* the grid's first row follows the hero straight away: no section spacing of a page's own between them */
+.ui-hero + * { margin-top: 0 !important; padding-top: 0 !important; }
+@media (max-width: 859.98px) {
+  :root { --hero-top: 148px; --hero-bottom: 56px; }
+  .ui-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .ui-hero__art { order: 1; max-width: 560px; }
+}
 
 /* ── stat */
 .ui-stats .ui-cell { padding-top: 36px; padding-bottom: 40px; }
@@ -90,11 +117,20 @@
 .ui-stat__c { margin: 12px 0 0; color: var(--ink-2); text-wrap: pretty; }
 .ui-stat__n { margin: 6px 0 0; color: var(--ink-2); }
 [data-ui-tone="dark"] :is(.ui-stat__u, .ui-stat__c, .ui-stat__n) { color: var(--on-dark-2); }
+/* detail: the fact explained under its figure; the note (a link) pinned to the bottom of the cell */
+.ui-stat--detail { height: 100%; }
+.ui-stat__t { margin: 40px 0 0; text-wrap: balance; }
+.ui-stat__b { margin: 12px 0 0; color: var(--ink-2); text-wrap: pretty; }
+.ui-stat--detail .ui-stat__n { margin-top: auto; padding-top: 18px; }
+/* a link in the note keeps the links' own ink (TextLink inherits its colour, and the note is muted); on a DarkBand, the dark tone's */
+.ui-stat__n .ui-link { color: var(--ink); }
+[data-ui-tone="dark"] .ui-stat__n .ui-link { color: var(--ui-fg); }
+[data-ui-tone="dark"] .ui-stat__b { color: var(--on-dark-2); }
 
 /* ── card grid that wraps (CardRow cols): no left rule at a row's start, a top rule from the second row */
 @media (min-width: 860px) { .ui-row--wrap2 > .ui-cell:nth-child(2n + 1), .ui-row--wrap3 > .ui-cell:nth-child(3n + 1) { border-left: 0; }
-  .ui-row--wrap2 > .ui-cell:nth-child(n + 3), .ui-row--wrap3 > .ui-cell:nth-child(n + 4) { border-top: 1px solid var(--ui-line); } }
-@media (min-width: 1100px) { .ui-row--wrap4 > .ui-cell:nth-child(4n + 1) { border-left: 0; } .ui-row--wrap4 > .ui-cell:nth-child(n + 5) { border-top: 1px solid var(--ui-line); } }
+  .ui-row--wrap2 > .ui-cell:nth-child(n + 3), .ui-row--wrap3 > .ui-cell:nth-child(n + 4) { border-top: var(--ui-rule) solid var(--ui-line); } }
+@media (min-width: 1100px) { .ui-row--wrap4 > .ui-cell:nth-child(4n + 1) { border-left: 0; } .ui-row--wrap4 > .ui-cell:nth-child(n + 5) { border-top: var(--ui-rule) solid var(--ui-line); } }
 
 /* ── the icon size every component uses (FeatureCard, MediaCard, LinkCard, ListRow): one token, 40 px, 32 px on phones */
 :root { --ui-icon: 40px; }
@@ -111,6 +147,8 @@
 .ui-card__s { margin: 0; text-wrap: pretty; }
 .ui-card__a { margin: auto 0 0; padding-top: 16px; }
 [data-ui-tone="dark"] :is(.ui-card__b, .ui-card__m) { color: var(--on-dark-2); }
+/* on a DarkBand the card's own ink (its title, its kicker) and its icon turn to paper */
+[data-ui-tone="dark"] :is(.ui-card, .ui-card__ic, .ui-lcard__ic, .ui-lrow__ic) { color: var(--on-dark); }
 .ui-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* link card: the whole card is the <a>; icon on the title's line, then the line, then what you get there with the arrow (Community's channels) */
 .ui-lcard { position: relative; display: grid; grid-template-columns: var(--ui-icon) minmax(0, 1fr); grid-template-areas: "ic t" ". b" ". a"; align-content: start; gap: 6px 14px;
@@ -145,55 +183,203 @@
 }
 @media (prefers-reduced-motion: reduce) { .ui-lcard { transition: none; } }
 
+/* ── media list (MediaList.tsx): the picture | a stack of items ruled off from each other. One look: the item under the pointer (or the focus)
+   gets the paper wash and, when the whole item is a link, its arrow; the picture may answer it (data-act on the row) */
+.ui-ml__media { display: flex; flex-direction: column; min-height: 100%; }
+.ui-ml__media > * { min-width: 0; }
+.ui-ml__list { display: flex; flex-direction: column; }
+.ui-ml__scroll { flex: 1 1 auto; display: flex; flex-direction: column; }
+.ui-ml__ul { flex: 1 1 auto; display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.ui-ml__i { position: relative; isolation: isolate; }
+.ui-ml__i + .ui-ml__i { border-top: var(--ui-rule) solid var(--ui-line); }   /* the dividers run rule to rule, as the grid's own */
+.ui-ml__i[data-ui-out] { display: none; }
+.ui-ml__i::before { content: ""; position: absolute; z-index: -1; inset: 0;   /* the wash runs to the rules */ background: var(--paper-1); transform: scaleX(0);
+  transform-origin: 0 50%; transition: transform 0.45s var(--ease-settle); }
+.ui-ml__i.is-on::before { transform: none; }
+.ui-ml__a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 24px; padding: 20px var(--ui-pad-x) 22px; color: inherit; text-decoration: none; }
+a.ui-ml__a:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.ui-ml__txt { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.ui-ml__top { display: flex; align-items: center; gap: 12px; color: var(--ink-2); }
+.ui-ml__ic { flex: none; width: 20px; height: 20px; line-height: 0; color: var(--ink); }
+.ui-ml__ic > * { display: block; width: 100%; height: 100%; font-style: normal; }
+.ui-ml__t { margin: 0; max-width: 24em; font-family: var(--type-h4-font); font-weight: var(--type-h4-w); font-size: var(--type-h4); line-height: var(--type-h4-lh);
+  letter-spacing: var(--type-h4-tr); text-wrap: balance; }
+.ui-ml--lg .ui-ml__t { font-family: var(--type-h3-font); font-weight: var(--type-h3-w); font-size: var(--type-h3); line-height: var(--type-h3-lh); letter-spacing: var(--type-h3-tr); }
+.ui-ml--lg .ui-ml__a { padding: 32px var(--ui-pad-x) 34px; }
+.ui-ml__b { max-width: 34em; font-size: var(--type-small); line-height: var(--type-small-lh); color: var(--ink-2); text-wrap: pretty; }
+.ui-ml--lg .ui-ml__b { font-size: var(--type-body); line-height: var(--type-body-lh); letter-spacing: var(--type-body-tr); }
+.ui-ml__m { font-size: var(--type-caption); line-height: var(--type-caption-lh); color: var(--muted); }
+.ui-ml__links { display: flex; flex-direction: column; align-items: flex-start; }
+.ui-ml__go { min-height: 0; opacity: 0; translate: -6px 0; transition: opacity 0.2s var(--ease-tick), translate 0.3s var(--ease-settle); }
+.ui-ml__i.is-on .ui-ml__go, a.ui-ml__a:focus-visible .ui-ml__go { opacity: 1; translate: 0 0; }
+@media (min-width: 860px) {
+  /* the picture stays centred on the screen while a longer list passes (its height measured: --ui-ml-h); a picture as tall as the row never moves */
+  .ui-ml__media > :first-child { position: sticky; top: max(96px, calc(50svh - var(--ui-ml-h, 0px) / 2)); }
+  .ui-ml--fit > .ui-ml__list { contain: size; overflow: hidden; }
+  .ui-ml--lg .ui-ml__ul > .ui-ml__i { flex: 1 1 0; display: flex; flex-direction: column; justify-content: center; }
+}
+@media (max-width: 599.98px) { div.ui-ml__a { grid-template-columns: minmax(0, 1fr); row-gap: 10px; } }   /* phones: the links under the text */
+@media (max-width: 859.98px) {
+  .ui-ml--right > .ui-ml__media { order: -1; }
+  .ui-ml__go { opacity: 1; translate: 0 0; }
+}
+@media (hover: none) { .ui-ml__i::before { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ui-ml__i::before, .ui-ml__go { transition: none; } }
+
 /* ── statement */
 .ui-statement { margin: 0; max-width: 24em; text-wrap: pretty; }
 .ui-statement p { margin: 0; }
 .ui-statement__fig { margin: 0; }
 .ui-statement__cite { margin-top: 20px; color: var(--ink-2); }
 
-/* ── steps: the drawing pinned beside the list */
-.ui-steps { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px clamp(32px, 5vw, 96px); align-items: start; }
+/* ── steps: the drawing pinned at the reading line beside the steps, along a ruler (from Foundation's "How the Foundation operates", Dec 8: one
+   look for every run of steps). The ruler is the line between the drawing and the steps: a dotted axis with ticks that turns solid down to the
+   reading line (--ui-now, StepsSync.tsx), a green cursor riding it with a dotted line across to the drawing, and each step's black mark level
+   with its title, its dotted leader straightening once the reading line reaches it. No numbers. Colours follow the text (currentColor), so it
+   reads the same on paper and on a DarkBand. Without the script (no data-run) the ruler is drawn solid and every mark reached. */
+/* the grid comes with it: Steps is a row of the ruled grid (a closed box, a + at the top corners), drawn with the grid context's variables, so
+   on a DarkBand it is off the grid like everything else */
+.ui-steps { --ui-now: 55svh; --ui-ax: 64px; --ui-dot: color-mix(in srgb, currentColor 50%, transparent);
+  --ui-tick: color-mix(in srgb, currentColor 32%, transparent); --ui-mark: currentColor; --ui-line: var(--line);
+  position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start;
+  margin-top: calc(-1 * var(--ui-rule)); border: var(--ui-rule) solid var(--ui-line); }   /* a closed box pulled up by one rule, as every row */
+.ui-steps::before, .ui-steps::after { content: ""; display: var(--ui-marks); position: absolute; z-index: 2; top: -5px; width: 9px; height: 9px; pointer-events: none;
+  background: linear-gradient(var(--ui-mark), var(--ui-mark)) 50% 0 / 1px 100% no-repeat, linear-gradient(var(--ui-mark), var(--ui-mark)) 0 50% / 100% 1px no-repeat; }
+.ui-steps::before { left: -5px; }
+.ui-steps::after { right: -5px; }
+.l-page .ui-steps { margin-inline: var(--margin); }
+[data-ui-tone="dark"] .ui-steps { --ui-line: rgb(245 244 241 / 0.16); }
 .ui-steps--right { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .ui-steps--right .ui-steps__art { order: 1; }
 .ui-steps--bare { grid-template-columns: minmax(0, 1fr); }
-.ui-steps__pin { position: sticky; top: calc(var(--nav-h, 64px) + 32px); }
-.ui-steps__list { display: grid; gap: clamp(56px, 10vh, 120px); margin: 0; padding: 0; list-style: none; }
-.ui-step { display: flex; flex-direction: column; gap: 14px; max-width: 34em; }
+/* the drawing's column runs the steps' full height, so its pin has room to stick; the pin holds the drawing at the reading line (StepsSync
+   measures its height into --ui-pin-h), never under the header */
+.ui-steps__art { align-self: stretch; padding: 40px clamp(8px, 1.4vw, 24px); }
+.ui-steps__pin { position: sticky; top: max(calc(var(--nav-h, 64px) + 16px), calc(var(--ui-now) - var(--ui-pin-h, 0px) / 2)); }
+/* the run: the ruler on the steps' leading edge, the steps beside it */
+/* (6 px at its foot: the cursor, 11 px square, stops whole inside the run instead of half over its edge) */
+.ui-steps__run { position: relative; padding-left: var(--ui-ax); padding-right: clamp(24px, 4vw, 64px); padding-bottom: 6px; }
+.ui-steps__axis { position: absolute; left: 0; top: 0; bottom: 0; width: 1px;
+  background: linear-gradient(var(--ui-dot) 0 1.5px, transparent 1.5px) 0 0 / 1px 6px repeat-y; }
+/* the ruler's minor ticks, every 48 px, and a + at its foot */
+.ui-steps__axis::before { content: ""; position: absolute; left: -3px; top: 0; bottom: 0; width: 7px;
+  background: linear-gradient(var(--ui-tick) 0 1px, transparent 1px) 0 0 / 7px 48px repeat-y; }
+.ui-steps__axis::after { content: ""; position: absolute; left: -5px; bottom: -5px; width: 11px; height: 11px;
+  background: linear-gradient(currentColor, currentColor) 50% 0 / 1px 100% no-repeat, linear-gradient(currentColor, currentColor) 0 50% / 100% 1px no-repeat; }
+.ui-steps__fill { position: absolute; left: 0; top: 0; width: 1px; height: 100%; background: currentColor; }
+/* where the line is still joining: dashes, between the line and the dots */
+/* (no longer than what is left of the axis, --ui-steps-rest from StepsSync, so they never run past its foot) */
+.ui-steps__fill::after { content: ""; position: absolute; left: 0; top: 100%; width: 1px; height: min(36px, var(--ui-steps-rest, 36px));
+  background: linear-gradient(currentColor 0 3.5px, transparent 3.5px) 0 0 / 1px 6px repeat-y; opacity: 0.8; }
+.ui-steps[data-run] .ui-steps__fill { height: 0; }
+/* the reading line: the green cursor rides the axis (sticky), a dotted line across to the drawing */
+.ui-steps__now { display: none; }
+.ui-steps[data-run] .ui-steps__now { position: sticky; z-index: 2; top: var(--ui-now); display: block; height: 0; margin-left: calc(-1 * var(--ui-ax)); }
+.ui-steps__cursor { position: absolute; left: -5px; top: -5px; width: 11px; height: 11px; background: var(--green); box-shadow: inset 0 0 0 1px currentColor; }
+.ui-steps__cursor::before { content: ""; position: absolute; right: calc(100% + 6px); top: 5px; width: clamp(64px, 12vw, 200px); height: 1px;
+  background: linear-gradient(to left, var(--ui-dot) 0 1.5px, transparent 1.5px) 100% 0 / 6px 1px repeat-x; }
+.ui-steps--right .ui-steps__cursor::before { display: none; }
+/* the steps: each a screen's worth of reading; the one at the reading line at full ink, the others faded */
+.ui-steps__list { margin: 0; padding: 0; list-style: none; }
+.ui-step { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 14px; min-height: min(76vh, 640px); padding: 40px 0; }
+.ui-step > * { max-width: 34em; }
 .ui-step__t, .ui-step__sub, .ui-step__b { margin: 0; text-wrap: pretty; }
 .ui-step__b { color: var(--ink-2); }
 .ui-step__a { margin-top: 6px; }
 [data-ui-tone="dark"] .ui-step__b { color: var(--on-dark-2); }
+.ui-steps[data-run] .ui-step { opacity: 0.28; transition: opacity 0.6s var(--ease); }
+.ui-steps[data-run] .ui-step[aria-current] { opacity: 1; }
+/* each step's mark: a black square on the axis, level with its title's first line, and a dotted leader across to the title; reached, the leader
+   goes solid and the square fills */
+.ui-step__t { position: relative; }
+.ui-step__tick { position: absolute; left: calc(-1 * var(--ui-ax)); top: 0.5lh; width: calc(var(--ui-ax) - 14px); height: 1px;
+  background: linear-gradient(to right, var(--ui-dot) 0 1.5px, transparent 1.5px) 0 0 / 6px 1px repeat-x; }
+.ui-step__tick::after { content: ""; position: absolute; inset: 0; background: currentColor; transform-origin: 0 50%; }
+.ui-step__tick i { position: absolute; left: -4px; top: -4px; width: 9px; height: 9px; background: currentColor; }
+.ui-steps[data-run] .ui-step__tick::after { transform: scaleX(0); transition: transform 0.7s var(--ease-settle, var(--ease)); }
+.ui-steps[data-run] .ui-step__tick i { background: transparent; box-shadow: inset 0 0 0 1px currentColor; transition: background-color 0.4s var(--ease); }
+.ui-steps[data-run] .ui-step.is-hit .ui-step__tick::after { transform: scaleX(1); }
+.ui-steps[data-run] .ui-step.is-hit .ui-step__tick i { background: currentColor; }
 /* one drawing per step: the pinned frame shows the active one; phones show each step's own */
 .ui-steps__frame { transition: opacity 0.3s var(--ease); }
 .ui-steps--each .ui-steps__pin { display: grid; }
 .ui-steps--each .ui-steps__frame { grid-area: 1 / 1; opacity: 0; }
 .ui-steps--each .ui-steps__frame.is-on { opacity: 1; }
 .ui-step__art { display: none; }
+/* phones: the drawing over the steps (or each step's own over it), the ruler narrower, every step at full ink */
 @media (max-width: 859.98px) {
-  .ui-steps, .ui-steps--right { grid-template-columns: minmax(0, 1fr); } .ui-steps--right .ui-steps__art { order: 0; } .ui-steps__pin { position: static; }
-  .ui-steps--each .ui-steps__art { display: none; }
-  .ui-steps--each .ui-step__art { display: block; margin-bottom: 12px; }
+  .ui-steps, .ui-steps--right { --ui-ax: 26px; grid-template-columns: minmax(0, 1fr); }
+  .ui-steps--right .ui-steps__art { order: 0; }
+  .ui-steps__pin { position: static; }
+  .ui-steps__cursor::before { display: none; }
+  .ui-step { min-height: 0; padding: 32px 0; }
+  .ui-steps[data-run] .ui-step { opacity: 1; }
+  :is(.ui-steps--each, .ui-steps--own) .ui-steps__art { display: none; }
+  :is(.ui-steps--each, .ui-steps--own) .ui-step__art { display: block; margin-bottom: 12px; }
 }
-@media (prefers-reduced-motion: reduce) { .ui-steps__frame { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-steps__frame, .ui-steps[data-run] .ui-step, .ui-steps[data-run] .ui-step__tick::after, .ui-steps[data-run] .ui-step__tick i { transition: none; }
+}
 
-/* ── timeline: one rail, read sideways */
-.ui-tl { contain: inline-size; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: thin; }
-.ui-tl:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-.ui-tl__track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min(280px, 78vw), 1fr); margin: 0; padding: 0; list-style: none; }
-.ui-tl__i { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 0 clamp(20px, 2.4vw, 32px) 8px 0; scroll-snap-align: start; }
-.ui-tl__when { margin: 0; color: var(--ink-2); }
-.ui-tl__dot { position: relative; display: block; height: 11px; margin: 6px 0 10px; }
-.ui-tl__dot::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; border-top: 1px solid var(--rule); }
-.ui-tl__i:last-child .ui-tl__dot::before { right: auto; width: 24px; }
-.ui-tl__dot::after { content: ""; position: absolute; left: 0; top: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--ink); }
-.ui-tl__i.is-now .ui-tl__dot::after { background: var(--green); box-shadow: 0 0 0 4px rgb(0 220 141 / 0.18); }
-.ui-tl__i.is-now .ui-tl__when { color: var(--green-text); }
-.ui-tl__i.is-next .ui-tl__dot::after { background: var(--paper); box-shadow: inset 0 0 0 1px var(--ink-2); }
-.ui-tl__i.is-next .ui-tl__dot::before { border-top-style: dashed; }
-.ui-tl__t { margin: 0; max-width: 14em; text-wrap: balance; }
-.ui-tl__b { margin: 0; max-width: 24em; color: var(--ink-2); text-wrap: pretty; }
-.ui-tl__i.is-next :is(.ui-tl__t, .ui-tl__b) { color: var(--ink-2); }
+/* ── timeline: moments along one line, read sideways (History's rail, Dec 8). Each moment large (--type-h2), a square on the line, its title and
+   text under it; the line runs end to end and fades out past the last. now: the green square; next: muted, the line dashed. The grid comes with
+   it: the stage is a row of the ruled grid (a closed box pulled up by one rule, a + at its top corners), off the grid on a DarkBand. Pinned
+   (data-pin, TimelineSync.tsx: the line doesn't fit, wide screens, motion on), the root runs --ui-tl-run of scroll while the stage holds at the
+   middle of the screen and the moments travel sideways, three in view, the one at the centre at full ink */
+.ui-tl { --ui-bg: var(--paper); --ui-line: var(--line); --ui-tl-mx: 0px; position: relative; }
+.l-page .ui-tl { --ui-tl-mx: var(--margin); }
+[data-ui-tone="dark"] .ui-tl { --ui-bg: var(--dark); --ui-line: rgb(245 244 241 / 0.16); }
+/* pinned, the root's run keeps the grid's side lines where the stage's are, so the scroll it adds is never bare paper */
+.ui-tl[data-pin] { height: calc(var(--ui-tl-h, 0px) + var(--ui-tl-run, 0px));
+  background: linear-gradient(var(--ui-line), var(--ui-line)) var(--ui-tl-mx) 0 / var(--ui-rule) 100% no-repeat,
+    linear-gradient(var(--ui-line), var(--ui-line)) calc(100% - var(--ui-tl-mx)) 0 / var(--ui-rule) 100% no-repeat; }
+.ui-tl__stage { --ui-mark: currentColor; position: relative; background: var(--ui-bg); margin-top: calc(-1 * var(--ui-rule)); border: var(--ui-rule) solid var(--ui-line); }
+.ui-tl__stage::before, .ui-tl__stage::after { content: ""; display: var(--ui-marks); position: absolute; z-index: 2; top: -5px; width: 9px; height: 9px; pointer-events: none;
+  background: linear-gradient(var(--ui-mark), var(--ui-mark)) 50% 0 / 1px 100% no-repeat, linear-gradient(var(--ui-mark), var(--ui-mark)) 0 50% / 100% 1px no-repeat; }
+.ui-tl__stage::before { left: -5px; }
+.ui-tl__stage::after { right: -5px; }
+.ui-tl__stage { margin-inline: var(--ui-tl-mx); }
+.ui-tl[data-pin] .ui-tl__stage { position: sticky; top: max(calc(var(--nav-h, 64px) + 16px), calc(50svh - var(--ui-tl-h, 0px) / 2)); }
+/* the rail: sideways by hand (snapping to each moment) when the line doesn't fit and isn't pinned */
+.ui-tl__rail { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  padding: clamp(40px, 6vh, 64px) 0 clamp(40px, 6vh, 64px) max(var(--ui-pad-x), 24px); }
+.ui-tl__rail::-webkit-scrollbar { display: none; }
+.ui-tl__rail:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.ui-tl__track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min(300px, 78vw), 1fr); grid-template-rows: auto auto;
+  margin: 0; padding: 0 max(var(--ui-pad-x), 24px) 0 0; list-style: none; }
+.ui-tl__i { display: grid; grid-row: span 2; grid-template-rows: subgrid; scroll-snap-align: start; scroll-margin-left: max(var(--ui-pad-x), 24px); }
+.ui-tl__when { align-self: end; margin: 0; padding: 0 clamp(24px, 3vw, 48px) 24px 0; font-variant-numeric: tabular-nums; text-wrap: balance; }
+/* the line: each moment's stretch of it, end to end; its square where the moment starts */
+.ui-tl__body { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 32px clamp(32px, 4vw, 64px) 0 0; border-top: 1px solid currentColor; }
+.ui-tl__i:last-child .ui-tl__body { border-top-color: transparent; }
+.ui-tl__i:last-child .ui-tl__body::before { content: ""; position: absolute; left: 0; top: -1px; width: 40%; height: 1px; background: linear-gradient(90deg, currentColor, transparent); }
+.ui-tl__dot { position: absolute; z-index: 1; left: 0; top: -5px; width: 9px; height: 9px; background: var(--ui-bg); box-shadow: inset 0 0 0 1px currentColor; }
+.ui-tl__t { margin: 0; max-width: 16em; text-wrap: balance; }
+.ui-tl__b { margin: 0; max-width: 26em; color: var(--ink-2); text-wrap: pretty; }
 [data-ui-tone="dark"] .ui-tl__b { color: var(--on-dark-2); }
+/* status: now, the green square; next, muted and the line dashed (not yet) */
+.ui-tl__i.is-now .ui-tl__dot { background: var(--green); box-shadow: inset 0 0 0 1px currentColor, 0 0 0 3px rgb(0 220 141 / 0.18); scale: 1.35; }
+.ui-tl__i.is-next :is(.ui-tl__when, .ui-tl__t, .ui-tl__b) { color: var(--ink-2); }
+.ui-tl__i.is-next .ui-tl__body { border-top-color: transparent; }
+.ui-tl__i.is-next .ui-tl__body::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px;
+  background: linear-gradient(90deg, color-mix(in srgb, currentColor 60%, transparent) 0 3px, transparent 3px 7px) 0 0 / 7px 1px repeat-x; }
+.ui-tl__i.is-next:last-child .ui-tl__body::before { -webkit-mask: linear-gradient(90deg, #000 35%, transparent); mask: linear-gradient(90deg, #000 35%, transparent); }
+.ui-tl__i.is-next .ui-tl__dot { box-shadow: inset 0 0 0 1px var(--ink-2); }
+/* pinned: three moments in view, the one at the centre at full ink with its square green, the others faint */
+.ui-tl[data-pin] .ui-tl__rail { container-type: inline-size; overflow: hidden; scroll-snap-type: none; padding-left: 0; padding-right: 0; }
+.ui-tl[data-pin] .ui-tl__track { grid-auto-columns: 33.333cqi; padding-right: 0; will-change: transform; }
+.ui-tl[data-pin] .ui-tl__i :is(.ui-tl__when, .ui-tl__t, .ui-tl__b) { opacity: 0.22; transition: opacity 0.5s var(--ease); }
+.ui-tl[data-pin] .ui-tl__i.is-on :is(.ui-tl__when, .ui-tl__t, .ui-tl__b) { opacity: 1; }
+.ui-tl[data-pin] .ui-tl__dot { transition: background-color 0.3s var(--ease), scale 0.4s var(--ease); }
+.ui-tl[data-pin] .ui-tl__i.is-on .ui-tl__dot { background: var(--green); scale: 1.35; }
+@media (max-width: 859.98px) {
+  .ui-tl__rail { padding: 32px 0 32px 16px; }
+  .ui-tl__track { grid-auto-columns: min(80vw, 340px); padding-right: 16px; }
+  .ui-tl__i { scroll-margin-left: 16px; }
+  .ui-tl__when { padding-bottom: 16px; }
+  .ui-tl__body { padding: 24px 24px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { .ui-tl[data-pin] :is(.ui-tl__when, .ui-tl__t, .ui-tl__b, .ui-tl__dot) { transition: none; } }
 
 /* ── faq */
 .ui-faq { border-top: 1px solid var(--rule); interpolate-size: allow-keywords; }
@@ -237,6 +423,13 @@ a:is(.ui-tab, .ui-chip) { text-decoration: none; }
 
 /* ── dark band */
 .ui-dark-band { background: var(--dark); color: var(--on-dark); }
+/* the room, read through its tone attribute (always on a DarkBand) so a page's section class (.l-sec, loaded later) can't override it */
+.ui-dark-band[data-ui-tone] { padding-block: var(--ui-band-pad); }
+/* the band owns its room, the same above and below (Dec 8: every dark band alike, symmetric): pages set none of their own. Off the grid the
+   head's cells add no room over the heading, so the band's padding is the whole space above the first line */
+:root { --ui-band-pad: clamp(96px, 13vh, 152px); }
+@media (max-width: 859.98px) { :root { --ui-band-pad: 72px; } }
+:is(.ui-dark-band, .ui-off-grid) .ui-head .ui-cell { padding-top: 0; }
 
 /* ── the system entrance (Reveal.tsx): only a root that waits below the fold is hidden; its items rise in, staggered, when it arrives */
 .ui-rv-wait > .ui-cell > *, .ui-rv-wait > .ui-qa { opacity: 0; translate: 0 16px; }
@@ -250,3 +443,4 @@ a:is(.ui-tab, .ui-chip) { text-decoration: none; }
 .l-page .ui-row { margin-inline: var(--margin); }
 .l-page .ui-lrows > .ui-row { margin-inline: 0; }
 .l-page .ui-lrows { margin-inline: var(--margin); }
+.l-page .ui-hero { margin-inline: var(--margin); padding-inline: var(--ui-pad-x); }

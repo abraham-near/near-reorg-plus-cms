@@ -1,16 +1,13 @@
 /* The Foundation page (FoundationE.tsx, /near-foundation): B's page styles (../b/foundation-b.css) with C's columns in the hero, F's pillars and Council,
    C's shrinking statement on two lines. Scoped under .fe-page. */
 
-/* ================================================================ 1 · the hero: one screen, no pin; the drawing can travel over the section below */
-.fe-page .fe-hero { position: relative; z-index: 3; height: auto !important; }
-.fe-page .fe-hero .fb-hero__stage { position: relative !important; overflow: visible; }
-.fe-art { position: absolute; z-index: 1; right: calc(var(--margin) - 2vw); top: clamp(230px, 28vh, 280px); width: min(50vw, 820px); height: min(70vh, 640px);
-  pointer-events: none; }
+/* ================================================================ 1 · the hero (PageHero): the orbit in the drawing's column, at the Figma frame's shape */
+.fe-page .ui-hero { position: relative; z-index: 3; }
+.fe-art { width: 100%; aspect-ratio: 1310 / 940; pointer-events: none; }
 /* the Figma orbit (HeroOrbit.tsx): the art keeps its own strokes and fills; the loop moves its parts with transforms (no CSS transitions on them) */
 .fe-orbit__svg { display: block; width: 100%; height: 100%; overflow: visible; }
-@media (max-width: 859px) {
-  .fe-art { position: relative; right: auto; top: auto; width: auto; height: min(96vw, 480px); margin: 8px calc(var(--margin) * 0.5) 0; }
-  .fe-page .fe-hero .fb-hero__stage { padding-bottom: 24px; }
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-js] .fe-page .ui-hero:not(.is-ready) :is(.ui-hero__h, .ui-hero__lede, .ui-hero__actions) { opacity: 0; }
 }
 
 /* ================================================================ 2 · the pillars: three boxes, a descending stair (the steps above them stay empty) */
@@ -90,13 +87,13 @@
 .ff-k { margin: 0; font: 400 var(--type-label)/var(--type-label-lh) var(--ff-mono); letter-spacing: var(--type-label-tr); text-transform: uppercase; color: var(--ff-muted); }
 .ff-body { margin: 0; font-size: var(--type-body); line-height: var(--type-body-lh); color: var(--ff-text); text-wrap: pretty; }
 .ff-pillars { padding-top: 0; }
-.ff-pillars__row { border-bottom: 1px solid var(--ui-line); background: rgb(245 244 241 / 0.6); }
+.ff-pillars__row { background: rgb(245 244 241 / 0.6); }
 /* the icons arrive with their row (the grid marks it .is-in), one after another */
 
 /* ---------------------------------------------------------------- 5 · the Council: a DarkBand (components/ui) right under the transparency box, the
    system's SectionHead (split) in it, and who reports to whom under the text (no system component: a two-item chain, this page only) */
-.fe-page .fe-cn { --l-soft: rgb(245 244 241 / 0.12); padding-bottom: clamp(64px, 10vh, 120px); }
-.fe-page .fe-cn .ui-head .ui-cell { padding-top: clamp(64px, 10vh, 104px); padding-bottom: clamp(40px, 6vh, 56px); }
+.fe-page .fe-cn { --l-soft: rgb(245 244 241 / 0.12); }   /* its room above and below is DarkBand's */
+.fe-page .fe-cn .ui-head .ui-cell { padding-bottom: 0; }
 .fe-page .fe-cn .ui-head__end { gap: 48px; }
 .f-chain { margin: 0; padding: 0; list-style: none; }
 .f-chain li { display: grid; grid-template-columns: 11em 1fr; gap: 16px; align-items: baseline; padding: 16px 0; border-top: var(--hair) solid var(--l-soft); position: relative; }
@@ -106,9 +103,10 @@
 .f-chain li + li .f-chain__n::before { background: transparent; box-shadow: inset 0 0 0 1px var(--on-dark); }
 .f-chain__r { font-size: var(--type-small); line-height: var(--type-small-lh); color: var(--on-dark-2); }
 @media (max-width: 859.98px) {
-  .fe-page .fe-cn .ui-head .ui-cell { padding-top: 48px; padding-bottom: 32px; }
   .f-chain li { grid-template-columns: 1fr; gap: 6px; }
 }
+/* the ecosystem: its room above is the spacer row it starts with (no bare paper while there is a grid) */
+.fe-page .fb-eco { padding-top: 0; }
 /* no badges on the drawings: the dark label chips and the dotted leads that point to them (the hero, the glass Stiftung, the operations scene).
    Hidden, not removed: the motion still drives them (motion.ts, operate-motion.ts). */
 .fe-page .fc-chip, .fe-page .fc-h-lead,

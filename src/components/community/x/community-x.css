@@ -52,12 +52,9 @@
 /* the pills and the text links are the site's Button and TextLink (components/ui); the Legion's sits on the dark band (data-ui-tone="dark") */
 
 /* ================================================================ 1 · the hero: the text on the left, one drawing on the right; no rules up here */
-.cmx-hero { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px clamp(24px, 3vw, 56px); align-items: center;
-  padding: clamp(148px, 22vh, 220px) var(--gut) 0; }
-.cmx-hero__text { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(28px, 4vh, 44px); }
+/* the hero is PageHero (components/ui, its vertical rule); here only its sides: the page's gutter and the grid's inset, so the text lines up with the rows */
+.cmx .ui-hero { padding-inline: calc(var(--gut) + var(--ui-pad-x, 24px)); }
 /* a step under --t-h1 so the line holds two rows beside the drawing ("The people building / the open web.") from 1280 px up */
-.cmx-h1 { font-family: var(--type-h1-font); font-size: var(--type-h1); line-height: var(--type-h1-lh); letter-spacing: var(--type-h1-tr); max-width: 10.5em; }
-.cmx-hero__sub { max-width: 31em; font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr); color: var(--graphite); text-wrap: pretty; }
 /* the drawing (./HeroWeb.tsx: Figma 1440:82, loaded after the page transition into an empty svg whose viewBox holds the box, then drawn in and on its own
    ambient loop; no [data-rv] reveal, its intro is its own): wide, so it fills the hero's right half, centred beside the text */
 .cmx-hero__art { justify-self: center; width: min(100%, 680px); margin: 0; }
@@ -76,6 +73,8 @@
 
 /* ================================================================ sections */
 .cmx-sec { padding: clamp(104px, 16vh, 184px) var(--gut) 0; }
+/* sections that follow another on the grid pick up through a ruled spacer row (their first child), not bare paper */
+.cmx-ways, .cmx-faq { padding-top: 0; }
 
 /* ================================================================ 2 · the four figures */
 .cmx-stats { padding-top: clamp(96px, 14vh, 160px); }
@@ -111,7 +110,7 @@
 /* ================================================================ 4 · the Legion: the dark band, one big statement */
 .cmx-legion { margin-top: clamp(120px, 18vh, 208px); }   /* the system's DarkBand: its ground, its text and the header's tone */
 .cmx-legion :focus-visible { outline-color: var(--paper-0); }
-.cmx-legion__in { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(24px, 3.6vh, 40px); padding: clamp(104px, 17vh, 200px) var(--gut) clamp(80px, 12vh, 136px); }
+.cmx-legion__in { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(24px, 3.6vh, 40px); padding: 0 var(--gut); }   /* above and below: DarkBand's room */
 .cmx-legion__h { font-family: var(--type-display-font); font-size: var(--type-display); line-height: var(--type-display-lh); letter-spacing: var(--type-display-tr); }
 .cmx-legion__sub { margin-top: calc(-1 * clamp(8px, 1.6vh, 18px)); font-size: var(--type-lede); line-height: var(--type-lede-lh); color: rgb(245 244 241 / 0.72); }
 .cmx-legion__support { max-width: 32em; font-size: var(--type-lede); line-height: var(--type-lede-lh); color: rgb(245 244 241 / 0.86); }
@@ -121,7 +120,6 @@
 .cmx-legion__stat { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font-size: var(--type-lede); line-height: var(--type-lede-lh); color: rgb(245 244 241 / 0.86); }
 
 /* ================================================================ 5 · socials: the channels with the site's dot icons, four across, the icon beside the name (tighter grid, review Dec 2) */
-.cmx-ch { border-bottom: 1px solid var(--ui-line); }   /* the system grid (CardRow) under its SectionHead, closed below as the page's grids are */
 .cmx .ic { display: block; width: 100%; height: 100%; overflow: visible; }
 .cmx .ic-ln * { fill: none; stroke: currentColor; stroke-width: var(--ic-sw, 1.25); stroke-linecap: round; stroke-linejoin: round; }
 .cmx .ic-dots circle, .cmx .ic-f { fill: currentColor; stroke: none; }
@@ -129,7 +127,6 @@
 .cmx-also { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; margin-top: 28px; font-size: var(--type-small); color: var(--muted); }
 
 /* ================================================================ 6 · ways to get involved: four short ways, text only */
-.cmx-ways__list { border-bottom: 1px solid var(--ui-line); }   /* the system grid (CardRow) under its SectionHead */
 
 /* ================================================================ 7 · the FAQ: a quiet accordion */
 
@@ -137,7 +134,6 @@
 
 /* ================================================================ phones and portrait tablets */
 @media (max-width: 859px) {
-  .cmx-hero { grid-template-columns: minmax(0, 1fr); }
   .cmx-hero__art { justify-self: center; width: min(100%, 520px); }
   .cmx-stats__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cmx-stat { padding: 24px 16px; }
@@ -156,7 +152,7 @@
 .cmx-legion__body.is-wipe .cmx-ww { color: color-mix(in srgb, var(--paper-0) calc(38% + var(--k, 0) * 62%), var(--band)); }
 /* the hero's line is hidden for the instant before its words are split (a safety brings it back if the script never runs) */
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-js] .cmx:not([data-motion]) [data-rise="now"] { opacity: 0; animation: cmx-safe 0s linear 2.5s forwards; }
+  :root[data-js] .cmx:not([data-motion]) :is([data-rise="now"], .ui-hero__h) { opacity: 0; animation: cmx-safe 0s linear 2.5s forwards; }
 }
 @keyframes cmx-safe { to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
@@ -177,11 +173,11 @@
 .cmx-legion__in { --lb-w: clamp(260px, 22vw, 440px); position: relative; }
 .cmx-legion__badge { display: block; width: var(--lb-w); height: auto; aspect-ratio: 958 / 864; pointer-events: none; }
 @media (min-width: 900px) {
-  .cmx-legion__badge { position: absolute; top: clamp(96px, 15vh, 184px); right: var(--gut); }
+  .cmx-legion__badge { position: absolute; top: 0; right: var(--gut); }   /* level with the heading: the band, not the box, gives the room above */
   .cmx-legion__in > :is(.cmx-legion__h, .cmx-legion__sub, .cmx-legion__body, .cmx-legion__support) { max-width: min(var(--mw, 100%), calc(100% - var(--lb-w) - 40px)); }
   .cmx-legion__body { --mw: 25em; }
   .cmx-legion__support { --mw: 32em; }
 }
 @media (max-width: 899.98px) {
-  .cmx-legion__badge { width: min(62vw, 300px); margin: calc(-1 * clamp(24px, 6vh, 64px)) 0 4px -8px; }
+  .cmx-legion__badge { width: min(62vw, 300px); margin: 0 0 4px -8px; }   /* starts at the band's room, as every band's first line does */
 }

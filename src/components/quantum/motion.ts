@@ -8,8 +8,8 @@
 //     step's finished frame;
 //   - Beyond accounts (./BeyondIso.tsx): while on screen, mint dots run out along the spokes and a soft ring leaves the account now and then; the
 //     surface in focus lights its top, cycling every few seconds, or the one whose text is under the pointer (the list item carries .is-on);
-//   - the roadmap: the /history timeline draws its line in from the left, stage after stage, once it arrives (.is-in on .qs-tl).
-//   Reduced motion: Beyond holds a still frame (the pointer still moves the focus), the timeline is drawn.
+//   - (the roadmap is the system's Timeline, components/ui: it fits, so it holds still)
+//   Reduced motion: Beyond holds a still frame (the pointer still moves the focus).
 import { SplitText } from "gsap/SplitText";
 import type { MotionCtx } from "@/lib/motion/scroll";
 import { smooth as smoothScroll } from "@/lib/motion/smooth";
@@ -149,13 +149,9 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
     };
   }
 
-  /* ── 4 · the roadmap: the timeline draws in once it arrives ── */
-  const tl = $(".qs-tl");
-  if (tl && !reduced) ScrollTrigger.create({ trigger: tl, start: "top 85%", once: true, onEnter: () => tl.classList.add("is-in") });
-
   return () => {
     dead = true;
-    stages.forEach((s) => s.destroy()); splits.forEach((s) => s.revert()); mm?.revert(); byStop(); tl?.classList.remove("is-in");
+    stages.forEach((s) => s.destroy()); splits.forEach((s) => s.revert()); mm?.revert(); byStop();
     $$("[data-in], [data-up]").forEach((el) => el.classList.remove("is-in"));
     if (typeof grid === "function") grid();
   };

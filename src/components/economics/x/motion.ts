@@ -4,7 +4,7 @@
 //     the hero's [data-in] lines follow the h1;
 //   - (the hero's drawing is not animated here: HeroIso.tsx loads it after the page transition and the h1's words, draws it in and loops it on its own,
 //     shared/iso/ArrivingIso.tsx)
-//   - the loop (LoopIso.tsx): one station on show at a time (data-step on the row: its station green, its name at full ink, the side out of it solid, the
+//   - the loop (LoopIso.tsx, beside the system's Steps): one station on show at a time (data-step on the [data-loop] wrapper: its station green, its name at full ink, the side out of it solid, the
 //     step itself at full ink beside it). Wide screens: the step crossing 60 % of the view is the one on show, and a dot runs the side out of it with the
 //     step's scroll. Past the last step all four stations are on show (data-done) and the dot runs the whole loop, only while the drawing is near the
 //     screen; back into the steps, one station and the scroll's dot again (each change a short fade, never a jump). Phones (the drawing sits above the
@@ -35,7 +35,7 @@ function whileNear(gsap: G, el: Element, tick: (t: number) => void, margin = "10
 function mountLoop(root: HTMLElement, { gsap, ScrollTrigger, reduced }: MotionCtx) {
   const loop = root.querySelector<HTMLElement>("[data-loop]");
   if (!loop) return;
-  const steps = $$<HTMLElement>(loop, "[data-step-i]"), fig = loop.querySelector<HTMLElement>(".ex-lp");
+  const steps = $$<HTMLElement>(loop, ".ui-step"), fig = loop.querySelector<HTMLElement>(".ex-lp");   // the steps: the system's Steps (components/ui)
   const dot = loop.querySelector<SVGCircleElement>("[data-dot]");
   // the dot: mode 0, the scroll drives it; 1, past the last step, it runs the whole loop; 2, handing back to the scroll (the loop dot fades, the scroll's comes in)
   let cur = -1, prog = 0, mode = 0, now = 0, t0 = 0, near = false, at: V = along(0, 0), alpha = 1, from: V = at, fromA = 1;
@@ -82,7 +82,7 @@ function mountLoop(root: HTMLElement, { gsap, ScrollTrigger, reduced }: MotionCt
     loop.setAttribute("data-live", "");
     const last = steps.length - 1;
     steps.forEach((s, i) => ScrollTrigger.create({
-      trigger: s, start: "top 60%", end: "bottom 60%",
+      trigger: s, start: "top 55%", end: "bottom 55%",   // the reading line, as Steps' ruler (ui/StepsSync.tsx)
       onUpdate: (st) => { if (st.isActive) show(i, st.progress); },
       onToggle: (st) => { if (st.isActive) { end(false); show(i, st.progress); } },
       onLeave: () => { if (i === last) { show(i, 1); end(true); } },
@@ -113,7 +113,7 @@ function mountType(root: HTMLElement, { gsap, reduced }: MotionCtx) {
   let dead = false;
   const splits: SplitText[] = [];
   gsap.registerPlugin(SplitText);
-  const h1 = root.querySelector<HTMLElement>("[data-h1]");
+  const h1 = root.querySelector<HTMLElement>("[data-h1], .ui-hero__h");
   if (h1) {
     const s = SplitText.create(h1, { type: "words", wordsClass: "ex-w" }); splits.push(s);
     gsap.from(s.words, { yPercent: 40, autoAlpha: 0, duration: 1.1, ease: "expo.out", stagger: 0.07, delay: 0.1 });
@@ -123,11 +123,11 @@ function mountType(root: HTMLElement, { gsap, reduced }: MotionCtx) {
     gsap.from(s.words, { yPercent: 40, autoAlpha: 0, duration: 1, ease: "expo.out", stagger: 0.06,
       scrollTrigger: { trigger: h, start: "top 92%", once: true } });
   });
-  $$<HTMLElement>(root, "[data-in]").forEach((el, i) => {
+  $$<HTMLElement>(root, "[data-in], .ui-hero__lede, .ui-hero__actions").forEach((el, i) => {
     el.style.setProperty("--d", `${(0.35 + i * 0.1).toFixed(2)}s`);
     requestAnimationFrame(() => requestAnimationFrame(() => { if (!dead) el.classList.add("is-in"); }));
   });
-  return () => { dead = true; splits.forEach((s) => s.revert()); $$(root, "[data-in]").forEach((el) => el.classList.remove("is-in")); };
+  return () => { dead = true; splits.forEach((s) => s.revert()); $$(root, "[data-in], .ui-hero__lede, .ui-hero__actions").forEach((el) => el.classList.remove("is-in")); };
 }
 
 export function mount(root: HTMLElement, ctx: MotionCtx) {

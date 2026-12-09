@@ -21,6 +21,7 @@
     "db:studio": "prisma studio",
     "cms:create-user": "tsx scripts/cms-create-user.ts",
     "capture": "node scripts/capture.mjs",
+    "check:grid": "node scripts/check-grid.mjs",
     "mcp:cms": "tsx src/cms/mcp/server.ts",
     "mcp:cms:login": "tsx src/cms/mcp/login.ts",
     "cms:import-legacy": "tsx scripts/cms-import-legacy.ts"
