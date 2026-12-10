@@ -1,6 +1,6 @@
 // Chain Abstraction's copy (near-homepage-directions.vercel.app/chain-abstraction, verbatim). Read by ChainAbstraction.tsx and the route.
 import { STATIC_FIGURES, type Figures } from "@/lib/figures";
-import { markOf } from "@/lib/figure-audit";
+import { markOf, stale } from "@/lib/figure-audit";
 
 export type Link = { label: string; href: string };
 
@@ -13,7 +13,7 @@ export const HERO = {
   name: "Chain Abstraction",
   h: "Infrastructure for everything that transacts",   // sentence case, no accent (Dec 3 review, C2)
   accent: "",
-  body: "Chain abstraction makes every chain feel like one. Hold, swap, and move any asset across 35+ chains from a single account. You set the outcome; NEAR handles the rest.",
+  body: `Chain abstraction makes every chain feel like one. Hold, swap, and move any asset across ${stale("35+")} chains from a single account. You set the outcome; NEAR handles the rest.`,
   cta: { label: "Start building", href: "https://docs.near.org/" } as Link,
 };
 
@@ -34,7 +34,7 @@ export const UNLOCKS = {
   steps: [
     {
       id: "accounts", name: "Multi-Chain Accounts", h: "One account. Every chain.",
-      body: "Your NEAR account isn't just a NEAR account. It controls assets and apps across 35+ chains from a single login. No separate wallets, no separate seed phrases for every network. One identity, everywhere.",
+      body: `Your NEAR account isn't just a NEAR account. It controls assets and apps across ${stale("35+")} chains from a single login. No separate wallets, no separate seed phrases for every network. One identity, everywhere.`,
       link: { label: "How multi-chain accounts work", href: "https://docs.near.org/protocol/accounts-contracts/account-model" } as Link,
     },
     {

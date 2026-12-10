@@ -13,7 +13,7 @@ import { REVENUE as FIG_REV } from "@/lib/figures";
 import { useScrollMotion } from "@/lib/motion/scroll";
 import { CardRow, Cell, LinkCard, ListRow, ListRows, MediaCard, MediaList, PageHero, Row, SectionHead, Spacer, Stat, StatRow, TextLink } from "@/components/ui";
 import { useFigures } from "@/components/figures/FiguresProvider";
-import { MARK } from "@/lib/figure-audit";
+import { figureAttr, stale, staleAttr } from "@/lib/figure-audit";
 import { HERO, statsFor, REVENUE, STATUS, days, TOOLS_HEAD, TOOLS, PRODUCTS_HEAD, SVRN, ETPS_HEAD, ETPS, LEGAL } from "../content";
 import { HeroPlinth } from "./HeroPlinth";
 import { ToolsHub } from "./ToolsHub";
@@ -53,7 +53,7 @@ function Service({ name, uptime, d }: { name: string; uptime: number; d: number[
   const sum = `${uptime === 100 ? "100" : uptime.toFixed(2)}% uptime over the last ${d.length} days: ${deg ? `${deg} degraded day${deg > 1 ? "s" : ""}` : "no degraded days"}, ${down ? `${down} outage day${down > 1 ? "s" : ""}` : "no outages"}.`;
   return (
     <li className="anx-svc">
-      <p className="anx-svc__top"><span>{name}</span><span className="anx-svc__u">{uptime === 100 ? "100" : uptime.toFixed(2)}%</span></p>
+      <p className="anx-svc__top"><span>{name}</span><span className="anx-svc__u" data-figure={staleAttr}>{uptime === 100 ? "100" : uptime.toFixed(2)}%</span></p>
       <p className="anx-svc__days" aria-label={sum} role="img">{d.map((v, k) => <i key={k} className={`is-${STATE(v)}`} />)}</p>
     </li>
   );
@@ -77,7 +77,7 @@ export function AnalyticsX() {
         <StatRow items={STATS.map((s) => ({
           value: s.value,
           caption: s.source ? <>{s.label} <TextLink href={s.source} external inline size="inherit">Source</TextLink></> : s.label,
-          note: <span style={{ display: "contents" }} data-dune={s.value.includes(MARK) ? "" : undefined}><Delta k="24h" v={s.delta.d24} /><Delta k="30d" v={s.delta.d30} /></span>,
+          note: <span style={{ display: "contents" }} data-figure={figureAttr(s.value)}><Delta k="24h" v={s.delta.d24} /><Delta k="30d" v={s.delta.d30} /></span>,
         }))} />
       </section>
 
@@ -88,11 +88,11 @@ export function AnalyticsX() {
         <CardRow label="Revenue and network health">
           <MediaCard key="rev" icon={<i data-icon="economics" />} title={REVENUE.h} body={REVENUE.body}
             cta={{ label: REVENUE.cta, href: REVENUE.href, external: true }}>
-            <Stat value={REVENUE.metric.value} caption={REVENUE.metric.label} />
+            <Stat value={stale(REVENUE.metric.value)} caption={REVENUE.metric.label} />
             <Bars />
           </MediaCard>
           <MediaCard key="status" icon={<i data-icon="near-protocol" />} title={STATUS.h[STATUS.health]}
-            body={`Last updated ${STATUS.updated}. Uptime over the last 60 days.`} cta={{ label: STATUS.cta, href: STATUS.href, external: true }}>
+            body={`Last updated ${STATUS.updated.replace(/^\S+/, stale)}. Uptime over the last 60 days.`} cta={{ label: STATUS.cta, href: STATUS.href, external: true }}>
             <ul className="anx-svcs">{SERVICES.map((s) => <Service key={s.name} name={s.name} uptime={s.uptime} d={s.d} />)}</ul>
             <p className="anx-st__legend" aria-hidden="true"><span><i className="is-up" />Operational</span><span><i className="is-deg" />Degraded</span><span><i className="is-down" />Outage</span></p>
           </MediaCard>

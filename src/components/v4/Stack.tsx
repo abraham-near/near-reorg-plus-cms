@@ -5,6 +5,7 @@ import "../v1/stack/stack.css";
 import "./stack-live.css";
 import type { ReactNode } from "react";
 import { IntentsReach } from "../figures/IntentsReach";
+import { stale } from "@/lib/figure-audit";
 
 type Layer = { key: string; n: string; name: string; role: string; url: string; host: string; line: ReactNode; features: [string, string][] };
 const LAYERS: Layer[] = [
@@ -21,7 +22,7 @@ const LAYERS: Layer[] = [
     key: "intents", n: "02", name: "NEAR Intents", role: "How value moves", url: "https://intents.near.org", host: "intents.near.org",
     line: <>The universal liquidity layer for onchain markets. State the outcome you want, and solvers compete to deliver it from whatever you hold, with no manual bridging or wrapping required. NEAR Intents has settled over <IntentsReach />.</>,
     features: [
-      ["Confidential Intents", "About 40% of volume over the last 30 days was confidential."],
+      ["Confidential Intents", `About ${stale("40%")} of volume over the last 30 days was confidential.`],
       ["In the Wallets People Use", "Ledger, Brave and Zodl route swaps through NEAR Intents."],
       ["Revenue Funds Buybacks", "NEAR Intents fees fund NEAR buybacks."],
     ],
@@ -37,7 +38,7 @@ const LAYERS: Layer[] = [
   },
   {
     key: "com", n: "04", name: "near.com", role: "Where you act", url: "https://near.com", host: "near.com",
-    line: "One account for every market. Swap, send, stake, and trade across 35+ chains, confidentially, with every transaction signed on your device.",
+    line: `One account for every market. Swap, send, stake, and trade across ${stale("35+")} chains, confidentially, with every transaction signed on your device.`,
     features: [
       ["Confidential by Default", "Swaps, transfers, and deposits stay off the public ledger."],
       ["Every Market", "Crypto, tokenized US stocks and ETFs, gold, perpetuals, NEAR staking, and yield, all from a single balance."],

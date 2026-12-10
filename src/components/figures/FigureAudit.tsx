@@ -1,12 +1,12 @@
 "use client";
-// Local figure audit (lib/figure-audit.ts, NEXT_PUBLIC_FIGURE_AUDIT=1): boxes every number on the page, green when it comes from Dune (its text
-// carries the mark, or it sits in a [data-dune] element), red when it does not. It only draws on a layer above the page (Range rects, redrawn on
-// scroll, resize and every second); it never touches React's DOM.
+// Local figure audit (lib/figure-audit.ts, NEXT_PUBLIC_FIGURE_AUDIT=1): boxes only the figures that should stay current, green when read from
+// Dune, red when fixed in the code. A figure is one followed by the LIVE or STALE mark, or any number inside [data-figure]; other numbers are left
+// alone. It only draws on a layer above the page (Range rects, redrawn on scroll, resize and every second); it never touches React's DOM.
 import { useEffect } from "react";
-import { MARK } from "@/lib/figure-audit";
+import { LIVE, STALE } from "@/lib/figure-audit";
 
 // a figure: an optional $ / < / ~, digits (with , or .), then an optional unit or suffix (K, M, B, %, +, x, s, ms)
-const NUM = /(?<![\w.,])[$<~]?\d[\d,.]*(?:\s?(?:ms|[KMBT%xs]))?\+?(?!\w)/g;   // whole tokens only: not the 24 of 24h
+const NUM = /(?<![\w.,])[$<~]?\d[\d,.:]*(?:\s?(?:ms|[KMBT%xs]))?\+?(?!\w)/g;   // whole tokens only: not the 24 of 24h
 const YEAR = /^(19|20)\d\d$/;
 const SKIP = "script,style,noscript,template,[data-figure-audit]";
 
@@ -17,7 +17,7 @@ export function FigureAudit() {
     Object.assign(layer.style, { position: "absolute", inset: "0 auto auto 0", width: "0", height: "0", zIndex: "2147483646", pointerEvents: "none" });
     const legend = document.createElement("div");
     legend.dataset.figureAudit = "";
-    legend.innerHTML = '<b style="color:#16a34a">■</b> Dune &nbsp; <b style="color:#dc2626">■</b> not from Dune';
+    legend.innerHTML = '<b style="color:#16a34a">■</b> from Dune &nbsp; <b style="color:#dc2626">■</b> should update, fixed in code';
     Object.assign(legend.style, { position: "fixed", left: "12px", bottom: "12px", zIndex: "2147483647", background: "#111", color: "#fff",
       font: "12px/1.4 system-ui", padding: "6px 10px", borderRadius: "6px", pointerEvents: "none" });
     document.body.append(layer, legend);
@@ -30,10 +30,14 @@ export function FigureAudit() {
       for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
         const text = n.data, el = n.parentElement;
         if (!el || !/\d/.test(text) || el.closest(SKIP)) continue;
-        const dune = text.includes(MARK) || !!el.closest("[data-dune]");
+        const box = el.closest<HTMLElement>("[data-figure]")?.dataset.figure;   // "live" | "stale": every number in it counts
+        if (!box && !text.includes(LIVE) && !text.includes(STALE)) continue;
         for (const m of text.matchAll(NUM)) {
-          const tok = m[0].trim();
+          const tok = m[0].trim(), after = text[m.index! + m[0].length];
           if (YEAR.test(tok) || !/\d/.test(tok)) continue;
+          const kind = after === LIVE ? "live" : after === STALE ? "stale" : box;
+          if (!kind) continue;
+          const dune = kind === "live";
           const r = document.createRange();
           r.setStart(n, m.index!); r.setEnd(n, m.index! + m[0].length);
           for (const b of r.getClientRects()) {

@@ -7,6 +7,7 @@ import { useRef } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
 import { Button } from "@/components/ui";
 import { REV, fmtK } from "../data";
+import { staleAttr } from "@/lib/figure-audit";
 import { mount } from "./motion";
 import { ISO } from "./iso";
 import { FLAT } from "./flat";
@@ -18,7 +19,7 @@ const ARC = "M43.4,156.6 A80,80 0 1 1 156.6,156.6";
 
 /** a figure: the final value for everyone (sr-only), and a display copy that motion.ts counts up (data-to / data-dec / data-pre / data-suf) */
 const Count = ({ to, dec, pre = "", suf = "" }: { to: number; dec: number; pre?: string; suf?: string }) => (
-  <><span className="sr-only">{pre}{to.toFixed(dec)}{suf}</span><span aria-hidden="true" data-count="" data-to={to} data-dec={dec} data-pre={pre} data-suf={suf}>{pre}{to.toFixed(dec)}{suf}</span></>
+  <><span className="sr-only">{pre}{to.toFixed(dec)}{suf}</span><span aria-hidden="true" data-figure={staleAttr} data-count="" data-to={to} data-dec={dec} data-pre={pre} data-suf={suf}>{pre}{to.toFixed(dec)}{suf}</span></>
 );
 
 /** a cell's lines: its top rule (a + at each end) and, unless it starts the row, its left divider */
