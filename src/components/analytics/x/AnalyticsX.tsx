@@ -13,6 +13,7 @@ import { REVENUE as FIG_REV } from "@/lib/figures";
 import { useScrollMotion } from "@/lib/motion/scroll";
 import { CardRow, Cell, LinkCard, ListRow, ListRows, MediaCard, MediaList, PageHero, Row, SectionHead, Spacer, Stat, StatRow, TextLink } from "@/components/ui";
 import { useFigures } from "@/components/figures/FiguresProvider";
+import { MARK } from "@/lib/figure-audit";
 import { HERO, statsFor, REVENUE, STATUS, days, TOOLS_HEAD, TOOLS, PRODUCTS_HEAD, SVRN, ETPS_HEAD, ETPS, LEGAL } from "../content";
 import { HeroPlinth } from "./HeroPlinth";
 import { ToolsHub } from "./ToolsHub";
@@ -76,7 +77,7 @@ export function AnalyticsX() {
         <StatRow items={STATS.map((s) => ({
           value: s.value,
           caption: s.source ? <>{s.label} <TextLink href={s.source} external inline size="inherit">Source</TextLink></> : s.label,
-          note: <><Delta k="24h" v={s.delta.d24} /><Delta k="30d" v={s.delta.d30} /></>,
+          note: <span style={{ display: "contents" }} data-dune={s.value.includes(MARK) ? "" : undefined}><Delta k="24h" v={s.delta.d24} /><Delta k="30d" v={s.delta.d30} /></span>,
         }))} />
       </section>
 

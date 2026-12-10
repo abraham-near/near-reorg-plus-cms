@@ -1,5 +1,6 @@
 // Chain Abstraction's copy (near-homepage-directions.vercel.app/chain-abstraction, verbatim). Read by ChainAbstraction.tsx and the route.
 import { STATIC_FIGURES, type Figures } from "@/lib/figures";
+import { markOf } from "@/lib/figure-audit";
 
 export type Link = { label: string; href: string };
 
@@ -103,14 +104,14 @@ export const railsFor = (f: Figures) => {
     h: "Already the rails for cross-chain value",
     accent: "",   // no italics (Dec 3 review, C13)
     figs: [
-      { n: `$${f.intents.volumeN}B`, u: "+", c: "All-time cross-chain volume" },
+      { n: `$${f.intents.volumeN}B${markOf(f.intents.volume)}`, u: "+", c: "All-time cross-chain volume" },
       { n: f.intents.swaps.replace(/\+$/, ""), u: "+", c: "Swaps executed" },   // e.g. "41M+"
       { n: f.intents.chains.replace(/\+$/, ""), u: "+", c: "Chains connected" },  // e.g. "35+"
       { n: "<$0.01", u: "", c: "Typical swap fee" },
     ] as { n: string; u: string; c: string }[],
     /** the growth line: each point at its place in time; the last is the figure above it */
     traj: traj.map((p) => Math.round(((month(p.at) - month(traj[0].at)) / (month(traj[traj.length - 1].at) - month(traj[0].at))) * 10000) / 100),
-    trajText: `Growth trajectory: ${traj.map((p) => `$${p.b}B (${monthName(p.at)})`).join(" → ")}.`,
+    trajText: `Growth trajectory: ${traj.map((p, i) => `$${p.b}B${i === traj.length - 1 ? markOf(f.intents.volume) : ""} (${monthName(p.at)})`).join(" → ")}.`,
     ecoLead: "Built into the products people already use:",
     ecoNames: "Ledger, HOT Wallet, Infinex, SWEAT, Rhea Finance, and every major NEAR wallet.",
   };

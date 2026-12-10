@@ -13,6 +13,7 @@ import { STATIC_FIGURES, type Figures } from "@/lib/figures";
 import { DAILY_HOURS, PRICE_HOURS, intentsFromRow, priceFromRow, secondsUntilNext, type DailyRow, type PriceRow } from "./format";
 import { DAILY_SQL, PRICE_SQL } from "./queries";
 import { lastSnapshot, saveSnapshot } from "./store";
+import { mark } from "@/lib/figure-audit";
 
 const API = "https://api.dune.com/api/v1";
 const TIMEOUT = 45_000;   // a query takes ~5–20 s on Dune's medium engine
@@ -71,6 +72,10 @@ async function readPrice(): Promise<Price | null> {
   return lastPrice ?? (lastPrice = priceFromRow(await lastSnapshot<PriceRow>("price")));
 }
 
+/** marks each Dune string for the local figure audit (lib/figure-audit.ts); unchanged without the flag */
+const markIntents = (i: Figures["intents"]): Figures["intents"] =>
+  ({ ...i, volume: mark(i.volume), fees: mark(i.fees), tvl: mark(i.tvl), chains: mark(i.chains), assets: mark(i.assets), swaps: mark(i.swaps) });
+
 /** the site's figures: Dune's where it answered, lib/figures.ts's snapshot for the rest */
 export async function getFigures(): Promise<Figures> {
   const [intents, price] = await Promise.all([readIntents(), readPrice()]);
@@ -79,8 +84,8 @@ export async function getFigures(): Promise<Figures> {
     asOf: intents?.asOf ?? f.asOf,
     priceAt: price?.priceAt ?? f.priceAt,
     live: { intents: !!intents, price: !!price },
-    intents: intents?.intents ?? f.intents,
-    price: price?.price ?? f.price,
+    intents: intents ? markIntents(intents.intents) : f.intents,
+    price: price ? mark(price.price) : f.price,
     deltas: { ...f.deltas, ...intents?.deltas, ...(price && { price: price.delta }) },
   };
 }
