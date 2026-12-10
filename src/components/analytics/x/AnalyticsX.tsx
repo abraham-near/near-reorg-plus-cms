@@ -38,7 +38,8 @@ function Bars() {
         {GRID.map((g) => <i key={g} className="anx-bars__g" style={{ bottom: `${bh(g)}%` }} aria-hidden="true"><span>{g}%</span></i>)}
         <ol className="anx-bars__cols" aria-hidden="true">
           {d.map((v, i) => (
-            <li key={i} className={i === n - 1 ? "is-now" : undefined} style={{ ["--h" as string]: `${bh(v)}%`, ["--i" as string]: i }} data-v={`${v}%`}><b /></li>
+            <li key={i} className={i === n - 1 ? "is-now" : undefined} style={{ ["--h" as string]: `${bh(v)}%`, ["--i" as string]: i }} data-v={`${v}%`}
+              data-figure-box={i === n - 1 ? staleAttr : undefined}><b /></li>
           ))}
         </ol>
       </div>

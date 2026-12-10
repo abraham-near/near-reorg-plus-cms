@@ -19,6 +19,7 @@ import { useDeeperPosts } from "./posts";
 import "./proof-deeper.css";
 import "./voice-modes.css";
 import { INTENTS, NETWORK } from "@/lib/figures";
+import { fixed } from "@/lib/figure-audit";
 import { useFigures } from "@/components/figures/FiguresProvider";
 
 // proof/ProofStrip.tsx (figures as of 31 Oct 2026, the client's placeholders)
@@ -27,8 +28,8 @@ export type Figure = { value: string; unit?: string; caption: ReactNode; icon: s
 const FIGURES: Figure[] = [
   { value: INTENTS.volume, caption: "settled through NEAR Intents, all time", icon: "near-intents", live: "volume" },
   { value: "35+", live: "chains", unit: "chains", caption: "reachable from one account", icon: "chain-abstraction" },
-  { value: "1.2", unit: "s", caption: "finality by protocol design, with ~600 ms blocks measured", icon: "clock" },
-  { value: "1M+", unit: "TPS", caption: "in a public, reproducible benchmark (70 shards, Dec 2025)", icon: "analytics" },
+  { value: fixed("1.2"), unit: "s", caption: `finality by protocol design, with ~${fixed("600 ms")} blocks measured`, icon: "clock" },
+  { value: NETWORK.tps, unit: "TPS", caption: "in a public, reproducible benchmark (70 shards, Dec 2025)", icon: "analytics" },
   { value: NETWORK.years, unit: "years", caption: "on mainnet, since 2020", icon: "history" },
 ];
 

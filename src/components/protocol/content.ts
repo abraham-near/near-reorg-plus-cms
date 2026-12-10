@@ -2,6 +2,7 @@
 // Protocol versions (/protocol-a, /protocol-b: components/protocol/<letter>). The versions may regroup or reorder the sections for the story, but
 // keep the words. Blog links go to near.org (the posts are not in this site's blog yet).
 import { NETWORK } from "@/lib/figures";
+import { fixed } from "@/lib/figure-audit";
 
 export const DOCS_URL = "https://docs.near.org/";
 
@@ -21,13 +22,13 @@ export const HERO = {
 
 /** 2. Proof strip: value, then its label */
 export const PROOF = [
-  { value: "100%", label: "uptime" },
+  { value: NETWORK.uptime, label: "uptime" },
   { value: `${NETWORK.years} years`, label: "on mainnet" },
-  { value: "1M+ TPS", label: "Publicly verifiable" },
-  { value: "600ms", label: "Block time" },
-  { value: "1.2s", label: "Finality" },
-  { value: `${NETWORK.shards} shards`, label: "Plus a private shard" },
-  { value: "<$0.002", label: "Avg transaction fee" },
+  { value: `${NETWORK.tps} TPS`, label: "Publicly verifiable" },
+  { value: fixed("600ms"), label: "Block time" },
+  { value: NETWORK.finality, label: "Finality" },
+  { value: `${fixed(String(NETWORK.shards))} shards`, label: "Plus a private shard" },
+  { value: NETWORK.fee, label: "Avg transaction fee" },
 ];
 
 /** 3. Built for AI scale */

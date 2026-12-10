@@ -72,7 +72,7 @@ async function readPrice(): Promise<Price | null> {
   return lastPrice ?? (lastPrice = priceFromRow(await lastSnapshot<PriceRow>("price")));
 }
 
-/** marks each string, live or snapshot, for the local figure audit (lib/figure-audit.ts); unchanged without the flag */
+/** marks each string, live or snapshot, for the temporary figure audit (lib/figure-audit.ts, docs/figure-audit.md) */
 const markIntents = (i: Figures["intents"], m: (s: string) => string): Figures["intents"] =>
   ({ ...i, volume: m(i.volume), fees: m(i.fees), tvl: m(i.tvl), chains: m(i.chains), assets: m(i.assets), swaps: m(i.swaps) });
 

@@ -11,6 +11,8 @@
 //   1click.chaindefuser.com/v0/tokens  chains (39) and assets (234) NEAR Intents supports
 //   status.near.org           60-day uptime per service
 
+import { fixed } from "./figure-audit";   // TEMPORARY figure audit marks (docs/figure-audit.md)
+
 export const AS_OF = "2026-12-04";
 
 export const INTENTS = {
@@ -39,14 +41,14 @@ export const REVENUE = {
 } as const;
 
 export const NETWORK = {
-  years: "6+",              // mainnet since 2020
+  years: fixed("6+"),              // mainnet since 2020
   yearsWord: "six",
-  uptime: "100%",
-  tps: "1M+",
+  uptime: fixed("100%"),
+  tps: fixed("1M+"),
   blockMs: 600,             // by design; 566 ms measured (NearBlocks)
-  finality: "1.2s",
+  finality: fixed("1.2s"),
   shards: 10,
-  fee: "<$0.002",           // [[TBD: unverified]] average transaction fee; NearBlocks' chart API (v1) was retired Nov 22, 2026
+  fee: fixed("<$0.002"),           // [[TBD: unverified]] average transaction fee; NearBlocks' chart API (v1) was retired Nov 22, 2026
   price: "$3.22",
   nodes: 340,
 } as const;

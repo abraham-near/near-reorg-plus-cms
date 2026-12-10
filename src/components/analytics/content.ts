@@ -5,6 +5,7 @@
 // [[TBD: live data]] No feed is wired yet: the figures are a snapshot of the real ones (lib/figures.ts, Dec 4, 2026), with their 24h / 30d
 // changes from DefiLlama, CoinGecko and revenue.near.org's TVL series. They become live when the Intents and revenue endpoints exist. Inspiration named by the doc: hyperscreener.asxn.xyz, revenue.near.org, status.near.org.
 import { NETWORK, REVENUE as REV, STATIC_FIGURES, type Delta, type Figures } from "@/lib/figures";
+import { fixed } from "@/lib/figure-audit";
 
 export const HERO = {
   h1: "NEAR by the numbers",
@@ -20,7 +21,7 @@ export const statsFor = (f: Figures): Stat[] => [
   { key: "fees", label: "Total Fees Generated", value: f.intents.fees, delta: f.deltas.fees, sample: false },
   { key: "tvl", label: "Intents Confidential TVL", value: f.intents.tvl, delta: f.deltas.tvl, sample: false },
   { key: "volume", label: "Intents all-time volume", value: f.intents.volume, delta: f.deltas.volume, sample: false },
-  { key: "shards", label: "Shards online", value: String(NETWORK.shards), delta: { d24: 0, d30: 0 }, source: "https://dune.com/queries/4176199/7029698", sample: false },
+  { key: "shards", label: "Shards online", value: fixed(String(NETWORK.shards)), delta: { d24: 0, d30: 0 }, source: "https://dune.com/queries/4176199/7029698", sample: false },
   { key: "price", label: "NEAR Price", value: f.price, delta: f.deltas.price, sample: false },
 ];
 /** the snapshot's stats, for the explorations (A–E), which are not live */
