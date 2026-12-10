@@ -5,8 +5,8 @@ import { INTENTS, NETWORK } from "@/lib/figures";
 
 export const V4_DEEPER: DeeperContent = {
   figures: [
-    { value: INTENTS.volume, caption: "settled through NEAR Intents, all-time", icon: "near-intents" },
-    { value: "35+", unit: "chains", caption: "reachable from one account", icon: "chain-abstraction" },
+    { value: INTENTS.volume, caption: "settled through NEAR Intents, all-time", icon: "near-intents", live: "volume" },
+    { value: "35+", live: "chains", unit: "chains", caption: "reachable from one account", icon: "chain-abstraction" },
     { value: "1.2", unit: "s", caption: "finality, with 600 ms blocks", icon: "clock" },
     { value: "1M+", unit: "TPS", caption: "in a publicly verifiable benchmark", icon: "analytics" },
     { value: NETWORK.years, unit: "years", caption: "on mainnet, with 100% uptime", icon: "history" },

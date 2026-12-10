@@ -12,7 +12,8 @@ import { useRef } from "react";
 import { REVENUE as FIG_REV } from "@/lib/figures";
 import { useScrollMotion } from "@/lib/motion/scroll";
 import { CardRow, Cell, LinkCard, ListRow, ListRows, MediaCard, MediaList, PageHero, Row, SectionHead, Spacer, Stat, StatRow, TextLink } from "@/components/ui";
-import { HERO, STATS, REVENUE, STATUS, days, TOOLS_HEAD, TOOLS, PRODUCTS_HEAD, SVRN, ETPS_HEAD, ETPS, LEGAL } from "../content";
+import { useFigures } from "@/components/figures/FiguresProvider";
+import { HERO, statsFor, REVENUE, STATUS, days, TOOLS_HEAD, TOOLS, PRODUCTS_HEAD, SVRN, ETPS_HEAD, ETPS, LEGAL } from "../content";
 import { HeroPlinth } from "./HeroPlinth";
 import { ToolsHub } from "./ToolsHub";
 import { Delta } from "./parts";
@@ -58,6 +59,7 @@ function Service({ name, uptime, d }: { name: string; uptime: number; d: number[
 }
 
 export function AnalyticsX() {
+  const STATS = statsFor(useFigures());   // live: the route hands them down (FiguresProvider)
   const ref = useRef<HTMLDivElement>(null);
   useScrollMotion(ref, mountAll);
   const SERVICES = STATUS.services.map((s, i) => ({ ...s, d: days(s.uptime, i + 1) }));   // [[TBD: live]]

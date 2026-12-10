@@ -4,8 +4,9 @@ import { StackIso } from "../v1/stack/StackIso";
 import "../v1/stack/stack.css";
 import "./stack-live.css";
 import type { ReactNode } from "react";
+import { IntentsReach } from "../figures/IntentsReach";
 
-type Layer = { key: string; n: string; name: string; role: string; url: string; host: string; line: string; features: [string, string][] };
+type Layer = { key: string; n: string; name: string; role: string; url: string; host: string; line: ReactNode; features: [string, string][] };
 const LAYERS: Layer[] = [
   {
     key: "protocol", n: "01", name: "NEAR Protocol", role: "Where value settles", url: "https://nearprotocol.com", host: "nearprotocol.com",
@@ -18,7 +19,7 @@ const LAYERS: Layer[] = [
   },
   {
     key: "intents", n: "02", name: "NEAR Intents", role: "How value moves", url: "https://intents.near.org", host: "intents.near.org",
-    line: "The universal liquidity layer for onchain markets. State the outcome you want, and solvers compete to deliver it from whatever you hold, with no manual bridging or wrapping required. NEAR Intents has settled over $38 billion across 35+ chains and 180+ assets.",
+    line: <>The universal liquidity layer for onchain markets. State the outcome you want, and solvers compete to deliver it from whatever you hold, with no manual bridging or wrapping required. NEAR Intents has settled over <IntentsReach />.</>,
     features: [
       ["Confidential Intents", "About 40% of volume over the last 30 days was confidential."],
       ["In the Wallets People Use", "Ledger, Brave and Zodl route swaps through NEAR Intents."],

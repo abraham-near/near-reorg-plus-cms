@@ -18,7 +18,8 @@
 import { useRef } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
 import { Button, DarkBand, ListRow, ListRows, PageHero } from "@/components/ui";
-import { BUILDERS, CLOSE, HERO, PROOF, SOLUTIONS, SPOTLIGHT } from "../content";
+import { useFigures } from "@/components/figures/FiguresProvider";
+import { BUILDERS, CLOSE, HERO, proofFor, SOLUTIONS, SPOTLIGHT } from "../content";
 import { HeroHub } from "../b/Hero";
 import { ShardWall } from "./ShardWall";
 import { mount } from "./motion";
@@ -43,6 +44,7 @@ const fig = (v: string) => {
 const SOL_ICON: Record<string, string> = { payments: "near-com", agentic: "near-ai", defi: "chain-abstraction", treasury: "economics", ai: "quantum-security" };
 
 export function SolutionsX() {
+  const PROOF = proofFor(useFigures());   // live: the route hands them down (FiguresProvider)
   const ref = useRef<HTMLDivElement>(null);
   useScrollMotion(ref, mount);
 

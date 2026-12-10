@@ -498,3 +498,18 @@ model SitepingComment {
 
   @@index([feedbackId, createdAt])
 }
+
+// ── Site figures ─────────────────────────────────────────────────────────────
+
+/// The site's Dune reads (src/lib/dune): each good read's raw row, kept 30 days, so a Dune outage, even across a restart, shows the last real
+/// figures rather than lib/figures.ts's snapshot. Written only by the site; older rows are deleted when a new one is saved.
+model FigureSnapshot {
+  id        String   @id @default(cuid())
+  /// "intents" (the daily query) or "price" (the six-hourly one)
+  kind      String
+  /// the query's first row, as Dune returned it
+  row       Json
+  createdAt DateTime @default(now())
+
+  @@index([kind, createdAt])
+}

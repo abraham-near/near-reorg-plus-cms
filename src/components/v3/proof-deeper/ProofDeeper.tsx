@@ -19,12 +19,14 @@ import { useDeeperPosts } from "./posts";
 import "./proof-deeper.css";
 import "./voice-modes.css";
 import { INTENTS, NETWORK } from "@/lib/figures";
+import { useFigures } from "@/components/figures/FiguresProvider";
 
 // proof/ProofStrip.tsx (figures as of 31 Oct 2026, the client's placeholders)
-export type Figure = { value: string; unit?: string; caption: ReactNode; icon: string };
+// `live`: the figure follows the live figures (lib/dune/figures.ts) when the route hands them down (FiguresProvider); `value` is the fallback
+export type Figure = { value: string; unit?: string; caption: ReactNode; icon: string; live?: "volume" | "chains" };
 const FIGURES: Figure[] = [
-  { value: INTENTS.volume, caption: "settled through NEAR Intents, all time", icon: "near-intents" },
-  { value: "35+", unit: "chains", caption: "reachable from one account", icon: "chain-abstraction" },
+  { value: INTENTS.volume, caption: "settled through NEAR Intents, all time", icon: "near-intents", live: "volume" },
+  { value: "35+", live: "chains", unit: "chains", caption: "reachable from one account", icon: "chain-abstraction" },
   { value: "1.2", unit: "s", caption: "finality by protocol design, with ~600 ms blocks measured", icon: "clock" },
   { value: "1M+", unit: "TPS", caption: "in a public, reproducible benchmark (70 shards, Dec 2025)", icon: "analytics" },
   { value: NETWORK.years, unit: "years", caption: "on mainnet, since 2020", icon: "history" },
@@ -172,6 +174,9 @@ export function ProofDeeper({ content: c = V3_CONTENT }: { content?: DeeperConte
   const vm = c.voicesMode;
   // Go deeper: the CMS's posts when the route provides them (posts.tsx), "View everything" then to our /blog; else the static items and near.org/blog
   const posts = useDeeperPosts();
+  const live = useFigures();
+  // "35+" chains: the live count already ends in "+"
+  const figures = c.figures.map((f) => f.live === "volume" ? { ...f, value: live.intents.volume } : f.live === "chains" ? { ...f, value: live.intents.chains } : f);
   // the route's CMS posts only (no static items filling a gap, Dec 3); no provider (an old version's page): its own items
   const items = posts ? withPosts(posts) : ITEMS, all = posts ? "/blog" : BLOG;
   const has = new Set<Type>(items.map((it) => it.type));
@@ -213,7 +218,7 @@ export function ProofDeeper({ content: c = V3_CONTENT }: { content?: DeeperConte
         <h2 id="l-proof-t" className="sr-only">NEAR in numbers</h2>
         <ul className="l-row l-proof__row" data-row="">
           <li className="l-green" aria-hidden="true" role="presentation" />
-          {c.figures.map((f, i) => (
+          {figures.map((f, i) => (
             <li key={f.value} className="l-cell l-fig" style={{ ["--i" as string]: i }}>
               <i className="l-ic" data-icon={f.icon} data-icon-size="20" aria-hidden="true" />
               <p className="l-fig__v"><span className="l-fig__n">{f.value}</span>{f.unit && <span className="l-fig__u">{f.unit}</span>}</p>

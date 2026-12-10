@@ -50,3 +50,35 @@ export const NETWORK = {
   price: "$3.22",
   nodes: 340,
 } as const;
+
+// ── Live figures (Dune) ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// Since Dec 10, 2026 the Intents figures and the NEAR price come from Dune (src/lib/dune/figures.ts, server-only): the Intents figures once a day
+// (Dune's Intents tables refresh ~03:00 UTC; the site reads them after 04:00 UTC), the price every six hours (04, 10, 16, 22 UTC). The constants
+// above are the fallback when Dune is not configured (DUNE_API_KEY) or does not answer. Pages read them with getFigures() (server) and hand them
+// to client components through FiguresProvider (components/figures).
+
+/** a figure's change, in percent: over the last 24 hours and the last 30 days */
+export type Delta = { d24: number; d30: number };
+
+export type Figures = {
+  /** the day (UTC) the Intents figures are complete through, YYYY-MM-DD */
+  asOf: string;
+  /** when the price was read (ISO), null in the fallback */
+  priceAt: string | null;
+  /** which parts came from Dune */
+  live: { intents: boolean; price: boolean };
+  intents: { volume: string; volumeN: number; fees: string; tvl: string; chains: string; assets: string; swaps: string };
+  price: string;
+  deltas: { fees: Delta; tvl: Delta; volume: Delta; price: Delta };
+};
+
+/** the snapshot above as Figures: what the site shows until Dune answers */
+export const STATIC_FIGURES: Figures = {
+  asOf: AS_OF,
+  priceAt: null,
+  live: { intents: false, price: false },
+  intents: { volume: INTENTS.volume, volumeN: INTENTS.volumeN, fees: INTENTS.fees, tvl: INTENTS.tvl, chains: INTENTS.chains, assets: INTENTS.assets, swaps: INTENTS.swaps },
+  price: NETWORK.price,
+  // the Dec 4 snapshot's changes (DefiLlama, CoinGecko, revenue.near.org's TVL series)
+  deltas: { fees: { d24: 1.9, d30: 15.7 }, tvl: { d24: 7.5, d30: 2.1 }, volume: { d24: 1.1, d30: 12.5 }, price: { d24: -4.6, d30: -19.9 } },
+};

@@ -16,7 +16,8 @@
 //     newest posts (lib/blog/deeper.ts, read by the route), the reference's items filling any gap.
 // Copy: ./content.ts. Drawings: ./drawings.ts. Motion: ./motion.ts (CaRoot runs it). A server component: only CaRoot runs in the browser.
 import { Acc, Btn, Deeper, More, Spacer } from "../protocol/b/parts";
-import { BUILD, CHAPTER, DEEPER, HERO, NEXT, RAILS, SYSTEM, UNLOCKS, WHY } from "./content";
+import { BUILD, CHAPTER, DEEPER, HERO, NEXT, railsFor, SYSTEM, UNLOCKS, WHY } from "./content";
+import { STATIC_FIGURES, type Figures } from "@/lib/figures";
 import type { DeeperEntry } from "@/lib/blog/deeper";
 import { SYSTEM as SYSTEM_ART } from "./drawings";
 import { CardRow, Cell, DarkBand, FeatureCard, Row, SectionHead, StatRow } from "@/components/ui";
@@ -44,7 +45,9 @@ const Photo = ({ p }: { p: { src: string; alt: string } }) => (
 );
 
 /** `deeper`: News from NEAR's posts, the first two as covers and the rest as the list (the route reads them: lib/blog/deeper.ts); none: no section */
-export function ChainAbstraction({ deeper = [] }: { deeper?: readonly DeeperEntry[] }) {
+/** `figures`: the live figures for the rails (the route reads them: lib/dune/figures.ts); none: lib/figures.ts's snapshot */
+export function ChainAbstraction({ deeper = [], figures = STATIC_FIGURES }: { deeper?: readonly DeeperEntry[]; figures?: Figures }) {
+  const RAILS = railsFor(figures);
   return (
     <CaRoot>
       {/* ───────────── 1 · hero */}
