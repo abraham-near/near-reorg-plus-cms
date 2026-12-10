@@ -12,7 +12,9 @@ import { useRef } from "react";
 import { REVENUE as FIG_REV } from "@/lib/figures";
 import { useScrollMotion } from "@/lib/motion/scroll";
 import { CardRow, Cell, LinkCard, ListRow, ListRows, MediaCard, MediaList, PageHero, Row, SectionHead, Spacer, Stat, StatRow, TextLink } from "@/components/ui";
-import { HERO, STATS, REVENUE, STATUS, days, TOOLS_HEAD, TOOLS, PRODUCTS_HEAD, SVRN, ETPS_HEAD, ETPS, LEGAL } from "../content";
+import { useFigures } from "@/components/figures/FiguresProvider";
+import { figureAttr, stale, staleAttr } from "@/lib/figure-audit";
+import { HERO, statsFor, REVENUE, STATUS, days, TOOLS_HEAD, TOOLS, PRODUCTS_HEAD, SVRN, ETPS_HEAD, ETPS, LEGAL } from "../content";
 import { HeroPlinth } from "./HeroPlinth";
 import { ToolsHub } from "./ToolsHub";
 import { Delta } from "./parts";
@@ -36,7 +38,8 @@ function Bars() {
         {GRID.map((g) => <i key={g} className="anx-bars__g" style={{ bottom: `${bh(g)}%` }} aria-hidden="true"><span>{g}%</span></i>)}
         <ol className="anx-bars__cols" aria-hidden="true">
           {d.map((v, i) => (
-            <li key={i} className={i === n - 1 ? "is-now" : undefined} style={{ ["--h" as string]: `${bh(v)}%`, ["--i" as string]: i }} data-v={`${v}%`}><b /></li>
+            <li key={i} className={i === n - 1 ? "is-now" : undefined} style={{ ["--h" as string]: `${bh(v)}%`, ["--i" as string]: i }} data-v={`${v}%`}
+              data-figure-box={i === n - 1 ? staleAttr : undefined}><b /></li>
           ))}
         </ol>
       </div>
@@ -51,13 +54,14 @@ function Service({ name, uptime, d }: { name: string; uptime: number; d: number[
   const sum = `${uptime === 100 ? "100" : uptime.toFixed(2)}% uptime over the last ${d.length} days: ${deg ? `${deg} degraded day${deg > 1 ? "s" : ""}` : "no degraded days"}, ${down ? `${down} outage day${down > 1 ? "s" : ""}` : "no outages"}.`;
   return (
     <li className="anx-svc">
-      <p className="anx-svc__top"><span>{name}</span><span className="anx-svc__u">{uptime === 100 ? "100" : uptime.toFixed(2)}%</span></p>
+      <p className="anx-svc__top"><span>{name}</span><span className="anx-svc__u" data-figure={staleAttr}>{uptime === 100 ? "100" : uptime.toFixed(2)}%</span></p>
       <p className="anx-svc__days" aria-label={sum} role="img">{d.map((v, k) => <i key={k} className={`is-${STATE(v)}`} />)}</p>
     </li>
   );
 }
 
 export function AnalyticsX() {
+  const STATS = statsFor(useFigures());   // live: the route hands them down (FiguresProvider)
   const ref = useRef<HTMLDivElement>(null);
   useScrollMotion(ref, mountAll);
   const SERVICES = STATUS.services.map((s, i) => ({ ...s, d: days(s.uptime, i + 1) }));   // [[TBD: live]]
@@ -74,7 +78,7 @@ export function AnalyticsX() {
         <StatRow items={STATS.map((s) => ({
           value: s.value,
           caption: s.source ? <>{s.label} <TextLink href={s.source} external inline size="inherit">Source</TextLink></> : s.label,
-          note: <><Delta k="24h" v={s.delta.d24} /><Delta k="30d" v={s.delta.d30} /></>,
+          note: <span style={{ display: "contents" }} data-figure={figureAttr(s.value)}><Delta k="24h" v={s.delta.d24} /><Delta k="30d" v={s.delta.d30} /></span>,
         }))} />
       </section>
 
@@ -85,11 +89,11 @@ export function AnalyticsX() {
         <CardRow label="Revenue and network health">
           <MediaCard key="rev" icon={<i data-icon="economics" />} title={REVENUE.h} body={REVENUE.body}
             cta={{ label: REVENUE.cta, href: REVENUE.href, external: true }}>
-            <Stat value={REVENUE.metric.value} caption={REVENUE.metric.label} />
+            <Stat value={stale(REVENUE.metric.value)} caption={REVENUE.metric.label} />
             <Bars />
           </MediaCard>
           <MediaCard key="status" icon={<i data-icon="near-protocol" />} title={STATUS.h[STATUS.health]}
-            body={`Last updated ${STATUS.updated}. Uptime over the last 60 days.`} cta={{ label: STATUS.cta, href: STATUS.href, external: true }}>
+            body={`Last updated ${STATUS.updated.replace(/^\S+/, stale)}. Uptime over the last 60 days.`} cta={{ label: STATUS.cta, href: STATUS.href, external: true }}>
             <ul className="anx-svcs">{SERVICES.map((s) => <Service key={s.name} name={s.name} uptime={s.uptime} d={s.d} />)}</ul>
             <p className="anx-st__legend" aria-hidden="true"><span><i className="is-up" />Operational</span><span><i className="is-deg" />Degraded</span><span><i className="is-down" />Outage</span></p>
           </MediaCard>

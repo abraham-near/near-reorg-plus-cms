@@ -26,7 +26,7 @@ export const PROOF = [
   { v: "FIPS-204 (ML-DSA)", c: "NIST-approved scheme" },
   { v: "One transaction", c: "To rotate to quantum-safe keys" },
   { v: "Account-level", c: "Default path, not an opt-in tool" },
-  { v: `${NETWORK.years} years`, c: "100% mainnet uptime" },
+  { v: `${NETWORK.years} years`, c: `${NETWORK.uptime} mainnet uptime` },
   { v: "Since 2019", c: "Account model designed for quantum safety" },
 ];
 

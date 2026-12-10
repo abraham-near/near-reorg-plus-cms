@@ -2,14 +2,15 @@
 // Go deeper, the newsletter, the header and the footer read the same in the doc as in v3, so they stay as they are.
 import type { DeeperContent } from "../v3/proof-deeper/ProofDeeper";
 import { INTENTS, NETWORK } from "@/lib/figures";
+import { fixed } from "@/lib/figure-audit";
 
 export const V4_DEEPER: DeeperContent = {
   figures: [
-    { value: INTENTS.volume, caption: "settled through NEAR Intents, all-time", icon: "near-intents" },
-    { value: "35+", unit: "chains", caption: "reachable from one account", icon: "chain-abstraction" },
-    { value: "1.2", unit: "s", caption: "finality, with 600 ms blocks", icon: "clock" },
-    { value: "1M+", unit: "TPS", caption: "in a publicly verifiable benchmark", icon: "analytics" },
-    { value: NETWORK.years, unit: "years", caption: "on mainnet, with 100% uptime", icon: "history" },
+    { value: INTENTS.volume, caption: "settled through NEAR Intents, all-time", icon: "near-intents", live: "volume" },
+    { value: "35+", live: "chains", unit: "chains", caption: "reachable from one account", icon: "chain-abstraction" },
+    { value: fixed("1.2"), unit: "s", caption: `finality, with ${fixed("600 ms")} blocks`, icon: "clock" },
+    { value: NETWORK.tps, unit: "TPS", caption: "in a publicly verifiable benchmark", icon: "analytics" },
+    { value: NETWORK.years, unit: "years", caption: `on mainnet, with ${NETWORK.uptime} uptime`, icon: "history" },
   ],
   origin: {
     title: <>Built by the people who helped <span className="l-nb">invent modern AI</span></>,

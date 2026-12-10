@@ -4,6 +4,8 @@ import { V7Page } from "@/components/v7/V7Page";
 import { DeeperPostsProvider } from "@/components/v3/proof-deeper/posts";
 import { latestPosts } from "@/lib/blog/deeper";
 import { og } from "@/lib/site";
+import { FiguresProvider } from "@/components/figures/FiguresProvider";
+import { getFigures } from "@/lib/dune/figures";
 
 // The site's first page (since Nov 25, 2026): home v10's cycling hero ("NEAR is private" + the word that rests on "by design") in home v7's order: the
 // hero, then the rail ("AI is the frontend…", the side-scrolling section), then the dark Stack, then the lower page (Real Usage leads Go deeper). That
@@ -14,8 +16,9 @@ export const instant = false;
 
 export default async function Home() {
   await connection();
-  const posts = await latestPosts(21, "home");   // up to seven per filter (two covers and five rows); the CMS's posts only
-  return <DeeperPostsProvider posts={posts}><V7Page top="private" turn /></DeeperPostsProvider>;
+  // posts: up to seven per filter (two covers and five rows), the CMS's posts only; figures: NEAR in numbers' live volume and chains (Dune)
+  const [posts, figures] = await Promise.all([latestPosts(21, "home"), getFigures()]);
+  return <DeeperPostsProvider posts={posts}><FiguresProvider value={figures}><V7Page top="private" turn /></FiguresProvider></DeeperPostsProvider>;
 }
 
 const TITLE = "NEAR is private, by design";   // v10's hero: "NEAR is private" + the cycling word that rests on "by design"
