@@ -21,7 +21,7 @@ export type Cuts = { wide: Pic | null; square: Pic | null; tall: Pic | null };
 /** every post's public author: NEAR (Nov 20, 2026). The CMS keeps who wrote it (permissions, history); the site never reads or shows that person */
 export const PUBLIC_AUTHOR = "NEAR";
 
-export type PostCard = { slug: string; title: string; excerpt: string | null; image: Pic | null; cuts?: Cuts; publishedAt: string; author: string; category: Term | null; categories: Term[]; tags: Term[]; video: Video | null };
+export type PostCard = { slug: string; title: string; excerpt: string | null; image: Pic | null; cuts?: Cuts; publishedAt: string; updatedAt?: string; author: string; category: Term | null; categories: Term[]; tags: Term[]; video: Video | null };
 export type LivePost = PostCard & {
   visibility: "PUBLIC" | "UNLISTED";
   updatedAt: string;
@@ -54,7 +54,7 @@ const pic = (src: string | null, media: Record<string, MediaInfo>): Pic | null =
 };
 
 const cardSelect = {
-  slug: true, title: true, excerpt: true, featuredImage: true, imageWide: true, imageSquare: true, imageTall: true, publishedAt: true, createdAt: true, video: true,
+  slug: true, title: true, excerpt: true, featuredImage: true, imageWide: true, imageSquare: true, imageTall: true, publishedAt: true, createdAt: true, video: true, updatedAt: true,
   categories: { orderBy: { position: "asc" }, select: { category: { select: { name: true, slug: true } } } },
   tags: { orderBy: { name: "asc" }, select: { name: true, slug: true } },   // the index filters by them (D244)
 } satisfies Prisma.PostSelect;
@@ -69,7 +69,7 @@ const videoOf = (value: string | null, media: Record<string, MediaInfo>): Video 
 const toCard = (p: CardRow, media: Record<string, MediaInfo>): PostCard => ({
   slug: p.slug, title: p.title, excerpt: p.excerpt, image: pic(p.featuredImage, media),
   cuts: { wide: pic(p.imageWide, media), square: pic(p.imageSquare, media), tall: pic(p.imageTall, media) },
-  publishedAt: (p.publishedAt ?? p.createdAt).toISOString(), author: PUBLIC_AUTHOR, category: p.categories[0]?.category ?? null,
+  publishedAt: (p.publishedAt ?? p.createdAt).toISOString(), updatedAt: p.updatedAt.toISOString(), author: PUBLIC_AUTHOR, category: p.categories[0]?.category ?? null,
   categories: p.categories.map((c) => c.category), tags: p.tags,
   video: videoOf(p.video, media),
 });
