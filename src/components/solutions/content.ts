@@ -17,7 +17,7 @@ export const HERO = {
   h1: "Use cases powered by NEAR",
   /** the accent word for the heading (`<span className="accent">`) */
   accent: "powered",
-  sub: "NEAR is where value moves across any chain, any asset, and any payment rail. Agents and users discover, negotiate, settle, and prove work on one integrated stack. Below are real-world solutions built on NEAR, and the global enterprises and DeFi leaders building them.",
+  sub: "NEAR moves value across any chain, asset or payment rail. Here's what companies are building on it, and who's building it.",
   primary: { label: "Talk to the team", href: CONTACT_URL },
 };
 

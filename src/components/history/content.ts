@@ -40,7 +40,7 @@ export const MILESTONES: Milestone[] = [
   { year: "2018", era: "ai", title: "The problem that created NEAR", body: "Training stalls on scaling limits and too few GPUs, and paying contributors around the world without bank accounts proves costly. The team turns to the problem underneath: a blockchain that can carry it.", tags: ["Founding"] },
   { year: "2018", era: "scale", title: "Designed for a billion users from the start", body: "NEAR Protocol is designed for global scale from day one, with sharding: computation and storage split across parallel parts of the network.", tags: ["Sharding", "Nightshade"] },
   { year: "2021", era: "scale", title: "Unifying the onchain economy", body: "NEAR passes one million accounts. Rainbow Bridge brings trustless transfers with Ethereum, and Aurora adds native EVM compatibility.", tags: ["1M accounts", "Rainbow Bridge", "Aurora"] },
-  { year: "2023", era: "abstraction", title: "The dawn of Chain Abstraction", body: "Meta transactions ship, so people can transact without holding gas. NEAR DA launches in November. NEAR names and champions Chain Abstraction: one account, any chain.", tags: ["Meta transactions", "NEAR DA", "Chain Abstraction"] },
+  { year: "2023", era: "abstraction", title: "The dawn of chain abstraction", body: "Meta-transactions ship, so people can transact without holding gas. NEAR DA launches in November. NEAR names and champions chain abstraction: one account, any chain.", tags: ["Meta transactions", "NEAR DA", "Chain Abstraction"] },
   { year: "2024", era: "agents", title: "The blockchain for AI", body: "Chain Signatures reach mainnet. The NEAR Foundation turns to user-owned AI in May; NEAR AI launches as a research arm for open, large-scale model development, and NEAR Intents enters beta in November.", tags: ["Chain Signatures", "NEAR AI", "Intents beta"] },
   // [[TBD: the live page gives no year for this one; 2025 by its place between 2024 and 2026]]
   { year: "2025", era: "agents", title: "NEAR Intents expands", body: "Wallets across the ecosystem integrate Intents, Chain Signatures reach more chains, and the relayer infrastructure matures.", tags: ["Intents", "Wallets", "Relayers"] },
@@ -50,7 +50,7 @@ export const MILESTONES: Milestone[] = [
 /** Where NEAR is today (Anthem Video beats, "Where NEAR is today") */
 export const TODAY = {
   h: "Not just a blockchain",
-  body: "NEAR is an integrated stack: the base protocol, the intents network, AI, and near.com, one front end for everything NEAR has built. It has one of the most mature economic systems in the industry, with real revenue, onchain governance, and a Sovereign Fund for public goods.",
+  body: "NEAR is an integrated stack: the base protocol, the intents network, AI, and near.com, one front end for everything NEAR has built. It has real revenue, onchain governance, and a Sovereign Fund for public goods.",
   layers: ["NEAR Protocol", "NEAR Intents", "NEAR AI", "near.com"],
   link: { label: "See how the economy works", href: "/economics" },
 };
