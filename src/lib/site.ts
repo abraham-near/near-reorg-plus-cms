@@ -1,3 +1,4 @@
+import ogPicture from "@/app/(site)/opengraph-image.jpg";
 // The site's address and whether search engines may index it. Both are read at build time (the pages are prerendered), so a change to either
 // variable needs a new deploy (Railway redeploys on a variable change).
 //   SITE_INDEXABLE=true   the launch switch: the final pages become indexable (meta robots, X-Robots-Tag, robots.txt, sitemap). Unset (any preview,
@@ -16,9 +17,14 @@ export function siteOrigin(): URL {
   return new URL("http://localhost:3000");
 }
 
-/** Never indexed, even at launch: the explorations and their lists, the work copy of the homepage, the CMS. Same patterns as next.config.ts headers() */
-export const NEVER_INDEXED = ["/admin", "/api", "/cms", "/r/", "/extra", "/design-system", "/index", "/home-v", "/post-a", "/post-b", "/post-c", "/post-d", "/post-v", "/blog-index-", "/analytics-", "/community-", "/history-", "/economics-", "/solutions-", "/research-", "/brand-", "/protocol-", "/hero-", "/foundation"];
+/** Never crawled, even at launch: the explorations and their lists, the work copy of the homepage, the CMS. Close to next.config.ts headers().
+ *  /cms is not here: it serves the blog's pictures (a 302 to the bucket), which share cards (X, LinkedIn: they obey robots.txt) and image search must
+ *  be able to fetch (Dec 9). Its responses keep their noindex header. */
+export const NEVER_INDEXED = ["/admin", "/api", "/r/", "/extra", "/design-system", "/index", "/home-v", "/post-a", "/post-b", "/post-c", "/post-d", "/post-v", "/blog-index-", "/analytics-", "/community-", "/history-", "/economics-", "/solutions-", "/research-", "/brand-", "/protocol-", "/hero-", "/foundation"];
 
-/** a page's Open Graph: Next replaces the layout's openGraph with a page's own, so every page starts from the same base (the picture comes from
- *  app/(site)/opengraph-image.jpg unless the page has one) */
-export const og = (o: { title?: string; description?: string; url: string }) => ({ type: "website" as const, siteName: "NEAR", locale: "en_US", ...o });
+/** the site's share picture (app/(site)/opengraph-image.jpg, 1200 × 630): the file convention only reaches the home's own segment, and a page's
+ *  openGraph replaces the layout's, so every page names it here (Dec 9: thirteen pages had shared without a picture) */
+export const OG_IMAGE = { url: ogPicture.src, width: ogPicture.width, height: ogPicture.height, alt: "NEAR is private by design.", type: "image/jpeg" };
+
+/** a page's Open Graph: Next replaces the layout's openGraph with a page's own, so every page starts from the same base, the share picture included */
+export const og = (o: { title?: string; description?: string; url: string }) => ({ type: "website" as const, siteName: "NEAR", locale: "en_US", images: [OG_IMAGE], ...o });

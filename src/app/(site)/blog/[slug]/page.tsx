@@ -11,6 +11,7 @@ import { getLivePost, getMorePosts } from "@/lib/blog/posts";
 import { siteOrigin } from "@/lib/site";
 import { videoMime } from "@/lib/blog/video";
 import { coverTone } from "@/lib/blog/tone";
+import { blogPosting, breadcrumbs, ldText } from "@/lib/schema";
 import type { LivePost, PostCard } from "@/lib/blog/posts";
 import type { Article } from "@/components/v3/post/article";
 
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     metadataBase: siteOrigin(),   // absolute URLs for the share image and canonical (src/lib/site.ts)
     title: share.title,
     description: share.description,
-    alternates: { canonical: url },
+    alternates: { canonical: url, types: { "application/rss+xml": "/feed.xml" } },
     openGraph: {
       type: "article", url, title: share.title, description: share.description, images, videos,
       publishedTime: post.publishedAt, modifiedTime: post.updatedAt, authors: [post.author], tags: post.tags.map((t) => t.name),
@@ -57,7 +58,7 @@ export default async function BlogPost({ params, searchParams }: Props) {
   if (!post) notFound();
   if (post.video) {
     const more = await getMorePosts(post.slug, post.category?.slug);
-    return <BlogShell home="/"><PostV article={toArticle(post, more, DEFAULT_LAYOUT)} /></BlogShell>;
+    return <BlogShell home="/"><PostLd post={post} /><PostV article={toArticle(post, more, DEFAULT_LAYOUT)} /></BlogShell>;
   }
   const own = layoutOf(post.layout ?? undefined);                       // the layout chosen in the CMS (Cover when none)
   const layout = query.layout ? layoutOf(query.layout) : own;
@@ -65,7 +66,7 @@ export default async function BlogPost({ params, searchParams }: Props) {
   const Post = LAYOUTS[layout];
   const article = toArticle(post, more, layout);
   if (layout === "b") await withTones(article, post, more);
-  return <BlogShell home="/"><Post article={article} /></BlogShell>;
+  return <BlogShell home="/"><PostLd post={post} /><Post article={article} /></BlogShell>;
 }
 
 /** Post B sets words over two photos, its cover and Up next (the first more post): each gets its tone, ink words on a light photo (lib/blog/tone.ts) */
@@ -77,4 +78,17 @@ async function withTones(article: Article, post: LivePost, more: PostCard[]) {
   ]);
   article.heroTone = hero;
   if (up && article.more[0]) article.more[0] = { ...article.more[0], tone: up };
+}
+
+/** the post's structured data (src/lib/schema.ts): the article and Home › Blog › the post; not shown */
+function PostLd({ post }: { post: LivePost }) {
+  const share = shareOf(post);
+  const data = [
+    blogPosting({
+      slug: post.slug, title: post.title, description: share.description, image: share.image, publishedAt: post.publishedAt, updatedAt: post.updatedAt,
+      category: post.category?.name, tags: post.tags.map((t) => t.name),
+    }),
+    breadcrumbs([{ name: "Home", path: "/" }, { name: "Blog", path: "/blog" }, { name: post.title, path: postHref(post.slug) }]),
+  ];
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldText(data) }} />;
 }
