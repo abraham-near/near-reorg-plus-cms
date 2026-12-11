@@ -5,11 +5,15 @@
 // and Up next: the next post across the screen, two more under it.
 // Motion: the cover settles as you leave it (scale + fade, scroll-linked), the title rises word by word, the blocks arrive (hooks.ts).
 // Without a photo the cover is a plain dark panel (.pbv-cover--plain); without takeaways or more posts, their parts are left out.
-import { useRef } from "react";
+// Tone (lib/blog/tone.ts): a light photo takes ink words on a light veil (data-tone="light"), a dark one white words on the dark veil. The landscape
+// screen and the portrait phone each have their own (data-tone / data-tall-tone, post-b.css switches by the same media query as the 9:16 cut);
+// the header follows the photo's top (data-nav-tone, header/motion.ts), and so does Up next's pill.
+import { useRef, useSyncExternalStore } from "react";
 import { SplitText } from "gsap/SplitText";
 import { useScrollMotion, type MotionCtx } from "@/lib/motion/scroll";
 import { Relay, btnClass } from "@/components/ui";
 import type { Article } from "../article";
+import { DARK_COVER, type CoverTone } from "@/lib/cover-tone";
 import { Body, Footnotes, Share, Tags } from "../Body";
 import { useReadProgress, useReveal } from "../hooks";
 import "../post.css";
@@ -39,6 +43,17 @@ function mount(root: HTMLElement, ctx: MotionCtx) {
 
 /** the responsive view takes the post's 9:16 cut (when it has one): a portrait screen up to tablet width, where the cover fills the screen; else its 16:9 cover */
 const TALL = "(orientation: portrait) and (max-width: 1199px)";
+/** true on a portrait screen up to tablet width (the 9:16 cut's screens); false on the server and before hydration */
+function useTall() {
+  return useSyncExternalStore(
+    (on) => { const mq = matchMedia(TALL); mq.addEventListener("change", on); return () => mq.removeEventListener("change", on); },
+    () => matchMedia(TALL).matches,
+    () => false,
+  );
+}
+/** the attributes that set a photo's words (post-b.css) and the header over it (header/motion.ts) */
+const toneAttrs = (t: CoverTone, tall: boolean) => ({ "data-tone": t.text, "data-tall-tone": t.tallText, "data-nav-tone": tall ? t.tallNav : t.nav });
+
 function Cover({ src, tall, alt, cls, lazy }: { src: string; tall?: string | null; alt: string; cls?: string; lazy?: boolean }) {
   const img = <img className={cls} src={src} alt={alt} loading={lazy ? "lazy" : undefined} />;
   return tall ? <picture><source media={TALL} srcSet={tall} />{img}</picture> : img;
@@ -50,13 +65,15 @@ export function PostB({ article: A }: { article: Article }) {
   useReveal(ref);
   useReadProgress(art, bar);
   const [next, ...rest] = A.more;
+  const tall = useTall();
+  const heroTone = A.hero ? A.heroTone ?? DARK_COVER : DARK_COVER, nextTone = next?.tone ?? DARK_COVER;
   const label = [A.type, A.category].filter(Boolean).join(" · ");
 
   return (
     <div ref={ref} className="bl pst pst-b">
       <div ref={bar} className="pbv-bar" aria-hidden="true"><i /></div>
       <article aria-labelledby="pbv-t">
-        <header className={`pb-cover pbv-cover${A.hero ? "" : " pbv-cover--plain"}`}>
+        <header className={`pb-cover pbv-cover${A.hero ? "" : " pbv-cover--plain"}`} {...toneAttrs(heroTone, tall)}>
           <div className="pbv-cover__ph">{A.hero && <Cover src={A.hero.src} tall={A.hero.tall} alt={A.hero.alt} cls="pbv-cover__img" />}</div>
           <div className="pbv-cover__veil" aria-hidden="true" />
           <div className="pbv-cover__in">
@@ -97,13 +114,13 @@ export function PostB({ article: A }: { article: Article }) {
 
       {next && (
         <section className="pbv-next" aria-labelledby="pbv-next-t">
-          <a className="pbv-next__a" href={next.href} data-ui-host="">
+          <a className="pbv-next__a" href={next.href} data-ui-host="" {...toneAttrs(nextTone, tall)}>
             <div className="pbv-next__ph">{next.img && <Cover src={next.img} tall={next.imgTall} alt="" lazy />}</div>
             <div className="pbv-next__in">
               <p className="pbv-next__l">Up next · {next.label}</p>
               <h2 id="pbv-next-t" className="pbv-next__t">{next.title}</h2>
               {/* the whole card is the link, so the pill is a span with the Button's classes (an <a> can't hold one); post-b.css runs its hover off the card */}
-              <span className={btnClass({ tone: "dark", className: "pbv-next__go" })}><span>Read next</span><Relay /></span>
+              <span className={btnClass({ tone: (tall ? nextTone.tallText : nextTone.text) === "light" ? undefined : "dark", className: "pbv-next__go" })}><span>Read next</span><Relay /></span>
             </div>
           </a>
         </section>

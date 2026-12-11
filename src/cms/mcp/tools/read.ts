@@ -9,7 +9,7 @@ export type RawPost = {
   metaDescription?: string | null; metaImage?: string | null
   categories?: { category: { id: string; name: string; slug: string } }[]; tags?: { id: string; name: string; slug: string }[]
   author?: { name: string | null } | null
-  takeaways?: string[]; layout?: string | null; video?: string | null
+  takeaways?: string[]; layout?: string | null; coverTone?: string | null; video?: string | null
 }
 
 export function shapePost(origin: string, p: RawPost, withBody = false) {
@@ -22,7 +22,7 @@ export function shapePost(origin: string, p: RawPost, withBody = false) {
     imageWide: p.imageWide ?? null, imageSquare: p.imageSquare ?? null, imageTall: p.imageTall ?? null,
     metaTitle: p.metaTitle ?? null, metaDescription: p.metaDescription ?? null, metaImage: p.metaImage ?? null,
     categories: p.categories?.map((c) => c.category), tags: p.tags, author: p.author?.name ?? null,
-    takeaways: p.takeaways ?? [], layout: p.layout ?? null, video: p.video ?? null,
+    takeaways: p.takeaways ?? [], layout: p.layout ?? null, coverTone: p.coverTone ?? null, video: p.video ?? null,
     ...(withBody ? { bodyHtml: p.body ?? '' } : {}),
     ...postUrls(origin, p.id),
   }
