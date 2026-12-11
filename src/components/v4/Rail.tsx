@@ -1,6 +1,7 @@
 // v4's story rail: v1's (../v1/rail/Rail.tsx), same classes and structure (rail/layer.ts builds the stage from this text), with the October 2026 copy.
 // The answer runs on two lines in the stage: "On NEAR, that stack is [yours]," then .rail__next (layer.ts reads the text after the mark).
 import "../v1/rail/rail.css";
+import { stale } from "@/lib/figure-audit";
 import "./v4.css";
 
 /** exit: how the rail closes into the Stack (rail/layer.ts drawExit): no dots in v4; "none" (home v10, D239): no tide, the Stack is above it */
@@ -24,7 +25,7 @@ export function RailV4({ exit, steps, beats, back, near, square, type, words, id
           <li data-own="data"><div className="rail__art va" data-art="data" aria-hidden="true"></div><h3>Own your <span className="acc">data.</span></h3><p>Your trades and prompts stay confidential, hidden from bots, competitors, and the public chain.</p></li>
           <li data-own="assets"><div className="rail__art va" data-art="assets" aria-hidden="true"></div><h3>Own your <span className="acc">assets.</span></h3><p>Crypto and tokenized assets across every chain you use, in one account only you control.</p></li>
           <li data-own="intelligence"><div className="rail__art va" data-art="intelligence" aria-hidden="true"></div><h3>Own your <span className="acc">intelligence.</span></h3><p>Run AI on hardware that can prove what it ran, sealed off even from NEAR.</p></li>
-          <li data-own="identity"><div className="rail__art va" data-art={identity === "sign" ? "sign" : "identity"} aria-hidden="true"></div><h3>Own your <span className="acc">identity.</span></h3><p>One human-readable account that works across 35+ chains, with quantum-safe signing.</p></li>
+          <li data-own="identity"><div className="rail__art va" data-art={identity === "sign" ? "sign" : "identity"} aria-hidden="true"></div><h3>Own your <span className="acc">identity.</span></h3><p>One human-readable account that works across {stale("35+")} chains, with quantum-safe signing.</p></li>
         </ol>
       </div>
     </section>

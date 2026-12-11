@@ -26,7 +26,7 @@ export const PROOF = [
   { v: "FIPS-204 (ML-DSA)", c: "NIST-approved scheme" },
   { v: "One transaction", c: "To rotate to quantum-safe keys" },
   { v: "Account-level", c: "Default path, not an opt-in tool" },
-  { v: `${NETWORK.years} years`, c: "100% mainnet uptime" },
+  { v: `${NETWORK.years} years`, c: `${NETWORK.uptime} mainnet uptime` },
   { v: "Since 2019", c: "Account model designed for quantum safety" },
 ];
 
@@ -63,7 +63,7 @@ export const CHAPTER = {
 
 export const AHEAD = {
   h: "One rotation ahead.", a: "ahead",
-  body: "Every blockchain will have to upgrade its cryptography. Only NEAR was architected from day one to become quantum-safe in a single transaction, not a full migration.",
+  body: "Every blockchain will have to upgrade its cryptography. NEAR was designed from day one so that becoming quantum-safe takes a single transaction, not a full migration.",
 };
 
 export const BEYOND = {
@@ -74,7 +74,7 @@ export const BEYOND = {
     { t: "Cross-chain.", b: "The NEAR Intents team is developing quantum-safe Chain Signatures, so users from any chain can hold assets in a quantum-safe environment even if their origin chain is slow to upgrade." },
     { t: "Ownership research.", b: "A zero-knowledge approach lets a user prove they know the seed phrase behind an asset, a contingency for verifying rightful ownership if classical keys break." },
   ],
-  scene: "The account at the centre, protected; around it wallets, cross-chain and ownership research, the surfaces NEAR is extending quantum safety to.",
+  scene: "The account at the center, protected; around it wallets, cross-chain and ownership research, the surfaces NEAR is extending quantum safety to.",
 };
 
 export const CONTRAST = {

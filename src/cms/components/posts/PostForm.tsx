@@ -22,7 +22,7 @@ import { cn, fallbackSlug, slugify } from '@/cms/lib/utils'
 import { useNow } from '@/cms/lib/useStoredState'
 import { safeUrl } from '@/cms/lib/sanitize'
 import { normalizeVideo } from '@/cms/lib/posts/video'
-import PostProperties, { AutoTextarea, PostStatusChip, type DisplayStatus, type PostLayout } from './PostProperties'
+import PostProperties, { AutoTextarea, PostStatusChip, type CoverTone, type DisplayStatus, type PostLayout } from './PostProperties'
 import PublishDialog, { SITE_HOST, type PublishKind } from './PublishDialog'
 import RevisionsPanel from './RevisionsPanel'
 import SaveState, { type SaveStatus } from './SaveState'
@@ -38,6 +38,8 @@ type Form = {
   imageWide: string; imageSquare: string; imageTall: string
   metaImage: string; visibility: Visibility; categoryIds: string[]; tagIds: string[]; body: string
   takeaways: string[]; layout: PostLayout | null
+  /** the words over the Cover's photo; null = Auto (the site reads the photo) */
+  coverTone: CoverTone | null
   /** The video field as typed or chosen (a /cms file or a YouTube/Vimeo link); sent normalized (videoToSend). */
   video: string
 }
@@ -57,6 +59,7 @@ function formFromPost(post: PostRecord | null): Form {
     categoryIds: post?.categories.map((join) => join.categoryId) ?? [], tagIds: post?.tags.map((tag) => tag.id) ?? [],
     body: post?.body ?? '',
     takeaways: post?.takeaways ?? [], layout: (post?.layout as PostLayout | null | undefined) ?? null,
+    coverTone: post?.coverTone === 'light' || post?.coverTone === 'dark' ? post.coverTone : null,
     video: post?.video ?? '',
   }
 }
@@ -606,7 +609,7 @@ export default function PostForm({ initialPost, categories, tags, permissions }:
             update('slug', slug) }} wasLive={wasLive} savedSlug={post?.slug ?? null}
           visibility={form.visibility} onVisibility={(value) => update('visibility', value)}
           excerpt={form.excerpt} onExcerpt={(value) => update('excerpt', value)} excerptRef={excerptRef} onNavigate={guardNavigation}
-          layout={form.layout} onLayout={(value) => update('layout', value)} takeaways={form.takeaways} onTakeaways={(value) => update('takeaways', value)}
+          layout={form.layout} onLayout={(value) => update('layout', value)} coverTone={form.coverTone} onCoverTone={(value) => update('coverTone', value)} takeaways={form.takeaways} onTakeaways={(value) => update('takeaways', value)}
           format={format} onFormat={(value) => { formatRef.current = value
             setFormat(value)
             // A video post goes in Watch by default (first; the person can change it). The server does the same on save.

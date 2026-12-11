@@ -2,6 +2,7 @@
 // Protocol versions (/protocol-a, /protocol-b: components/protocol/<letter>). The versions may regroup or reorder the sections for the story, but
 // keep the words. Blog links go to near.org (the posts are not in this site's blog yet).
 import { NETWORK } from "@/lib/figures";
+import { fixed } from "@/lib/figure-audit";
 
 export const DOCS_URL = "https://docs.near.org/";
 
@@ -15,19 +16,19 @@ export type Link = { label: string; href: string };
 /** 1. Hero */
 export const HERO = {
   h1: "The settlement layer for the agent economy",
-  body: "1 million TPS scalability, confidential by default, quantum ready. Proven on mainnet for six years.",
+  body: "1 million transactions per second, confidential by default, quantum-ready. Proven on mainnet for six years.",
   cta: { label: "Start building", href: DOCS_URL } as Link,
 };
 
 /** 2. Proof strip: value, then its label */
 export const PROOF = [
-  { value: "100%", label: "uptime" },
+  { value: NETWORK.uptime, label: "uptime" },
   { value: `${NETWORK.years} years`, label: "on mainnet" },
-  { value: "1M+ TPS", label: "Publicly verifiable" },
-  { value: "600ms", label: "Block time" },
-  { value: "1.2s", label: "Finality" },
-  { value: `${NETWORK.shards} shards`, label: "Plus a private shard" },
-  { value: "<$0.002", label: "Avg transaction fee" },
+  { value: `${NETWORK.tps} TPS`, label: "Publicly verifiable" },
+  { value: fixed("600ms"), label: "Block time" },
+  { value: NETWORK.finality, label: "Finality" },
+  { value: `${fixed(String(NETWORK.shards))} shards`, label: "Plus a private shard" },
+  { value: NETWORK.fee, label: "Avg transaction fee" },
 ];
 
 /** 3. Built for AI scale */
@@ -35,7 +36,7 @@ export const AI_SCALE = {
   h: "Built for AI scale from day one",
   body: "A machine-speed economy needs three properties at once. NEAR ships all three today.",
   items: [
-    { k: "sharding", name: "Scalable sharding.", body: "More shards, more throughput, no change for the developer." },
+    { k: "sharding", name: "Scalable sharding.", body: "More shards, more transactions. A network that scales with usage." },
     { k: "confidential", name: "Confidential execution.", body: "A private shard runs confidential transactions at the protocol layer." },
     { k: "quantum", name: "Quantum-safe accounts.", body: "Post-quantum signing, live on mainnet, rotated in a single transaction." },
   ],
@@ -45,7 +46,7 @@ export const AI_SCALE = {
 export const NIGHTSHADE = {
   h: "Nightshade 3.0",
   sub: "Stateless validation is here",
-  body: "The newest protocol upgrade decouples consensus from execution, adds multi-contract atomic interactions, and introduces a private shard for confidential transactions.",
+  body: "The newest protocol upgrade decouples consensus from execution, adds multi-contract atomic interactions, and introduces a private shard for confidential transactions. Faster blocks, smoother apps, private transactions.",
 };
 
 /** 5. Dynamic resharding */
@@ -89,7 +90,7 @@ export const CHAIN_SIGNATURES = {
 /** 10. A blockchain for developers */
 export const DEVELOPERS = {
   h: "A blockchain for developers",
-  sub: "Build in familiar languages, ship without friction",
+  sub: "Build in familiar languages. Ship without friction.",
   items: [
     { k: "lang", name: "Rust or JS.", body: "A WebAssembly runtime for smart contracts." },
     { k: "gasless", name: "Gasless UX.", body: "Meta-transactions cover gas on behalf of your users." },
@@ -114,8 +115,8 @@ export const DEVELOPERS = {
 /** 11. A new operating layer for AI */
 export const AI_LAYER = {
   h: "A new operating layer for AI",
-  sub: "A blockchain agents can actually use",
-  body: "Confidential compute in Trusted Execution Environments, low-latency finality, and resharding that scales with agent demand",
+  sub: "A blockchain agents can really use.",
+  body: "Confidential compute in Trusted Execution Environments, low-latency finality, and resharding that scales with agent demand.",
   cta: { label: "Explore NEAR AI", href: "https://www.near.ai/" } as Link,
 };
 
@@ -131,7 +132,7 @@ export const NEAR_ONE = {
 export const SECURE = {
   h: "Secure NEAR. Evolve NEAR.",
   items: [
-    { k: "validators", name: "Validators.", body: "Run a node or chunk validator and help safeguard the protocol." },
+    { k: "validators", name: "Validators.", body: "Run a node or a chunk validator and help safeguard the protocol." },
     { k: "neps", name: "NEAR Enhancement Proposals.", body: "Weigh in on the protocol's specifications and standards." },
   ],
 };

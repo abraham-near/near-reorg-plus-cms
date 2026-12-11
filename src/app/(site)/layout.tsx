@@ -3,6 +3,7 @@ import { fontVariables } from "@/styles/fonts";
 import { InlineScript } from "@/components/InlineScript";
 import { VERSION_HEAD } from "@/components/shared/version";
 import { ReviewWidget } from "@/components/review/ReviewWidget";
+import { FigureAudit } from "@/components/figures/FigureAudit";
 import { indexable, OG_IMAGE, siteOrigin } from "@/lib/site";
 import { ldText, organization, SITE_DESCRIPTION, website } from "@/lib/schema";
 import "../globals.css";
@@ -74,6 +75,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         {/* the comments widget, only for whoever opened a review link (Comments in the CMS); nothing for everyone else */}
         <ReviewWidget />
+        <FigureAudit />{/* TEMPORARY: ?figures=on, docs/figure-audit.md */}
       </body>
     </html>
   );

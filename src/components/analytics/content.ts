@@ -4,7 +4,8 @@
 // → 3rd-party analytics tools → Public products (SVRN, ETPs & Trusts) → the legal line.
 // [[TBD: live data]] No feed is wired yet: the figures are a snapshot of the real ones (lib/figures.ts, Dec 4, 2026), with their 24h / 30d
 // changes from DefiLlama, CoinGecko and revenue.near.org's TVL series. They become live when the Intents and revenue endpoints exist. Inspiration named by the doc: hyperscreener.asxn.xyz, revenue.near.org, status.near.org.
-import { INTENTS, NETWORK, REVENUE as REV } from "@/lib/figures";
+import { NETWORK, REVENUE as REV, STATIC_FIGURES, type Delta, type Figures } from "@/lib/figures";
+import { fixed } from "@/lib/figure-audit";
 
 export const HERO = {
   h1: "NEAR by the numbers",
@@ -12,16 +13,19 @@ export const HERO = {
   status: "All systems operational",   // the older versions' hero pill (A–E); /analytics (X) no longer shows it
 };
 
-export type Delta = { d24: number; d30: number };   // percent; ▲ positive, ▼ negative
+export type { Delta };   // percent; ▲ positive, ▼ negative
 export type Stat = { key: string; label: string; value: string; delta: Delta; source?: string; sample: boolean };
-// "Keep top 3 stats, if it feels crowded": the first three are the core; Shards and Price are optional
-export const STATS: Stat[] = [
-  { key: "fees", label: "Total Fees Generated", value: INTENTS.fees, delta: { d24: 1.9, d30: 15.7 }, sample: false },
-  { key: "tvl", label: "Intents Confidential TVL", value: INTENTS.tvl, delta: { d24: 7.5, d30: 2.1 }, sample: false },
-  { key: "volume", label: "Intents all-time volume", value: INTENTS.volume, delta: { d24: 1.1, d30: 12.5 }, sample: false },
-  { key: "shards", label: "Shards online", value: String(NETWORK.shards), delta: { d24: 0, d30: 0 }, source: "https://dune.com/queries/4176199/7029698", sample: false },
-  { key: "price", label: "NEAR Price", value: NETWORK.price, delta: { d24: -4.6, d30: -19.9 }, sample: false },
+// "Keep top 3 stats, if it feels crowded": the first three are the core; Shards and Price are optional.
+// Live since Dec 10, 2026: fees, TVL, volume and their changes from Dune once a day, the price every six hours (lib/dune/figures.ts); shards stay fixed.
+export const statsFor = (f: Figures): Stat[] => [
+  { key: "fees", label: "Total Fees Generated", value: f.intents.fees, delta: f.deltas.fees, sample: false },
+  { key: "tvl", label: "Intents Confidential TVL", value: f.intents.tvl, delta: f.deltas.tvl, sample: false },
+  { key: "volume", label: "Intents all-time volume", value: f.intents.volume, delta: f.deltas.volume, sample: false },
+  { key: "shards", label: "Shards online", value: fixed(String(NETWORK.shards)), delta: { d24: 0, d30: 0 }, source: "https://dune.com/queries/4176199/7029698", sample: false },
+  { key: "price", label: "NEAR Price", value: f.price, delta: f.deltas.price, sample: false },
 ];
+/** the snapshot's stats, for the explorations (A–E), which are not live */
+export const STATS: Stat[] = statsFor(STATIC_FIGURES);
 /** "24h ▲ x% / 30d ▼ x%" */
 export const deltaText = (v: number) => `${v > 0 ? "▲" : v < 0 ? "▼" : "•"} ${Math.abs(v).toFixed(1)}%`;
 

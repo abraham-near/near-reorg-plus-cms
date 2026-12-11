@@ -10,8 +10,10 @@ import { DEFAULT_LAYOUT, postHref, shareOf, toArticle } from "@/lib/blog/article
 import { getLivePost, getMorePosts } from "@/lib/blog/posts";
 import { siteOrigin } from "@/lib/site";
 import { videoMime } from "@/lib/blog/video";
+import { coverTone } from "@/lib/blog/tone";
 import { blogPosting, breadcrumbs, ldText } from "@/lib/schema";
-import type { LivePost } from "@/lib/blog/posts";
+import type { LivePost, PostCard } from "@/lib/blog/posts";
+import type { Article } from "@/components/v3/post/article";
 
 // A post published in the CMS, in one of the post layouts: the one chosen in the CMS (B, Cover, when none), or ?layout=a / b / c / d.
 // Rendered on request (the slug and the layout are only known then; the database is not reachable at build), its reads cached by
@@ -62,7 +64,20 @@ export default async function BlogPost({ params, searchParams }: Props) {
   const layout = query.layout ? layoutOf(query.layout) : own;
   const more = await getMorePosts(post.slug, post.category?.slug);
   const Post = LAYOUTS[layout];
-  return <BlogShell home="/"><PostLd post={post} /><Post article={toArticle(post, more, layout)} /></BlogShell>;
+  const article = toArticle(post, more, layout);
+  if (layout === "b") await withTones(article, post, more);
+  return <BlogShell home="/"><PostLd post={post} /><Post article={article} /></BlogShell>;
+}
+
+/** Post B sets words over two photos, its cover and Up next (the first more post): each gets its tone, ink words on a light photo (lib/blog/tone.ts) */
+async function withTones(article: Article, post: LivePost, more: PostCard[]) {
+  const next = more[0];
+  const [hero, up] = await Promise.all([
+    coverTone(post.image?.src, post.cuts?.tall?.src, post.coverTone),
+    next ? coverTone(next.image?.src, next.cuts?.tall?.src, next.coverTone) : null,
+  ]);
+  article.heroTone = hero;
+  if (up && article.more[0]) article.more[0] = { ...article.more[0], tone: up };
 }
 
 /** the post's structured data (src/lib/schema.ts): the article and Home › Blog › the post; not shown */

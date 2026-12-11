@@ -2,7 +2,7 @@
 // Solutions versions (/solutions-a, -b, -c: components/solutions/<letter>). The doc's ⚑ on "30+ chains" (a figure to confirm) is kept as `flag`.
 // The agent-economy post lives on near.org (not in this site's blog yet). "Talk to the team" goes to the contact page (the doc: "(contact form)"). The logo wall: the doc says to reuse the current near.org homepage's;
 // the logos in the repo are public/brand/partners/ (Abound, Brave, Ledger, Venice, Zodl), the rest are names until their files are in [[TBD]].
-import { INTENTS, NETWORK } from "@/lib/figures";
+import { NETWORK, STATIC_FIGURES, type Figures } from "@/lib/figures";
 
 export const CONTACT_URL = "/contact";
 export const DOCS_URL = "https://docs.near.org/";
@@ -17,18 +17,21 @@ export const HERO = {
   h1: "Use cases powered by NEAR",
   /** the accent word for the heading (`<span className="accent">`) */
   accent: "powered",
-  sub: "NEAR is where value moves across any chain, any asset, and any payment rail. Agents and users discover, negotiate, settle, and prove work on one integrated stack. Below are real-world solutions built on NEAR, and the global enterprises and DeFi leaders building them.",
+  sub: "NEAR moves value across any chain, asset or payment rail. Here's what companies are building on it, and who's building it.",
   primary: { label: "Talk to the team", href: CONTACT_URL },
 };
 
 /** 2. Proof strip */
-export const PROOF = [
-  { value: INTENTS.volume, label: "Cross-chain volume through NEAR Intents" },
-  { value: `${INTENTS.chains} chains`, label: "Reached through one integration" },
-  { value: `${INTENTS.assets} assets`, label: "Supported cross-chain" },
+/** live since Dec 10, 2026: volume, chains and assets from Dune, once a day (lib/dune/figures.ts) */
+export const proofFor = (f: Figures) => [
+  { value: f.intents.volume, label: "Cross-chain volume through NEAR Intents" },
+  { value: `${f.intents.chains} chains`, label: "Reached through one integration" },
+  { value: `${f.intents.assets} assets`, label: "Supported cross-chain" },
   { value: "Sub-cent", label: "Fees, with under 1s execution" },
   { value: `${NETWORK.years} years`, label: "Proven on mainnet" },
 ];
+/** the snapshot's strip, for the explorations (A–C), which are not live */
+export const PROOF = proofFor(STATIC_FIGURES);
 
 export type Solution = { k: string; n: string; title: string; body: string; builders: string[]; link: { label: string; href: string } };
 /** 3. Solutions: five blocks. `builders`: the names each block's body cites (for chips/logos; not extra copy) */

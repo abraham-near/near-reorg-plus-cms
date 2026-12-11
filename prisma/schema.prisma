@@ -291,6 +291,9 @@ model Post {
   takeaways       String[]       @default([])
   /// The public layout: "a" Ruled, "b" Cover, "c" Notebook; null = the site default (Cover).
   layout          String?
+  /// The words over the cover (Cover layout): "light" = a light photo, ink words; "dark" = a dark photo, white words;
+  /// null = Auto, read from the photo by the site (src/lib/blog/tone.ts).
+  coverTone       String?
   /// Set on a video post (shown with the video layout and as "Watch" in the blog index): an
   /// uploaded file's "/cms/<file>.mp4|webm", or a YouTube/Vimeo player URL
   /// (src/cms/lib/posts/video.ts). null = an article.
@@ -497,4 +500,19 @@ model SitepingComment {
   createdAt   DateTime         @default(now())
 
   @@index([feedbackId, createdAt])
+}
+
+// ── Site figures ─────────────────────────────────────────────────────────────
+
+/// The site's Dune reads (src/lib/dune): each good read's raw row, kept 30 days, so a Dune outage, even across a restart, shows the last real
+/// figures rather than lib/figures.ts's snapshot. Written only by the site; older rows are deleted when a new one is saved.
+model FigureSnapshot {
+  id        String   @id @default(cuid())
+  /// "intents" (the daily query) or "price" (the six-hourly one)
+  kind      String
+  /// the query's first row, as Dune returned it
+  row       Json
+  createdAt DateTime @default(now())
+
+  @@index([kind, createdAt])
 }

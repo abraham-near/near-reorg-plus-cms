@@ -1,5 +1,6 @@
 // Chain Abstraction's copy (near-homepage-directions.vercel.app/chain-abstraction, verbatim). Read by ChainAbstraction.tsx and the route.
-import { AS_OF, INTENTS } from "@/lib/figures";
+import { STATIC_FIGURES, type Figures } from "@/lib/figures";
+import { markOf, stale } from "@/lib/figure-audit";
 
 export type Link = { label: string; href: string };
 
@@ -12,7 +13,7 @@ export const HERO = {
   name: "Chain Abstraction",
   h: "Infrastructure for everything that transacts",   // sentence case, no accent (Dec 3 review, C2)
   accent: "",
-  body: "Chain abstraction makes every chain feel like one. Hold, swap, and move any asset across 35+ chains from a single account. You set the outcome; NEAR handles the rest.",
+  body: `Chain abstraction makes every chain feel like one. Hold, swap, and move any asset across ${stale("35+")} chains from a single account. You set the outcome; NEAR handles the rest.`,
   cta: { label: "Start building", href: "https://docs.near.org/" } as Link,
 };
 
@@ -20,7 +21,7 @@ export const HERO = {
 export const WHY = {
   label: "Why chain abstraction matters",
   items: [
-    { k: "place", h: "Your whole onchain life, in one place", b: "One account holds everything and reaches everything needed." },
+    { k: "place", h: "Your whole onchain life, in one place", b: "One account holds every asset and reaches every chain." },
     { k: "move", h: "Do it in one move", b: "What used to take six steps takes one. No bridging, wrapping, or checking gas." },
     { k: "next", h: "Built for what's next", b: "People use it today; the same rails are ready for the agents that will transact on your behalf tomorrow." },
   ],
@@ -33,12 +34,12 @@ export const UNLOCKS = {
   steps: [
     {
       id: "accounts", name: "Multi-Chain Accounts", h: "One account. Every chain.",
-      body: "Your NEAR account isn't just a NEAR account. It controls assets and apps across 35+ chains from a single login. No separate wallets, no separate seed phrases for every network. One identity, everywhere.",
+      body: `Your NEAR account isn't just a NEAR account. It controls assets and apps across ${stale("35+")} chains from a single login. No separate wallets, no separate seed phrases for every network. One identity, everywhere.`,
       link: { label: "How multi-chain accounts work", href: "https://docs.near.org/protocol/accounts-contracts/account-model" } as Link,
     },
     {
       id: "intents", name: "Powered by your Intent", h: "Swap anything for anything",
-      body: "Express the outcome you want and solvers compete to deliver the best execution across every connected chain. Swap Bitcoin for NEAR. That's Intents today: financial outcomes, fulfilled automatically. But stating an intent and letting a network deliver it is a general idea, not a financial one, and as Intents grows, so does the range of outcomes it can settle. You define the result; the network finds the route.",
+      body: "Express the outcome you want and solvers compete to deliver the best execution across every connected chain. Swap Bitcoin for NEAR. That's Intents today: financial outcomes, fulfilled automatically.",
       link: { label: "Explore NEAR Intents", href: "https://intents.near.org" } as Link,
     },
     {
@@ -57,7 +58,7 @@ export const CHAPTER = {
   lede: "The three capabilities above share one foundation.",
   steps: [
     {
-      idx: "Most cross-chain systems move assets", h: "Most cross-chain systems move assets,",
+      idx: "Most cross-chain systems move assets", h: "Most cross-chain systems move assets:",
       sub: "they lock a token on one chain and mint a copy on another.",
       scene: "Two lanes stand for two chains. The dot on the first goes hollow and is boxed in, locked; a dashed arc crosses to the second lane, where a dashed dot appears: a copy, not the original.",
     },
@@ -67,8 +68,8 @@ export const CHAPTER = {
       scene: "One green point sits above five lanes, five chains. Green reaches down each lane in turn and that lane's own dot lights where it already is; nothing crosses between the lanes.",
     },
     {
-      idx: "It's the cryptographic breakthrough", h: "It's the cryptographic breakthrough",
-      sub: "that makes the single account, the swaps, and the native asset movement possible, and the part nothing else quite replicates.",
+      idx: "That's the cryptographic breakthrough", h: "That's the cryptographic breakthrough",
+      sub: "that makes the single account, the swaps, and the native asset movement possible.",
       link: { label: "Chain Signatures overview", href: "https://docs.near.org/chain-abstraction/chain-signatures" } as Link,
       scene: "Eight small dots on a ring close in on the center; only when five have arrived together does the green point exist, and then it reaches down nine lanes, nine chains, lighting each lane's own dot. No single dot is ever the whole.",
     },
@@ -86,43 +87,45 @@ export const SYSTEM = {
     "Omnibridge moves assets natively between networks.",
     "Your account ties it into a single identity.",
   ],
-  rest: "Each layer makes the others more useful, more chains reachable, more outcomes settleable, more value flowing through one place instead of many.",
+  rest: "Each layer makes the others more useful, more chains reachable and more outcomes settleable. This lets more value flow through one place instead of many.",
   real: "That's chain abstraction fully realized: not a feature bolted onto a blockchain, but a system where the chain stops being something you manage and becomes something you no longer have to think about.",
   photo: { src: "/r43/ca/ca-system.webp", alt: "A smooth frosted-glass pebble on pale gray, one thin green seam running round its edge" },
 };
 
-/** the growth line's points ($B, month): the client's earlier milestones as written, then today's all-time volume from figures.ts */
-const TRAJ: { b: number; at: string }[] = [
-  { b: 5, at: "2025-11" }, { b: 10, at: "2026-01" }, { b: 20, at: "2026-06" },
-  { b: INTENTS.volumeN, at: AS_OF.slice(0, 7) },
-];
+/** the growth line's points ($B, month): the client's earlier milestones as written, then today's all-time volume (live: Dune, lib/dune/figures.ts) */
+const MILESTONES: { b: number; at: string }[] = [{ b: 5, at: "2025-11" }, { b: 10, at: "2026-01" }, { b: 20, at: "2026-06" }];
 const month = (at: string) => Number(at.slice(0, 4)) * 12 + Number(at.slice(5, 7)) - 1;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const monthName = (at: string) => `${MONTHS[Number(at.slice(5, 7)) - 1]} ${at.slice(0, 4)}`;
 
-export const RAILS = {
-  h: "Already the rails for cross-chain value",
-  accent: "",   // no italics (Dec 3 review, C13)
-  figs: [
-    { n: `$${INTENTS.volumeN}B`, u: "+", c: "All-time cross-chain volume" },
-    { n: INTENTS.swaps.replace(/\+$/, ""), u: "+", c: "Swaps executed" },   // figures.ts: "25M+"
-    { n: INTENTS.chains.replace(/\+$/, ""), u: "+", c: "Chains connected" },  // figures.ts: "35+"
-    { n: "<$0.01", u: "", c: "Typical swap fee" },
-  ] as { n: string; u: string; c: string }[],
-  /** the growth line: each point at its place in time; the last is the figure above it (figures.ts, as of AS_OF) */
-  traj: TRAJ.map((p) => Math.round(((month(p.at) - month(TRAJ[0].at)) / (month(TRAJ[TRAJ.length - 1].at) - month(TRAJ[0].at))) * 10000) / 100),
-  trajText: `Growth trajectory: ${TRAJ.map((p) => `$${p.b}B (${monthName(p.at)})`).join(" → ")}.`,
-  ecoLead: "Built into the products people already use:",
-  ecoNames: "Ledger, HOT Wallet, Infinex, SWEAT, Rhea Finance, and every major NEAR wallet.",
+export const railsFor = (f: Figures) => {
+  const traj = [...MILESTONES, { b: f.intents.volumeN, at: f.asOf.slice(0, 7) }];
+  return {
+    h: "Already the rails for cross-chain value",
+    accent: "",   // no italics (Dec 3 review, C13)
+    figs: [
+      { n: `$${f.intents.volumeN}B${markOf(f.intents.volume)}`, u: "+", c: "All-time cross-chain volume" },
+      { n: f.intents.swaps.replace(/\+$/, ""), u: "+", c: "Swaps executed" },   // e.g. "41M+"
+      { n: f.intents.chains.replace(/\+$/, ""), u: "+", c: "Chains connected" },  // e.g. "35+"
+      { n: "<$0.01", u: "", c: "Typical swap fee" },
+    ] as { n: string; u: string; c: string }[],
+    /** the growth line: each point at its place in time; the last is the figure above it */
+    traj: traj.map((p) => Math.round(((month(p.at) - month(traj[0].at)) / (month(traj[traj.length - 1].at) - month(traj[0].at))) * 10000) / 100),
+    trajText: `Growth trajectory: ${traj.map((p, i) => `$${p.b}B${i === traj.length - 1 ? markOf(f.intents.volume) : ""} (${monthName(p.at)})`).join(" → ")}.`,
+    ecoLead: "Built into the products people already use:",
+    ecoNames: "Ledger, HOT Wallet, Infinex, SWEAT, Rhea Finance, and every major NEAR wallet.",
+  };
 };
+/** the snapshot's rails (no figures handed down) */
+export const RAILS = railsFor(STATIC_FIGURES);
 
 export const NEXT = {
   h: "Built for what transacts next",
   accent: "",   // Montreal only (Dec 3 review)
   lede: "Today, people use this. They swap, move, and hold across chains from one account without touching a bridge.",
   body: [
-    "But the harder problem chain abstraction solves isn't convenience, it's continuity. As software begins to act on our behalf, discovering, deciding, and transacting across networks without us, it needs an identity that persists and authority that travels with it. Not asset mobility. Economic agency: the ability to act anywhere, from one account, over time.",
-    "That's the same infrastructure. The account that simplifies crypto for a person today is the account an agent operates through tomorrow. Nothing gets rebuilt. The foundation was always the point.",
+    "The harder problem chain abstraction solves is continuity. As software begins to act on our behalf and transact across networks without us, it needs an identity that persists and authority that moves with it.",
+    "The account that simplifies crypto for a person today is the account an agent operates through tomorrow. Nothing gets rebuilt. The foundation was always the point.",
   ],
   scene: "One account runs as one rail from today to tomorrow: today a person operates it, now and then sending a transaction down to one of four networks; tomorrow an agent operates the same account, far more often. The rail is never rebuilt.",
 };
