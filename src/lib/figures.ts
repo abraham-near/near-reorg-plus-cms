@@ -21,7 +21,10 @@ export const INTENTS = {
   fees: "$68.5M",           // all-time gross fees: $68.54M (revenue.near.org); DefiLlama $67.80M
   tvl: "$140.6M",           // confidential TVL now (revenue.near.org)
   users30d: "1.01M",        // unique users, last 30 days (revenue.near.org)
-  chains: "35+",            // 39 blockchains in the 1Click token list
+  // THE chain count for the whole site: every page that names how many chains NEAR reaches reads intents.chains (or this, before Dune answers).
+  // Live from Dune (lib/dune), exact, never lower than the most ever seen (lib/dune/figures.ts mostChains) nor than chainsN below.
+  chains: "39+",            // 39 blockchains in the 1Click token list
+  chainsN: 39,              // the floor: the site never says fewer chains than this
   assets: "230+",           // 234 tokens in the 1Click token list
   swaps: "25M+",            // [[TBD: unverified]] no public source without an Intents explorer key
 } as const;
