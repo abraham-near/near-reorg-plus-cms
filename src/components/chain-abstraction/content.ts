@@ -39,7 +39,7 @@ export const UNLOCKS = {
     },
     {
       id: "intents", name: "Powered by your Intent", h: "Swap anything for anything",
-      body: "Express the outcome you want and solvers compete to deliver the best execution across every connected chain. Swap Bitcoin for NEAR. That's Intents today: financial outcomes, fulfilled automatically. But stating an intent and letting a network deliver it is a general idea, not a financial one, and as Intents grows, so does the range of outcomes it can settle. You define the result; the network finds the route.",
+      body: "Express the outcome you want and solvers compete to deliver the best execution across every connected chain. Swap Bitcoin for NEAR. That's Intents today: financial outcomes, fulfilled automatically.",
       link: { label: "Explore NEAR Intents", href: "https://intents.near.org" } as Link,
     },
     {
@@ -124,8 +124,8 @@ export const NEXT = {
   accent: "",   // Montreal only (Dec 3 review)
   lede: "Today, people use this. They swap, move, and hold across chains from one account without touching a bridge.",
   body: [
-    "But the harder problem chain abstraction solves isn't convenience, it's continuity. As software begins to act on our behalf, discovering, deciding, and transacting across networks without us, it needs an identity that persists and authority that travels with it. Not asset mobility. Economic agency: the ability to act anywhere, from one account, over time.",
-    "That's the same infrastructure. The account that simplifies crypto for a person today is the account an agent operates through tomorrow. Nothing gets rebuilt. The foundation was always the point.",
+    "The harder problem chain abstraction solves is continuity. As software begins to act on our behalf and transact across networks without us, it needs an identity that persists and authority that moves with it.",
+    "The account that simplifies crypto for a person today is the account an agent operates through tomorrow. Nothing gets rebuilt. The foundation was always the point.",
   ],
   scene: "One account runs as one rail from today to tomorrow: today a person operates it, now and then sending a transaction down to one of four networks; tomorrow an agent operates the same account, far more often. The rail is never rebuilt.",
 };
