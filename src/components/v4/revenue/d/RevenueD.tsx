@@ -48,11 +48,11 @@ export function RevenueD({ flat = false }: { flat?: boolean }) {
 
           <div className="rvd-cell rvd-h">
             <Lines />
-            <div className="rvd-in"><h2 id="rvd-t" className="l-h2 rvd-ink rvd-h2">Real Usage, Real <span className="accent">Revenue</span></h2></div>
+            <div className="rvd-in"><h2 id="rvd-t" className="l-h2 rvd-ink rvd-h2">Real usage, real <span className="accent">revenue</span></h2></div>
           </div>
           <div className="rvd-cell rvd-l">
             <Lines left />
-            <div className="rvd-in"><p className="l-lede rvd-ink rvd-lede">NEAR Intents fees generate revenue that fuel NEAR buybacks, tracked live and onchain. On NEAR&nbsp;AI, staked NEAR pays for confidential inference, so intelligence runs on the token&nbsp;itself.</p></div>
+            <div className="rvd-in"><p className="l-lede rvd-ink rvd-lede">NEAR Intents fees generate revenue that fuels NEAR buybacks, tracked live and onchain. On NEAR&nbsp;AI, staked NEAR pays for confidential inference, so intelligence runs on the token&nbsp;itself.</p></div>
           </div>
 
           <div className="rvd-cell rvd-t">

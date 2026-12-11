@@ -21,7 +21,7 @@ export const HERO = {
 export const WHY = {
   label: "Why chain abstraction matters",
   items: [
-    { k: "place", h: "Your whole onchain life, in one place", b: "One account holds everything and reaches everything needed." },
+    { k: "place", h: "Your whole onchain life, in one place", b: "One account holds every asset and reaches every chain." },
     { k: "move", h: "Do it in one move", b: "What used to take six steps takes one. No bridging, wrapping, or checking gas." },
     { k: "next", h: "Built for what's next", b: "People use it today; the same rails are ready for the agents that will transact on your behalf tomorrow." },
   ],
@@ -58,7 +58,7 @@ export const CHAPTER = {
   lede: "The three capabilities above share one foundation.",
   steps: [
     {
-      idx: "Most cross-chain systems move assets", h: "Most cross-chain systems move assets,",
+      idx: "Most cross-chain systems move assets", h: "Most cross-chain systems move assets:",
       sub: "they lock a token on one chain and mint a copy on another.",
       scene: "Two lanes stand for two chains. The dot on the first goes hollow and is boxed in, locked; a dashed arc crosses to the second lane, where a dashed dot appears: a copy, not the original.",
     },
@@ -68,8 +68,8 @@ export const CHAPTER = {
       scene: "One green point sits above five lanes, five chains. Green reaches down each lane in turn and that lane's own dot lights where it already is; nothing crosses between the lanes.",
     },
     {
-      idx: "It's the cryptographic breakthrough", h: "It's the cryptographic breakthrough",
-      sub: "that makes the single account, the swaps, and the native asset movement possible, and the part nothing else quite replicates.",
+      idx: "That's the cryptographic breakthrough", h: "That's the cryptographic breakthrough",
+      sub: "that makes the single account, the swaps, and the native asset movement possible.",
       link: { label: "Chain Signatures overview", href: "https://docs.near.org/chain-abstraction/chain-signatures" } as Link,
       scene: "Eight small dots on a ring close in on the center; only when five have arrived together does the green point exist, and then it reaches down nine lanes, nine chains, lighting each lane's own dot. No single dot is ever the whole.",
     },
@@ -87,7 +87,7 @@ export const SYSTEM = {
     "Omnibridge moves assets natively between networks.",
     "Your account ties it into a single identity.",
   ],
-  rest: "Each layer makes the others more useful, more chains reachable, more outcomes settleable, more value flowing through one place instead of many.",
+  rest: "Each layer makes the others more useful, more chains reachable and more outcomes settleable. This lets more value flow through one place instead of many.",
   real: "That's chain abstraction fully realized: not a feature bolted onto a blockchain, but a system where the chain stops being something you manage and becomes something you no longer have to think about.",
   photo: { src: "/r43/ca/ca-system.webp", alt: "A smooth frosted-glass pebble on pale gray, one thin green seam running round its edge" },
 };
