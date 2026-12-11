@@ -8,7 +8,8 @@
 //   api.coingecko.com         NEAR price, 24h and 30d change
 //   api.nearblocks.io/v1/stats  block time (0.566 s measured), nodes online, total transactions
 //   rpc.mainnet.near.org      shard count (EXPERIMENTAL_protocol_config: 10)
-//   1click.chaindefuser.com/v0/tokens  chains (39) and assets (234) NEAR Intents supports
+//   1click.chaindefuser.com/v0/tokens  assets (234) NEAR Intents supports
+//   Dune dune.near.dataset_near_intents_metrics  chains with any Intents volume (37 on Dec 11)
 //   status.near.org           60-day uptime per service
 
 import { fixed } from "./figure-audit";   // TEMPORARY figure audit marks (docs/figure-audit.md)
@@ -23,8 +24,8 @@ export const INTENTS = {
   users30d: "1.01M",        // unique users, last 30 days (revenue.near.org)
   // THE chain count for the whole site: every page that names how many chains NEAR reaches reads intents.chains (or this, before Dune answers).
   // Live from Dune (lib/dune), exact, never lower than the most ever seen (lib/dune/figures.ts mostChains) nor than chainsN below.
-  chains: "39+",            // 39 blockchains in the 1Click token list
-  chainsN: 39,              // the floor: the site never says fewer chains than this
+  chains: "37+",            // 37 blockchains with Intents volume (Dune, Dec 11); the 1Click list names 39, two never traded
+  chainsN: 35,              // the floor: the site never says fewer chains than this
   assets: "230+",           // 234 tokens in the 1Click token list
   swaps: "25M+",            // [[TBD: unverified]] no public source without an Intents explorer key
 } as const;

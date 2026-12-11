@@ -12,14 +12,14 @@ const ROW: DailyRow = {
   volume: 44049589731.41586, volume_1d: 43878251715.102875, volume_30d: 38686073835.7394,
   fees: 72647252.20807073, fees_1d: 72222068.62370805, fees_30d: 60647788.79542189,
   tvl: 134568299.4583193, tvl_1d: 136319008.73355734, tvl_30d: 139641812.7767788,
-  swaps: 41458952, chains: 39, assets: 252,
+  swaps: 41458952, chains: 37, assets: 252,
 }
 
 describe('intentsFromRow', () => {
   it('rounds the way the copy does', () => {
     const r = intentsFromRow(ROW)!
     expect(r.asOf).toBe('2026-12-09')
-    expect(r.intents).toEqual({ volume: '$44B+', volumeN: 44, fees: '$72.6M', tvl: '$134.6M', chains: '39+', assets: '250+', swaps: '41M+' })
+    expect(r.intents).toEqual({ volume: '$44B+', volumeN: 44, fees: '$72.6M', tvl: '$134.6M', chains: '37+', assets: '250+', swaps: '41M+' })
   })
   it('gives the 24h and 30d changes', () => {
     const r = intentsFromRow(ROW)!
@@ -68,7 +68,7 @@ describe('the pages read the figures they are given', () => {
     expect(s.find((x) => x.key === 'price')?.value).toBe('$2.68')
   })
   it('solutions', () => {
-    expect(proofFor(live).slice(0, 3).map((p) => p.value)).toEqual(['$44B+', '39+ chains', '250+ assets'])
+    expect(proofFor(live).slice(0, 3).map((p) => p.value)).toEqual(['$44B+', '37+ chains', '250+ assets'])
   })
   it('chain abstraction', () => {
     const r = railsFor(live)

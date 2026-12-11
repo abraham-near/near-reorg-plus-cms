@@ -52,14 +52,14 @@ type Price = NonNullable<ReturnType<typeof priceFromRow>>;
 let lastIntents: Intents | null = null;
 let lastPrice: Price | null = null;
 
-// The chain count never goes down: Dune counts the chains with Intents activity in the last 30 days, so a quiet chain would drop it for a
-// while, and "39+" turning into "38+" reads as a mistake. The site says the most ever read (kept in the database as a "chains" snapshot,
+// The chain count never goes down: Dune counts the chains with any Intents volume, and a correction to its data could drop it for a day,
+// and "37+" turning into "36+" reads as a mistake. The site says the most ever read (kept in the database as a "chains-traded" snapshot,
 // which is saved only when it grows and so never ages out), and never fewer than lib/figures.ts INTENTS.chainsN.
 let most: number = INTENTS.chainsN;
 export async function mostChains(n: number): Promise<number> {
-  const saved = (await lastSnapshot<{ chains: number }>("chains"))?.chains ?? 0;
+  const saved = (await lastSnapshot<{ chains: number }>("chains-traded"))?.chains ?? 0;
   const top = Math.max(Math.floor(n), saved, most);
-  if (top > saved) await saveSnapshot("chains", { chains: top });
+  if (top > saved) await saveSnapshot("chains-traded", { chains: top });
   return (most = top);
 }
 const withMostChains = async (i: Intents | null, n: number | undefined): Promise<Intents | null> =>
@@ -74,7 +74,8 @@ async function readIntents(): Promise<Intents | null> {
   if (got) { lastIntents = got; await saveSnapshot("intents", row!); return got; }
   if (lastIntents) return lastIntents;
   const saved = await lastSnapshot<DailyRow>("intents");
-  return (lastIntents = await withMostChains(intentsFromRow(saved), saved?.chains));
+  // the saved row's own count is ignored: rows saved before Dec 11 counted every listed chain (39), not the traded ones
+  return (lastIntents = await withMostChains(intentsFromRow(saved), 0));
 }
 
 async function readPrice(): Promise<Price | null> {
