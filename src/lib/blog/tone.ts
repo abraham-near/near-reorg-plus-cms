@@ -21,16 +21,36 @@ async function bytesOf(src: string): Promise<Buffer | null> {
       if (path.startsWith(PUBLIC + "/")) return await readFile(path);
     } catch { /* not a file of public/ (or a malformed path): fetch it */ }
   }
-  let url: URL;
-  try { url = new URL(src, siteOrigin()); } catch { return null; }
-  if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+  // only the site's own pictures (a path, read from the site's origin: /cms/ redirects once to the bucket); never a URL the post links to,
+  // so a cover can't make the server fetch another host
+  if (!/^\/cms\/[\w.-]+$/.test(src)) return null;
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(8000), redirect: "follow" });
-    if (!res.ok || Number(res.headers.get("content-length") ?? 0) > MAX_BYTES) return null;
-    const buf = Buffer.from(await res.arrayBuffer());
-    return buf.length > MAX_BYTES ? null : buf;
+    const origin = siteOrigin();
+    let res = await fetch(new URL(src, origin), { signal: AbortSignal.timeout(8000), redirect: "manual" });
+    const to = res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
+    if (to) {
+      const next = new URL(to, origin);
+      if (next.protocol !== "https:" && next.origin !== origin.origin) return null;
+      res = await fetch(next, { signal: AbortSignal.timeout(8000), redirect: "error" });
+    }
+    if (!res.ok || !res.body || Number(res.headers.get("content-length") ?? 0) > MAX_BYTES) return null;
+    return await capped(res.body);
   } catch {
     return null;
+  }
+}
+
+/** the stream's bytes, or null once they pass MAX_BYTES (the read stops there) */
+async function capped(body: ReadableStream<Uint8Array>): Promise<Buffer | null> {
+  const parts: Uint8Array[] = [];
+  let total = 0;
+  const reader = body.getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return Buffer.concat(parts);
+    total += value.byteLength;
+    if (total > MAX_BYTES) { await reader.cancel(); return null; }
+    parts.push(value);
   }
 }
 
