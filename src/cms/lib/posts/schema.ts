@@ -36,6 +36,8 @@ export const postFields = {
   metaImage: url,
   takeaways: z.array(line(300).pipe(z.string().trim())).max(3).transform((v) => v.filter((t) => !isEmptyTakeaway(t))).optional(),
   layout: z.enum(['a', 'b', 'c']).nullable().optional(),
+  /** the words over the Cover's photo: 'light' photo (ink words), 'dark' (white); null = Auto, read from the photo by the site */
+  coverTone: z.enum(['light', 'dark']).nullable().optional(),
   video,
   status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']).optional(),
   visibility: z.enum(['PUBLIC', 'UNLISTED']).optional(),

@@ -2,7 +2,7 @@
 
 import { forwardRef, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { AlignLeft, ArrowDown, ArrowUp, CalendarDays, Check, CircleDot, Clapperboard, Eye, FileVideo, Hash, LayoutTemplate, Link2, ListOrdered, Plus, Tag, TriangleAlert, Upload, X } from 'lucide-react'
+import { AlignLeft, ArrowDown, ArrowUp, CalendarDays, Check, CircleDot, Clapperboard, Contrast, Eye, FileVideo, Hash, LayoutTemplate, Link2, ListOrdered, Plus, Tag, TriangleAlert, Upload, X } from 'lucide-react'
 import { Popover } from 'radix-ui'
 import { cn } from '@/cms/lib/utils'
 import { SITE_HOST } from './PublishDialog'
@@ -10,6 +10,8 @@ import type { TaxonomyOption } from './types'
 
 export type DisplayStatus = 'Draft' | 'Scheduled' | 'Published' | 'Archived'
 export type PostLayout = 'a' | 'b' | 'c'
+/** the words over the Cover's photo: 'light' photo (ink words), 'dark' photo (white words); null = Auto, read from the photo by the site */
+export type CoverTone = 'light' | 'dark'
 const MAX_TAKEAWAYS = 3
 type Visibility = 'PUBLIC' | 'UNLISTED'
 
@@ -76,6 +78,8 @@ export type PostPropertiesProps = {
   /** the public layout ('a' Ruled, 'b' Cover, 'c' Notebook); null = the site default (Cover) */
   layout: PostLayout | null
   onLayout: (value: PostLayout | null) => void
+  coverTone: CoverTone | null
+  onCoverTone: (value: CoverTone | null) => void
   /** up to three key points, shown by every layout */
   takeaways: string[]
   onTakeaways: (value: string[]) => void
@@ -206,6 +210,12 @@ export default function PostProperties(props: PostPropertiesProps) {
     {props.format === 'article' && <div className={rowClass}><Key icon={LayoutTemplate} htmlFor="post-layout">Layout</Key>
       <span><select id="post-layout" disabled={!editable} value={props.layout ?? 'b'} onChange={(event) => props.onLayout(event.target.value === 'b' ? null : event.target.value as PostLayout)} className="-mx-1.5 h-[30px] rounded-md border-0 bg-transparent px-1.5 text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/20 disabled:hover:bg-transparent">
         <option value="b">Cover · photo first, magazine feature</option><option value="a">Ruled · the blog&apos;s grid</option><option value="c">Notebook · margin notes</option>
+      </select></span>
+    </div>}
+
+    {props.format === 'article' && (props.layout ?? 'b') === 'b' && <div className={rowClass}><Key icon={Contrast} htmlFor="post-cover-tone">Cover text</Key>
+      <span><select id="post-cover-tone" disabled={!editable} value={props.coverTone ?? 'auto'} onChange={(event) => props.onCoverTone(event.target.value === 'auto' ? null : event.target.value as CoverTone)} title="The title over the cover photo: Auto reads the photo (black words on a light photo, white on a dark one)" className="-mx-1.5 h-[30px] rounded-md border-0 bg-transparent px-1.5 text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/20 disabled:hover:bg-transparent">
+        <option value="auto">Auto · from the photo</option><option value="light">Black · for a light photo</option><option value="dark">White · for a dark photo</option>
       </select></span>
     </div>}
 

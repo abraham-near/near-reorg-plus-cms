@@ -3,6 +3,7 @@
 // copy so the layouts can be compared on the same words and photos. Not NEAR's copy: no claims of ours, and the figures are marked as illustrative.
 // Inline marks in block text: **bold** and *italic* (Body.tsx renders them).
 import type { Video } from "@/lib/blog/video";
+import type { CoverTone } from "@/lib/cover-tone";
 import { POSTS, TYPE_LABEL, href, img, type Type } from "../blog/data";
 
 /** tall: the cover's own 9:16 cut (the CMS's imageTall), shown in place of `src` on portrait screens up to tablet width (layout B's full-screen cover) */
@@ -21,7 +22,8 @@ export type Block =
 
 export type Section = { id: string; t: string };
 /** a post in Keep reading / Up next / Related */
-export type MorePost = { key: string; title: string; href: string; img: string | null; imgTall?: string | null; label: string; source: string; type?: Type; note?: string };
+/** `tone`: how the words sit on its picture (lib/cover-tone.ts), where a layout sets them over it (Post B's Up next); none = dark */
+export type MorePost = { key: string; title: string; href: string; img: string | null; imgTall?: string | null; label: string; source: string; type?: Type; note?: string; tone?: CoverTone };
 export type Article = {
   category: string;
   type: string;
@@ -34,6 +36,8 @@ export type Article = {
   tags: { name: string; href: string }[];
   /** null: no photo (the layouts fall back to a plain panel) */
   hero: Img | null;
+  /** how the words sit on the hero where a layout sets them over it (Post B's cover, lib/blog/tone.ts); none = dark */
+  heroTone?: CoverTone;
   takeaways: string[];
   /** typed blocks (the example) or sanitized HTML (the CMS) */
   body: { blocks: Block[] } | { html: string };

@@ -19,7 +19,7 @@ import { isRetiredSlug } from './removed'
 const VIDEO_MIMES = new Set(['video/mp4', 'video/webm'])
 import { notifyTokenPublish } from './token-notify'
 
-const RESTORED_FIELDS = ['title', 'body', 'excerpt', 'featuredImage', 'imageWide', 'imageSquare', 'imageTall', 'metaTitle', 'metaDescription', 'metaImage', 'takeaways', 'layout', 'video'] as const
+const RESTORED_FIELDS = ['title', 'body', 'excerpt', 'featuredImage', 'imageWide', 'imageSquare', 'imageTall', 'metaTitle', 'metaDescription', 'metaImage', 'takeaways', 'layout', 'coverTone', 'video'] as const
 
 export const LOCK_TTL_MS = 90_000
 export const activeLock = (post: Pick<AdminPost, 'lockedAt' | 'lockedById'>) => !!post.lockedById && !!post.lockedAt && post.lockedAt.getTime() > Date.now() - LOCK_TTL_MS
