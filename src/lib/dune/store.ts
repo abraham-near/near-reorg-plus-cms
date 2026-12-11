@@ -4,7 +4,7 @@ import "server-only";
 // still keeps the last row. A database error is logged and never breaks a page: the figures then fall back to lib/figures.ts's snapshot.
 import { db } from "@/lib/blog/db";
 
-export type SnapshotKind = "intents" | "price";
+export type SnapshotKind = "intents" | "price" | "chains";   // "chains": the most chains ever read, { chains: n }, saved only when it grows
 export const KEEP_DAYS = 30;
 
 /** saves a good read and deletes this kind's rows older than KEEP_DAYS */

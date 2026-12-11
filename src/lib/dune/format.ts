@@ -1,4 +1,4 @@
-// Dune's rows → the site's figures: the rounding the copy uses ("$44B+", "35+ chains", "$72.6M"), the 24h / 30d changes, a sanity check on what
+// Dune's rows → the site's figures: the rounding the copy uses ("$44B+", "39+ chains", "$72.6M"), the 24h / 30d changes, a sanity check on what
 // came back, and the refresh schedule. Pure, so tests/site/dune-figures.test.ts covers it without Dune.
 import type { Delta, Figures } from "@/lib/figures";
 
@@ -22,7 +22,10 @@ export const pct = (now: number, then: number | null | undefined): number =>
 
 const delta = (now: number, d1: number | null | undefined, d30: number | null | undefined): Delta => ({ d24: pct(now, d1), d30: pct(now, d30) });
 
-/** floor to a step, as "35+": a count the copy can keep saying for a while */
+/** a chain count as the copy says it: exact, with "+" ("39+"). Exact, not rounded, since it never goes down (dune/figures.ts mostChains) */
+export const chainsPlus = (n: number) => `${Math.floor(n)}+`;
+
+/** floor to a step, as "250+": a count the copy can keep saying for a while */
 const floorPlus = (n: number, step: number) => `${Math.floor(n / step) * step}+`;
 
 /** the daily row as the Intents half of Figures, or null when it does not look right (so the fallback stays) */
@@ -38,7 +41,7 @@ export function intentsFromRow(r: DailyRow | null | undefined): Pick<Figures, "a
       volumeN,
       fees: `$${(r.fees / 1e6).toFixed(1)}M`,
       tvl: `$${(r.tvl / 1e6).toFixed(1)}M`,
-      chains: floorPlus(r.chains, 5),
+      chains: chainsPlus(r.chains),
       assets: floorPlus(r.assets, 10),
       swaps: `${Math.floor(r.swaps / 1e6)}M+`,
     },

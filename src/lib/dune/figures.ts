@@ -9,8 +9,8 @@ import "server-only";
 // the figures fall back to the last good read in this process, then to the last one saved in the database (store.ts, 30 days of rows, so it
 // survives a restart), then to lib/figures.ts's snapshot; a failed read is retried after 15 minutes.
 import { cacheLife } from "next/cache";
-import { STATIC_FIGURES, type Figures } from "@/lib/figures";
-import { DAILY_HOURS, PRICE_HOURS, intentsFromRow, priceFromRow, secondsUntilNext, type DailyRow, type PriceRow } from "./format";
+import { INTENTS, STATIC_FIGURES, type Figures } from "@/lib/figures";
+import { DAILY_HOURS, PRICE_HOURS, chainsPlus, intentsFromRow, priceFromRow, secondsUntilNext, type DailyRow, type PriceRow } from "./format";
 import { DAILY_SQL, PRICE_SQL } from "./queries";
 import { lastSnapshot, saveSnapshot } from "./store";
 import { mark, stale } from "@/lib/figure-audit";
@@ -52,14 +52,29 @@ type Price = NonNullable<ReturnType<typeof priceFromRow>>;
 let lastIntents: Intents | null = null;
 let lastPrice: Price | null = null;
 
+// The chain count never goes down: Dune counts the chains with Intents activity in the last 30 days, so a quiet chain would drop it for a
+// while, and "39+" turning into "38+" reads as a mistake. The site says the most ever read (kept in the database as a "chains" snapshot,
+// which is saved only when it grows and so never ages out), and never fewer than lib/figures.ts INTENTS.chainsN.
+let most: number = INTENTS.chainsN;
+export async function mostChains(n: number): Promise<number> {
+  const saved = (await lastSnapshot<{ chains: number }>("chains"))?.chains ?? 0;
+  const top = Math.max(Math.floor(n), saved, most);
+  if (top > saved) await saveSnapshot("chains", { chains: top });
+  return (most = top);
+}
+const withMostChains = async (i: Intents | null, n: number | undefined): Promise<Intents | null> =>
+  i && { ...i, intents: { ...i.intents, chains: chainsPlus(await mostChains(n ?? 0)) } };
+
 async function readIntents(): Promise<Intents | null> {
   "use cache";
   const row = await duneRow<DailyRow>(DAILY_SQL);
-  const got = intentsFromRow(row);
+  const got = await withMostChains(intentsFromRow(row), row?.chains);
   const secs = got ? secondsUntilNext(Date.now(), DAILY_HOURS) : RETRY;
   cacheLife({ stale: 300, revalidate: secs, expire: secs + 2 * 86_400 });
   if (got) { lastIntents = got; await saveSnapshot("intents", row!); return got; }
-  return lastIntents ?? (lastIntents = intentsFromRow(await lastSnapshot<DailyRow>("intents")));
+  if (lastIntents) return lastIntents;
+  const saved = await lastSnapshot<DailyRow>("intents");
+  return (lastIntents = await withMostChains(intentsFromRow(saved), saved?.chains));
 }
 
 async function readPrice(): Promise<Price | null> {

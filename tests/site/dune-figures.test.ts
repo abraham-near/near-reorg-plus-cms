@@ -19,7 +19,7 @@ describe('intentsFromRow', () => {
   it('rounds the way the copy does', () => {
     const r = intentsFromRow(ROW)!
     expect(r.asOf).toBe('2026-12-09')
-    expect(r.intents).toEqual({ volume: '$44B+', volumeN: 44, fees: '$72.6M', tvl: '$134.6M', chains: '35+', assets: '250+', swaps: '41M+' })
+    expect(r.intents).toEqual({ volume: '$44B+', volumeN: 44, fees: '$72.6M', tvl: '$134.6M', chains: '39+', assets: '250+', swaps: '41M+' })
   })
   it('gives the 24h and 30d changes', () => {
     const r = intentsFromRow(ROW)!
@@ -68,7 +68,7 @@ describe('the pages read the figures they are given', () => {
     expect(s.find((x) => x.key === 'price')?.value).toBe('$2.68')
   })
   it('solutions', () => {
-    expect(proofFor(live).slice(0, 3).map((p) => p.value)).toEqual(['$44B+', '35+ chains', '250+ assets'])
+    expect(proofFor(live).slice(0, 3).map((p) => p.value)).toEqual(['$44B+', '39+ chains', '250+ assets'])
   })
   it('chain abstraction', () => {
     const r = railsFor(live)
