@@ -1,0 +1,65 @@
+/* The Foundation page's Atlas hero (AtlasHero.tsx, D485, D487). The composition, masks, breakpoints and copy transitions of the NEAR Atlas 4K handoff
+   (src/reference.css); the type is the site's roles (t-display, t-h1, t-lede, t-mono), the inset the page margin (--margin, the handoff's 5.5vw).
+   Scoped under .fa. */
+
+.fa { position: relative; height: 340vh; height: 340svh; }
+.fa__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; }
+.fa__land, .fa__over { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.fa__land[hidden] { display: none; }
+
+/* the three chapters: one on screen at a time (the engine sets opacity, translate and aria-hidden) */
+.fa__copy { position: absolute; z-index: 1; left: var(--margin); top: 49%; transform: translateY(-50%); width: 44%; pointer-events: none;
+  color: var(--ink); text-shadow: 0 0 12px var(--paper-0); transition: opacity 0.18s ease, translate 0.28s ease; }
+.fa__copy[aria-hidden="false"] { transition-delay: 0.18s; }
+.fa__copy:not(.is-first) { opacity: 0; }
+.fa .fa__h { margin: 0; }
+.fa__l { display: block; }
+.fa__dot { display: inline-block; width: 0.13em; height: 0.13em; margin-left: 0.055em; background: var(--emerald); }
+.fa .fa__p { margin-top: 4.2vh; width: 88%; max-width: 22em; text-wrap: pretty; }
+
+/* the bar: the three chapter steps, centred (the handoff's scroll button and play preview are out, Lawrence Dec 12) */
+.fa__bar { position: absolute; z-index: 2; left: var(--margin); right: var(--margin); bottom: 4.5vh; display: flex; justify-content: center; padding: 4px 0; }
+.fa__bar button { margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.fa__steps { display: flex; gap: 12px; }
+.fa .fa__step { position: relative; width: 48px; height: 40px; }
+.fa__step::before, .fa__step::after { content: ""; position: absolute; left: 0; top: 50%; height: 2px; width: 100%; background: rgb(38 38 38 / 0.25); }
+.fa__step::after { width: var(--fill, 0%); background: var(--ink); transition: width 0.3s ease; }
+.fa__bar :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* desktop: the paper settles over the bottom edge, under the bar */
+@media (min-width: 761px) and (min-aspect-ratio: 20/23), (min-width: 1100px) {
+  .fa__stage::after { content: ""; position: absolute; inset: 84% 0 0; z-index: 0; pointer-events: none; opacity: 0.32; background: linear-gradient(transparent, rgb(245 244 241 / 0.85)); }
+}
+
+/* phones and portrait tablets: the copy above, the terrain centred below it (the engine's m: width ≤ 760 and height > 520, or narrower than
+   1100 and taller than 1.15 × the width) */
+@media (max-width: 760px), (max-width: 1099px) and (max-aspect-ratio: 20/23) {
+  .fa__copy { top: 13%; width: calc(100% - 2 * var(--margin)); transform: none; }
+  .fa .fa__p { margin-top: 16px; width: 94%; }
+  .fa__bar { bottom: 18px; }
+  .fa__steps { gap: 6px; }
+  .fa .fa__step { width: 24px; }
+}
+/* phones: the text takes the body role (lede is nearly as big as the headline there) */
+@media (max-width: 760px) {
+  .fa .fa__p { font-size: var(--type-body); line-height: var(--type-body-lh); letter-spacing: var(--type-body-tr); }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  .fa__copy { top: 12%; }
+  .fa .fa__p { margin-top: 10px; }
+}
+/* short landscape screens: the desktop composition */
+@media (max-height: 520px) and (orientation: landscape) {
+  .fa__copy { top: 49%; width: 43%; transform: translateY(-50%); }
+  .fa .fa__p { margin-top: 10px; }
+  .fa__bar { bottom: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fa__copy, .fa__step::after { transition: none; }
+}
+
+/* the terrain's credits, at the foot of the page */
+.fa-credits { color: var(--graphite); }
+.fa-credits summary { cursor: pointer; width: fit-content; }
+.fa-credits p { margin-top: 10px; max-width: 60em; }
+.fa-credits a { color: inherit; text-decoration: underline; text-underline-offset: 0.18em; }

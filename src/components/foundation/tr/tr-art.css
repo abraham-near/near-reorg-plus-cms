@@ -1,0 +1,17 @@
+/* The transparency alternates (TrArt.tsx). The hand's line weights come from .fb-art (../b/foundation-b.css). */
+.tr-art .tr-dots { stroke-width: 1.7; }
+/* drawn in by their dash offset (pathLength = 1): the plain stroke, since Chrome measures dashes in screen space under non-scaling-stroke */
+.tr-art .tr-draw { vector-effect: none; }
+.tr-art .tr-coin, .tr-art .tr-tile { will-change: auto; }
+.fe-page .fe-tr .tr-fig .fb-art { max-width: min(660px, 72vh); margin-inline: auto; }
+/* phones: the drawings scale down, their chips keep a readable size */
+@media (max-width: 600px) {
+  .tr-art .fb-schip__in { transform-box: fill-box; transform-origin: 50% 50%; scale: 1.9; }
+  /* B's labels sit right of the plates: grow them rightward, away from the drawing */
+  .tr-art--b .fb-schip__in { transform-origin: 0% 50%; scale: 1.6; }
+}
+/* tablets: the drawing renders near its own size, so its chips need no boost; B's grow from their left edge */
+@media (min-width: 601px) and (max-width: 859px) {
+  .tr-art .fb-schip__in { scale: 1.1; }
+  .tr-art--b .fb-schip__in { transform-origin: 0% 50%; }
+}
