@@ -1,0 +1,54 @@
+/* Foundation E, section 7's isometric option (EcoIso.tsx): the site's iso hand (History B / Solutions X values): white tops, #f2f2f0 / #e8e8e6 sides,
+   ink hairlines, a dotted floor that fades out, dotted plumb lines, an emerald dot over each name. Scoped under .ei. */
+.ei { --ei-ink: #111; position: relative; margin: 0 auto; padding-bottom: clamp(36px, 4.4vw, 64px); width: min(100%, 1120px); }
+
+.ei-stage { position: relative; }
+.ei--b { width: min(100%, 1000px); }   /* the dense block (r02) stands taller, so a little narrower */
+.ei-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ei-svg .sl polygon { stroke: var(--ei-ink); stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.ei-svg .sl__t { fill: #fff; } .ei-svg .sl__l { fill: #f2f2f0; } .ei-svg .sl__r { fill: #e8e8e6; }
+.ei-svg .sl__e { fill: none; stroke: var(--ei-ink); stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; }
+.ei-floor path { fill: none; stroke: var(--ei-ink); stroke-opacity: 0.42; stroke-width: 1.1; stroke-dasharray: 0.01 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.ei-plumb { fill: none; stroke: var(--ei-ink); stroke-opacity: 0.7; stroke-width: 1.1; stroke-dasharray: 0.01 4.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.ei-dot { fill: #5fe0ae; stroke: var(--ei-ink); stroke-width: 0.9; vector-effect: non-scaling-stroke; }
+
+/* the names: centred under their dots, the page's grotesk */
+.ei-names { margin: 0; padding: 0; list-style: none; }
+.ei-name { position: absolute; transform: translate(-50%, 0); padding-top: clamp(8px, 0.9vw, 14px); white-space: nowrap;
+  font-family: var(--type-h4-font, inherit); font-weight: var(--type-h4-w, 400); font-size: var(--type-small); line-height: 1.1; letter-spacing: -0.02em; color: var(--ink); }
+.ei-name a { color: inherit; text-decoration: none; }
+.ei-name a:hover { text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+
+/* hover (EcoIso's Scene sets .is-hot on one district and its name): the stack rises, the mark turns to colour, the line, dot and name appear */
+.ei-d--named { cursor: pointer; }
+.ei-lift { transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.ei-d.is-hot .ei-lift { transform: translateY(var(--ei-up)); }
+.ei-mark .ei-col { opacity: 0; transition: opacity 0.35s ease; }
+.ei-mark .ei-mono { transition: opacity 0.35s ease; }
+.ei-d.is-hot .ei-mark .ei-col { opacity: 1; }
+.ei-d.is-hot .ei-mark .ei-mono { opacity: 0; }
+.ei-rv { opacity: 0; transition: opacity 0.3s ease; }
+.ei-d.is-hot .ei-rv { opacity: 1; }
+.ei-rv--dot { opacity: 0.4; }   /* the dots wait on the baseline at rest: the band reads as meant, and hints at the hover */
+.ei-stage .ei-name { opacity: 0; translate: 0 6px; pointer-events: none; transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), translate 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+.ei-stage .ei-name.is-hot, .ei-stage .ei-name:focus-within { opacity: 1; translate: 0 0; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .ei-lift { transition: none; } }
+
+/* no hover (touch): every line, dot and name shows, after the drawing builds (its timeline adds .is-in at its end; .is-armed only when motion runs) */
+@media (hover: none) {
+  .ei-rv { opacity: 1; }
+  .ei-stage .ei-name { opacity: 1; translate: 0 0; pointer-events: auto; }
+  .ei-stage.is-armed:not(.is-in) .ei-rv, .ei-stage.is-armed:not(.is-in) .ei-name { opacity: 0; }
+  .ei-stage.is-armed .ei-name { translate: 0 10px; transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), translate 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+  .ei-stage.is-in .ei-name { translate: 0 0; }
+}
+
+/* phones: A without its stagger, B as two such rows of three; long names wrap onto two centred lines; 16 px side insets */
+.ei-m { display: none; }
+@media (max-width: 640px) {
+  .ei { width: 100%; }
+  .ei > .ei-stage { display: none; }
+  .ei .ei-m { display: grid; gap: 48px; }
+  .ei-name, .ei--b .ei-name { padding-top: 6px; white-space: normal; width: 7.5em; text-align: center; }
+  .fe-page .fb-eco__cell:has(.ei) { padding-inline: 16px; }
+}

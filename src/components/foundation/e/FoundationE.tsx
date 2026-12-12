@@ -17,6 +17,8 @@ import { ArtGlass } from "../b/Art";
 import { CAREERS, COMMUNITY, ECOSYSTEM } from "./parts";
 import { HeroOrbit } from "./HeroOrbit";
 import { OperateSection } from "./Operate";
+import { EcoIso } from "./EcoIso";
+import { ECO_B } from "./eco-brands";
 import { mountAll } from "./motion";
 import "../../v3/proof-deeper/proof-deeper.css";
 import "../b/foundation-b.css";
@@ -30,8 +32,9 @@ const PILLARS = [
   { icon: "decentral", k: "Direction", t: "Decentralization", b: "We champion a decentralized, self-sufficient ecosystem, and work to devolve our own functions to it over time." },
 ];
 
-// heroArt: a mock swaps its own drawing in for HeroOrbit (/foundation-art/page, r08); the live page passes nothing
-export function FoundationE({ heroArt }: { heroArt?: ReactNode } = {}) {
+// heroArt: a mock swaps its own drawing in for HeroOrbit (/foundation-art/page, r08); ecoArt: another drawing for section 7 (the option board
+// /foundation-art/ecosystem shows A there). The live page passes neither: section 7 is EcoIso's B (Lawrence 2026-12-12, D484)
+export function FoundationE({ heroArt, ecoArt }: { heroArt?: ReactNode; ecoArt?: ReactNode } = {}) {
   const ref = useRef<HTMLDivElement>(null);
   useScrollMotion(ref, mountAll);
   return (
@@ -103,9 +106,9 @@ export function FoundationE({ heroArt }: { heroArt?: ReactNode } = {}) {
           <TextLink href={ECOSYSTEM}>Explore the ecosystem</TextLink>
         </SectionHead>
         <Row reveal>
-          {/* [[TBD: the grid as our own files]] near.foundation's image, as the doc asks ("retain dApps logo grid from current site") */}
-          {/* eslint-disable-next-line @next/next/no-img-element -- an external SVG, shown as it is */}
-          <Cell className="fb-eco__cell"><img src="https://near.foundation/dapps-icons.svg" alt="Apps supported by NEAR Foundation" loading="lazy" decoding="async" /></Cell>
+          {/* live NEAR projects as districts, their official marks in one colour, colour and name on hover (EcoIso B; Lawrence 2026-12-12, D484).
+              It replaces near.foundation's dapps-icons.svg grid, which the content doc had asked to keep: Lawrence's call */}
+          <Cell className="fb-eco__cell">{ecoArt ?? <EcoIso layout="b" brands={ECO_B} label="Projects built on NEAR: Sweat Economy, Aurora, HOT, Meta Pool, LiNEAR and Rhea Finance" />}</Cell>
         </Row>
       </section>
 
