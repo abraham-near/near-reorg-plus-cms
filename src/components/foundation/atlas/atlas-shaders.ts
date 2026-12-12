@@ -74,7 +74,8 @@ uniform sampler2D sourceImage;
  float h=world.y;
  float dissolve=smoothstep(.008,.11,h)* (1.-smoothstep(.78,.995,edge));
  vec3 outTint;
-   float ink=max(stroke(h*40.,.68)*.51,stroke(h*8.,1.02)*.89);
+   // the handoff had .51 and .89; Lawrence Dec 12: mixed back ~40% so the links between the peaks read first (D491)
+   float ink=max(stroke(h*40.,.68)*.31,stroke(h*8.,1.02)*.53);
    float green=stroke(h*8.+.015,1.55)*smoothstep(.24,.33,h)*(1.-smoothstep(.4,.44,h));
    outTint=mix(mix(card,paper,.46),vec3(.11,.145,.14),ink);
    outTint=mix(outTint,vec3(.0,.69,.442),green*(1.-smoothstep(.0,.18,state.z)+smoothstep(.73,.97,state.z)));
