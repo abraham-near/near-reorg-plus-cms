@@ -14,11 +14,15 @@ import { getFigures } from "@/lib/dune/figures";
 // rendered on request as /blog is (the database is not reachable at build), the read cached by the CMS's tags.
 export const instant = false;
 
+// D345 (Dec 4, 2026, Lawrence picked option K of /origin-options, D344): "Built by the people who invented modern AI" shows the paper's Figure 1 as a white
+// paper-and-steel model, the encoder-to-decoder wire in green, on "/" only (V7Page's other pages keep D180's whiteboard).
+const ORIGIN = "/images/home/bw/origin-glass-model.webp";   // D347: K1, the same model in clear glass on a pale sweep (D346); was origin-paper-model-v02.webp
+
 export default async function Home() {
   await connection();
   // posts: up to seven per filter (two covers and five rows), the CMS's posts only; figures: NEAR in numbers' live volume and chains (Dune)
   const [posts, figures] = await Promise.all([latestPosts(21, "home"), getFigures()]);
-  return <DeeperPostsProvider posts={posts}><FiguresProvider value={figures}><V7Page top="private" turn /></FiguresProvider></DeeperPostsProvider>;
+  return <DeeperPostsProvider posts={posts}><FiguresProvider value={figures}><V7Page top="private" turn origin={ORIGIN} /></FiguresProvider></DeeperPostsProvider>;
 }
 
 const TITLE = "NEAR is private, by design";   // v10's hero: "NEAR is private" + the cycling word that rests on "by design"

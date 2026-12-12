@@ -9,7 +9,7 @@
 //   5 the Council (F): a DarkBand, the system's SectionHead (heading | the text and who reports to whom);
 //   6–8 how the Foundation operates, the ecosystem and the close (E).
 // Copy: the October 2026 doc, verbatim (the pillars' labels and the Council's chain are the Figma page's, via F).
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
 import { Button, CardRow, Cell, DarkBand, FeatureCard, PageHero, Row, SectionHead, Spacer, TextLink } from "@/components/ui";
 import { LOCKUP_LETTERS, LOCKUP_TILE, LOCKUP_VIEWBOX } from "../../v3/proof-deeper/lockup";
@@ -30,7 +30,8 @@ const PILLARS = [
   { icon: "decentral", k: "Direction", t: "Decentralization", b: "We champion a decentralized, self-sufficient ecosystem, and work to devolve our own functions to it over time." },
 ];
 
-export function FoundationE() {
+// heroArt: a mock swaps its own drawing in for HeroOrbit (/foundation-art/page, r08); the live page passes nothing
+export function FoundationE({ heroArt }: { heroArt?: ReactNode } = {}) {
   const ref = useRef<HTMLDivElement>(null);
   useScrollMotion(ref, mountAll);
   return (
@@ -38,7 +39,7 @@ export function FoundationE() {
       {/* 1 · hero (PageHero): the headline | the Figma orbit (crews round the core, the members around), on its own ambient loop */}
       <PageHero id="fb-h1" title="Enabling community-driven innovation to benefit people around the world" accent="around the world" square
         lede="NEAR Foundation is a Swiss nonprofit supporting the open infrastructure for the agent economy, where you own your assets, your intelligence, and your world. Our mandate is to place that infrastructure in the hands of the community it serves."
-        art={<HeroOrbit />} />
+        art={heroArt ?? <HeroOrbit />} />
 
       {/* 2 · three pillars: Foundation F's ruled row (an icon, a mono label, the title and the text in each cell) */}
       <section className="l-sec ff-pillars" id="fb-pillars" aria-labelledby="fb-pillars-t">
