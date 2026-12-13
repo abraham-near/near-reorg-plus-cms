@@ -1,5 +1,6 @@
 // The Protocol hero's shaders: the "Entrance" handoff's scene.js (04_references/raw/2026-12-12-protocol-entrance-handoff/Protocol/scene.js),
-// verbatim but for two lines (the ink seen through the glass softens; the ripple flattens as the glass forks; both marked below). Nine porcelain fins (eight in the first pass, sampled through the centre's emerald glass shard in the second), the fork, the green trace.
+// verbatim but for three lines (the ink seen through the glass softens; the ripple flattens as the glass forks, and is still once the camera has turned; the
+// crest rises 38 % less; all marked below). Nine porcelain fins (eight in the first pass, sampled through the centre's emerald glass shard in the second), the fork, the green trace.
 // A round-over at each end of a straight taper keeps the Y legible.
 const BEND = `
 float ramp(float d){float t=clamp((d+17.)/34.,0.,1.);return 17.*t*t+max(d-17.,0.);}
@@ -36,11 +37,13 @@ float profile(float x,float row,float dir){
   float u=.5+.5*cos(dx*.01939254724);
   float envelope=exp(-.86*y*y)*(1.-.88*smoothstep(155.,258.,abs(x)));
   float base=44.-9.*phase.x;
-  // the site's change (Lawrence Dec 12): as the glass forks (phase.z), the low ripple that remains drops to 40 % of its height
-  float ripple=(43.-19.*wave.y)*envelope*u*u*(1.-.6*phase.z);
+  // the site's change (Lawrence Dec 12): as the glass forks (phase.z), the low ripple that remains drops to 40 % of its height; (Dec 13) and
+  // it fades to still as the camera finishes its turn (phase.x), so the plan view, where the fork plays, has no waves
+  float ripple=(43.-19.*wave.y)*envelope*u*u*(1.-.6*phase.z)*(1.-smoothstep(.55,1.,phase.x));
   if(row!=0.)return base+ripple;
   float q=(x-wave.z+branch*38.)/(95.-13.*phase.z);
-  return base+ripple*(1.-.36*wave.y)+wave.y*(184.-113.*phase.z)*exp(-q*q)*(1.-smoothstep(128.,255.,x));
+  // the site's change (Lawrence Dec 13): the green crest rises 38 % less (184 to 114 at its height)
+  return base+ripple*(1.-.36*wave.y)+wave.y*.62*(184.-113.*phase.z)*exp(-q*q)*(1.-smoothstep(128.,255.,x));
 }
 void main(){
   float row=float(gl_InstanceID-4);

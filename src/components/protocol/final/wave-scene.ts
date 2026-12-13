@@ -116,11 +116,13 @@ export function renderScene(scene: Scene, canvas: HTMLCanvasElement, p: number, 
   function height(x: number, row: number, dir = 0) {
     const r = row / 4, dx = x - crest - 65 * Math.sin(r * 1.85) + dir * splitAt(x) * 38;
     const u = .5 + .5 * Math.cos(dx * Math.PI / 162), base = 44 - 9 * a;
-    // as the glass forks (b) the low ripple drops to 40 % of its height (Lawrence Dec 12; the same in the shader's profile)
-    const ripple = (43 - 19 * surge) * Math.exp(-.86 * r * r) * (1 - .88 * S(155, 258, Math.abs(x))) * u * u * (1 - .6 * b);
+    // as the glass forks (b) the low ripple drops to 40 % of its height (Lawrence Dec 12), and it fades to still as the camera finishes its
+    // turn (a), so the plan view, where the fork plays, has no waves (Dec 13); the same in the shader's profile
+    const ripple = (43 - 19 * surge) * Math.exp(-.86 * r * r) * (1 - .88 * S(155, 258, Math.abs(x))) * u * u * (1 - .6 * b) * (1 - S(.55, 1, a));
     if (row) return base + ripple;
     const q = (x - peak + dir * splitAt(x) * 38) / (95 - 13 * b);
-    return base + ripple * (1 - .36 * surge) + surge * (184 - 113 * b) * Math.exp(-q * q) * (1 - S(128, 255, x));
+    // the crest rises 38 % less than the handoff's (Lawrence Dec 13: "not get so big"); the same in the shader
+    return base + ripple * (1 - .36 * surge) + surge * .62 * (184 - 113 * b) * Math.exp(-q * q) * (1 - S(128, 255, x));
   }
   const spin = mix(.46, .785398, move), elev = mix(.358, .61548, move);
   const cs = Math.cos(spin), sn = Math.sin(spin), se = Math.sin(elev), ce = Math.cos(elev);
