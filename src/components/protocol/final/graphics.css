@@ -1,0 +1,14 @@
+/* D492: the "NEAR Protocol Graphics" handoff's graphics/graphics.css, with its page wrapper (.site) mapped to this page's (.pr-f); values unchanged except the wide-screen
+   Chain Signatures size below.
+   Loaded after protocol-final.css. */
+.pr-f .protocol-study {margin:0;width:100%;max-width:550px}
+.pr-f #signatures .protocol-study {max-width:640px;width:92%}
+/* Lawrence (D492, after critic v01): on large screens Chain Signatures grows past the handoff's 640 px cap, so it fills about as much of its
+   cell at 1920 as at 1440 (~80 %). 42vw is under 640 px below ~1524 px, so 1440 and narrower are unchanged. */
+.pr-f #signatures .protocol-study {max-width:clamp(640px,42vw,820px)}
+.protocol-study svg {width:100%;height:auto;display:block}
+.pr-f :is(#quantum,#signatures) .pf-feat__art {padding:24px 3%;min-width:0;grid-template-columns:100%}
+@media(max-width:760px){
+.pr-f #signatures .protocol-study {width:100%}
+.pr-f :is(#quantum,#signatures) .pf-feat__art {padding:18px 1% 26px}
+}

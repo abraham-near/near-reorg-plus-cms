@@ -48,6 +48,24 @@
 .pr-f .pf-hero__art { display: grid; place-items: center; padding: clamp(8px, 2vh, 24px) 0 0; }
 .pr-f .pf-art--hero { max-width: 640px; }
 
+/* the wave hero (D490, the "Entrance" handoff's mount.js): a 207svh wrapper, the hero a sticky 100svh stage with the canvas behind the copy; the copy
+   keeps the site's top (--hero-top, the same y on the Stack pages) and type, at the handoff's width (36vw) on wide screens; the figures follow the
+   wrapper, so they arrive as the stage lets go */
+.pr-f .pf-first--wave { display: block; min-height: 0; }
+.pr-f .pf-wave { position: relative; height: 207vh; height: 207svh; }
+.pr-f .pf-hero--wave { position: sticky; top: 0; display: block; height: 100vh; height: 100svh; margin: 0; overflow: clip;
+  padding: var(--hero-top, 180px) calc(var(--margin) + var(--l-pad)) 0; }
+.pr-f .pf-hero--wave .pf-hero__text { position: relative; z-index: 1; width: min(36vw, 560px); }
+.pr-f .pf-wave__art { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+/* the figures come up under the art as the stage lets go (critic v01: 160–180 px of bare paper between them at 1440 and 1920); wide screens only,
+   where the art sits beside the copy and the stage's bottom is clear */
+@media (min-width: 1100px) {
+  .pr-f .pf-first--wave .pf-top { margin-top: calc(-1 * min(16vh, 160px)); margin-top: calc(-1 * min(16svh, 160px)); }
+}
+@media (max-width: 1099px) {
+  .pr-f .pf-hero--wave .pf-hero__text { width: auto; max-width: 34em; }
+}
+
 /* ---------------------------------------------------------------- 2 · the proof (six figures, right on the dark band) */
 .pr-f .pf-proof { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .pr-f .pf-proof .l-fig__u { font-size: var(--type-small); }
