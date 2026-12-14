@@ -4,6 +4,7 @@ import { db } from '@/cms/lib/db'
 import { hashPassword } from '@/cms/lib/password'
 import { createPostSchema, updatePostSchema } from '@/cms/lib/posts/schema'
 import { TRANSCRIPT_MAX, TRANSCRIPT_SOURCE_MAX } from '@/cms/lib/posts/transcript'
+import { SYNC_SRT, SYNC_STORED, SYNC_TEXT } from '../transcript-sync-outputs'
 
 const mocks = vi.hoisted(() => ({ getSession: vi.fn(), revalidatePost: vi.fn() }))
 vi.mock('@/cms/lib/session', () => ({ getSession: mocks.getSession }))
@@ -57,6 +58,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('transcripts (database)', () => 
     await db.revision.deleteMany({ where: { entityId: { in: posts.map((p) => p.id) } } })
     await db.auditLog.deleteMany({ where: { userId: user.id } })
     await db.post.deleteMany({ where: { slug: { startsWith: prefix } } })
+    await db.media.deleteMany({ where: { url: { startsWith: `/cms/${prefix}` } } })
     await db.user.deleteMany({ where: { id: user.id } })
   })
 
@@ -102,5 +104,67 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('transcripts (database)', () => 
     expect(row).toBeDefined()
     expect(row).not.toHaveProperty('transcript')
     expect(row).not.toHaveProperty('transcriptSource')
+  })
+
+  describe('the sync to the video (transcriptSync)', () => {
+    const file = `/cms/${prefix}-talk.mp4`
+    const stored = async (id: string) => (await db.post.findUniqueOrThrow({ where: { id }, select: { transcriptSync: true } })).transcriptSync
+    beforeAll(async () => {
+      await db.media.create({ data: { key: file.slice(1), url: file, filename: 'talk.mp4', mimeType: 'video/mp4', size: 10, duration: 30 } })
+    })
+    const synced = async () => {
+      const post = await (await create(request('POST', { title: 'Talk', slug: slug(), video: file, transcript: SYNC_TEXT, transcriptSource: SYNC_SRT }), ctx(''))).json()
+      return post as { id: string; updatedAt: string }
+    }
+
+    it('is worked out on save from the transcript and its subtitle file, and stays out of the API and the audit', async () => {
+      const post = await synced()
+      expect(await stored(post.id)).toEqual(SYNC_STORED)
+      expect(post).not.toHaveProperty('transcriptSync')
+      const edited = await (await patch(request('PATCH', { title: 'Talk 2', expectedUpdatedAt: post.updatedAt }), ctx(post.id))).json()
+      const entry = await db.auditLog.findFirstOrThrow({ where: { entityId: post.id, action: 'UPDATE' }, orderBy: { createdAt: 'desc' } })
+      expect(entry.diff).not.toHaveProperty('transcriptSync')
+      expect(edited.title).toBe('Talk 2')
+    })
+
+    it('is left alone when nothing it depends on changed (autosave sends the transcript every time)', async () => {
+      const post = await synced()
+      await db.post.update({ where: { id: post.id }, data: { transcriptSync: { marker: true } } })
+      const fresh = await db.post.findUniqueOrThrow({ where: { id: post.id }, select: { updatedAt: true } })
+      await patch(request('PATCH', { transcript: SYNC_TEXT, excerpt: 'x', expectedUpdatedAt: fresh.updatedAt.toISOString() }), ctx(post.id))
+      expect(await stored(post.id)).toEqual({ marker: true })
+    })
+
+    it('follows an edited transcript, and is cleared without a subtitle file or with a link instead of a file', async () => {
+      const post = await synced()
+      const edited = await (await patch(request('PATCH', { transcript: SYNC_TEXT.replace('currency', 'money'), expectedUpdatedAt: post.updatedAt }), ctx(post.id))).json()
+      const sync = await stored(post.id) as { h: string; level: string }
+      expect(sync.level).toBe('sentence')
+      expect(sync.h).not.toBe(SYNC_STORED.h)
+      const noSource = await (await patch(request('PATCH', { transcriptSource: null, expectedUpdatedAt: edited.updatedAt }), ctx(post.id))).json()
+      expect(await stored(post.id)).toBeNull()
+      await patch(request('PATCH', { transcriptSource: SYNC_SRT, video: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', expectedUpdatedAt: noSource.updatedAt }), ctx(post.id))
+      expect(await stored(post.id)).toBeNull()
+    })
+
+    it('a link swapped for the upload of the same talk syncs, and keeps syncing on later saves', async () => {
+      const post = await (await create(request('POST', { title: 'Talk', slug: slug(), video: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', transcript: SYNC_TEXT, transcriptSource: SYNC_SRT }), ctx(''))).json()
+      expect(await stored(post.id)).toBeNull()
+      const upgraded = await (await patch(request('PATCH', { video: file, expectedUpdatedAt: post.updatedAt }), ctx(post.id))).json()
+      expect(await stored(post.id)).toEqual(SYNC_STORED)
+      await patch(request('PATCH', { title: 'Talk again', transcript: SYNC_TEXT, expectedUpdatedAt: upgraded.updatedAt }), ctx(post.id))
+      expect(await stored(post.id)).toEqual(SYNC_STORED)
+    })
+
+    it('restoring a revision works it out again from what comes back', async () => {
+      const post = await synced()
+      await patch(request('PATCH', { transcript: 'Something else entirely, nothing like the video.', expectedUpdatedAt: post.updatedAt }), ctx(post.id))
+      expect(await stored(post.id)).toBeNull()
+      const first = await db.revision.findFirstOrThrow({ where: { entityId: post.id }, orderBy: { createdAt: 'asc' } })
+      const now = await db.post.findUniqueOrThrow({ where: { id: post.id }, select: { updatedAt: true } })
+      const back = await restore(request('POST', { revisionId: first.id, expectedUpdatedAt: now.updatedAt.toISOString() }), ctx(post.id))
+      expect(back.status).toBe(200)
+      expect(await stored(post.id)).toEqual(SYNC_STORED)
+    })
   })
 })

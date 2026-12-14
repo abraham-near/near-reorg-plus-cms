@@ -52,6 +52,6 @@ export function toArticle(p: LivePost, more: PostCard[], layout = DEFAULT_LAYOUT
     more: more.map((m) => toMore(m, layout)),
     blogHref: BLOG_HREF,
     video: p.video,
-    transcript: p.transcript,
+    transcript: p.transcript, transcriptSync: p.transcriptSync,
   };
 }

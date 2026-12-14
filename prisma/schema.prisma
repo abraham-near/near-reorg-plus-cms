@@ -303,6 +303,9 @@ model Post {
   transcript       String?
   /// The subtitle file (.srt/.vtt) the transcript was made from, kept to make it again.
   transcriptSource String?
+  /// The transcript lined up with the subtitle file: a start time per sentence, so the site marks the
+  /// sentence being said and seeks on click (src/cms/lib/posts/align.ts). Derived on every save; null = no sync.
+  transcriptSync   Json?
   status           Status         @default(DRAFT)
   visibility       Visibility     @default(PUBLIC)
   publishedAt      DateTime?

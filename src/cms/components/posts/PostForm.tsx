@@ -624,7 +624,7 @@ export default function PostForm({ initialPost, categories, tags, permissions }:
           video={form.video} videoValue={videoValue === 'invalid' ? null : videoValue} videoInvalid={videoValue === 'invalid'} videoRef={videoRef}
           onVideo={(value) => { setVideoBroken(false)
             update('video', value) }} onChooseVideo={() => setMediaField('video')} onVideoBroken={setVideoBroken} poster={cover}
-          transcript={form.transcript} onTranscript={(value) => update('transcript', value)}
+          transcript={form.transcript} transcriptSource={form.transcriptSource} onTranscript={(value) => update('transcript', value)}
           onTranscriptFile={(text, source) => { setForm((current) => ({ ...current, transcript: text, transcriptSource: source }))
             markChanged() }} />
 

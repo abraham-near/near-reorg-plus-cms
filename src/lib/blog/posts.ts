@@ -8,7 +8,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "./db";
 import { imageUrls, prepareBody, type MediaInfo, type Section } from "./html";
 import { cleanTakeaways } from "./takeaways";
-import { transcriptParagraphs } from "./transcript";
+import { readTranscriptSync, transcriptParagraphs, type TranscriptSync } from "./transcript";
 import { safeVideo, type Video } from "./video";
 
 // the CMS's tag strings (the site does not import its file)
@@ -35,6 +35,8 @@ export type LivePost = PostCard & {
   transcript: string[];
   /** an uploaded video's length in seconds (read on upload); null for a link or when unknown */
   videoDuration: number | null;
+  /** when each sentence of the transcript is said in an uploaded video (highlight and seek); null = none */
+  transcriptSync: TranscriptSync | null;
 };
 
 const liveWhere = (now: Date): Prisma.PostWhereInput => ({ status: "PUBLISHED", OR: [{ publishedAt: null }, { publishedAt: { lte: now } }] });
@@ -103,7 +105,7 @@ export async function getLivePost(slug: string): Promise<LivePost | null> {
   const p = await db.post.findFirst({
     where: { slug, status: "PUBLISHED" },
     select: {
-      ...cardSelect, body: true, visibility: true, updatedAt: true, metaTitle: true, metaDescription: true, metaImage: true, takeaways: true, layout: true, transcript: true,
+      ...cardSelect, body: true, visibility: true, updatedAt: true, metaTitle: true, metaDescription: true, metaImage: true, takeaways: true, layout: true, transcript: true, transcriptSync: true,
     },
   });
   // scheduled: not there yet, and the entry lasts only until it is
@@ -115,6 +117,7 @@ export async function getLivePost(slug: string): Promise<LivePost | null> {
   // only a video post shows a transcript; an uploaded video's length is on its media row (the cards never need it)
   const file = card.video?.kind === "file" ? card.video.src : null;
   const duration = file ? (await db.media.findUnique({ where: { url: file }, select: { duration: true } }))?.duration ?? null : null;
+  const transcript = card.video ? transcriptParagraphs(p.transcript) : [];
   return {
     ...card,
     visibility: p.visibility, updatedAt: p.updatedAt.toISOString(),
@@ -122,8 +125,9 @@ export async function getLivePost(slug: string): Promise<LivePost | null> {
     categories: p.categories.map((c) => c.category),
     html: body.html, sections: body.sections, readMin: body.readMin, summary: body.summary, notes: body.notes,
     takeaways: cleanTakeaways(p.takeaways), layout: p.layout,
-    transcript: card.video ? transcriptParagraphs(p.transcript) : [],
+    transcript,
     videoDuration: duration && duration > 0 ? duration : null,
+    transcriptSync: file ? readTranscriptSync(p.transcriptSync, transcript) : null,
   };
 }
 

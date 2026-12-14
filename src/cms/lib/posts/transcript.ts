@@ -7,7 +7,8 @@
 export const TRANSCRIPT_MAX = 100_000
 export const TRANSCRIPT_SOURCE_MAX = 300_000
 
-export type Cue = { start: number; end: number; text: string }
+/** Times in ms. `times`: when the file gives each word its own time (YouTube's .vtt), one per word of `text`. */
+export type Cue = { start: number; end: number; text: string; times?: number[] }
 
 const TIME = String.raw`(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})`
 const TIMING = new RegExp(`^\\s*${TIME}\\s*-->\\s*${TIME}`)
@@ -56,6 +57,32 @@ function cueText(lines: string[]): string {
     .trim()
 }
 
+const INLINE = /<((?:\d+:)?\d{1,2}:\d{2}[.,]\d{1,3})>/
+const INLINE_TIME = /^(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})$/
+
+/**
+ * The words' own times when the cue carries them (<00:00:01.120> before a word, as in YouTube's
+ * auto-captions); undefined when it does not, or when they do not add up to the cue's words.
+ */
+function wordTimes(lines: string[], start: number, words: string): number[] | undefined {
+  if (!lines.some((line) => INLINE.test(line))) return undefined
+  const times: number[] = []
+  for (const line of lines) {
+    const parts = line.split(INLINE)
+    let at = start
+    parts.forEach((part, i) => {
+      if (i % 2) {
+        const m = INLINE_TIME.exec(part)
+        if (m) at = ms(m[1], m[2], m[3], m[4])
+        return
+      }
+      const text = cueText([part])
+      if (text) times.push(...text.split(' ').map(() => at))
+    })
+  }
+  return times.length === words.split(' ').length ? times : undefined
+}
+
 /**
  * The cues of an SRT or WebVTT file, in file order. Numbers, timings, the WEBVTT header and
  * NOTE/STYLE/REGION blocks are dropped; cues left with no words are skipped.
@@ -81,7 +108,9 @@ export function parseCaptions(raw: string): Cue[] {
     const m = TIMING.exec(lines[at])!
     const words = cueText(lines.slice(at + 1))
     if (!words) continue
-    cues.push({ start: ms(m[1], m[2], m[3], m[4]), end: ms(m[5], m[6], m[7], m[8]), text: words })
+    const start = ms(m[1], m[2], m[3], m[4])
+    const times = wordTimes(lines.slice(at + 1), start, words)
+    cues.push({ start, end: ms(m[5], m[6], m[7], m[8]), text: words, ...(times ? { times } : {}) })
   }
   return cues
 }
@@ -131,6 +160,30 @@ export function captionsToText(cues: Cue[]): string {
   }
   if (current) paragraphs.push(current)
   return paragraphs.join('\n\n')
+}
+
+/**
+ * Every word the captions say, once, with the time it is said (ms): the word's own time when the file
+ * gives it, otherwise spread over its cue by length. Rolling and repeated cues count once, as in
+ * captionsToText. What the transcript's sync to the video is aligned against (align.ts).
+ */
+export function timedWords(cues: Cue[]): { word: string; ms: number }[] {
+  const out: { word: string; ms: number }[] = []
+  let said: string[] = []
+  for (const cue of [...cues].sort((a, b) => a.start - b.start)) {
+    const next = cue.text.split(' ')
+    const from = overlap(said, next)
+    if (from >= next.length) continue
+    said = [...said, ...next.slice(from)].slice(-40)
+    const total = cue.text.length || 1
+    const span = Math.max(0, cue.end - cue.start)
+    let chars = 0
+    next.forEach((word, i) => {
+      if (i >= from) out.push({ word, ms: cue.times?.[i] ?? Math.round(cue.start + (span * chars) / total) })
+      chars += word.length + 1
+    })
+  }
+  return out
 }
 
 export type TranscriptResult = { ok: true; text: string; cues: number } | { ok: false; error: string }

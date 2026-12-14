@@ -56,7 +56,8 @@ describe('parseCaptions', () => {
   it('reads WebVTT: header, NOTE and STYLE blocks, cue ids, settings, voices, entities, empty cues', () => {
     expect(parseCaptions(VTT)).toEqual([
       { start: 1000, end: 3000, text: 'Hello & welcome' },
-      { start: 3500, end: 5000, text: 'Private payments' },
+      // the word's own time in the file (<00:00:04.000>) is kept for the sync to the video
+      { start: 3500, end: 5000, text: 'Private payments', times: [3500, 4000] },
     ])
   })
 

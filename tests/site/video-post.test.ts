@@ -46,12 +46,13 @@ describe('the blog index type', () => {
   it('the article carries the video to the layout', () => {
     const video = { kind: 'embed' as const, src: VIDEO_OUTPUTS.embeds[0] }
     const post = { ...card({ video }), visibility: 'PUBLIC', updatedAt: '2026-11-19T00:00:00.000Z', metaTitle: null, metaDescription: null, metaImage: null,
-      categories: [], tags: [], html: '', sections: [], readMin: 1, summary: '', notes: [], takeaways: [], layout: null, transcript: [], videoDuration: null } satisfies LivePost
+      categories: [], tags: [], html: '', sections: [], readMin: 1, summary: '', notes: [], takeaways: [], layout: null, transcript: [], videoDuration: null, transcriptSync: null } satisfies LivePost
     expect(toArticle(post, []).video).toEqual(video)
   })
   it('the article carries the transcript to the video layout', () => {
     const post = { ...card({ video: { kind: 'file' as const, src: '/cms/talk.mp4' } }), visibility: 'PUBLIC', updatedAt: '2026-11-19T00:00:00.000Z', metaTitle: null, metaDescription: null, metaImage: null,
-      categories: [], tags: [], html: '', sections: [], readMin: 1, summary: '', notes: [], takeaways: [], layout: null, transcript: ['One.', 'Two.'], videoDuration: 92 } satisfies LivePost
+      categories: [], tags: [], html: '', sections: [], readMin: 1, summary: '', notes: [], takeaways: [], layout: null, transcript: ['One.', 'Two.'], videoDuration: 92, transcriptSync: { level: 'sentence' as const, segments: [[0, 0, 0], [1, 0, 2000]] as [number, number, number][] } } satisfies LivePost
     expect(toArticle(post, []).transcript).toEqual(['One.', 'Two.'])
+    expect(toArticle(post, []).transcriptSync).toEqual(post.transcriptSync)
   })
 })

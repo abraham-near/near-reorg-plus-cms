@@ -80,7 +80,7 @@ export function PostV({ article: A }: { article: Article }) {
 
         {A.video && A.transcript && A.transcript.length > 0 && (
           <div className="bl-row pv-tr-row" data-row="">
-            <div className="bl-cell pv-tr-cell"><Transcript paragraphs={A.transcript} /></div>
+            <div className="bl-cell pv-tr-cell"><Transcript paragraphs={A.transcript} sync={A.video.kind === "file" ? A.transcriptSync : null} /></div>
           </div>
         )}
 
