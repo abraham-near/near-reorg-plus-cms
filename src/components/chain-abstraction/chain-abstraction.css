@@ -179,3 +179,68 @@
   background: linear-gradient(to bottom, var(--paper-0) 0%, #f5f4f1bf 30%, #f5f4f14d 65%, #f5f4f100 100%); }
 .r43c[data-ground="e"] .l-close__stage::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: radial-gradient(46% 26% at 50% 46%, #f5f4f180 0%, #f5f4f161 45%, #f5f4f11f 75%, #f5f4f100 100%); }
+
+/* ---------------------------------------------------------------- 1 · the Cascade hero (D493, ./HeroCascade.tsx; the handoff's site/cascade.css, scoped
+   here, with the critic v01 fixes). Three layouts:
+   - wide screens: a 274svh wrapper pins the 100svh stage for 174svh of scroll; the copy keeps the site's type, top (--hero-top) and left edge, the art
+     sits right at the handoff's place (53 % wide, centred at 54 % height, edge mask), the pause control in the art's empty lower-right corner;
+     short screens (761 px tall or less) bring the copy up under the header so the button stays on screen;
+   - portrait phones and tablets (up to 1199 px wide, critic v02): the copy scrolls away, then the art alone (full width) pins at the middle of
+     the screen for 174svh of drawing and 24svh with the finished halo at rest; the next section comes up only after that;
+   - short landscape screens (540 px tall or less, landscape phones): nothing pins; copy left, art right, the opening and the orbit play.
+   The ground behind the art is the render's own (#f3f1eb at its left edge to #ebe9e4 at its right), so the art's box never shows; the stage washes to
+   the site's paper as the drawing turns to linework. The height is reserved by data-cascade-armed (server markup) and given back if the art fails. */
+.ca .ca-cascade { position: relative; background: var(--paper); }
+.ca .ca-cascade[data-cascade-armed], .ca .ca-cascade[data-cascade-ready] { height: 274vh; height: 274svh; }
+.ca .pf-hero.ca-cascade__stage { position: sticky; top: 0; display: block; height: 100vh; height: 100svh; margin: 0; overflow: clip; isolation: isolate;
+  padding: var(--hero-top, 180px) calc(var(--margin) + var(--l-pad)) 0;
+  background: linear-gradient(90deg, #f6f5f3 calc(100% - min(53%, 114svh) * 1.15), #f3f1eb calc(100% - min(53%, 114svh)), #ebe9e4 100%); }
+.ca .ca-cascade__stage::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper); opacity: var(--wash, 0); }
+.ca .ca-cascade__stage { --clear: calc(100vw - min(53vw, 114svh) * 0.92 - var(--margin) - var(--l-pad) - 48px); }   /* the copy ends 48 px before the art (inside its mask) */
+.ca .ca-cascade__stage .pf-hero__text { position: relative; z-index: 1; width: min(40vw, 720px, var(--clear)); }   /* wide enough for the h1 on one line at 1920 */
+.ca .ca-cascade__frame { position: absolute; inset: 0; pointer-events: none; container-type: size; }   /* the stage's box: the art's 53 % and 54 % are the stage's */
+.ca .ca-cascade__pin { display: contents; }
+.ca .ca-cascade__art { position: absolute; right: 0; top: 54%; width: min(53%, 114vh); width: min(53%, 114svh); aspect-ratio: 5 / 4; transform: translateY(-50%);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent), linear-gradient(transparent, #000 5%, #000 93%, transparent);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent), linear-gradient(transparent, #000 5%, #000 93%, transparent);
+  mask-composite: intersect; }
+.ca .ca-cascade__art > *, .ca .ca-cascade__art img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.ca .ca-cascade__art canvas, .ca [data-cascade-ready] .ca-cascade__art picture { visibility: hidden; }
+.ca [data-cascade-ready] .ca-cascade__art canvas { visibility: visible; }
+/* the pause control: in the art's lower-right corner (empty paper in every state), never below the stage */
+.ca .ca-cascade__toggle { position: absolute; z-index: 2; pointer-events: auto; right: calc(min(53cqw, 114svh) * 0.08);
+  top: min(calc(54cqh + min(53cqw, 114svh) * 0.4 - 52px), calc(100cqh - 52px)); }
+.ca .ca-cascade__toggle[hidden] { display: none; }
+@media (pointer: coarse) { .ca .ca-cascade__toggle { min-height: 44px; } }   /* a full touch target (critic v02) */
+@media (max-width: 1099px) {
+  .ca .ca-cascade__stage .pf-hero__text { width: min(44vw, 34em, var(--clear)); }
+}
+@media (min-width: 801px) and (max-width: 1099px) and (orientation: landscape) {   /* narrow landscape (tablets): the copy is narrow beside the art */
+  .ca .ca-cascade__stage .pf-sub { font-family: var(--type-h3-lg-font); font-weight: var(--type-h3-lg-w); font-size: var(--type-h3-lg); line-height: var(--type-h3-lg-lh); letter-spacing: var(--type-h3-lg-tr); }
+}
+@media (min-width: 801px) and (max-height: 760px) {
+  .ca .pf-hero.ca-cascade__stage { padding-top: max(96px, 14vh); }
+  .ca .ca-cascade__stage .pf-hero__text { width: min(44vw, 720px, var(--clear)); }   /* never into the art (critic v02) */
+  .ca .ca-cascade__stage .pf-sub { font-family: var(--type-h3-lg-font); font-weight: var(--type-h3-lg-w); font-size: var(--type-h3-lg); line-height: var(--type-h3-lg-lh); letter-spacing: var(--type-h3-lg-tr); }   /* one step down (the h3-lg role), so the headline keeps two lines inside the narrower copy */
+}
+@media (max-width: 1199px) and (orientation: portrait) {
+  .ca .ca-cascade[data-cascade-armed], .ca .ca-cascade[data-cascade-ready] { height: auto; }
+  .ca .pf-hero.ca-cascade__stage { position: relative; height: auto; padding-bottom: 0; background: linear-gradient(90deg, #f3f1eb, #ebe9e4); }
+  .ca .ca-cascade__stage .pf-hero__text { width: auto; max-width: 34em; }
+  .ca .ca-cascade__frame { position: relative; inset: auto; container-type: normal; margin: clamp(8px, 2svh, 24px) calc(-1 * (var(--margin) + var(--l-pad))) 0; }
+  /* the hold: bottom padding as tall as the paper under the pinned art, so the next section arrives only once the halo has formed (the renderer
+     doesn't count the padding as travel) */
+  .ca .ca-cascade__frame { --pin-top: max(64px, calc(50svh - 40vw)); --cascade-rest: 0.1212; }   /* 24svh of the 198svh pinned: the halo at rest */
+  .ca .ca-cascade[data-cascade-armed] .ca-cascade__frame, .ca .ca-cascade[data-cascade-ready] .ca-cascade__frame {
+    box-sizing: border-box; padding-bottom: max(0px, calc(100svh - var(--pin-top) - 80vw)); height: calc(80vw + 198svh + max(0px, calc(100svh - var(--pin-top) - 80vw))); }
+  .ca .ca-cascade__pin { position: sticky; top: var(--pin-top); display: block; aspect-ratio: 5 / 4; }
+  .ca .ca-cascade__art { inset: 0; top: 0; width: 100%; transform: none; }
+  .ca .ca-cascade__toggle { top: auto; right: calc(var(--margin) + var(--l-pad)); bottom: 6%; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .ca .ca-cascade[data-cascade-armed], .ca .ca-cascade[data-cascade-ready] { height: auto; }
+  .ca .pf-hero.ca-cascade__stage { position: relative; height: auto; min-height: 100vh; min-height: 100svh; padding-top: 88px; padding-bottom: 32px;
+    background: linear-gradient(transparent 72%, var(--paper)),   /* nothing pins, so no wash: fade to the paper of the next section (critic v02) */
+      linear-gradient(90deg, #f6f5f3 calc(100% - min(53%, 114svh) * 1.15), #f3f1eb calc(100% - min(53%, 114svh)), #ebe9e4 100%); }
+  .ca .ca-cascade__stage .pf-hero__text { width: min(42vw, 34em, var(--clear)); }
+}
