@@ -20,7 +20,7 @@ import { BUILD, CHAPTER, DEEPER, HERO, NEXT, railsFor, SYSTEM, UNLOCKS, WHY } fr
 import { STATIC_FIGURES, type Figures } from "@/lib/figures";
 import type { DeeperEntry } from "@/lib/blog/deeper";
 import { SYSTEM as SYSTEM_ART } from "./drawings";
-import { CardRow, Cell, DarkBand, FeatureCard, Row, SectionHead, StatRow } from "@/components/ui";
+import { Accent, CardRow, Cell, DarkBand, FeatureCard, Row, SectionHead, StatRow, Steps } from "@/components/ui";
 import { HubArt } from "./AccountHub";
 import { NextArt } from "./NextIso";
 import { WhyIcon } from "./WhyIcons";
@@ -71,30 +71,20 @@ export function ChainAbstraction({ deeper = [], figures = STATIC_FIGURES }: { de
         </CardRow>
       </section>
 
-      {/* ───────────── 3 · Unlocks: the plate stays (sticky) while the steps pass; the step at the view's 60 % line sets its state */}
+      {/* ───────────── 3 · Unlocks (components/ui, as Economics' loop): the plate pinned beside the three steps (Steps), the heading held at the top
+          of the steps' column until they end (Steps' head); the active step sets the plate's state (./motion.ts, from Steps' data-active), and on
+          phones each step shows its own state of it */}
       <section id="unlocks" className="l-sec ca-unl" aria-labelledby="ca-unl-t">
         <Spacer after />
-        <div className="ca-gray">
-          <div className="l-row ca-unl__head" data-row="">
-            <div className="l-cell ca-unl__h"><h2 id="ca-unl-t" className="l-h2 pf-h2" data-split=""><Acc h={UNLOCKS.h} a={UNLOCKS.accent} /></h2></div>
-            <div className="l-cell ca-unl__ph"><Photo p={UNLOCKS.photo} /></div>
-          </div>
-          <div className="l-row ca-unl__row" data-row="" data-steps="">
-            <div className="l-cell ca-unl__art">
-              <div className="ca-unl__stick"><figure className="ca-hub-fig" data-hub="1" aria-hidden="true"><HubArt stage={0} /></figure></div>
-            </div>
-            <ol className="l-cell ca-unl__list">
-              {UNLOCKS.steps.map((s, i) => (
-                <li key={s.id} id={s.id} className={`ca-unl__step${i === 0 ? " is-on" : ""}`} data-s={i + 1} aria-label={s.name}>
-                  {/* phones: the plate cannot stay beside the steps, so each step carries its own state of it (as /near-foundation's Operate) */}
-                  <figure className="ca-hub-fig ca-hub-mfig" data-hub-m={i} aria-hidden="true"><HubArt stage={i} /></figure>
-                  <h3 className="ca-unl__t" data-rv="">{s.h}</h3>
-                  <p className="pf-body ca-unl__b" data-rv="">{s.body}</p>
-                  <p className="ca-unl__a" data-rv=""><More l={s.link} /></p>
-                </li>
-              ))}
-            </ol>
-          </div>
+        <div className="ca-gray" data-unl="">
+          <Steps
+            head={<h2 id="ca-unl-t" className="ui-head__h t-h2"><Accent text={UNLOCKS.h} accent={UNLOCKS.accent} /></h2>}
+            art={<figure className="ca-hub-fig" data-hub="1" aria-hidden="true"><HubArt stage={0} /></figure>}
+            steps={UNLOCKS.steps.map((s, i) => ({
+              title: s.h, body: s.body, link: <More l={s.link} />,
+              art: <figure className="ca-hub-fig" data-hub-m={i} aria-hidden="true"><HubArt stage={i} /></figure>,
+            }))}
+          />
         </div>
       </section>
 

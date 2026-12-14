@@ -30,7 +30,6 @@ export const WHY = {
 export const UNLOCKS = {
   h: "What chain abstraction unlocks",
   accent: "unlocks",
-  photo: { src: "/r43/ca/ca-unlocks.webp", alt: "Above a sea of clouds at dawn, the clouds part onto pale fields below, the edge of the opening traced in a thin green line" },
   steps: [
     {
       id: "accounts", name: "Multi-Chain Accounts", h: "One account. Every chain.",

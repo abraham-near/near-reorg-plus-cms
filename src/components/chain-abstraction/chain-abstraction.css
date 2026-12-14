@@ -1,29 +1,13 @@
 /* Chain Abstraction (ChainAbstraction.tsx), under .ca (the page root also carries .pr-b and .pr-f: the Protocol page's styles,
    ../protocol/b/protocol-b.css and ../protocol/final/protocol-final.css). Ported from the reference's stylesheet (near-homepage-directions.vercel.app
    /chain-abstraction), rule for rule; the close's ground (.r43c) and the chapter index's links follow at the end. */
-.ca .ca-gray { background:#ebeae6; }
+.ca .ca-gray { background:#ebeae6; --ui-steps-bg:#ebeae6; }
 .ca .ca-ph { width:100%; }
 .ca .pf-body { font-size:var(--type-body); line-height:var(--type-body-lh); }
 .ca .ca-ph--169 { aspect-ratio:16/9; }
 .ca .l-spacer .l-cell { height:clamp(40px,6vh,56px); }
 .ca .pf-h2 { max-width:12em; }
 .ca .ca-lead { font-family:var(--type-lede-font); font-weight:var(--type-lede-w); font-size:var(--type-lede); line-height:var(--type-lede-lh); letter-spacing:var(--type-lede-tr); color:var(--graphite); text-wrap:balance; }
-.ca .ca-unl__head { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
-.ca .ca-unl__h { align-items:flex-end; padding-top:clamp(48px,7vh,64px); padding-bottom:clamp(40px,6vh,56px); display:flex; }
-.ca .ca-unl__ph { padding:0; }
-.ca .ca-unl__row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
-.ca .ca-unl__art { padding-top:0; padding-bottom:0; }
-/* the plate held at the middle of the screen (motion.ts measures it into --ca-pin-h), never under the header: no taller than the plate, so it
-   stays held long enough for the third step to show its state */
-.ca .ca-unl__stick { place-items:center; padding:32px clamp(16px,3vw,48px); display:grid; position:sticky; top:max(80px, calc(50svh - var(--ca-pin-h, 0px) / 2)); }
-.ca .ca-unl__list { flex-direction:column; padding-top:0; padding-bottom:0; display:flex; }
-.ca .ca-unl__step { flex-direction:column; justify-content:center; align-items:flex-start; min-height:min(70vh,640px); padding:clamp(48px,8vh,80px) 0; display:flex; }
-.ca .ca-unl__step+.ca-unl__step { border-top:var(--hair) solid var(--l-soft); }
-.ca .ca-unl__t { font-family:var(--type-h3-lg-font); letter-spacing:var(--type-h3-lg-tr); text-wrap:balance; max-width:14em; font-size:var(--type-h3-lg); font-weight:var(--type-h3-lg-w); line-height:var(--type-h3-lg-lh); }
-.ca .ca-unl__b { max-width:30em; font-size:var(--type-body); margin-top:20px; }
-.ca .ca-unl__a { margin-top:24px; }
-.ca .ca-unl__row.is-live .ca-unl__step { transition:opacity .5s var(--ease-glide); }
-.ca .ca-unl__row.is-live .ca-unl__step:not(.is-on) { opacity:.38; }
 .ca .ca-chap .pb-idx__i b { font-weight:500; }
 .ca .ca-step__h { max-width:12em; font-family:var(--type-h3-lg-font); font-size:var(--type-h3-lg); line-height:var(--type-h3-lg-lh); }
 .ca .ca-step__sub { color:#f5f4f1c7; max-width:24em; }
@@ -76,12 +60,9 @@
 .ca .ca-build__lede { max-width:20em; }
 .ca .ca-build__text .pf-body { font-size:var(--type-body); max-width:32em; }
 @media (max-width:859px) {
-  .ca :is(.ca-unl__head, .ca-unl__row, .ca-sys__row, .ca-sys__row2, .ca-next__row, .ca-build__row) { grid-template-columns:minmax(0,1fr); }
-  .ca :is(.ca-unl__head, .ca-unl__row, .ca-sys__row, .ca-sys__row2, .ca-next__row, .ca-build__row)>.l-cell+.l-cell { border-top:var(--hair) solid var(--l-line); }
-  .ca :is(.ca-unl__head, .ca-unl__row, .ca-sys__row, .ca-sys__row2, .ca-next__row, .ca-build__row)>.l-cell+.l-cell:before { display:none; }
-  .ca .ca-unl__stick { height:auto; padding:32px 0; position:relative; }
-  .ca .ca-unl__step { min-height:0; }
-  .ca .ca-unl__row.is-live .ca-unl__step:not(.is-on) { opacity:1; }
+  .ca :is(.ca-sys__row, .ca-sys__row2, .ca-next__row, .ca-build__row) { grid-template-columns:minmax(0,1fr); }
+  .ca :is(.ca-sys__row, .ca-sys__row2, .ca-next__row, .ca-build__row)>.l-cell+.l-cell { border-top:var(--hair) solid var(--l-line); }
+  .ca :is(.ca-sys__row, .ca-sys__row2, .ca-next__row, .ca-build__row)>.l-cell+.l-cell:before { display:none; }
   .ca .ca-next__row>.l-cell.ca-next__a { border-top:0; order:-1; }
   .ca .ca-next__row>.ca-next__art { border-top:var(--hair) solid var(--l-line); padding-top:24px; padding-bottom:24px; }
 }
@@ -90,14 +71,9 @@
 /* C3 · C4 the cards' icons: the site's own (<i data-icon>, styled by proof-deeper.css and sized by the shared card's slot), round 47 V6 */
 
 /* C5 · C6 Unlocks: the isometric of one account and its chains (AccountHub.tsx), after the Foundation's «How the Foundation operates» */
-.ca .ca-hub-fig { width: 100%; max-width: 680px; margin: 0; }
-.ca .ca-hub-mfig { display: none; }
-@media (min-width: 860px) { .ca .ca-unl__stick { padding-inline: clamp(4px, 0.6vw, 12px); } }   /* fix pass: the plate ~10 % larger */
-@media (max-width: 859.98px) {
-  .ca .ca-unl__art { display: none; }
-  .ca .ca-unl__row > .l-cell.ca-unl__list { border-top: 0; }
-  .ca .ca-hub-mfig { display: block; max-width: none; width: 100%; margin: 0 0 22px; }   /* no bleed: the ring stays inside the cell's rules (E2E fix pass) */
-}
+.ca .ca-hub-fig { width: 100%; max-width: 680px; margin: 0 auto; }
+/* since Dec 14 the steps are the system's Steps (components/ui), as Economics' loop: the pinned plate and, on phones, each step's own */
+.ca .ui-step__art .ca-hub-fig { max-width: none; }
 .ca .ca-hub { display: block; width: 100%; height: auto; overflow: visible; }
 .ca .ca-hub * { vector-effect: non-scaling-stroke; }
 .ca .ca-hub :is(polygon, ellipse, path) { stroke-width: 1; }
