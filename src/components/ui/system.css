@@ -281,6 +281,17 @@ a.ui-ml__a:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; 
 .ui-steps--right .ui-steps__cursor::before { display: none; }
 /* the steps: each a screen's worth of reading; the one at the reading line at full ink, the others faded */
 .ui-steps__list { margin: 0; padding: 0; list-style: none; }
+/* head (the variant with the heading on top): a ruled row across both columns, held under the site's header while the steps and the drawing pass
+   beneath it, on the section's ground; once stuck (data-stuck, StepsSync) its ground runs on up to the screen's top, so nothing peeks over it.
+   The pinned drawing holds below it (--ui-head-h, measured by StepsSync); the box's top marks stay over it */
+.ui-steps__head { grid-column: 1 / -1; position: sticky; z-index: 3; top: calc(var(--nav-h, 64px) + 16px); padding: 40px var(--ui-pad-x) 32px;
+  background: var(--ui-steps-bg, var(--paper)); border-bottom: var(--ui-rule) solid var(--ui-line); }
+.ui-steps__head > :first-child { margin-top: 0; }
+.ui-steps__head::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: calc(var(--nav-h, 64px) + 16px); background: inherit; display: none; }
+.ui-steps[data-stuck] .ui-steps__head::before { display: block; }
+.ui-steps--head::before, .ui-steps--head::after { z-index: 4; }
+.ui-steps--head .ui-steps__pin { top: max(calc(var(--nav-h, 64px) + 32px + var(--ui-head-h, 0px)), calc(var(--ui-now) - var(--ui-pin-h, 0px) / 2)); }
+.ui-steps--head .ui-step { min-height: min(64vh, 560px); }
 .ui-step { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 14px; min-height: min(76vh, 640px); padding: 40px 0; }
 .ui-step > * { max-width: 34em; }
 .ui-step__t, .ui-step__sub, .ui-step__b { margin: 0; text-wrap: pretty; }
@@ -313,6 +324,8 @@ a.ui-ml__a:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; 
   .ui-steps__pin { position: static; }
   .ui-steps__cursor::before { display: none; }
   .ui-step { min-height: 0; padding: 32px 0; }
+  .ui-steps__head { position: static; padding: 32px var(--ui-pad-x) 24px; }
+  .ui-steps--head .ui-step { min-height: 0; }
   .ui-steps[data-run] .ui-step { opacity: 1; }
   :is(.ui-steps--each, .ui-steps--own) .ui-steps__art { display: none; }
   :is(.ui-steps--each, .ui-steps--own) .ui-step__art { display: block; margin-bottom: 12px; }
