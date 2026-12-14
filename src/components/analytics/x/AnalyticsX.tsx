@@ -2,7 +2,7 @@
 // near.org/analytics, version X: "MVP". D ("Drawn") simplified after the Nov 19 review, and since Dec 9, 2026 drawn with the shared components
 // (components/ui): two drawings kept from D (the hero's plinth and Go deeper's hub, both placeholders a designer redraws), everything below the hero on
 // one continuous ruled grid, sections spaced by empty ruled rows (Spacer). From the top (the doc's order):
-//   1 hero (PageHero): the headline, the subhead, the revenue dashboard; the plinth beside it (HeroPlinth.tsx);
+//   1 hero (HeroLift.tsx, D497): the headline, the subhead, the revenue dashboard; the "Lift" sculpture beside it (film + live SVG, lift-scene.ts);
 //   2 core stats (StatRow): five figures with their 24h / 30d deltas;
 //   3 revenue | network status (CardRow, MediaCard): the share (Stat) and its monthly bars | the four services and their 60-day strips;
 //   4 Go deeper (SectionHead, MediaList): the hub (ToolsHub.tsx) beside the tools; pointing at a tool lights its instrument;
@@ -11,11 +11,11 @@
 import { useRef } from "react";
 import { REVENUE as FIG_REV } from "@/lib/figures";
 import { useScrollMotion } from "@/lib/motion/scroll";
-import { CardRow, Cell, LinkCard, ListRow, ListRows, MediaCard, MediaList, PageHero, Row, SectionHead, Spacer, Stat, StatRow, TextLink } from "@/components/ui";
+import { CardRow, Cell, LinkCard, ListRow, ListRows, MediaCard, MediaList, Row, SectionHead, Spacer, Stat, StatRow, TextLink } from "@/components/ui";
 import { useFigures } from "@/components/figures/FiguresProvider";
 import { figureAttr, stale, staleAttr } from "@/lib/figure-audit";
 import { HERO, statsFor, REVENUE, STATUS, days, TOOLS_HEAD, TOOLS, PRODUCTS_HEAD, SVRN, ETPS_HEAD, ETPS, LEGAL } from "../content";
-import { HeroPlinth } from "./HeroPlinth";
+import { HeroLift } from "./HeroLift";
 import { ToolsHub } from "./ToolsHub";
 import { Delta } from "./parts";
 import { mountAll } from "./motion";
@@ -68,12 +68,13 @@ export function AnalyticsX() {
 
   return (
     <div ref={ref} className="l-page an-x" data-health={STATUS.health}>
-      {/* ───────────── 1 · hero (PageHero). [[TBD: graphic by Ali]] the hero's one drawing (D's plinth of columns, kept as a placeholder) */}
-      <PageHero id="anx-h1" title={HERO.h1} accent="numbers" lede={HERO.sub}
-        primary={{ label: REVENUE.cta, href: REVENUE.href, external: true }} art={<HeroPlinth />} />
+      {/* ───────────── 1 · hero: since Dec 13 the approved "Lift" sculpture (D497: ./HeroLift.tsx, ./lift-scene.ts), in place of D's plinth
+          (./HeroPlinth.tsx, kept, unused). Its cue jumps to the core stats below. */}
+      <HeroLift id="anx-h1" title={HERO.h1} accent="numbers" lede={HERO.sub}
+        primary={{ label: REVENUE.cta, href: REVENUE.href, external: true }} next="anx-stats" nextLabel="Core stats" />
 
       {/* ───────────── 2 · core stats (StatRow) */}
-      <section className="l-sec anx-stats" aria-labelledby="anx-stats-t">
+      <section id="anx-stats" className="l-sec anx-stats" aria-labelledby="anx-stats-t">
         <h2 id="anx-stats-t" className="sr-only">Core stats</h2>
         <StatRow items={STATS.map((s) => ({
           value: s.value,
