@@ -1,7 +1,50 @@
 /* /quantum-security (QuantumSecurity.tsx): the reference page's own rules (.qs-*), as it ships them, on top of the homepage's ruled grid
    (v3/proof-deeper), protocol B's (.pr-b) and final's (.pr-f) styles. Scoped under .qs; the close's ground under .r43c (QsClose.tsx). */
 
-/* ---------------------------------------------------------------- hero (the drawing: HeroLattice.tsx, in protocol final's .pf-art--hero box) */
+/* ---------------------------------------------------------------- hero: "Lift" (D498, HeroLift.tsx; the handoff's HERO-BRIEF.md, on the site's type)
+   Wide screens: the hero is the track (the stage plus 77svh of scroll, the handoff's 177svh) and holds the stage at top: min(0, screen − its
+   height) (--qs-top, set by HeroLift; a short window holds it with its foot on the screen's foot). The copy at the site's top (--hero-top) and left
+   edge, the art a square of min(52vw, 90svh) on the right, centred at 52 % (the handoff's place); the copy ends before the art's drawing (its
+   left 16 % is bare). The pause control at the art's foot, on the site's right margin.
+   Stacked (under 1024 px or portrait; critic v01): the copy scrolls away in page flow and only the art pins, centred on the screen: the art's frame
+   is the track (the art plus 77svh), its pin the stage; the pin's top padding centres the art and is pulled back up over the copy, so in page flow
+   the art follows the button at the usual gap. The pause control under the art, on the copy's left edge.
+   Reduced motion: normal page flow. */
+.qs .pf-first.qs-first--lift { display: block; min-height: 0; }
+.qs .qs-lift { position: relative; }
+.qs .pf-hero.qs-lift__stage { position: sticky; top: var(--qs-top, 0px); display: block; min-height: 100vh; min-height: 100svh; margin: 0; overflow: clip;
+  isolation: isolate; padding: var(--hero-top, 180px) calc(var(--margin) + var(--l-pad)) var(--hero-bottom, 64px);
+  --art: min(52vw, 90svh); --art-r: max(1vw, calc(27vw - 45svh));
+  --clear: calc(100vw - var(--art-r) - var(--art) * 0.84 - var(--margin) - var(--l-pad) - 24px); }
+.qs .qs-lift__stage .pf-hero__text { position: relative; z-index: 1; width: min(44vw, 640px, var(--clear)); }
+.qs :is(.qs-lift__frame, .qs-lift__pin) { display: contents; }
+.qs .qs-lift__art { position: absolute; right: var(--art-r); top: 52%; width: var(--art); aspect-ratio: 1; transform: translateY(-50%); pointer-events: none; }
+.qs near-quantum { position: relative; display: block; width: 100%; aspect-ratio: 1; }
+.qs near-quantum img { display: block; width: 100%; height: auto; }
+.qs .qs-lift__toggle { position: absolute; z-index: 2; right: var(--margin); bottom: calc(48% - var(--art) * 0.47); pointer-events: auto; }
+.qs .qs-lift__toggle[hidden] { display: none; }
+@media (pointer: coarse) { .qs .qs-lift__toggle { min-height: 44px; } }
+@media (min-width: 1024px) and (orientation: landscape) {
+  :root[data-js] .qs .qs-lift::after { content: ""; display: block; height: 77vh; height: 77svh; }   /* in the content box: a sticky box never travels into padding */
+}
+@media (max-width: 1023px), (orientation: portrait) {
+  .qs .pf-hero.qs-lift__stage { position: relative; top: auto; min-height: 0; padding-bottom: 0; overflow: visible; }
+  .qs .qs-lift__stage .pf-hero__text { width: auto; max-width: 34em; }
+  .qs .qs-lift__frame { display: block; position: relative; pointer-events: none; margin-bottom: 72px;
+    --aw: min(93vw, 640px, calc(100svh - 150px)); --t: max(64px, calc((100svh - var(--aw)) / 2));
+    margin-top: calc(clamp(16px, 3svh, 40px) - var(--t)); }
+  :root[data-js] .qs .qs-lift__frame::after { content: ""; display: block; height: 77vh; height: 77svh; }
+  .qs .qs-lift__pin { display: block; position: sticky; top: 0; padding-top: var(--t); }
+  .qs .qs-lift__art { position: relative; right: auto; top: auto; transform: none; width: var(--aw); margin-inline: calc((100% - var(--aw)) / 2); }
+  .qs .qs-lift__toggle { left: 0; right: auto; top: calc(100% + 12px); bottom: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-js] .qs :is(.qs-lift, .qs-lift__frame)::after { display: none; }
+  .qs .pf-hero.qs-lift__stage { position: relative; top: auto; }
+  .qs .qs-lift__pin { position: relative; }
+}
+
+/* (the earlier hero drawing, HeroLattice.tsx, kept unused) */
 /* the hero's button goes down the page (to the roadmap): its arrow points down */
 .qs .qs-hero__cta .ui-swap { rotate: 90deg; }
 

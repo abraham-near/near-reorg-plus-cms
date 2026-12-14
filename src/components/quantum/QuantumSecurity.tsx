@@ -1,7 +1,7 @@
 // near.org/quantum-security, ported from the reference page (near-homepage-directions.vercel.app/quantum-security) onto v3's shell. It is built from
 // the final Protocol page's pieces (the hero, the proof row, the light run, Go deeper: protocol/final and protocol/b) with its own parts (.qs-*):
-//   1 hero: "Quantum security" (the small h1), the headline, the line and the button (down to the roadmap) | the lattice behind its glass shield
-//     (Figma 1280:185; ./HeroLattice.tsx: it arrives after the transition and the words, draws in, then loops: ./hero-live.ts);
+//   1 hero: "Quantum security" (the small h1), the headline, the line and the button (down to the roadmap) | the "Lift" handoff's signing key under
+//     its lattice, inked and lifted by the scroll (./HeroLift.tsx, D498; the earlier lattice behind its glass shield, ./HeroLattice.tsx, is kept unused);
 //   2 the proof row: six statements (no green rule over it since round 46, Lawrence Dec 3 «No green line»);
 //   3 the chapter (dark band): the intro, then a pinned stage driving one canvas scene (./scenes.ts) through three steps: the quantum threat, the single
 //     key rotation, post-quantum signing live on mainnet; the index links to each step;
@@ -15,7 +15,7 @@
 import { Acc, Btn, Deeper, More, Spacer, type DeeperItem } from "../protocol/b/parts";
 import { AHEAD, BEYOND, CHAPTER, CONTRAST, FAQ, HERO, PRESS, PROOF, ROADMAP } from "./content";
 import { BeyondArt } from "./BeyondIso";
-import { HeroLattice } from "./HeroLattice";
+import { HeroLift } from "./HeroLift";
 import { QsRoot } from "./QsRoot";
 import { Cell, DarkBand, Faq, Row, SectionHead, StatRow, Timeline } from "@/components/ui";
 import "../v3/proof-deeper/proof-deeper.css";
@@ -33,9 +33,9 @@ const Photo = ({ src }: { src: string }) => (
 export function QuantumSecurity({ deeper = [] }: { deeper?: readonly DeeperItem[] }) {
   return (
     <QsRoot>
-      <div className="pf-first">
+      <div className="pf-first qs-first--lift">
         {/* ───────────── 1 · hero */}
-        <section className="pf-hero qs-hero" aria-labelledby="qs-h1">
+        <HeroLift>
           <div className="pf-hero__text">
             <h1 id="qs-h1" className="pf-h1 qs-h1" data-h1="">{HERO.h1}</h1>
             <h2 className="pf-sub" data-in=""><Acc h={HERO.h} a={HERO.a} /></h2>
@@ -44,8 +44,7 @@ export function QuantumSecurity({ deeper = [] }: { deeper?: readonly DeeperItem[
               <p className="qs-hero__cta" data-in=""><Btn l={HERO.cta} /></p>
             </div>
           </div>
-          <div className="pf-hero__art"><HeroLattice className="pf-art--hero" /></div>
-        </section>
+        </HeroLift>
 
         {/* ───────────── 2 · the proof row */}
         <section className="l-sec pf-top" aria-label="Quantum security at a glance">
