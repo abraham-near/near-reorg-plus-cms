@@ -36,6 +36,8 @@ const eslintConfig = defineConfig([
     "src/generated/**",
     // The community hero's module, kept byte for byte as the approved handoff supplied it (D499)
     "src/components/community/x/flock/flock.js",
+    // Home v12's lake hero module, as the approved handoff supplied it but for its video URL (D500)
+    "src/components/v7/lake/lake.js",
   ]),
 ]);
 

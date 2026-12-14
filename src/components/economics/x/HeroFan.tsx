@@ -10,11 +10,15 @@
 //   and given back if nothing can be drawn.
 import { useEffect, useRef } from "react";
 import { Accent, Button, TextLink } from "@/components/ui";
-import { mountFan } from "./fan-scene";
+import { mountFan, type Film } from "./fan-scene";
 
 const BASE = "/economics/fan/";
-// The film lives in the media bucket (README "Big media"); locally the same file sits in public/cms/ (gitignored).
-const FILM = "/cms/videos/economics/fan-v1.mp4";
+// The film lives in the media bucket (README "Big media"); locally the same files sit in public/cms/ (gitignored). Two encodes of the
+// handoff's Fan.mp4 (2026-12-14): AV1 where it decodes in hardware, H.264 everywhere else (fan-scene.ts picks). New encodes get new names.
+const FILMS: Film[] = [
+  { src: "/cms/videos/economics/fan-v2-av1.mp4", type: 'video/mp4; codecs="av01.0.12M.10"', efficient: true },
+  { src: "/cms/videos/economics/fan-v2-h264.mp4", type: 'video/mp4; codecs="avc1.640033"' },
+];
 type Action = { label: string; href: string; external?: boolean };
 export type HeroFanProps = { id: string; title: string; accent?: string; lede: string; primary: Action; secondary: Action; next: string };
 
@@ -27,7 +31,7 @@ export function HeroFan({ id, title, accent, lede, primary, secondary, next }: H
     root.setAttribute("data-fan-armed", "");   // again after a remount (Strict Mode, a route back)
     const fan = mountFan({
       pass: root, view: view.current!, copy: copy.current!, object: object.current!, video: video.current!, gpu: gpu.current!, stage: stage.current!,
-      button: button.current, pause: pause.current, base: BASE, film: FILM,
+      button: button.current, pause: pause.current, base: BASE, films: FILMS,
       metrics: () => document.querySelector<HTMLElement>(`#${next} .ui-row`),
       next: () => document.getElementById(next),
     });

@@ -2,8 +2,9 @@
 // closes with ./CaClose). It is built from the Protocol page's pieces (the hero, the plates and their build: ../protocol/final; the dark pinned chapter,
 // the buttons and links, Go deeper's markup: ../protocol/b; the ruled grid: v3/proof-deeper), plus its own sections (.ca-*, ./chain-abstraction.css).
 // From the top:
-//   1 hero: the h1, the headline, the line and the button, in the Protocol hero's classes and roles (Dec 3 review, C1 · C2) | the Figma isometric
-//     (./HeroIso.tsx: it arrives after the page transition, draws in, then loops);
+//   1 hero: the h1, the headline, the line and the button, in the Protocol hero's classes and roles (Dec 3 review, C1 · C2) | since Dec 13 the
+//     "Cascade" handoff's drawing (D493, ./HeroCascade.tsx, ./cascade-scene.ts): a pinned stage where the glass column and six rings open on a timed
+//     clock, then rise into a stack and converge into one emerald halo as the page scrolls (the Figma isometric it replaced, ./HeroIso.tsx, is kept);
 //   2 why: three cards, the shared FeatureCard with a line icon each (./WhyIcons.tsx), as /community «Bring your ideas to life» (C3 · C4);
 //   3 Unlocks (light gray): the heading | a photo; then the isometric scene of one account and its chains (./AccountHub.tsx, C5 · C6) held (sticky)
 //     beside the three capabilities, morphing with the step nearest the view's 60 % line;
@@ -25,7 +26,7 @@ import { HubArt } from "./AccountHub";
 import { NextArt } from "./NextIso";
 import { WhyIcon } from "./WhyIcons";
 import { CaRoot } from "./CaRoot";
-import { HeroIso } from "./HeroIso";
+import { HeroCascade } from "./HeroCascade";
 import "../v3/proof-deeper/proof-deeper.css";
 import "../protocol/b/protocol-b.css";
 import "../protocol/final/protocol-final.css";
@@ -50,8 +51,8 @@ export function ChainAbstraction({ deeper = [], figures = STATIC_FIGURES }: { de
   const RAILS = railsFor(figures);
   return (
     <CaRoot>
-      {/* ───────────── 1 · hero */}
-      <section className="pf-hero ca-hero" aria-labelledby="ca-h1">
+      {/* ───────────── 1 · hero (the drawing since Dec 13 is the "Cascade" handoff, D493: ./HeroCascade.tsx, ./cascade-scene.ts) */}
+      <HeroCascade>
         <div className="pf-hero__text">
           <h1 id="ca-h1" className="pf-h1 ca-h1" data-h1="">{HERO.name}</h1>
           <h2 className="pf-sub ca-hero__h" data-in=""><Acc h={HERO.h} a={HERO.accent} /></h2>
@@ -60,8 +61,7 @@ export function ChainAbstraction({ deeper = [], figures = STATIC_FIGURES }: { de
             <p data-in=""><Btn l={HERO.cta} /></p>
           </div>
         </div>
-        <div className="pf-hero__art"><HeroIso /></div>
-      </section>
+      </HeroCascade>
 
       {/* ───────────── 2 · why */}
       <section className="l-sec ca-why" aria-label={WHY.label}>

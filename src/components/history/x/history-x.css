@@ -20,6 +20,24 @@
 .hs-x .hx-hero__art { justify-self: center; width: min(100%, 600px); margin: 0; pointer-events: none; }
 .hs-x .hx-hero__art svg { display: block; width: 100%; height: auto; overflow: visible; }
 
+/* the growth rings (HeroRings.tsx): the stage holds its size from the first paint (the viewBox's ratio); the plate (the clip, or the still) is
+   white where the paper is and multiplies onto the site's paper; the frame's lines are ink, 1 px at any size. Wider than the column, bleeding right like
+   the mock (the frame's corners reach past the text column's edge only into the margin) */
+.hs-x .hx-hero__art--rings { justify-self: end; width: min(100% + 6vw, 820px); margin-right: calc(-1 * clamp(0px, 3vw, 56px));
+  position: relative; top: clamp(32px, 4vw, 72px); }   /* the slab level with the lede, as in the mock (critic v01); top, not translate: a transform
+  would make a stacking context and the plate's multiply would show white */
+.hs-x .hx-rings { position: relative; aspect-ratio: 2500 / 1800; width: 100%; }
+.hs-x .hx-rings__plate { position: absolute; display: block; mix-blend-mode: multiply; object-fit: fill; }
+/* the clip (its poster: the sapling) and the lines fade up after the page's arrival; the still stands in for both when the clip can't play */
+.hs-x .hx-rings__clip, .hs-x .hx-rings__frame { opacity: 0; transition: opacity 600ms cubic-bezier(0.139, 0.559, 0.413, 0.999); }
+.hs-x .hx-rings[data-live] .hx-rings__clip, .hs-x .hx-rings[data-live] .hx-rings__frame { opacity: 1; }
+.hs-x .hx-rings__still { display: none; }
+.hs-x .hx-rings[data-still] .hx-rings__still { display: block; }
+.hs-x .hx-rings[data-still] .hx-rings__clip { display: none; }
+.hs-x .hx-rings__frame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; color: var(--ink); }
+.hs-x .hx-rings__frame path { stroke: currentColor; stroke-opacity: 0.42; stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.hs-x .hx-rings__frame .hx-rings__dash { stroke-dasharray: 22 18; stroke-linecap: butt; }
+
 /* ---------------------------------------------------------------- 2–4 · Origin, the milestones and Today: the system's components (SectionHead,
    Timeline, Spacer: components/ui); the grid starts after the hero. Only the second paragraph of Origin, under the lede, is placed here */
 .hs-x .hx-origin__p { margin: 20px 0 0; max-width: 32em; color: var(--graphite); text-wrap: pretty; }
@@ -29,4 +47,5 @@
 /* ---------------------------------------------------------------- below 860 */
 @media (max-width: 859px) {
   .hs-x .hx-hero__art { justify-self: start; width: min(100%, 460px); }   /* the drawing is wide (1404 × 1128): the column's full width */
+  .hs-x .hx-hero__art--rings { justify-self: center; width: min(112%, 600px); margin-inline: calc((100% - min(112%, 600px)) / 2); top: 0; }   /* a little wider than the text, into the margins */
 }
