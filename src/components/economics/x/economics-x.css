@@ -111,3 +111,65 @@
 @media (max-width: 599px) {
   .ec-x .ex-ic { width: 40px; height: 40px; }
 }
+
+/* ---------------------------------------------------------------- 1 · the fan hero (D494, ./HeroFan.tsx, ./fan-scene.ts): the handoff's reference.css
+   (04_references/raw/2026-12-13-economics-hero-handoff), its hero rules only, scoped, with its final breakpoint overrides. A 146svh wrapper (123svh up to
+   860 px) pins the 100svh hero; the run is 109 % (88 %) of the view, longer than the pin, so the facts come in under the fan as it opens. The height is
+   reserved by data-fan-armed (server markup) and given back if nothing can be drawn; reduced motion: normal page flow. */
+.ec-x .ex-fan { position: relative; }
+.ec-x .ex-fan[data-fan-armed] { height: 146vh; height: 146svh; }
+.ec-x .ui-hero.ex-fan__view { position: sticky; top: 0; margin: 0; padding: 0 6.6vw; min-height: 0; height: 100vh; height: 100svh; display: flex;
+  align-items: center; gap: 0; isolation: isolate; overflow: clip; background: linear-gradient(112deg, #f8f7f4 32%, #eceae4); }
+.ec-x .ex-fan__view::before { content: ""; position: absolute; inset: 0; background: var(--paper-0, #f5f4f1); opacity: var(--wash, 0); }
+.ec-x .ex-fan__view .ui-hero__text { width: 52%; z-index: 2; position: relative; margin: 0 0 4vh; }
+.ec-x .ex-fan__view .ui-hero__h { max-width: none; text-wrap: balance; }   /* balanced: the handoff's three lines (it set them with <br>) */
+/* type: the site's roles (the type guard), not the handoff's hand sizes, which they match within a few px (H1 75.8 vs 72.9 at 1440; lede 24 vs 21.7);
+   one role down where the handoff shrinks the type for short screens */
+.ec-x .ex-fan__view .ui-sq { width: 0.166em; height: 0.166em; margin-left: 0.074em; }
+.ec-x .ex-fan__view .ui-hero__lede { max-width: 38vw; }
+@media (min-width: 861px) and (max-height: 760px) {
+  .ec-x .ex-fan__view .ui-hero__h { font-family: var(--type-h2-font); font-size: var(--type-h2); line-height: var(--type-h2-lh); }
+}
+.ec-x .ex-fan__view .ui-hero__actions { display: flex; align-items: center; }
+.ec-x .ex-fan__object { width: min(54.5vw, 125svh); aspect-ratio: 5 / 4; position: absolute; right: -1.65vw; top: 49%; transform: translateY(-50%); }
+/* the still until the first frame is drawn: the film's frame, its edges faded as the shader fades them (smoothstep over 15 % and 17 %), multiplied */
+.ec-x .ex-fan__object img { display: block; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: multiply;
+  mask-image: linear-gradient(90deg, #0000, #0007 4%, #000c 7.5%, #000 15%, #000 85%, #000c 92.5%, #0007 96%, #0000),
+    linear-gradient(180deg, #0000, #0007 4.5%, #000c 8.5%, #000 17%, #000 83%, #000c 91.5%, #0007 95.5%, #0000);
+  mask-composite: intersect; }
+.ec-x [data-fan-ready] .ex-fan__object img { visibility: hidden; }
+.ec-x .ex-fan__film { position: absolute; pointer-events: none; opacity: 0; width: 1px; height: 1px; }
+.ec-x .ex-fan__view:not([data-fan-ready]) .ex-fan__gpu { visibility: hidden; }   /* never an undrawn (black) canvas over the still (critic v01 #1) */
+.ec-x .ex-fan__pause { position: absolute; z-index: 3; right: 6.6vw; bottom: 5%; }   /* WCAG 2.2.2 (critic v01 #2); shown by the engine */
+.ec-x .ex-fan__pause[hidden] { display: none; }
+@media (pointer: coarse) { .ec-x .ex-fan__pause { min-height: 44px; } }
+.ec-x .ex-fan__stage, .ec-x .ex-fan__gpu { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: multiply; }
+.ec-x .ex-fan__advance { position: absolute; bottom: 5%; left: 6.6%; display: grid; place-content: center; height: 44px; width: 44px; padding: 0;
+  border: 1px solid #2224; border-radius: 50%; cursor: pointer; color: var(--ink); background: transparent; z-index: 2; }
+.ec-x .ex-fan__advance:hover { background: white; }
+/* the first facts follow the fan straight away (the four groups land over them) */
+.ec-x .ex-fan + .ex-mature { margin-top: 0; }
+@media (max-width: 860px) {
+  .ec-x .ex-fan[data-fan-armed] { height: 123vh; height: 123svh; }
+  .ec-x .ui-hero.ex-fan__view { flex-direction: column; justify-content: center; padding: 64px 0 0; gap: 0; }
+  .ec-x .ex-fan__view .ui-hero__text { width: 100%; padding: 0 6%; margin: 0; }
+  .ec-x .ex-fan__view .ui-hero__lede { max-width: 96%; font-size: var(--type-body); line-height: var(--type-body-lh); margin: 2.5svh 0 0; }
+  .ec-x .ex-fan__view .ui-hero__actions { margin-top: 2.7svh; gap: 16px; }
+  .ec-x .ex-fan__object { position: relative; width: min(111vw, 54svh); top: auto; right: auto; transform: none; flex: none; }
+  .ec-x .ex-fan__advance { height: 34px; width: 34px; bottom: 2%; }
+  .ec-x .ex-fan__pause { right: 6%; bottom: 2%; }
+}
+@media (max-width: 860px) and (max-height: 760px) {
+  .ec-x .ex-fan__view .ui-hero__h { font-family: var(--type-h2-font); font-size: var(--type-h2); line-height: var(--type-h2-lh); }
+  .ec-x .ex-fan__view .ui-hero__lede { font-size: var(--type-small); line-height: var(--type-small-lh); }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .ec-x .ui-hero.ex-fan__view { flex-direction: row; padding: 44px 0 0; }
+  .ec-x .ex-fan__view .ui-hero__h { font-family: var(--type-h3-font); font-size: var(--type-h3); line-height: var(--type-h3-lh); }
+  .ec-x .ex-fan__view .ui-hero__text { width: 50%; padding: 0 0 0 5%; }
+  .ec-x .ex-fan__object { width: 50vw; }
+  .ec-x .ex-fan__view .ui-hero__lede { font-size: var(--type-small); line-height: var(--type-small-lh); }
+  .ec-x .ex-fan__advance { display: none; }
+  .ec-x .ex-fan__pause { right: 3%; bottom: 4%; }
+}
+@media (prefers-reduced-motion: reduce) { .ec-x .ex-fan[data-fan-armed] { height: auto; } }

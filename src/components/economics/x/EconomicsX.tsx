@@ -2,7 +2,8 @@
 // near.org/economics, version X · "MVP": A (Ruled grid) made calm, after the Nov 19 2026 review. Mostly copy; two isometric drawings (the hero's plinth, from
 // Figma; the loop, a placeholder); the dot icons only where they name something (the two products, the three jobs). No eyebrows, no step or index numbers, no rules
 // near the header: the hero sits on bare paper, the homepage's ruled grid (proof-deeper.css, at its own weight) starts with the second section. From the top:
-//   1 hero: the H1, the subhead, the two actions | the plinth (HeroIso.tsx: the Figma art, NEAR's economy, fees running into the network's stack), off the grid;
+//   1 hero: the H1, the subhead, the two actions | the fan (HeroFan.tsx, D494: a green wave lifts 28 steps; on scroll it turns to ink, tilts overhead and
+//     opens into four groups of seven over the four facts), off the grid;
 //   2 mature: SectionHead, then the four structural facts as a StatRow (each Stat: figure, what it measures, the fact, its link);
 //   3 the loop: SectionHead; the loop (LoopIso.tsx: four stations on a slab, the path round them) sticking beside the four steps (Steps), the
 //     flywheel line (Statement), a Spacer;
@@ -14,10 +15,10 @@
 // Copy and links: ../content.ts (the doc, verbatim). Motion: ./motion.ts.
 import { useRef } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
-import { CardRow, Cell, DarkBand, FeatureCard, PageHero, Row, SectionHead, Spacer, StatRow, Statement, Steps, TextLink } from "@/components/ui";
+import { CardRow, Cell, DarkBand, FeatureCard, Row, SectionHead, Spacer, StatRow, Statement, Steps, TextLink } from "@/components/ui";
 import { CENTER, HERO, LOOP, MATURE, SOURCES } from "../content";
 import { mount } from "./motion";
-import { HeroIso } from "./HeroIso";
+import { HeroFan } from "./HeroFan";
 import { LoopIso } from "./LoopIso";
 import "../../v3/proof-deeper/proof-deeper.css";
 import "./economics-x.css";
@@ -37,11 +38,11 @@ export function EconomicsX() {
 
   return (
     <div ref={ref} className="l-page ec-x">
-      {/* ───────────── 1 · hero (PageHero): the type | the plinth (Figma 1237:56079, its own loop), off the grid (bare paper) */}
-      <PageHero id="ex-h1" title={HERO.h1} accent={HERO.accent} lede={HERO.sub}
+      {/* ───────────── 1 · hero (since Dec 13 the approved "Graphic Handover" fan, D494: ./HeroFan.tsx, ./fan-scene.ts; the Figma plinth,
+          ./HeroIso.tsx, is kept but unused): the type | the fan, pinned while it turns to ink, tilts overhead and opens over the four facts below */}
+      <HeroFan id="ex-h1" title={HERO.h1} accent={HERO.accent} lede={HERO.sub} next={MATURE.id}
         primary={{ label: HERO.primary.label, href: HERO.primary.href, external: isExt(HERO.primary.href) }}
-        secondary={{ label: HERO.secondary.label, href: HERO.secondary.href }}
-        art={<div className="ex-hero__art"><HeroIso /></div>} />
+        secondary={{ label: HERO.secondary.label, href: HERO.secondary.href }} />
 
       {/* ───────────── 2 · mature (components/ui): the head (SectionHead), the four facts as figures explained (StatRow, Stat with title and body) */}
       <section className="l-sec ex-sec ex-mature" id={MATURE.id} aria-labelledby="ex-mt-t">
