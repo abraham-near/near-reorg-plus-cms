@@ -5,9 +5,12 @@
 // The geometry, timing and colours are the handoff's, constant for constant (ground.js, motion.js, canvas.js, layout.js, mask.js, webgl.js,
 // buffer.js, playback.js, interaction.js, offsets.js); what changed for the site:
 //   - the parts come in as elements (./HeroFan.tsx), not ids; the progress is measured from the hero's own top, not the page's;
-//   - Fan.mp4 is fetched from the media bucket (/cms/videos/economics/fan-v1.mp4, the handoff's file unchanged: the byte offsets below are its
-//     fragment boundaries) instead of the embedded copy; the stills stay in /economics/fan/. The fetch follows /cms/'s redirect to the bucket,
-//     so the bucket must allow cross-origin GETs (Access-Control-Allow-Origin: *); without that the fetch fails and the still shows;
+//   - the film is fetched from the media bucket instead of the embedded copy, in one of two encodes of the handoff's Fan.mp4 (2026-12-14,
+//     06_tests/2026-12-14-economics-film-encode): AV1 10-bit with grain synthesis (2.7 MB) where the browser decodes AV1 smoothly and
+//     power-efficiently, H.264 (4.3 MB) everywhere else, instead of 17.5 MB. Both keep 2000x1600 at 60 fps with keyframes at 0 and 4 s; the
+//     entrance/cycle byte boundaries are read from the file itself (./film-cuts.ts) rather than offsets.js's constants. The stills stay in
+//     /economics/fan/. The fetch follows /cms/'s redirect to the bucket, so the bucket must allow cross-origin GETs
+//     (Access-Control-Allow-Origin: *); without that the fetch fails and the still shows;
 //   - the review toolbar (scrubber, phase readout, Pause, Replay, "Test both ways"), window.filming, the later sections' step tracker (follow())
 //     and the demo's navigation code are left out: the site's own header keeps its own behaviour;
 //   - a still stands in where the film cannot play: under reduced motion (the composed pose at 4 s, no motion, normal page flow), or if the film
@@ -15,6 +18,8 @@
 //   - the film pauses while the hero is off screen and resumes where it was (never seeks or restarts on scroll);
 //   - destroy() removes every listener, frame callback, media URL and GPU resource.
 // One clock: the displayed media timestamp (requestVideoFrameCallback / VideoFrame) drives fin() and the renderer; scroll drives geometry only.
+
+import { filmCuts } from "./film-cuts";
 
 type Pt = [number, number];
 type Fin = { j: number; a: number; age: number; green: number; h: number };
@@ -31,8 +36,10 @@ export type FanParts = {
   /** the first metrics row, whose left edge the four groups align to */ metrics: () => HTMLElement | null;
   /** the section after the hero (the advance button's target) */ next: () => HTMLElement | null;
   /** the stills' folder */ base?: string;
-  /** the film: Fan.mp4 as delivered (its fragment offsets are fixed below) */ film?: string;
+  /** the film's encodes, best first: the first the browser can play is used; `efficient` ones only where decoding is smooth and power-efficient */
+  films?: Film[];
 };
+export type Film = { src: string; type: string; efficient?: boolean };
 export type Fan = { ready: Promise<boolean>; destroy: () => void };
 
 // ───────────────────────────────────────────── ground.js: orthographic coordinates shared with the Metal camera. No ground art in either movie.
@@ -99,13 +106,13 @@ const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const S = (x: number, a: number, b: number) => smooth((x - a) / (b - a));
 const order = Array.from({ length: count }, (_, j) => j).sort((i, j) => sin(fin(j, 0).a) - sin(fin(i, 0).a));
 
-// offsets.js: the film's matched byte boundaries (the entrance's fragments end at loopStart; loopStart..filmEnd is the repeating cycle)
-const loopStart = 8250092, filmEnd = 18387879;
+// offsets.js's matched byte boundaries now come from the file (./film-cuts.ts): the entrance ends at loopStart; loopStart..filmEnd is the cycle
 const entrance = 4.0, cycle = 4.0;
 
 export function mountFan(parts: FanParts): Fan {
   const { pass, view, copy, object, video, gpu: surface, stage: canvas, button, pause: pauser } = parts;
-  const base = parts.base ?? "/economics/fan/", film = parts.film ?? base + "Fan.mp4";
+  const base = parts.base ?? "/economics/fan/";
+  const films = parts.films?.length ? parts.films : [{ src: base + "Fan.mp4", type: 'video/mp4; codecs="avc1.640033"' }];
   const g0 = canvas.getContext("2d");
   if (!g0) return { ready: Promise.resolve(false), destroy() {} };
   const g: CanvasRenderingContext2D = g0;
@@ -406,6 +413,7 @@ export function mountFan(parts: FanParts): Fan {
   // ───────────────────────────────────────── buffer.js: the entrance once, then the cycle appended in sequence, forever (no seek, no reset)
   let media: Uint8Array<ArrayBuffer> | null = null, ready0 = false, source: MediaSource | null = null, sb: SourceBuffer | null = null;
   let part = 0, end = 0, native = false, url = "", received = 0, complete = false, wantNative = false;
+  let film = films[films.length - 1], loopStart = Infinity, filmEnd = Infinity;
   const setSrc = (u: string) => { if (url) URL.revokeObjectURL(url); url = u; video.src = u; };
   let stopped = false;   // the visitor's Pause motion (the wave stays where it is; Play picks it up from the same frame)
   function play() {
@@ -422,6 +430,11 @@ export function mountFan(parts: FanParts): Fan {
     if (!sb || !media || sb.updating || !source || source.readyState !== "open") return;
     if (sb.buffered.length && video.currentTime - sb.buffered.start(0) > 20) { sb.remove(0, video.currentTime - 10); return; }
     if (end - video.currentTime > 10) { initial(); return; }
+    if (filmEnd === Infinity) {
+      const c = filmCuts(media, received, media.length, entrance);
+      loopStart = c.loopStart ?? Infinity; filmEnd = c.filmEnd ?? Infinity;
+      if (complete && filmEnd === Infinity) { fallback(); return; }   // no fragment at the seam: play the file whole
+    }
     if (received < (part ? filmEnd : loopStart)) { if (end) initial(); return; }   // still streaming: play the entrance; the next chunk calls again
     sb.appendBuffer(part ? media.subarray(loopStart, filmEnd) : media.subarray(0, loopStart));
     end += part ? cycle : entrance; part++;
@@ -436,7 +449,7 @@ export function mountFan(parts: FanParts): Fan {
   }
   function attach() {
     const MS = window.MediaSource ?? (window as unknown as { ManagedMediaSource?: typeof MediaSource }).ManagedMediaSource;
-    const mime = 'video/mp4; codecs="avc1.640033"';
+    const mime = film.type;
     if (!MS || !MS.isTypeSupported(mime)) { fallback(); return; }
     const ms = new MS(); source = ms;
     ms.addEventListener("sourceopen", () => {
@@ -543,6 +556,21 @@ export function mountFan(parts: FanParts): Fan {
     img.onerror = () => settle(false);
     img.src = base + "still-4.webp";
   }
+  // the first encode this browser can play (MSE, or a plain file where there is none); an `efficient` one (AV1) only where decoding it at the
+  // film's size is smooth and power-efficient, so a laptop or phone without an AV1 decoder gets H.264 instead of a hot software decode
+  async function pick(): Promise<Film> {
+    const MS = window.MediaSource ?? (window as unknown as { ManagedMediaSource?: typeof MediaSource }).ManagedMediaSource;
+    for (const f of films) {
+      if (!(MS ? MS.isTypeSupported(f.type) : video.canPlayType(f.type))) continue;
+      if (!f.efficient) return f;
+      try {
+        const info = await navigator.mediaCapabilities?.decodingInfo({ type: MS ? "media-source" : "file",
+          video: { contentType: f.type, width: 2000, height: 1600, bitrate: 3e6, framerate: 60 } });
+        if (info?.smooth && info.powerEfficient) return f;
+      } catch { /* not supported: the next encode */ }
+    }
+    return films[films.length - 1];
+  }
   const abort = new AbortController();
   if (still) {
     toStill();   // reduced motion: the composed pose at 4 s, no film (the still through the projection, or the flat drawing)
@@ -550,11 +578,12 @@ export function mountFan(parts: FanParts): Fan {
     // streamed: the entrance is appended as soon as its bytes (to loopStart) are in, the cycle once the file is whole (critic v01 #3); a
     // response without a usable length (compressed, chunked) is read whole first
     const start = () => { video.onerror = () => { if (!native) fallback(); else toStill(); }; attach(); };
-    fetch(film, { signal: abort.signal })
+    pick()
+      .then((f) => { film = f; return fetch(f.src, { signal: abort.signal }); })
       .then(async (r) => {
         if (!r.ok) throw Error(String(r.status));
         const size = Number(r.headers.get("content-length")) || 0;
-        if (!r.body || size < filmEnd || r.headers.get("content-encoding")) {
+        if (!r.body || !size || r.headers.get("content-encoding")) {
           const b = await r.arrayBuffer();
           if (disposed) return;
           media = new Uint8Array(b); received = media.length; complete = true; start(); return;
@@ -565,7 +594,7 @@ export function mountFan(parts: FanParts): Fan {
           const { done, value } = await reader.read();
           if (disposed) { reader.cancel().catch(() => {}); return; }
           if (done) break;
-          if (received + value.length > size) throw Error("Fan.mp4 is longer than its length");
+          if (received + value.length > size) throw Error("the film is longer than its length");
           media.set(value, received); received += value.length;
           append();
         }
