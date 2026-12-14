@@ -186,6 +186,9 @@
 /* ---------------------------------------------------------------- the footer leads: the floating pill slides out, scrubbed by --nv-fade (motion.ts) */
 .nvh.nv-fading .nv-bar { translate: 0 calc(var(--nv-fade, 0) * -96px); opacity: calc(1 - clamp(0, (var(--nv-fade, 0) - 0.8) * 5, 1)); }
 .nvh.nv-away .nv-bar { visibility: hidden !important; }
+/* clear (html[data-nav-clear], motion.ts; /community's flock, D499): the pill fades out of the art's way, in place, and fades back */
+.nvh.nv-clear .nv-bar { opacity: 0; pointer-events: none; }
+.nvh.nv-clear .nv-pop { pointer-events: none; }
 
 /* ---------------------------------------------------------------- the map (phone menu; full screen) */
 .nvh .nv-map {

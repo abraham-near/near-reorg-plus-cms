@@ -10,6 +10,9 @@
 //   - phones (< 860 px): the N + Menu; Menu opens the map, modal: the page behind is inert, Tab stays inside, Escape closes.
 //   - spread (header[data-spread], home v5; home v1's effect): at the very top the N sits at the left margin, the menus in the middle and Get started at the right
 //     margin, with no pill; the first real scroll (64 px) gathers them into the pill, which spreads again only near the top (24 px). Opening a menu does not.
+//   - clear (html[data-nav-clear], set by a page whose hero art flies through the header's place: /community's flock, D499): the pill fades out
+//     (.nv-clear, opacity only) and gives way; never while a menu or the map is open or focus is inside, and back the moment the page drops the attribute.
+//   - gather (html[data-nav-gather]="48", the same page): the spread header gathers at that many px instead of 64.
 import type { MotionCtx } from "@/lib/motion/scroll";
 import { smooth } from "@/lib/motion/smooth";
 import { mountIcons } from "./icons";
@@ -307,6 +310,9 @@ export function mount(header: HTMLElement, { reduced }: MotionCtx) {
       else if (hd.acc >= DOWN) { setHidden(true); hd.up = false; }
       else if (hd.acc <= -UP) { setHidden(false); hd.up = true; } // on the way up it returns anywhere, the footer too
     }
+    // clear: a hero flying through the pill's place asks it to give way (html[data-nav-clear])
+    const clear = doc.hasAttribute("data-nav-clear") && !st.openId && !st.map && !header.contains(document.activeElement);
+    if (clear !== header.classList.contains("nv-clear")) header.classList.toggle("nv-clear", clear);   // not inert: Tab into the pill brings it back
     // the footer: its own mark, Get started and map take over, so the floating pill slides out, scrubbed
     if (!foot?.isConnected) foot = document.getElementById("footer");
     let k = 0;
@@ -324,7 +330,9 @@ export function mount(header: HTMLElement, { reduced }: MotionCtx) {
     }
     // spread: gathered once scrolled, while the map is open, and on phones. A menu opening at the top keeps it spread: the panel just drops in
     if (spread) {
-      if (wide && y > SPREAD_IN) wide = false; else if (!wide && y < SPREAD_OUT) wide = true;
+      // a page may gather the pill sooner (html[data-nav-gather], px: /community's flock gathers at 48, D499); it spreads again 8 px under that
+      const g = +(doc.getAttribute("data-nav-gather") || 0), gIn = g > 0 ? g : SPREAD_IN, gOut = g > 0 ? Math.min(SPREAD_OUT, g - 8) : SPREAD_OUT;
+      if (wide && y > gIn) wide = false; else if (!wide && y < gOut) wide = true;
       setWide(wide && !isMob() && !st.map);
     }
     // panels close once the page has clearly moved on
@@ -350,13 +358,15 @@ export function mount(header: HTMLElement, { reduced }: MotionCtx) {
   /* its first 1.5 s of frames (the tone under the pill: elementsFromPoint, the footer's place) wait for the page transition to end: they cost 90–150 ms
      of frames under the rising curtain (Dec 3, 2026). The frame() above has already set the bar right for the first paint; any input wakes it sooner */
   void afterTransition().then(() => { if (!dead) wake(); });
+  // clear: the page sets or drops html[data-nav-clear] from its own scroll, and the pill follows within the frame
+  const clearMo = new MutationObserver(wake); clearMo.observe(doc, { attributes: true, attributeFilter: ["data-nav-clear"] });
   addEventListener("resize", () => { placePop(true); fitMap(); measureSpread(); if (!isMob() && st.map) setMap(false); }, on);
   measureSpread();
   addEventListener("load", () => { placePop(true); fixStarts(); }, on);
   document.fonts?.ready.then(() => { if (!dead) { placePop(true); measureSpread(); } });
 
   return () => {
-    dead = true; ac.abort(); cancelAnimationFrame(raf);
+    dead = true; ac.abort(); cancelAnimationFrame(raf); clearMo.disconnect();
     clearTimeout(closeT); clearTimeout(openT); clearTimeout(mapT); clearTimeout(toneT);
     icons.dispose();
     inertList.forEach((el) => el.removeAttribute("inert")); inertList = [];
@@ -366,7 +376,7 @@ export function mount(header: HTMLElement, { reduced }: MotionCtx) {
     trigs.forEach((t) => t.setAttribute("aria-expanded", "false"));
     pop.classList.remove("is-open"); pop.removeAttribute("style");
     map.classList.remove("is-open"); map.hidden = true; menuBtn.setAttribute("aria-expanded", "false"); bar.inert = false;
-    header.classList.remove("nv-popped", "nv-switch", "nv-mapped", "nv-hide", "nv-flip", "is-dark", "nv-fading", "nv-away");
+    header.classList.remove("nv-popped", "nv-switch", "nv-mapped", "nv-hide", "nv-flip", "is-dark", "nv-fading", "nv-away", "nv-clear");
     header.style.removeProperty("--nv-fade");
   };
 }

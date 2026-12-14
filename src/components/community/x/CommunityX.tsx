@@ -1,10 +1,11 @@
 "use client";
 // near.org/community, version X · MVP (the design review of Nov 19, 2026): C ("Editorial") made more typographic. Mostly copy, one drawing in the hero's right half, no
 // eyebrows, no decorative numerals, no ruled grid near the header (the homepage's grid frames the figures, the channels and the ways), no photos. The sections, in the doc's order:
-//   1 the hero: the H1 (Montreal Book, its Kepler word, the green square) with the subhead and the two actions on the left; one isometric drawing
-//     on the right, filling its half of the hero (./HeroWeb.tsx: Figma 1440:82, communities sending their people over bridges into the hub; it arrives after
-//     the transition and the words, draws in, then loops; no reveal of its own);
-//   2 the community in four figures, set large on the paper (sample values, tagged);
+//   1 the hero: the H1 (Montreal Book, its Kepler word, the green square) with the subhead and the two actions on the left; on the right the paper tree
+//     that releases into a flock as the page scrolls (./FlockHero.tsx, the approved "Flock II / Slipstream" handoff, D499; it replaced the isometric bridges,
+//     ./HeroWeb.tsx, kept but unused). The copy is still from the first frame (no word rise) and lifts away with the first scroll;
+//   2 the community in four figures, set large on the paper: they rise into view under the departing flock (the hero's track overlaps them), so they
+//     carry no reveal or count of their own;
 //   3 events: the heading and its links held on the left, the gatherings as a list of dates on the right (date, title, city, kind);
 //   4 the Legion: the dark band. Its heading, its statement set large and wiped from faint to paper as it is read, the members line and the action;
 //   5 socials: the channels with the site's dot icons (the homepage's hand, ../../v3/header/icons.ts), at a size that reads;
@@ -15,13 +16,13 @@
 // Copy and links: ../content.ts (the doc, verbatim; [[TBD]] there).
 import { useRef } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
-import { Button, CardRow, DarkBand, Faq, FeatureCard, LinkCard, PageHero, SectionHead, Spacer, TextLink } from "@/components/ui";
+import { Button, CardRow, DarkBand, Faq, FeatureCard, LinkCard, SectionHead, Spacer, TextLink } from "@/components/ui";
 import { EVENTS, EVENTS_HEAD, LUMA, type Event, FAQ, HERO, LEGION, SOCIALS, SOCIALS_HEAD, STATS, WAYS, WAYS_HEAD } from "../content";
-import { Acc, Count, Ext, NewTab, WipeWords } from "./parts";
+import { Acc, Ext, NewTab, WipeWords } from "./parts";
 import { mount } from "./motion";
 import LegionBadge from "./LegionBadge";
-import { HeroWeb } from "./HeroWeb";
 import "./community-x.css";
+import { FlockHero } from "./FlockHero";
 
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 const isExt = (href: string) => /^https?:/.test(href);
@@ -58,19 +59,18 @@ export function CommunityX({ events = null }: { events?: { upcoming: Event[]; pa
 
   return (
     <div ref={ref} className="cmx">
-      {/* ───────────── 1 · hero (PageHero): the line, the subhead and the actions; one drawing beside them */}
-      <PageHero id="cmx-h1" title={HERO.h1} accent="web" square lede={HERO.sub}
-        primary={{ label: HERO.primary.label, href: HERO.primary.href }} secondary={{ label: HERO.secondary.label, href: HERO.secondary.href }}
-        art={<figure className="cmx-hero__art" aria-hidden="true"><HeroWeb /></figure>} />
+      {/* ───────────── 1 · hero (PageHero inside the flight's track): the line, the subhead and the actions; the tree and the flock beside them */}
+      <FlockHero id="cmx-h1" title={HERO.h1} accent="web" square lede={HERO.sub}
+        primary={{ label: HERO.primary.label, href: HERO.primary.href }} secondary={{ label: HERO.secondary.label, href: HERO.secondary.href }} />
 
       {/* ───────────── 2 · the community in four figures */}
       <section className="cmx-sec cmx-stats" aria-labelledby="cmx-stats-t">
         <h2 id="cmx-stats-t" className="sr-only">The community in numbers</h2>
         <ul className="cmx-grid cmx-stats__row">
-          {STATS.map((s, i) => (
+          {STATS.map((s) => (
             <li key={s.label} className="cmx-cell">
-              <div className="cmx-stat" data-rv="" style={{ ["--rv" as string]: i }}>
-                <p className="cmx-stat__v"><Count v={s.value} /></p>
+              <div className="cmx-stat">
+                <p className="cmx-stat__v">{s.value}</p>
                 <p className="cmx-stat__l">{s.label}</p>
               </div>
             </li>

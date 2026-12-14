@@ -29,6 +29,8 @@
 :where(.cmx) a { color: inherit; text-decoration: none; }
 .cmx :focus-visible:not(.ui-btn, .ui-link) { outline: 2px solid var(--ink); outline-offset: 4px; }
 .cmx [id] { scroll-margin-top: 96px; }
+/* #events follows the figures the flock flies into: the 96px above stacks on the page's scroll-padding-top (192px in all), which parked the returned header pill over the figures. -72px nets out at 24px from the top: the figures leave the screen, and the section's rule and heading still clear the pill (D499, critic v02). */
+.cmx #events { scroll-margin-top: -72px; }
 
 /* ---------------------------------------------------------------- type: the headings' words, the Kepler word, the green square */
 .cmx :is(h1, h2, h3) { font-family: var(--text); font-weight: 400; color: inherit; text-wrap: balance; }
@@ -150,9 +152,9 @@
 :where(.cmx[data-motion]) [data-rv].is-now { transition: none; }
 /* the Legion's statement: each word between faint and paper (--k, scrubbed) */
 .cmx-legion__body.is-wipe .cmx-ww { color: color-mix(in srgb, var(--paper-0) calc(38% + var(--k, 0) * 62%), var(--band)); }
-/* the hero's line is hidden for the instant before its words are split (a safety brings it back if the script never runs) */
+/* the hero's line is hidden for the instant before its words are split (a safety brings it back if the script never runs); not the flight's (FlockHero) */
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-js] .cmx:not([data-motion]) :is([data-rise="now"], .ui-hero__h) { opacity: 0; animation: cmx-safe 0s linear 2.5s forwards; }
+  :root[data-js] .cmx:not([data-motion]) :is([data-rise="now"], .ui-hero__h):not([data-near-flight] *) { opacity: 0; animation: cmx-safe 0s linear 2.5s forwards; }
 }
 @keyframes cmx-safe { to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {

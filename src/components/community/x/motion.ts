@@ -24,7 +24,10 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
 
   /* ── headings: split now, hidden, and played once ── */
   const plays = new Map<Element, { play: () => void; finish: () => void }>();
+  // the flight's hero (FlockHero, D499) keeps its H1, lede and actions still from the first frame, as the approved video opens: none of these rises
+  const still = (el: Element) => !!el.closest("[data-near-flight]");
   root.querySelectorAll<HTMLElement>("[data-rise], .ui-hero__h").forEach((h) => {
+    if (still(h)) return;
     const s = SplitText.create(h, { type: "words", wordsClass: "cmx-w" });
     splits.push(s);
     const sq = h.querySelector<HTMLElement>("[data-sq]");
@@ -66,7 +69,7 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
     plays.get(el)?.play();
   }), { rootMargin: "0px 0px -10% 0px" });
   // read every position first, then act: a piece already above the view (a reload partway down) is finished at once, the rest wait for the view
-  root.querySelectorAll<HTMLElement>(".ui-hero__lede, .ui-hero__actions").forEach((el, i) => { el.setAttribute("data-rv", ""); el.style.setProperty("--rv", String(i + 2)); });   // PageHero's lines rise as the old hero's did
+  root.querySelectorAll<HTMLElement>(".ui-hero__lede, .ui-hero__actions").forEach((el, i) => { if (still(el)) return; el.setAttribute("data-rv", ""); el.style.setProperty("--rv", String(i + 2)); });   // PageHero's lines rise as the old hero's did
   const all = [...root.querySelectorAll<HTMLElement>("[data-rv], [data-count]"), ...(plays.keys() as Iterable<HTMLElement>)];
   const above = all.map((el) => el.getBoundingClientRect().bottom < 0);
   all.forEach((el, i) => {
