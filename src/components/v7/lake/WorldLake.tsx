@@ -15,7 +15,7 @@
 //   takes over without the title's intro). The video loads only once the hero is on screen with motion on, and pauses when the hero leaves the
 //   screen or the tab is hidden (the module).
 // - Video: the handoff's 47 MB master (1820 x 1138, 24 fps, 480 frames, the loop and its dissolve baked in) re-encoded without changing its frames:
-//   1820 x 1138 (7.4 MB) for wider screens, 1280 x 800 (4.2 MB) for phones (the phone canvas squeezes the whole frame into 1080 px, as the handoff does).
+//   one 1440 x 900 file (4 MB, committed) for every screen; the phone canvas squeezes the whole frame into 1080 px, as the handoff does.
 //   Same origin on purpose: WebGL can't read a video from the /cms/ bucket, which sends no CORS header.
 // - No pause control: Lawrence removed it (2026-12-14), against critic v01's WCAG 2.2.2 note (D500).
 import { useEffect, useRef } from "react";
@@ -23,7 +23,9 @@ import { mountLake } from "./lake.js";
 import "./lake.css";
 
 const BASE = "/home-lake/";
-const VIDEO = { wide: `${BASE}lake-1820.mp4`, phone: `${BASE}lake-1280.mp4` };
+// one film for every screen (2026-12-14): 1440 x 900 H.264 CRF 28, 4 MB, small enough for the repo; it scores as the old 1280 phone file did
+// against the 47 MB master, and on the page it reads as the old 1820 desktop file (06_tests/2026-12-14-home-lake/film-ab-r2/)
+const VIDEO = `${BASE}lake-1440.mp4`;
 const LATE = 2500;   // ms for the film to draw its first frame before the still with its words (and the copy) is shown instead
 /* the word-free plate is chosen in CSS media terms, before any script runs, only where the intro can play; the still with words is the fallback */
 const INTRO = "(prefers-reduced-motion: no-preference) and (scripting: enabled)";
@@ -107,7 +109,7 @@ export function WorldLake() {
     aliasFonts().then((ok) => {
       if (dead) return;
       if (!ok) { console.warn("[lake] the site's fonts were not found for the canvas: the still stays"); still(); return; }
-      dispose = mountLake(root, matchMedia("(max-width: 760px)").matches ? VIDEO.phone : VIDEO.wide);
+      dispose = mountLake(root, VIDEO);
     });
     return () => {
       dead = true; clearTimeout(late); dispose?.(); mo.disconnect(); fading?.remove(); fading = null;
