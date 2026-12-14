@@ -34,6 +34,8 @@ const eslintConfig = defineConfig([
     "public/versions/**",
     // Prisma client (prisma generate)
     "src/generated/**",
+    // The community hero's module, kept byte for byte as the approved handoff supplied it (D499)
+    "src/components/community/x/flock/flock.js",
   ]),
 ]);
 

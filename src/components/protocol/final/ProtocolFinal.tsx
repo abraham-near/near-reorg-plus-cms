@@ -2,9 +2,9 @@
 //   V = the Vercel page (near-homepage-directions.vercel.app/protocol, stack-kit r41): isometric plates, the hero's index, a dark run of sections;
 //   B = our version B (../b, now at /protocol-b): the live lanes on canvas, the pinned chapter.
 // From the top:
-//   1 hero (V, bare paper): the h1 "Protocol" (the small label), the headline (an h2 at display size), the line and the button | the shards drawing
-//     (Figma 1279:9272: lanes of cubes settling into one chain; ./HeroShards.tsx: it arrives after the transition and the words,
-//     draws in, then runs its own ambient loop);
+//   1 hero (V, bare paper): the h1 "Protocol" (the small label), the headline (an h2 at display size), the line and the button | since Dec 12 the
+//     "Entrance" handoff's drawing (D490, ./HeroWave.tsx, ./wave-scene.ts): porcelain fins whose emerald glass centre forks as the page scrolls,
+//     on a sticky stage (the shards drawing it replaced, ./HeroShards.tsx, is kept but unused);
 //   2 the proof (V): the green rule and six figures, the ruled grid's first row, sitting right on the dark band;
 //   3 the chapter (B): the dark band, "Built for AI scale from day one", the three properties, the pinned lanes through Nightshade 3.0, dynamic
 //     resharding and the private shard (B's band without its quantum step: quantum is V's section below, and the index links to it);
@@ -14,25 +14,21 @@
 //   6 the AI layer | NEAR One, then Secure NEAR. Evolve NEAR. (B);
 //   7 Go deeper (B's: two covers | the rows): the CMS's newest posts (lib/blog/deeper.ts, read by the route), the doc's items filling any gap;
 //   8 the close: the homepage's scene (shared/CloseScene, in the route) and the footer.
-// Copy: ../content.ts (the doc, verbatim). Drawings: ./drawings.ts. Motion: ./motion.ts (B's, plus ./art.ts). Styles: B's (../b/protocol-b.css, the
+// Copy: ../content.ts (the doc, verbatim). Drawings: Quantum and Chain Signatures from the D492 handoff (./graphics-art.ts, ./graphics.css). Motion: ./motion.ts (B's, plus ./graphics-motion.ts). Styles: B's (../b/protocol-b.css, the
 // page runs under .pr-b too) and ./protocol-final.css (.pr-f). A server component: only FinalRoot runs in the browser.
 import { CHAIN_SIGNATURES, DEVELOPERS, HERO, QUANTUM, SPEED } from "../content";
 import { CardRow, FeatureCard } from "@/components/ui";
 import { Acc, AiAndNearOne, Band, Btn, Deeper, isExt, Secure, Spacer, type DeeperItem } from "../b/parts";
 import { DevCode } from "./DevCode";
-import { QUANTUM as QUANTUM_ART, SIGNATURES } from "./drawings";
+import { QUANTUM_SVG, SIGNATURES_SVG } from "./graphics-art";
 import { FinalRoot } from "./FinalRoot";
-import { HeroShards } from "./HeroShards";
+import { HeroWave } from "./HeroWave";
 import "../../v3/proof-deeper/proof-deeper.css";
 import "../b/protocol-b.css";
 import "./protocol-final.css";
+import "./graphics.css";
 import { NETWORK } from "@/lib/figures";
 import { fixed } from "@/lib/figure-audit";
-
-/** a drawing, inlined (its box keeps the drawing's proportion before it paints) */
-const Art = ({ id, d, className = "" }: { id: string; d: { w: number; h: number; svg: string }; className?: string }) => (
-  <figure className={`pf-art ${className}`} data-art={id} style={{ aspectRatio: `${d.w} / ${d.h}` }} aria-hidden="true" dangerouslySetInnerHTML={{ __html: d.svg }} />
-);
 
 /** the proof: V's six figures (the doc's values and labels; "100% uptime" carries "5+ years on mainnet" as its line) */
 const FIGS = [
@@ -46,9 +42,9 @@ export function ProtocolFinal({ deeper }: { deeper: readonly DeeperItem[] }) {
   return (
     <FinalRoot>
       {/* the first screen: the hero and the proof fill at least the viewport, the figures on its bottom edge, so the dark band starts below the fold */}
-      <div className="pf-first">
-      {/* ───────────── 1 · hero (V) */}
-      <section className="pf-hero" aria-labelledby="pf-h1">
+      <div className="pf-first pf-first--wave">
+      {/* ───────────── 1 · hero (V's copy; the drawing since Dec 12 is the "Entrance" handoff's glass fork, D490: ./HeroWave.tsx, ./wave-scene.ts) */}
+      <HeroWave>
         <div className="pf-hero__text">
           {/* the page's h1 is its name, set as the small label; the headline under it is an h2 at display size (and keeps the h1's word rise) */}
           <h1 id="pf-h1" className="pf-h1" data-h1="">Protocol</h1>
@@ -58,8 +54,7 @@ export function ProtocolFinal({ deeper }: { deeper: readonly DeeperItem[] }) {
             <p data-in=""><Btn l={HERO.cta} /></p>
           </div>
         </div>
-        <div className="pf-hero__art"><HeroShards className="pf-art--hero" /></div>
-      </section>
+      </HeroWave>
 
       {/* ───────────── 2 · the proof (V): the figures sit right on the dark band (no index row above, no stub below; no green rule over them since
           Dec 4, Lawrence: «No green line», the same on the three Stack pages) */}
@@ -100,7 +95,10 @@ export function ProtocolFinal({ deeper }: { deeper: readonly DeeperItem[] }) {
               <FeatureCard size="lg" as="h2" title={QUANTUM.h} sub={QUANTUM.sub} body={QUANTUM.body}
                 link={{ label: QUANTUM.link.label, href: QUANTUM.link.href, external: isExt(QUANTUM.link.href) }} />
             </div>
-            <div className="l-cell pf-feat__art"><Art id="quantum" d={QUANTUM_ART} className="pf-art--q" /></div>
+            {/* D492: the handoff's animated drawing, inline (its SMIL loop runs under ./graphics-motion.ts) */}
+            <div className="l-cell pf-feat__art">
+              <figure className="protocol-study" data-near-graphic="quantum" dangerouslySetInnerHTML={{ __html: QUANTUM_SVG }} />
+            </div>
           </div>
         </section>
 
@@ -112,7 +110,7 @@ export function ProtocolFinal({ deeper }: { deeper: readonly DeeperItem[] }) {
                 link={{ label: CHAIN_SIGNATURES.link.label, href: CHAIN_SIGNATURES.link.href, external: isExt(CHAIN_SIGNATURES.link.href) }} />
             </div>
             <div className="l-cell pf-feat__art pf-sig__art">
-              <Art id="signatures" d={SIGNATURES} className="pf-art--sig" />
+              <figure className="protocol-study" data-near-graphic="signatures" dangerouslySetInnerHTML={{ __html: SIGNATURES_SVG }} />
             </div>
           </div>
         </section>

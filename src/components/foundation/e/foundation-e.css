@@ -69,7 +69,7 @@
 /* ================================================================ 4 · transparency: the system's ruled row (components/ui Row · Cell), the glass Stiftung
    | the head (SectionHead bare), on the page's paper. Dec 7: heading --type-h2, the lede in graphite, the conclusion --type-h3 in ink; the hierarchy
    is in the sizes, the colours and the room between them, no rule inside the cell (Statement's --type-h3-lg rivalled the heading in this column) */
-.fe-page .fe-tr { padding-top: clamp(64px, 10vh, 128px); padding-bottom: 0; }
+.fe-page .fe-tr { padding-top: 0; padding-bottom: 0; }   /* the ruled spacer row opens it (Dec 12: it follows the support cards now) */
 .fe-page .fe-tr__art { display: flex; align-items: center; justify-content: center; padding: clamp(40px, 7vh, 80px) clamp(24px, 3.5vw, 56px); }
 .fe-page .fe-tr__art > figure { width: 100%; margin: 0; }
 .fe-page .fe-tr .fb-tr__art .fb-art { max-width: min(620px, 70vh); }
@@ -77,7 +77,6 @@
 .fe-page .fe-tr .ui-head__lede { color: var(--graphite); }
 .fe-page .fe-tr__close { margin: clamp(40px, 6vh, 64px) 0 0; max-width: 20em; color: var(--ink); text-wrap: pretty; }
 @media (max-width: 859.98px) {
-  .fe-page .fe-tr { padding-top: 56px; }
   .fe-page .fe-tr__art { padding: 40px var(--l-pad); }
   .fe-page .fe-tr__txt { padding: 40px var(--l-pad) 44px; }
 }
@@ -112,3 +111,16 @@
 .fe-page .fc-chip, .fe-page .fc-h-lead,
 .fe-page .fb-a-chip, .fe-page .fb-a-lead,
 .fe-page .fe-op-chip, .fe-page .fe-op-leads { display: none !important; }
+
+/* ---------------------------------------------------------------- Dec 12 (D485): the Atlas flow */
+/* 2 · the statement: one line, centred in its ruled row, with room around it */
+.fe-page .fe-st { padding-top: 0; }
+.fe-page .fe-st__cell { display: flex; justify-content: center; padding: clamp(72px, 12vh, 144px) var(--l-pad); text-align: center; }
+.fe-page .fe-st .ui-statement { max-width: 18em; }
+/* 3 · how we support: the head's room above is its spacer row */
+.fe-page #fb-support { padding-top: 0; }
+/* 5 · the governance chain: a name over its longer text */
+.f-chain--long li { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 20px 0; }
+.f-chain--long .f-chain__r { max-width: 34em; }
+/* the terrain's credits */
+.fe-page .fe-credits { padding: 0; }

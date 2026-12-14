@@ -13,7 +13,10 @@ const OUTSIDE = /components\/design-system\//
 
 /** what may keep its own size: type specimens on Brand, SVG labels drawn in the art's units, the post cover drawn in its container's units,
  *  and marks sized against the text they sit in */
-const EXCEPTIONS = [/face__|bx-face|svg|\btext\b|tspan|::marker/, /^\.l-mark$/, /fb-mission__big/, /^\.pd-(chip|kicker|h1)$/]
+const EXCEPTIONS = [/face__|bx-face|svg|\btext\b|tspan|::marker/, /^\.l-mark$/, /fb-mission__big/, /^\.pd-(chip|kicker|h1)$/,
+  // Community's flight hero (D499): the approved handoff's flock.css, kept as supplied, sets the hero copy against the screen's height on portrait
+  // phones and very wide screens so the copy, the tree and the flock share one screen (its art is placed from the copy's height)
+  /^\[data-near-flight\] \.ui-hero__(h|lede|actions a)$/]
 const ALLOWED = /^(var\(--type-[a-z0-9-]+\)|[\d.]+em|calc\([^)]*em\s*\*[^)]*\)|calc\([\d.\s*]+em[^)]*\)|[\d.]+%|inherit|0)$/
 
 function cssFiles(): string[] {

@@ -56,6 +56,7 @@ export function createNet(o: NetOpts) {
   const finalFill = paper ? "#ffffff" : "rgba(245,244,241,0.07)";
   const ground = paper ? "#f5f4f1" : "#262626";
   let dotsCache: HTMLCanvasElement | null = null, dotsKey = "";
+  let scrubSplit: number | null = null;   // the chapter: the time its split fired (once it fires, the new lane grows with time, not scroll)
 
   const setFont = (c: CanvasRenderingContext2D, px: number, mono = true) => {
     c.font = `${px}px ${mono ? o.mono : o.sans}`;
@@ -84,7 +85,16 @@ export function createNet(o: NetOpts) {
     }
     if (o.reshard === "scrub") {
       const u = p.reshardU, S = SCRUB_SPLIT;
-      return { meter: clamp01(u / S), meterA: 1 - smooth((u - S) / 0.08), split: u >= S ? T - ((u - S) / (1 - S)) * visSecs * 1.06 : null, merge: null, cw: smooth((u - S) / 0.1) };
+      // Lawrence, Dec 13: the split fires at the threshold and the new lane opens over 0.9 s. From then its boxes run on with time, as the
+      // history does, so they keep moving left when the scroll stops; scrolling on also adds boxes at its left end (1.2× the old scroll rate).
+      // Back above the threshold it resets. Arriving past it (a reload mid-step, the reduced-motion still) the scroll's share is there at once.
+      if (u < S || (scrubSplit !== null && scrubSplit > T)) scrubSplit = null;
+      else if (scrubSplit === null) scrubSplit = T;
+      const pushed = scrubSplit === null ? 0 : Math.min(1, ((u - S) / (1 - S)) * 1.2) * visSecs * 1.06;
+      return {
+        meter: clamp01(u / S), meterA: 1 - smooth((u - S) / 0.08), split: scrubSplit === null ? null : scrubSplit - pushed, merge: null,
+        cw: scrubSplit === null ? 0 : Math.max(smooth((T - scrubSplit) / 0.9), smooth((u - S) / 0.1)),
+      };
     }
     return { meter: 0, meterA: 0, split: null, merge: null, cw: 0 };
   };
@@ -132,10 +142,13 @@ export function createNet(o: NetOpts) {
     const count = (l: Lane, k: number) => {
       let load = 0.35 + 0.55 * hash(l.seed, 999);
       if (pair(l)) {
-        // before the split: the lane fills until it is packed; after it: a few on each of the two (eased in as the new lane opens)
-        if (!after(k)) return l.kind === "child" ? 0 : Math.round(dCap * lerp(0.22, 0.94, rs.meter) * (0.84 + 0.16 * hash(l.seed, k)));
-        const few = 2 + Math.floor(hash(l.seed, k, 3) * 3);
-        return l.kind === "child" ? Math.round(few * rs.cw) : Math.round(lerp(dCap * 0.94, few, rs.cw));
+        // before the split: the lane fills until it is packed. After it the same traffic is shared between the two (Lawrence, Dec 13): each chunk
+        // carries about half the packed lane's dots, so the incoming side on the right stays as dense as it was before the split
+        const vary = 0.84 + 0.16 * hash(l.seed, k);
+        // it starts the chapter already busy, at 55 % (Lawrence, Dec 13: from 22 % the climb to packed read as too big a jump)
+        if (!after(k)) return l.kind === "child" ? 0 : Math.round(dCap * lerp(0.55, 0.94, rs.meter) * vary);
+        const half = dCap * 0.94 * 0.5 * vary;
+        return l.kind === "child" ? Math.round(half * rs.cw) : Math.round(lerp(dCap * 0.94 * vary, half, rs.cw));
       }
       if (l.kind === "shard" && l.seed === parent + 1) load = rs.split !== null && inWin({ ...l, kind: "child" }, k * BT) ? load * 0.55 : Math.min(1, load + 0.5 * rs.meter);
       return Math.floor(hash(l.seed, k) * (cap + 1) * load);
@@ -196,7 +209,7 @@ export function createNet(o: NetOpts) {
       if (scrub) {
         // the chapter: the new lane runs from where the split now sits (it drifts left with the history) to the now line, where both lanes join the
         // one incoming lane on the right (a fork that opens to the left)
-        const sx = Math.max(padL, nowX - (T - rs.split) * speed), my = (par.y + l.y) / 2, F = forkW;
+        const sx = Math.max(padL, nowX - (T - rs.split) * speed), my = lerp(par.y, (par.y + l.y) / 2, rs.cw), F = forkW;
         c.strokeStyle = ink(0.3 * a); c.beginPath();
         if (nowX - sx > 1) { c.moveTo(sx, l.y); c.lineTo(nowX, l.y); } else c.moveTo(nowX, l.y);
         c.bezierCurveTo(nowX + F / 2, l.y, nowX + F / 2, my, nowX + F, my);
@@ -255,7 +268,8 @@ export function createNet(o: NetOpts) {
           if (p.lens > 0) privOpen.rect(x0, y0, cw, hh);
         } else {
           c.fillStyle = fin ? finalFill : ground; c.fillRect(x0, y0, cw, hh);
-          c.strokeStyle = ink(fin ? 0.82 : 0.5);
+          // the splitting pair's boxes are drawn a little brighter (Lawrence, Dec 13)
+          c.strokeStyle = pair(l) ? ink(fin ? 1 : 0.72) : ink(fin ? 0.82 : 0.5);
           if (!fin) c.setLineDash([2, 2]);
           c.strokeRect(x0 + 0.5, y0 + 0.5, cw - 1, hh - 1);
           c.setLineDash([]);
@@ -321,7 +335,8 @@ export function createNet(o: NetOpts) {
           const x = nowX + (at - T) * vt; if (x > xEnd - 2) continue;
           const jit = (hash(l.seed, k, i + 31) - 0.5) * laneH * 0.42;
           let yy = l.y + (jit * Math.min(l.h, laneH)) / laneH;
-          if (pair(l) && joinY !== null && after(k)) yy = lerp(l.y, joinY, smooth((x - nowX) / forkW)) + jit;
+          // the incoming lane eases down to the fork's middle as the new lane opens, rather than stepping there (Lawrence, Dec 13)
+          if (pair(l) && joinY !== null && parL && after(k)) yy = lerp(l.y, lerp(parL.y, joinY, rs.cw), smooth((x - nowX) / forkW)) + jit;
           if (l.kind === "private") hollow.push([x, yy]); else { txs.moveTo(x + 1.6, yy); txs.arc(x, yy, 1.6, 0, Math.PI * 2); }
         }
       }

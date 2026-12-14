@@ -147,6 +147,13 @@ html[data-v7="priv"] .l-page[data-scope="v7"] .l-voices__bleed.is-mode[data-vmod
    and centred a little right of middle, on the diagram */
 html[data-v7="priv"] .l-page[data-scope="v7"] .l-origin .l-ph > .l-img { top: 0; height: 100%; object-position: 58% 50%; }
 
+/* D348: on phones, "/"'s glass model (D347) gets a square cell, centred on the model, so it fills about 72% of the width instead of about 48%.
+   It applies to that picture only: home v7-v10 keep D182's whiteboard crop. */
+@media (max-width: 859px) {
+  html[data-v7="priv"] .l-page[data-scope="v7"] .l-origin[data-ratio] .l-origin__ph:has(img[src$="/origin-glass-model.webp"]) { aspect-ratio: 1 / 1; }
+  html[data-v7="priv"] .l-page[data-scope="v7"] .l-origin .l-ph > .l-img[src$="/origin-glass-model.webp"] { object-position: 51% 50%; }
+}
+
 /* D185: a band of the grid between the proof strip and origin, as tall as the one above "Go deeper" (v5's head cell, clamp(96px, 14vh, 168px)).
    It stays inside the ruled frame: the proof strip closes on a rule with a + at each outer corner, the frame's two side lines run on through it,
    and origin's own rule (with its + marks) opens the section below. Empty, so no inner dividers cross it. */

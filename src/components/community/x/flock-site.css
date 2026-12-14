@@ -1,0 +1,7 @@
+/* The flight hero on the site (FlockHero.tsx, D499): what the handoff's flock.css (./flock/flock.css, unchanged) leaves to the page.
+   - The still (the finished opening) shows without scripts. With scripts it never shows before the module's first frame: with motion that frame opens
+     on the tree alone and draws the lines and birds in (the approved video), so a flash of the finished frame would replay it; under reduced motion the
+     canvas's finished frame sits a few px off the still (critic v01), so the art would jump.
+   - A paper that fails to load (data-fallback, FlockHero) brings the still back. */
+:root[data-js] [data-near-flight]:not([data-fallback]) [data-still] { visibility: hidden; }
+[data-near-flight][data-fallback] [data-still] { display: block; visibility: visible; }

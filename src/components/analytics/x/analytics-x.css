@@ -28,7 +28,7 @@
 .an-x .anx-hero__cam { will-change: transform; }
 .an-x .anx-w { display: inline-block; will-change: transform; }
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-js] .an-x .ui-hero:not(.is-ready) :is(.ui-hero__h, .ui-hero__lede, .ui-hero__actions, .anx-hero__art) { opacity: 0; }
+  :root[data-js] .an-x .ui-hero:not(.is-ready, .anl-lift__view) :is(.ui-hero__h, .ui-hero__lede, .ui-hero__actions, .anx-hero__art) { opacity: 0; }
 }
 .an-x .anx-hx-base .sl__t { fill: #fbfbfa; } .an-x .anx-hx-base .sl__l { fill: #ecebe8; } .an-x .anx-hx-base .sl__r { fill: #e2e1dd; }
 .an-x .anx-hx-col polygon { stroke: var(--anx-ink); stroke-width: 0.9; stroke-linejoin: round; }
@@ -114,3 +114,57 @@
 @media (prefers-reduced-motion: reduce) {
   .an-x *, .an-x *::before, .an-x *::after { transition: none !important; animation: none !important; }
 }
+
+/* ================================================================ 1 · the Lift hero (D497, ./HeroLift.tsx, ./lift-scene.ts): the handoff's page.css
+   (04_references/raw/2026-12-13-numbers-lift-handoff/source/page.css), its hero rules only, scoped, on the site's type roles and margins. A 210svh
+   track pins the 100svh stage; the engine measures scroll in stage heights from the track's top. The height is reserved by data-lift-armed (server
+   markup); reduced motion: normal page flow. The stage clips (the handoff's hero boundary): the lifted tips leave through its top. */
+.an-x .anl-lift { position: relative; }
+.an-x .anl-lift[data-lift-armed] { height: 210vh; height: 210svh; }
+.an-x .ui-hero.anl-lift__view { position: sticky; top: 0; display: flex; align-items: center; gap: 0; min-height: 0; height: 100vh; height: 100svh;
+  margin: 0; padding: 0 calc(var(--margin) + var(--ui-pad-x)); overflow: clip; isolation: isolate;
+  background: linear-gradient(108deg, #faf9f6 34%, #f0efe9); }
+.an-x .anl-lift__view .ui-hero__text { position: relative; z-index: 2; width: 43%; margin: 0; will-change: transform; }
+/* the handoff's two lines: "NEAR by the" / "numbers■" */
+.an-x .anl-lift__view .ui-hero__h { max-width: none; white-space: nowrap; }
+.an-x .anl-lift__view .ui-hero__h .accent::before { content: "\A"; white-space: pre; }
+.an-x .anl-lift__view .ui-hero__lede { max-width: 30em; }
+.an-x .anl-lift__art { position: absolute; z-index: 1; margin: 0; width: min(56vw, 91svh); aspect-ratio: 5 / 4; top: 55%; left: 73%;
+  transform: translate(-50%, -50%); transform-origin: 50% 50%; mix-blend-mode: multiply; pointer-events: none; will-change: transform; }
+.an-x .anl-lift__art :is(img, video, svg) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+/* the film and its stills: multiplied, a touch brighter, their edges faded (the handoff's masks) */
+.an-x .anl-lift__art :is(img, video) { mix-blend-mode: multiply; filter: brightness(1.05); object-fit: contain;
+  -webkit-mask-image: linear-gradient(90deg, #0000, #000 11% 89%, #0000), linear-gradient(#0000, #000 7% 93%, #0000);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, #0000, #000 11% 89%, #0000), linear-gradient(#0000, #000 7% 93%, #0000);
+  mask-composite: intersect; }
+.an-x .anl-lift__film { opacity: 0; }
+.an-x .anl-lift__svg { overflow: visible; }
+.an-x .anl-lift__svg * { vector-effect: none; }
+.an-x .anl-lift__cue { position: absolute; z-index: 2; bottom: 4%; left: calc(var(--margin) + var(--ui-pad-x)); display: flex; align-items: center; gap: 12px;
+  font: 400 var(--type-small)/1 var(--sans); color: var(--ink); text-decoration: none; }
+.an-x .anl-lift__cue > span { display: grid; place-content: center; width: 44px; height: 44px; border: 1px solid #2224; border-radius: 50%; }
+.an-x .anl-lift__cue:hover > span { background: #fff; }
+.an-x .anl-lift + * { margin-top: 0 !important; padding-top: 0 !important; }   /* as after PageHero (system.css): the grid follows straight away */
+@media (min-width: 761px) and (max-height: 760px) {
+  .an-x .anl-lift__view .ui-hero__h { font-family: var(--type-h2-font); font-size: var(--type-h2); line-height: var(--type-h2-lh); }
+}
+@media (max-width: 760px) {
+  .an-x .ui-hero.anl-lift__view { display: block; padding: calc(72px + 4svh) 0 0; }   /* padding, not the text's margin: it would collapse out of the stage */
+  .an-x .anl-lift__view .ui-hero__text { width: auto; margin: 0 6%; }
+  .an-x .anl-lift__view .ui-hero__lede { max-width: 100%; margin-top: 2.2svh; font-size: var(--type-body); line-height: var(--type-body-lh); }
+  .an-x .anl-lift__view .ui-hero__actions { margin-top: 2.2svh; }
+  .an-x .anl-lift__art { width: min(104vw, 52svh); top: 74%; left: 50%; }
+  .an-x .anl-lift__cue { display: none; }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  .an-x .anl-lift__view .ui-hero__h { font-family: var(--type-h2-font); font-size: var(--type-h2); line-height: var(--type-h2-lh); }
+  .an-x .anl-lift__view .ui-hero__lede { font-size: var(--type-small); line-height: var(--type-small-lh); }
+}
+@media (min-width: 761px) and (max-height: 540px) {
+  .an-x .anl-lift__view .ui-hero__h { font-family: var(--type-h3-font); font-size: var(--type-h3); line-height: var(--type-h3-lh); }
+  .an-x .anl-lift__view .ui-hero__lede { font-size: var(--type-small); line-height: var(--type-small-lh); }
+  .an-x .anl-lift__view .ui-hero__text { margin-top: 44px; }
+  .an-x .anl-lift__cue { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .an-x .anl-lift[data-lift-armed] { height: auto; } }
