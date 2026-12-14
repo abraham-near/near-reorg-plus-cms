@@ -8,10 +8,10 @@ import { PostD } from "@/components/v3/post/d/PostD";
 import { PostV } from "@/components/v3/post/v/PostV";
 import { DEFAULT_LAYOUT, postHref, shareOf, toArticle } from "@/lib/blog/article";
 import { getLivePost, getMorePosts } from "@/lib/blog/posts";
-import { siteOrigin } from "@/lib/site";
+import { OG_IMAGE, siteOrigin } from "@/lib/site";
 import { videoMime } from "@/lib/blog/video";
 import { coverTone } from "@/lib/blog/tone";
-import { blogPosting, breadcrumbs, ldText } from "@/lib/schema";
+import { blogPosting, breadcrumbs, ldText, videoObject } from "@/lib/schema";
 import type { LivePost, PostCard } from "@/lib/blog/posts";
 import type { Article } from "@/components/v3/post/article";
 
@@ -80,15 +80,20 @@ async function withTones(article: Article, post: LivePost, more: PostCard[]) {
   if (up && article.more[0]) article.more[0] = { ...article.more[0], tone: up };
 }
 
-/** the post's structured data (src/lib/schema.ts): the article and Home › Blog › the post; not shown */
+/** the post's structured data (src/lib/schema.ts): the article and Home › Blog › the post, and a video post's video (with its transcript); not shown */
 function PostLd({ post }: { post: LivePost }) {
   const share = shareOf(post);
-  const data = [
+  const data: object[] = [
     blogPosting({
       slug: post.slug, title: post.title, description: share.description, image: share.image, publishedAt: post.publishedAt, updatedAt: post.updatedAt,
-      category: post.category?.name, tags: post.tags.map((t) => t.name),
+      category: post.category?.name, tags: post.tags.map((t) => t.name), video: !!post.video,
     }),
     breadcrumbs([{ name: "Home", path: "/" }, { name: "Blog", path: "/blog" }, { name: post.title, path: postHref(post.slug) }]),
   ];
+  // the thumbnail is the picture before it plays (the cover, PostV's poster); Google needs one, so the site's share image stands in
+  if (post.video) data.push(videoObject({
+    slug: post.slug, title: post.title, description: share.description, thumbnail: post.image?.src ?? share.image ?? OG_IMAGE.url, publishedAt: post.publishedAt,
+    video: post.video, duration: post.videoDuration, transcript: post.transcript,
+  }));
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldText(data) }} />;
 }

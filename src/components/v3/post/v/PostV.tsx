@@ -3,7 +3,8 @@
 // share), the video edge to edge in its own row, then the text that goes with it (optional) in one centred column, and the same foot as A: tags, the
 // author and three more posts as the index's cards. The video is either an uploaded MP4/WebM (<video>, the cover as its poster) or a YouTube/Vimeo player
 // (<iframe>); both only as lib/blog/video.ts rebuilt them. Nothing autoplays. Motion: A's (grid.ts + the title word by word + the body's blocks).
-// The video row is not a [data-ph] photo, so grid.ts's drift never moves the player.
+// The video row is not a [data-ph] photo, so grid.ts's drift never moves the player. Under it, the transcript (when the CMS has one) is a
+// closed <details> row (Transcript.tsx): one quiet line for people, the whole text in the HTML for search engines and AI assistants.
 import { useRef } from "react";
 import { SplitText } from "gsap/SplitText";
 import { useScrollMotion, type MotionCtx } from "@/lib/motion/scroll";
@@ -13,6 +14,7 @@ import { mountGrid } from "../../blog/grid";
 import type { Article } from "../article";
 import { Body, Footnotes, MoreCard, Share, Tags, htmlNotes } from "../Body";
 import { useReveal } from "../hooks";
+import { Transcript } from "./Transcript";
 import "../post.css";
 import "../a/post-a.css";
 import "./post-v.css";
@@ -75,6 +77,12 @@ export function PostV({ article: A }: { article: Article }) {
             </div>
           )}
         </header>
+
+        {A.video && A.transcript && A.transcript.length > 0 && (
+          <div className="bl-row pv-tr-row" data-row="">
+            <div className="bl-cell pv-tr-cell"><Transcript paragraphs={A.transcript} /></div>
+          </div>
+        )}
 
         {(text || A.takeaways.length > 0) && (
           <div className="bl-row pv-read" data-row="">

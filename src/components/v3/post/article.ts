@@ -50,6 +50,8 @@ export type Article = {
   blogHref: string;
   /** a video post's video (PostV plays it at the top); absent or null for an article */
   video?: Video | null;
+  /** a video post's transcript, in paragraphs: PostV shows it collapsed under the video (Transcript.tsx); absent or [] = none */
+  transcript?: string[];
 };
 
 const EXAMPLE = {

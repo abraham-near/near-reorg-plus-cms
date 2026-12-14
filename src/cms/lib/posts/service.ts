@@ -19,7 +19,7 @@ import { isRetiredSlug } from './removed'
 const VIDEO_MIMES = new Set(['video/mp4', 'video/webm'])
 import { notifyTokenPublish } from './token-notify'
 
-const RESTORED_FIELDS = ['title', 'body', 'excerpt', 'featuredImage', 'imageWide', 'imageSquare', 'imageTall', 'metaTitle', 'metaDescription', 'metaImage', 'takeaways', 'layout', 'coverTone', 'video'] as const
+const RESTORED_FIELDS = ['title', 'body', 'excerpt', 'featuredImage', 'imageWide', 'imageSquare', 'imageTall', 'metaTitle', 'metaDescription', 'metaImage', 'takeaways', 'layout', 'coverTone', 'video', 'transcript', 'transcriptSource'] as const
 
 export const LOCK_TTL_MS = 90_000
 export const activeLock = (post: Pick<AdminPost, 'lockedAt' | 'lockedById'>) => !!post.lockedById && !!post.lockedAt && post.lockedAt.getTime() > Date.now() - LOCK_TTL_MS
@@ -188,7 +188,7 @@ async function updateInTransaction(tx: Prisma.TransactionClient, previous: Admin
 }
 
 async function afterUpdate(previous: AdminPost, post: AdminPost, user: SessionUser, req: Request, restored = false) {
-  await audit(user, { action: restored ? 'RESTORE' : 'UPDATE', entityType: 'POST', entityId: post.id, entityTitle: post.title, diff: diffFields(previous, post, ['updatedAt', 'lockedAt']) }, req)
+  await audit(user, { action: restored ? 'RESTORE' : 'UPDATE', entityType: 'POST', entityId: post.id, entityTitle: post.title, diff: diffFields(previous, post, ['updatedAt', 'lockedAt', 'transcriptSource']) }, req)
   if (previous.status !== post.status) await audit(user, { action: post.status === 'PUBLISHED' ? 'PUBLISH' : 'STATUS_CHANGE', entityType: 'POST', entityId: post.id, entityTitle: post.title, diff: { from: previous.status, to: post.status } }, req)
   revalidatePost(post.slug, previous.slug)
   await notifyTokenPublish(previous, post, user, req)
