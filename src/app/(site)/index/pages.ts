@@ -7,9 +7,9 @@ export type Final = { id: string; href: string; path?: string; name: string; not
 
 export const FINALS: Final[] = [
   {
-    id: "home", href: "/", name: "Homepage · v12, the lake",
-    note: "Since Dec 14, 2026 (D500): \"NEAR is private\" and a word that cycles until it rests on \"by design\", drawn over a mountain-and-lake film whose reflection moves with the water; then the rail (\"AI is the frontend…\"), the dark Stack turning in 3D, Real Usage, proof and Go deeper. The page before, with the type-only hero, is /home-v11.",
-    tags: ["Film hero", "Cycling word", "WebGL reflection"], img: "/index/home.webp",
+    id: "home", href: "/", name: "Homepage · v13, the pullback",
+    note: "Since Dec 15, 2026 (D504): home v13, Lawrence's pullback. \"NEAR is private\" and a word that cycles until it rests on \"by design\", over the mountain-and-lake plate with its water simulated in code, the camera pulling back as you scroll; then the rail (\"AI is the frontend…\"), the dark Stack turning in 3D, Real Usage, proof and Go deeper. The page before, the lake hero, is /home-v12.",
+    tags: ["Pullback hero", "Coded water", "Cycling word"], img: "/index/home.webp",
   },
   {
     id: "home-v7", href: "/home-v7", name: "Home v7",

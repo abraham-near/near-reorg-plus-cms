@@ -53,6 +53,7 @@ const nextConfig: NextConfig = {
       { source: "/solutions-d", destination: "/solutions", permanent: false },
       { source: "/chain-abstraction-c", destination: "/chain-abstraction", permanent: false },   // version C, the Linear hero, is the page since Dec 15, 2026 (D506); the Celestial (D503) is back at -b
       { source: "/home-v:v([1-6])", destination: "/", permanent: true },
+      { source: "/home-v13", destination: "/", permanent: false },   // home v13, the pullback, is the homepage since Dec 15, 2026 (D504); ?water= passes through
       { source: "/home-v:v([1-6])/:path*", destination: "/", permanent: true },
       // posts removed in the rebuild that have a close equivalent: one 301 straight to it, also from the old .html address (the rest answer
       // 410 in src/proxy.ts; the list is src/cms/lib/posts/removed.ts). Before the .html rule below, so that address is a single hop too.
