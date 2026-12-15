@@ -141,6 +141,15 @@ export const GROUPS: Group[] = [
     ],
   },
   {
+    id: "chain-abstraction",
+    title: "Chain Abstraction",
+    note: "near.org/chain-abstraction, one page with two hero drawings from the team's handoffs; the rest of the page is the same. The Celestial (D503) is /chain-abstraction since Dec 14, 2026 (Lawrence's choice); the Cascade (D493), the page's hero Dec 13–14, is kept at /chain-abstraction-a.",
+    pages: [
+      { href: "/chain-abstraction", n: "B", name: "Chain Abstraction · Celestial", note: "The Celestial hero: six tilted orbits fade in round an emerald glass centre, settle into one plane and their beads line up as glass; scrolling turns it all to flat vectors and merges the paths into one expanding orbit, and back again. Canvas 2D, live and reversible with the scroll. On /chain-abstraction since Dec 14, 2026.", tags: ["Canvas 2D", "Scroll-driven", "Orbits"], img: "/extra/chain-abstraction.webp", featured: true },
+      { href: "/chain-abstraction-a", n: "A", name: "Chain Abstraction · Cascade", note: "The Cascade hero: a glass ring of chains opens, its paths pour down into one account, and scrolling draws it out as a halo; Canvas 2D with rendered sprites, live and reversible with the scroll. The page's hero Dec 13–14, 2026; not chosen.", tags: ["Canvas 2D", "Scroll-driven", "Glass"], img: "/extra/chain-abstraction-a.webp" },
+    ],
+  },
+  {
     id: "solutions",
     title: "Solutions",
     note: "near.org/solutions (Solutions, \"Explore use cases\" in the menu) from the October 2026 doc's Solutions Hub copy, three versions in the official pages' hand. Copy verbatim (components/solutions/content.ts); the logo wall uses the partner files in the repo, the rest set as names until their logos are in. X is /solutions, in the menu (since Nov 19, 2026). It is the MVP from the Nov 19 review: one version, mostly copy, no eyebrows or numerals, no grid by the header, graphics as placeholders for Ali.",
