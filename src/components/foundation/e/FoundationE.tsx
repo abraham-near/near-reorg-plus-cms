@@ -13,7 +13,7 @@
 import { useRef, type ReactNode } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
 import { Button, CardRow, Cell, DarkBand, FeatureCard, PageHero, Row, SectionHead, Spacer, Statement, TextLink } from "@/components/ui";
-import { LOCKUP_LETTERS, LOCKUP_TILE, LOCKUP_VIEWBOX } from "../../v3/proof-deeper/lockup";
+import { LOCKUP_LETTERS, LOCKUP_WORD_VIEWBOX } from "../../v3/proof-deeper/lockup";
 import { TrArt } from "../tr/TrArt";
 import { CAREERS, COMMUNITY, ECOSYSTEM } from "./parts";
 import { AtlasCredits, AtlasHero } from "../atlas/AtlasHero";
@@ -115,9 +115,8 @@ export function FoundationE({ heroArt, ecoArt, trArt }: { heroArt?: ReactNode; e
                 <h2 id="l-close-t" className="l-display l-close__h">
                   <span className="l-close__logo">
                     <span className="sr-only">NEAR</span>
-                    <svg className="l-close__svg" viewBox={LOCKUP_VIEWBOX} aria-hidden="true" focusable="false">
+                    <svg className="l-close__svg" viewBox={LOCKUP_WORD_VIEWBOX} aria-hidden="true" focusable="false">
                       <defs><clipPath id="fe-close-clip"><rect x="520" y="100" width="1100" height="312" /></clipPath></defs>
-                      <path className="l-close__m" d={LOCKUP_TILE} />
                       <g clipPath="url(#fe-close-clip)">{LOCKUP_LETTERS.map((d, c) => <path key={c} className="l-close__c" style={{ ["--c" as string]: c }} d={d} />)}</g>
                     </svg>
                   </span>

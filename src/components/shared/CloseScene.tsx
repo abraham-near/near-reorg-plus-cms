@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
 import { Button } from "@/components/ui";
 import { mount } from "../v3/proof-deeper/motion";
-import { LOCKUP_LETTERS, LOCKUP_TILE, LOCKUP_VIEWBOX } from "../v3/proof-deeper/lockup";
+import { LOCKUP_LETTERS, LOCKUP_WORD_VIEWBOX } from "../v3/proof-deeper/lockup";
 import "../v3/proof-deeper/proof-deeper.css";
 import "./close-scene.css";
 import "./close-mail.css";
@@ -63,9 +63,8 @@ export function CloseScene({ sub, primary, secondary, newsletter, photo = MAIL, 
                 <h2 id="cs-close-t" className="l-display l-close__h">
                   <span className="l-close__logo">
                     <span className="sr-only">NEAR</span>
-                    <svg className="l-close__svg" viewBox={LOCKUP_VIEWBOX} aria-hidden="true" focusable="false">
+                    <svg className="l-close__svg" viewBox={LOCKUP_WORD_VIEWBOX} aria-hidden="true" focusable="false">
                       <defs><clipPath id="cs-close-clip"><rect x="520" y="100" width="1100" height="312" /></clipPath></defs>
-                      <path className="l-close__m" d={LOCKUP_TILE} />
                       <g clipPath="url(#cs-close-clip)">{LOCKUP_LETTERS.map((d, c) => <path key={c} className="l-close__c" style={{ ["--c" as string]: c }} d={d} />)}</g>
                     </svg>
                   </span>
