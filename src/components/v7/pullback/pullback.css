@@ -82,9 +82,14 @@
     mask-composite: intersect; }
 }
 
+/* Phones (Dec 15, 2026): the hero fills the first screen. It ended ~200 px above the foot on a 390 x 844 phone, the rest blank paper until the next
+   section's words came in on the scroll. The picture grows to what the screen leaves (--ph: the screen less ~42vw for the copy and 32 px under it,
+   between its 114vw and 140vw, so the title drawn in it stays inside the screen), anchored left (the title's side) with the forest on the right
+   cropped; the copy sits at the screen's foot, overlapping the picture's faded bottom by 9vw as before. */
 @media (max-width: 760px) {
-  .pin--pullback .near-pullback { aspect-ratio: auto; padding: 105vw 6vw 10vw; box-sizing: border-box; }
-  .pin--pullback .near-pullback :is(canvas, picture, .pullback-fade) { height: 114vw; }
+  .pin--pullback .near-pullback { --ph: clamp(114vw, 100svh - 42vw - 32px, 140vw); aspect-ratio: auto; min-height: 100svh; display: flex;
+    flex-direction: column; justify-content: flex-end; padding: calc(var(--ph) - 9vw) 6vw max(32px, 8vw); box-sizing: border-box; }
+  .pin--pullback .near-pullback :is(canvas, picture, .pullback-fade) { right: auto; width: calc(var(--ph) * 1080 / 1231); height: var(--ph); }
   .pin--pullback .pullback-copy { position: relative; inset: auto; width: auto; }
   .pin--pullback .pullback-copy p { font-size: 4.08vw; line-height: 1.35; margin: 0 0 5.2vw; }
 }
