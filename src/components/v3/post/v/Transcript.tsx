@@ -1,5 +1,6 @@
 "use client";
-// A video post's transcript under the video (PostV): a native <details>, closed, so the page stays the video's and the transcript is one quiet line.
+// A video post's transcript beside the video (PostV, 1100px and up: open, a column as tall as the video that scrolls inside itself) or under it
+// (narrower screens): a native <details>, closed, so the page stays the video's and the transcript is one quiet line.
 // The text is in the server HTML whether it is open or not: search engines index content in disclosures that people can open, and AI crawlers,
 // which do not run JavaScript, read it as is. Nothing here hides it any other way. Works without JavaScript; find-in-page opens it in Chrome.
 //
@@ -128,8 +129,28 @@ function useSync(ref: React.RefObject<HTMLDetailsElement | null>, sync: Transcri
   }, [ref, sync]);
 }
 
+/** beside the video (PostV's split row, 1100px and up) the transcript is a column, not a disclosure: it stays open and its label is only a label */
+const SIDE = "(min-width: 1100px)";
+function useSide(ref: React.RefObject<HTMLDetailsElement | null>) {
+  useEffect(() => {
+    const details = ref.current, summary = details?.querySelector<HTMLElement>("summary");
+    if (!details || !summary || !details.closest(".pv-media")) return;
+    const mq = matchMedia(SIDE);
+    const keep = (event: Event) => { if (mq.matches) event.preventDefault(); };
+    const apply = () => {
+      if (mq.matches) { details.open = true; summary.tabIndex = -1; }
+      else summary.removeAttribute("tabindex");
+    };
+    apply();
+    mq.addEventListener("change", apply);
+    summary.addEventListener("click", keep);
+    return () => { mq.removeEventListener("change", apply); summary.removeEventListener("click", keep); summary.removeAttribute("tabindex"); };
+  }, [ref]);
+}
+
 export function Transcript({ paragraphs, sync = null }: { paragraphs: string[]; sync?: TranscriptSync | null }) {
   const ref = useRef<HTMLDetailsElement>(null);
+  useSide(ref);
   useSync(ref, sync);
   if (!paragraphs.length) return null;
   const byParagraph = paragraphs.map((_, p) => sync?.segments.filter((s) => s[0] === p) ?? []);
