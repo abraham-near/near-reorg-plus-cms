@@ -14,7 +14,7 @@
 .pin--lake .near-lake picture img { width: 100%; height: 100%; display: block; }
 .pin--lake .near-lake:not([data-playing]) canvas, .pin--lake .near-lake[data-playing] picture { visibility: hidden; }
 .pin--lake .lake-copy { position: absolute; top: 69%; left: 5.35%; width: 47%; }
-.pin--lake .lake-copy p { margin: 0 0 2cqw; font: 400 1.55cqw/1.31 var(--font-sans); letter-spacing: -.024em; text-wrap: pretty; }
+.pin--lake .lake-copy p { margin: 0 0 2cqw; font: 400 min(1.55cqw, 36px)/1.31 var(--font-sans);   /* 36 px: a ceiling for films over 2320 px wide */ letter-spacing: -.024em; text-wrap: pretty; }
 .pin--lake .lake-copy mark { background: var(--green); color: inherit; }
 .pin--lake .lake-copy .cta { display: inline-flex; align-items: center; text-decoration: none; }
 
@@ -31,11 +31,28 @@
    The water still fades out at the hero's bottom edge either way (the module's --lake-mask is the canvas's own). .pin--lake is the query container
    so the hero's own height can be in cqw. */
 .pin--lake { container-type: inline-size; }
+/* Wide, short screens (2026-12-15: a 2576 x 983 window showed a 240 px title, 40 px copy and no Get started): everything above scales with the width
+   alone, so past about 2:1 the capped lift can't bring Get started onto the screen. --lake-w caps the film's width by the screen's height instead, and
+   the film sits centred with its sides fading into the paper (--lake-side, at most 3.5% of the film on the left, where the title starts at 5.3%;
+   four times that on the right, where the dark mountain would otherwise end in a wall):
+   - the cap is the widest film whose Get started row still ends --gap above the bottom with the lift above (both branches of its min());
+   - it never goes under min(1600 px, the widest film the 3cqw pull still fits with 4svh below), so the laptop windows tuned above (1366 x 657,
+     1536 x 730) keep their full-width film and their pull;
+   - at 1.6:1 and narrower (and 1920 x 1080, 2000 x 1068, 2560 x 1440) the cap is wider than the screen and nothing changes.
+   Registered so children get the computed length: in their own context 100cqw is the film's width, not the screen's. */
+@property --lake-w { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --lake-side { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @media (min-width: 761px) {
-  .pin--lake .near-lake { --gap: clamp(96px, 14svh, 160px); --lift: min(53.2cqw + 48px + var(--gap) - 100svh, 10cqw, 14.9cqw - 96px);
-    --top-fade: clamp(0px, -3 * var(--lift), 10cqw); aspect-ratio: auto; height: calc(62.5cqw - var(--lift)); }
+  .pin--lake .near-lake { --gap: clamp(96px, 14svh, 160px);
+    --lake-w: min(100cqw, max(min((100svh - var(--gap) - 48px) / .432, (100svh - var(--gap) - 144px) / .383),
+      min(1600px, (96svh - 48px) / .402, (96svh - 144px) / .353)));
+    --lake-side: clamp(0px, 2 * (100cqw - var(--lake-w)), .035 * var(--lake-w));
+    --lift: min(.532 * var(--lake-w) + 48px + var(--gap) - 100svh, .1 * var(--lake-w), .149 * var(--lake-w) - 96px);
+    --top-fade: clamp(0px, -3 * var(--lift), .1 * var(--lake-w)); width: var(--lake-w); margin-inline: auto;
+    aspect-ratio: auto; height: calc(.625 * var(--lake-w) - var(--lift)); }
   .pin--lake .near-lake :is(canvas, picture, .lake-fade) { top: calc(-1 * var(--lift)); bottom: auto; height: 62.5cqw;
-    mask-image: var(--lake-mask, linear-gradient(black 81%, transparent 99%)), linear-gradient(transparent, black var(--top-fade));
+    mask-image: var(--lake-mask, linear-gradient(black 81%, transparent 99%)), linear-gradient(transparent, black var(--top-fade)),
+      linear-gradient(to right, transparent, black var(--lake-side), black calc(100% - 4 * var(--lake-side)), transparent);
     mask-composite: intersect; }
   /* where the capped lift still leaves Get started too low (short windows: 1366 x 657, 1536 x 730), the copy alone moves up over the water by up to
      3cqw so the button keeps up to 9svh below it (critic v08: at 2cqw / 4svh it sat 17 px from the bottom at 1366 x 657; 3cqw passes the longest

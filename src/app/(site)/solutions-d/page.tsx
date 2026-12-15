@@ -17,10 +17,24 @@ export const metadata: Metadata = {
   description: META.description,
   alternates: { canonical: "/solutions" },
 };
+// ?plate= reads searchParams, so the page renders per request (as /foundation-art/transparency does); without this the build fails to prerender it.
+export const instant = false;
 
-const PLATE = "/solutions/hero/iso-hub-v05-objects.webp";   // v05: v03 with its floor lines taken out; the drawing draws them (D505)
+// v08 (Dec 15): the plate is rendered in 3D from the same model the drawing is made from (hubModel.ts, the tool page /solutions-d/plate), so every
+// edge is straight and the drawing lies on it exactly; then run image to image (Nano Banana 2.1) for richer glass, with no mark in it, and the official
+// NEAR mark placed inside the core afterwards from public/brand/icon.svg (06_tests/2026-12-14-solutions-hero-iso-hub/place-mark.cjs).
+// v09: the lab moved from beside the copy to the back of the hub (hubModel.ts LAB_MOVE), in the finished plate by moving its own pixels
+// (06_tests/2026-12-14-solutions-hero-iso-hub/move-station.cjs). ?plate=3d shows the 3D render straight (the mark modelled inside the glass);
+// ?plate=v08 the plate before the move (its drawing no longer matches it); ?plate=v05 the first AI plate.
+const PLATES: Record<string, string> = {
+  v09: "/solutions/hero/iso-hub-v09-nb.webp",
+  "3d": "/solutions/hero/iso-hub-v09-3d.webp",
+  v08: "/solutions/hero/iso-hub-v08-3d-nb.webp",
+  v05: "/solutions/hero/iso-hub-v05-objects.webp",   // v03 with its floor lines taken out (D505)
+};
 
-export default async function SolutionsDPage() {
-  const figures = await getFigures();
-  return <BlogShell home="/"><FiguresProvider value={figures}><SolutionsX hero="plate" plate={PLATE} /></FiguresProvider><CloseScene sub={CLOSE.sub} primary={CLOSE.primary} secondary={CLOSE.secondary} ruled /></BlogShell>;
+export default async function SolutionsDPage({ searchParams }: { searchParams: Promise<{ plate?: string }> }) {
+  const [figures, q] = await Promise.all([getFigures(), searchParams]);
+  const plate = PLATES[q.plate ?? ""] ?? PLATES.v09;
+  return <BlogShell home="/"><FiguresProvider value={figures}><SolutionsX hero="plate" plate={plate} /></FiguresProvider><CloseScene sub={CLOSE.sub} primary={CLOSE.primary} secondary={CLOSE.secondary} ruled /></BlogShell>;
 }
