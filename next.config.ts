@@ -52,6 +52,7 @@ const nextConfig: NextConfig = {
       // Dec 15 2026 (D505): the iso hub hero (D) is /solutions; the previous page is a version again at /solutions-x
       { source: "/solutions-d", destination: "/solutions", permanent: false },
       { source: "/chain-abstraction-c", destination: "/chain-abstraction", permanent: false },   // version C, the Linear hero, is the page since Dec 15, 2026 (D506); the Celestial (D503) is back at -b
+      { source: "/chain-abstraction-d", destination: "/chain-abstraction", permanent: false },   // version D, the isometric System and the builders picture in the site green, is the page since Dec 15, 2026 (D512)
       { source: "/home-v:v([1-6])", destination: "/", permanent: true },
       { source: "/home-v13", destination: "/", permanent: false },
       // the explorations removed on Dec 15, 2026 (the versions nobody links to; branch backup/2026-12-15-pre-cleanup keeps them): each old address

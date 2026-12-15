@@ -86,6 +86,9 @@ export const SYSTEM = {
     "Omnibridge moves assets natively between networks.",
     "Your account ties it into a single identity.",
   ],
+  // version D (the page since Dec 15, D512) lists the account first (Lawrence, Dec 15); there "ties it" would point at nothing yet, so its line names
+  // what it ties together (D510). Same claim, the copy's own words where it can.
+  accountFirst: "Your account is the single identity that ties the layers together.",
   rest: "Each layer makes the others more useful, more chains reachable and more outcomes settleable. This lets more value flow through one place instead of many.",
   real: "That's chain abstraction fully realized: not a feature bolted onto a blockchain, but a system where the chain stops being something you manage and becomes something you no longer have to think about.",
   photo: { src: "/r43/ca/ca-system.webp", alt: "A smooth frosted-glass pebble on pale gray, one thin green seam running round its edge" },
@@ -134,7 +137,9 @@ export const BUILD = {
   accent: "",   // Montreal only (Dec 3 review)
   lede: "Your logic lives on NEAR. Your reach doesn't stop there.",
   body: "A single smart contract can manage Bitcoin liquidity, execute Ethereum transactions, and coordinate assets across Solana, XRP, and 30+ other networks, from one execution environment, without deploying separately to each.",
-  photo: { src: "/r43/ca/ca-build.webp", alt: "A small green glass cube on pale gray, fine glass threads fanning out from it, each tipped with green" },
+  // Lawrence chose option A (Dec 15, 2026, D511), on the page with version D (D512): the same cube and threads in the site green (#00DC8D) on
+  // warm paper, made in 03_design/ca-build/r01-options/. The picture before it is kept at /r43/ca/ca-build.webp.
+  photo: { src: "/r43/ca/ca-build-v02.webp", alt: "A small green glass cube on warm pale paper, fine glass threads fanning out from it, each tipped with green" },
 };
 
 /** Go deeper's heading; its posts are the CMS's (the route reads them: lib/blog/deeper.ts), nothing hard-coded */

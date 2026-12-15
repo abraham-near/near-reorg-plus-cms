@@ -23,6 +23,7 @@ import type { DeeperEntry } from "@/lib/blog/deeper";
 import { SYSTEM as SYSTEM_ART } from "./drawings";
 import { Accent, CardRow, Cell, DarkBand, FeatureCard, Row, SectionHead, StatRow, Steps } from "@/components/ui";
 import { HubArt } from "./AccountHub";
+import { SystemIso } from "./SystemIso";
 import { NextArt } from "./NextIso";
 import { WhyIcon } from "./WhyIcons";
 import { CaRoot } from "./CaRoot";
@@ -51,8 +52,13 @@ const Photo = ({ p }: { p: { src: string; alt: string } }) => (
 /** `figures`: the live figures for the rails (the route reads them: lib/dune/figures.ts); none: lib/figures.ts's snapshot */
 /** `hero`: the hero's drawing, "linear" (/chain-abstraction since Dec 15, 2026, D506), "celestial" (the page Dec 14–15, now /chain-abstraction-b,
     D503) or "cascade" (/chain-abstraction-a, D493); the copy is the same */
+/** version D's legend, top down as its drawing (D509, D510): your account, Intents, Omnibridge, Chain Signatures; the account's line is
+    SYSTEM.accountFirst, which reads on its own as a first line */
+const SYS_D_LEGEND = [SYSTEM.accountFirst, SYSTEM.legend[1], SYSTEM.legend[2], SYSTEM.legend[0]];
 const HEROES = { celestial: HeroCelestial, cascade: HeroCascade, linear: HeroLinear };
-export function ChainAbstraction({ deeper = [], figures = STATIC_FIGURES, hero = "linear" }: { deeper?: readonly DeeperEntry[]; figures?: Figures; hero?: keyof typeof HEROES }) {
+/** `system`: section 5's form, "plates" (the reference's four-layer plate | the copy, then the closing line | a photo) or "iso" (version D,
+    version D, Dec 15, 2026, the page since that day (D512): one isometric drawing whose layers draw what the legend says | the copy with the closing line; no photo) */
+export function ChainAbstraction({ deeper = [], figures = STATIC_FIGURES, hero = "linear", system = "iso" }: { deeper?: readonly DeeperEntry[]; figures?: Figures; hero?: keyof typeof HEROES; system?: "plates" | "iso" /* "iso", version D's isometric System (D508-D510), is the page since Dec 15, 2026 (D512); "plates" is the section before it */ }) {
   const RAILS = railsFor(figures);
   const Hero = HEROES[hero];   // one copy, three drawings
   return (
@@ -133,6 +139,23 @@ export function ChainAbstraction({ deeper = [], figures = STATIC_FIGURES, hero =
       </DarkBand>
 
       {/* ───────────── 5 · system: a legend line (hover or focus) lights its layer of the plate, and a layer its line */}
+      {system === "iso" ? (
+      <section id="system" className="l-sec ca-sys ca-sys--d" aria-labelledby="ca-sys-t">
+        <Spacer />
+        <div className="l-row ca-sys__row" data-row="" data-parts="">
+          <div className="l-cell ca-sys__art"><figure className="ca-art--sysd" data-art="system"><SystemIso /></figure></div>
+          <div className="l-cell ca-sys__text">
+            <h2 id="ca-sys-t" className="l-h2 pf-h2" data-split=""><Acc h={SYSTEM.h} a={SYSTEM.accent} /></h2>
+            {/* the legend in the drawing's order, top down (D510): your account, Intents, Omnibridge, Chain Signatures */}
+            <ul className="ca-leg" data-rv="">
+              {SYS_D_LEGEND.map((l, i) => <li key={i} className="ca-leg__i" data-part-link={i + 1} tabIndex={0}>{l}</li>)}
+            </ul>
+            <p className="pf-body ca-sys__rest" data-rv="">{SYSTEM.rest}</p>
+            <p className="ca-lead ca-sys__close" data-rv="">{SYSTEM.real}</p>
+          </div>
+        </div>
+      </section>
+      ) : (
       <section id="system" className="l-sec ca-sys" aria-labelledby="ca-sys-t">
         <Spacer />
         <div className="l-row ca-sys__row" data-row="" data-parts="">
@@ -150,6 +173,7 @@ export function ChainAbstraction({ deeper = [], figures = STATIC_FIGURES, hero =
           <div className="l-cell ca-sys__ph"><Photo p={SYSTEM.photo} /></div>
         </div>
       </section>
+      )}
 
       {/* ───────────── 6 · the rails, on the system's DarkBand (off the grid: no rules, no +, a hairline over each figure, the text at the grid's
           line): the head (SectionHead), the figures (StatRow), the trajectory, the products (a small label | the line) */}
