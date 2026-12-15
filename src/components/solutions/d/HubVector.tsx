@@ -7,7 +7,7 @@
 // Decorative: the headline and the sections below carry the meaning.
 import { C30, P, arc, box, coin, f, faces, floorArc, line, pts, wire, type V } from "../b/kit";
 import { Slab } from "../b/parts";
-import { CORE, NEAR_N, NEAR_N_BOX, PIECES, RINGS, STATIONS, T, TURN, spokeEnd, type BoxS, type RBox, type Solid } from "./hubModel";
+import { CORE, CORE_SOLIDS, NEAR_N, NEAR_N_BOX, PIECES, RINGS, STATIONS, T, TURN, spokeEnd, type BoxS, type RBox, type Solid } from "./hubModel";
 
 export { CORE, HUB, PLATE, RINGS, STATIONS, T, TURN, spokeEnd, turned } from "./hubModel";
 
@@ -118,12 +118,22 @@ export function Floor() {
   );
 }
 
+/** the centre's outline (its plinths and the glass disc, side and top), solid black, in the hub's own px (inside T): a mask that keeps the floor's
+ *  lines and the signals from showing through the glass, as the render and the drawing both have them (Lawrence, v11) */
+export function CoreCutout() {
+  return <>{CORE_SOLIDS.map((s, k) => {
+    if (s.t !== "cyl") return null;
+    const c = coin(s.c[0], s.c[1], s.c[2], s.r, s.h);
+    return <g key={k}><path d={c.side} /><ellipse cx={f(c.cx)} cy={f(c.cy)} rx={f(c.rx)} ry={f(c.ry)} /></g>;
+  })}</>;
+}
+
 /** the pieces, back to front (the model's order); then the signals */
 export function Pieces() {
   return (
     <g className="sd-vec sd-pieces" transform={T}>
       {PIECES.map((p) => <g key={p.i} className={`sd-pc${p.i === CORE.i ? " sd-core" : ""}`} data-i={p.i}>{p.solids.map((s, k) => <Draw key={k} s={s} />)}</g>)}
-      <g className="sd-sigs">{STATIONS.map((s) => <circle key={s.i} r="7" cx="0" cy="0" />)}</g>
+      <g className="sd-sigs" mask="url(#sd-m-core)">{STATIONS.map((s) => <circle key={s.i} r="7" cx="0" cy="0" />)}</g>
     </g>
   );
 }

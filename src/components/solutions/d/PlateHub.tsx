@@ -14,13 +14,14 @@
 //     that swings round into the copy fades out (with its spoke and signal) before it can touch a line of text.
 //   - Once every piece is drawn, green signals run out from the centre to the stations, one at a time, while it is in view.
 // Each piece has two soft holes, in two masks: one over its patch of the render (closed until it turns), one over the floor's lines where the render's
-// piece stands (open until it turns, so no orbit crosses a rendered block).
+// piece stands (open until it turns, so no orbit crosses a rendered block). The floor and the signals are also always masked by the centre's exact
+// outline, so no line shows through the glass core (v11).
 // Line weights are set in screen px: the svg keeps --u (plate px per screen px) current, so a line drawing on by its dash stays a hairline at any size.
 // Reduced motion: the render and its floor lines, drawn; nothing moves.
 import { useEffect, useRef } from "react";
 import { useScrollMotion, type MotionCtx } from "@/lib/motion/scroll";
 import { P, f, whileNear } from "../b/kit";
-import { CORE, Floor, HUB, PLATE, Pieces, RINGS, STATIONS, TURN, floorPaths, spokeEnd, turned } from "./HubVector";
+import { CORE, CoreCutout, Floor, HUB, PLATE, T, Pieces, RINGS, STATIONS, TURN, floorPaths, spokeEnd, turned } from "./HubVector";
 
 const $$ = <T extends Element>(el: ParentNode, s: string) => [...el.querySelectorAll<T>(s)];
 
@@ -225,6 +226,12 @@ export function PlateHub({ plate }: { plate: string }) {
           <linearGradient id="sd-g-left" gradientUnits="userSpaceOnUse" x1="1150" x2="1420" y1="0" y2="0"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#fff" /></linearGradient>
           <mask id="sd-m-floor" maskUnits="userSpaceOnUse" x="0" y="0" width={PLATE.w} height={PLATE.h}>
             <rect className="sd-m-floor__base" width={PLATE.w} height={PLATE.h} fill="#fff" />{TURN.slice(1).map((pc) => hole("sd-hole-floor", pc, true))}
+            {/* the centre's outline, always: no orbit, spoke or tick shows through the glass core, in the render or the drawing (Lawrence, v11) */}
+            <g transform={T} fill="#000">{<CoreCutout />}</g>
+          </mask>
+          {/* the same outline for the signals, which live inside the hub's transform (so this mask is in its px, with no transform of its own) */}
+          <mask id="sd-m-core" maskUnits="userSpaceOnUse" x="-3000" y="-2000" width="6000" height="4000">
+            <rect x="-3000" y="-2000" width="6000" height="4000" fill="#fff" /><g fill="#000"><CoreCutout /></g>
           </mask>
         </defs>
         <image className="sd-img" href={plate} width={PLATE.w} height={PLATE.h} mask="url(#sd-m-img)" />
