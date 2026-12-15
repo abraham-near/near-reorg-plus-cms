@@ -1,0 +1,65 @@
+/* Chain Abstraction, System version D (./SystemIso.tsx; the section in ChainAbstraction.tsx with system="iso"): one drawing beside the copy, the
+   closing line under the copy, no photo. The drawing's strokes follow ./AccountHub's and ./NextIso's (ink hairlines, dotted floor, mono labels). */
+.ca .ca-sys--d .ca-sys__art { padding: clamp(40px, 6vh, 64px) clamp(16px, 3vw, 48px); }
+.ca .ca-art--sysd { width: 100%; max-width: 600px; margin: 0; }
+.ca .ca-sys--d .ca-sys__text { justify-content: center; }
+.ca .ca-sys__close { margin: 8px 0 0; padding-top: 28px; border-top: var(--hair) solid var(--l-soft); color: var(--ink); }
+
+.ca .ca-si { display: block; width: 100%; height: auto; overflow: visible; }
+.ca .ca-si-floor { stroke: #111; stroke-opacity: 0.32; stroke-width: 1.6; stroke-linecap: round; }
+.ca .ca-si-sign { fill: none; stroke: #111; stroke-opacity: 0.75; stroke-width: 0.85; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.ca .ca-si-ring, .ca .ca-si-mark { fill: none; stroke: #111; stroke-opacity: 0.75; stroke-width: 0.85; vector-effect: non-scaling-stroke; }
+.ca .ca-si-drop { stroke: #111; stroke-opacity: 0.42; stroke-width: 0.75; stroke-dasharray: 2 3; }
+.ca .ca-si-track { stroke: #111; stroke-opacity: 0.6; stroke-width: 1; stroke-dasharray: 0.5 3.5; stroke-linecap: round; }
+.ca .ca-si-spoke { stroke: #111; stroke-width: 0.75; }
+.ca .ca-si-port, .ca .ca-si-pass { fill: #fff; stroke: #111; stroke-width: 0.75; }
+.ca .ca-si-rail { stroke: #111; stroke-opacity: 0.3; stroke-width: 0.75; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ca .ca-si-stated polygon { fill: none; stroke: #111; stroke-opacity: 0.55; stroke-width: 0.75; stroke-dasharray: 3 2.5; stroke-linejoin: round; }
+.ca .ca-si-arrow { stroke: #111; stroke-width: 0.75; stroke-linecap: round; stroke-linejoin: round; }
+.ca .ca-si-thread { stroke: #111; stroke-opacity: 0.55; stroke-width: 0.75; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0;
+  transition: stroke 0.3s var(--ease-glide), stroke-opacity 0.3s var(--ease-glide), stroke-width 0.3s var(--ease-glide); }
+.ca .ca-si-lab path { stroke: #111; stroke-opacity: 0.3; stroke-width: 0.75; }
+.ca .ca-si-lab text { fill: #262626; fill-opacity: 0.6; font-family: var(--font-montreal-mono, var(--sans)); font-size: 8.5px; letter-spacing: 0.08em; }
+
+/* a legend line lights its layer (./motion.ts toggles .has-on on the figure and .is-on on the part): the layer rises, its working parts turn mint
+   (the plate stays white: the accent is a mark, not a field), its label darkens and the other labels step back. Fills stay solid, so no layer goes
+   see-through (v04: opacity on the other layers showed the hidden chain through the bridge). */
+.ca .ca-si-part { transition: translate 0.45s var(--ease-settle); }
+.ca .ca-si-part :is(.ca-si-key, .ca-si-port, .ca-si-top) { transition: fill 0.3s var(--ease-glide); }
+.ca .ca-si-lab { transition: opacity 0.3s var(--ease-glide); }
+.ca .ca-art--sysd.has-on .ca-si-lab { opacity: 0.4; }
+.ca .ca-art--sysd.has-on .ca-si-part.is-on .ca-si-lab { opacity: 1; }
+.ca .ca-art--sysd.has-on .ca-si-part.is-on .ca-si-lab text { fill-opacity: 0.95; }
+.ca .ca-art--sysd.has-on .ca-si-part.is-on { translate: 0 -6px; }
+/* nothing is green at rest, the account included (Lawrence, Dec 15: «dont have your account be green unless its a hover state like the rest») */
+.ca .ca-si-part.is-on :is(.ca-si-key, .ca-si-port), .ca .ca-si-part.is-on :is(.ca-si-settled, .ca-si-accb) .ca-si-top { fill: #00dc8d; }
+.ca .ca-art--sysd:has([data-part="1"].is-on) .ca-si-thread { stroke: #00dc8d; stroke-opacity: 1; stroke-width: 1.2; }
+/* line 1, your account: its thread draws itself down again (once) and the signer's lines to every chain turn mint, so the account reaches them all */
+.ca .ca-si-spoke { transition: stroke 0.3s var(--ease-glide); }
+.ca .ca-art--sysd:has([data-part="1"].is-on) .ca-si-spoke { stroke: #00b877; stroke-width: 1.2; }
+.ca .ca-art--sysd:has([data-part="1"].is-on) :is([data-part="4"] .ca-si-port, .ca-si-pass) { fill: #00dc8d; }
+.ca .ca-si-pass { transition: fill 0.3s var(--ease-glide); }
+
+/* the legend numbered as the drawing's layers (01-04 in place of the dots) */
+.ca .ca-sys--d .ca-leg__i { padding-left: 40px; }
+.ca .ca-sys--d .ca-leg__i:before { content: "0" attr(data-part-link); width: auto; height: auto; border-radius: 0; box-shadow: none; background: none;
+  top: 14px; left: 0; font-family: var(--font-montreal-mono, var(--sans)); font-size: var(--type-mono); line-height: var(--type-body-lh); letter-spacing: 0.08em;
+  color: #26262699; transition: color 0.3s var(--ease-glide); padding-top: 0.2em; }
+.ca .ca-sys--d .ca-leg__i.is-on:before { background: none; color: var(--ink); }
+
+/* the quiet loop: the asset steps chain to chain (an ease each leg, a rest at each chain); the thread holds still until line 4 is pointed at */
+@media (prefers-reduced-motion: no-preference) {
+  .ca .ca-si-asset { animation: ca-si-move 9s infinite; animation-timing-function: cubic-bezier(0.58, 0.01, 0.2, 1); }
+  .ca .ca-art--sysd:has([data-part="1"].is-on) .ca-si-acc .ca-si-thread { animation: ca-si-draw 0.7s cubic-bezier(0.095, 0.355, 0.137, 1.015) both; }
+  .ca .ca-art--sysd:has([data-part="1"].is-on) .ca-si-thread--2 { animation: ca-si-draw 0.35s cubic-bezier(0.095, 0.355, 0.137, 1.015) 0.55s both; }
+  .ca .ca-art--sysd:has([data-part="1"].is-on) .ca-si-thread--3 { animation: ca-si-draw 0.35s cubic-bezier(0.095, 0.355, 0.137, 1.015) 0.8s both; }
+}
+@keyframes ca-si-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* label sizes are in the drawing's units (the drawing scales with its cell); the viewBox leaves room for 12.5 (about 10.5 px on a 390 phone) */
+@media (max-width: 859.98px) {
+  .ca .ca-si-lab text { font-size: 9.5px; }
+  .ca .ca-art--sysd { max-width: 520px; margin-inline: auto; }
+  .ca .ca-sys__close { max-width: 34em; }   /* ends with the legend's rules */
+}
+@media (max-width: 559.98px) { .ca .ca-si-lab text { font-size: 12.5px; } }

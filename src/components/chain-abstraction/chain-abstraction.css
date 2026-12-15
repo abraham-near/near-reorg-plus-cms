@@ -33,9 +33,9 @@
 .ca .ca-sys__row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
 .ca .ca-sys__art { place-items:center; padding:clamp(40px,6vh,64px) clamp(24px,4vw,64px); display:grid; }
 .ca .ca-art--sys { max-width:400px; }
-.ca [data-art=system] [data-part]>g>polygon:nth-of-type(3) { transition:fill .35s var(--ease-glide); }
-.ca [data-art=system].has-on [data-part]:not(.is-on)>g>polygon:nth-of-type(3) { fill:#fff; }
-.ca [data-art=system].has-on [data-part].is-on>g>polygon:nth-of-type(3) { fill:#00dc8d; }
+.ca .pf-art[data-art=system] [data-part]>g>polygon:nth-of-type(3) { transition:fill .35s var(--ease-glide); }
+.ca .pf-art[data-art=system].has-on [data-part]:not(.is-on)>g>polygon:nth-of-type(3) { fill:#fff; }
+.ca .pf-art[data-art=system].has-on [data-part].is-on>g>polygon:nth-of-type(3) { fill:#00dc8d; }
 .ca .ca-sys__text { flex-direction:column; align-items:flex-start; gap:28px; padding-top:clamp(48px,7vh,64px); padding-bottom:clamp(40px,6vh,56px); display:flex; }
 .ca .ca-leg { align-self:stretch; max-width:34em; }
 .ca .ca-leg__i { border-top:var(--hair) solid var(--l-soft); font-size:var(--type-body); line-height:var(--type-body-lh); color:var(--graphite); cursor:default; transition:color .3s var(--ease-glide); padding:14px 0 14px 28px; position:relative; }
