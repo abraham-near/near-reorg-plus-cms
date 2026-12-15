@@ -125,6 +125,8 @@ export function WorldPullback() {
     <div className="pin pin--pullback">
       <div className="stage" aria-hidden="true"><canvas /></div>
       <div className="globe" aria-hidden="true" />
+      {/* ultrawide screens: the lake, blurred, in the side strips the height-capped film leaves (pullback.css .pullback-ambient) */}
+      <div className="pullback-ambient" aria-hidden="true" />
       <section ref={hero} className="hero near-pullback" aria-labelledby="hero-h">
         <h1 id="hero-h">NEAR is private by design.</h1>
         {/* the plate (word-free, where the intro will play) or the still with its words: art-directed at the canvas's own sizes so it sits exactly

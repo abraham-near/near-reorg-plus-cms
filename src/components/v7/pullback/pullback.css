@@ -44,10 +44,11 @@
 @property --pull-w { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @property --pull-side { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @media (min-width: 761px) {
-  .pin--pullback .near-pullback { --gap: clamp(96px, 14svh, 160px);
+  .pin--pullback :is(.near-pullback, .pullback-ambient) { --gap: clamp(96px, 14svh, 160px);
     --pull-w: min(100cqw, max(min((100svh - var(--gap) - 48px) / .432, (100svh - var(--gap) - 144px) / .383),
       min(1600px, (96svh - 48px) / .402, (96svh - 144px) / .353)));
-    --pull-side: clamp(0px, 2 * (100cqw - var(--pull-w)), .035 * var(--pull-w));
+    --pull-side: clamp(0px, 2 * (100cqw - var(--pull-w)), .035 * var(--pull-w)); }
+  .pin--pullback .near-pullback {
     --lift: min(.532 * var(--pull-w) + 48px + var(--gap) - 100svh, .1 * var(--pull-w), .149 * var(--pull-w) - 96px);
     --top-fade: clamp(0px, -3 * var(--lift), .1 * var(--pull-w)); width: var(--pull-w); margin-inline: auto;
     aspect-ratio: auto; height: calc(.625 * var(--pull-w) - var(--lift)); }
@@ -147,3 +148,22 @@ html[data-pull] .pin--pullback .pullback-copy > * { will-change: opacity, transl
 /* v05 (D504): while the camera settles, the section's line (drawn on the rail's canvases), its range and its end labels ride the water's join with the range;
    --pull-dy (px) is set by the hero each frame and is 0 once the camera has landed */
 html[data-pull] .layer .rs__cv, html[data-pull] .layer .rs__cv2, html[data-pull] .layer .rs__ridges, html[data-pull] .layer .rs__end { translate: 0 var(--pull-dy, 0px); }
+
+/* Ultrawide (Dec 15, 2026; prototype, against the paper sides): where the film is capped narrower than the screen, the strips beside it show the lake
+   itself, blurred, instead of paper: the word-free plate (already loaded for the hero) at the screen's width, its horizon on the film's, so the sky
+   goes on to the left and the forest to the right; the film's own side fades (--pull-side) blend it in. Masked to the strips
+   alone: where the film fills the width they are 0 and nothing shows. The pin fades it with the hero on the scroll. */
+.pin--pullback .pullback-ambient { display: none; }
+@media (min-width: 761px) {
+  .pin--pullback .pullback-ambient { --bleed: 80px;   /* past the pin's edges, so the blur does not thin out there (the pin clips it) */
+    --lift: max(min(.532 * var(--pull-w) + 48px + var(--gap) - 100svh, .1 * var(--pull-w), .149 * var(--pull-w) - 96px, .625 * var(--pull-w) - 100svh),
+      -.08 * var(--pull-w));
+    --l: calc((100% - var(--pull-w)) / 2 + var(--pull-side)); --r: calc((100% + var(--pull-w)) / 2 - 4 * var(--pull-side));
+    display: block; position: absolute; z-index: 1; inset: calc(-1 * var(--bleed)) 0; pointer-events: none;
+    /* the word-free plate at the screen's width, its horizon (57.8% down, pullback.js H0) on the film's */
+    background: url("/home-lake/plate-2048-forest-d2.webp") 50% calc(var(--bleed) - var(--lift)) / 100% calc(.625 * var(--pull-w)) no-repeat;
+    filter: blur(40px) saturate(.9);
+    mask-image: linear-gradient(to right, black var(--l), transparent var(--l), transparent var(--r), black var(--r)); }
+  /* the film's faded sides show what is under the hero: the strips' lake, not the section's paper */
+  .pin--pullback .near-pullback { background: transparent; }
+}
