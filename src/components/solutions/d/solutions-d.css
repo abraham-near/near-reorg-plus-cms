@@ -53,7 +53,7 @@
 .so-x--plate .sd-cy { fill: #ecebe8; stroke: none; }
 .so-x--plate .sd-cy__o { fill: none; stroke: var(--sx-ink); stroke-width: var(--edge); stroke-linejoin: round; }
 .so-x--plate .sd-cy__t { fill: #fff; stroke: var(--sx-ink); stroke-width: var(--edge); }
-.so-x--plate .sd-disc { fill: rgb(60 201 148 / 0.45); stroke: none; }
+.so-x--plate .sd-disc { fill: rgb(60 201 148 / 0.45); stroke: none; } .so-x--plate .sd-disc__u { fill: var(--paper); stroke: none; }
 .so-x--plate .sd-disc__t { fill: rgb(212 248 231 / 0.7); stroke: var(--sx-ink); stroke-width: var(--edge); }
 .so-x--plate .sd-disc__rim { fill: none; stroke: var(--sx-ink); stroke-opacity: 0.3; stroke-width: var(--hair); }
 /* the NEAR mark inside the core's glass (v08): a white inlay, outlined */

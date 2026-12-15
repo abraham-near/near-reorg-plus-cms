@@ -7,7 +7,7 @@
 // Decorative: the headline and the sections below carry the meaning.
 import { C30, P, arc, box, coin, f, faces, floorArc, line, pts, wire, type V } from "../b/kit";
 import { Slab } from "../b/parts";
-import { CORE, NEAR_N, NEAR_N_BOX, PIECES, RINGS, STATIONS, T, TURN, spokeEnd, type BoxS, type RBox, type Solid } from "./hubModel";
+import { CORE, CORE_SOLIDS, NEAR_N, NEAR_N_BOX, PIECES, RINGS, STATIONS, T, TURN, spokeEnd, type BoxS, type RBox, type Solid } from "./hubModel";
 
 export { CORE, HUB, PLATE, RINGS, STATIONS, T, TURN, spokeEnd, turned } from "./hubModel";
 
@@ -61,8 +61,13 @@ function Draw({ s }: { s: Solid }) {
     case "rbox": return <Turned s={s} />;
     case "cyl": {
       const c = coin(s.c[0], s.c[1], s.c[2], s.r, s.h), g = s.mat === "green";
+      // the glass's side as a band, closed along the top's front arc rather than across its middle: closed across the middle, the top's front half
+      // was filled twice and a light/dark seam ran across the disc (critic, v11)
+      const band = `${open(c.side)}A${f(c.rx)},${f(c.ry)} 0 0 1 ${f(c.cx - c.rx)},${f(c.cy)}Z`;
       return <>
-        <path className={g ? "sd-disc" : "sd-cy"} d={c.side} /><path className="sd-cy__o" d={open(c.side)} pathLength={1} />
+        {/* under the see-through glass, paper: the plinths' edges behind it don't show through (Lawrence, v11: "not show through the glass") */}
+        {g && <><path className="sd-disc__u" d={band} /><ellipse className="sd-disc__u" cx={f(c.cx)} cy={f(c.cy)} rx={f(c.rx)} ry={f(c.ry)} /></>}
+        <path className={g ? "sd-disc" : "sd-cy"} d={g ? band : c.side} /><path className="sd-cy__o" d={open(c.side)} pathLength={1} />
         <ellipse className={g ? "sd-disc__t" : "sd-cy__t"} cx={f(c.cx)} cy={f(c.cy)} rx={f(c.rx)} ry={f(c.ry)} pathLength={1} />
         {g && <ellipse className="sd-disc__rim" cx={f(c.cx)} cy={f(c.cy)} rx={f(c.rx * 0.9)} ry={f(c.ry * 0.9)} pathLength={1} />}
       </>;
@@ -118,12 +123,22 @@ export function Floor() {
   );
 }
 
+/** the centre's outline (its plinths and the glass disc, side and top), solid black, in the hub's own px (inside T): a mask that keeps the floor's
+ *  lines and the signals from showing through the glass, as the render and the drawing both have them (Lawrence, v11) */
+export function CoreCutout() {
+  return <>{CORE_SOLIDS.map((s, k) => {
+    if (s.t !== "cyl") return null;
+    const c = coin(s.c[0], s.c[1], s.c[2], s.r, s.h);
+    return <g key={k}><path d={c.side} /><ellipse cx={f(c.cx)} cy={f(c.cy)} rx={f(c.rx)} ry={f(c.ry)} /></g>;
+  })}</>;
+}
+
 /** the pieces, back to front (the model's order); then the signals */
 export function Pieces() {
   return (
     <g className="sd-vec sd-pieces" transform={T}>
       {PIECES.map((p) => <g key={p.i} className={`sd-pc${p.i === CORE.i ? " sd-core" : ""}`} data-i={p.i}>{p.solids.map((s, k) => <Draw key={k} s={s} />)}</g>)}
-      <g className="sd-sigs">{STATIONS.map((s) => <circle key={s.i} r="7" cx="0" cy="0" />)}</g>
+      <g className="sd-sigs" mask="url(#sd-m-core)">{STATIONS.map((s) => <circle key={s.i} r="7" cx="0" cy="0" />)}</g>
     </g>
   );
 }
