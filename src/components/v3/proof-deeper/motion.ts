@@ -12,7 +12,7 @@
 //     the grid's width to the whole screen as it reaches the middle of the view, holds, and closes again as it leaves (--shut, scrubbed; reduced motion: it stays
 //     at the grid's width);
 //   - NEAR belongs to you (desktop, motion on): one scene. The bleed is 200 vh and its stage sticks for the extra 100 vh. As the stage arrives the client's
-//     lockup stands large in the sky (the N tile settles, the letters rise, once); while it holds, the lockup glides down to the headline's size and place and
+//     wordmark `near` stands large in the sky (the letters rise, once; no N tile since 15 Dec); while it holds, the lockup glides down to the headline's size and place and
 //     `belongs to you` opens out of its right edge, word by word (scrubbed). The meadow eases from 1.08 to 1 and drifts. (v3) Its frame opens from the grid's
 //     width to the whole screen as the scene arrives and stays open; the newsletter arrives under the line once the words have opened, and the stage holds
 //     100 vh more while the footer rises over it from below. Phones and reduced motion: the finished line and the newsletter, no hold.
@@ -254,7 +254,9 @@ export function mount(root: HTMLElement, { reduced, gsap, ScrollTrigger }: Motio
       if (key === last) return; last = key;
       // the lockup plus the words shown so far always sit centred: the lockup shrinks in place, then the group slides left as the words come out
       const dx = g.dx - (g.gap * k + g.rw) * rv / 2, dy = g.dy * u;
-      logo.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${k.toFixed(4)})`;
+      // 2D and no will-change (proof-deeper.css): the word is repainted as a vector at each scale. As its own layer it was rastered at 1 and blown
+      // up ×2.3 on arrival, which read as a blurry logo
+      logo.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${k.toFixed(4)})`;
       // the words ride on the lockup's right edge and its baseline (0.344 of its height below its centre): pulled out of it
       const rx = dx + (k - 1) * (g.w / 2 + g.gap), ry = dy + (k - 1) * g.h * 0.344;
       rest.style.transform = Math.abs(rx) + Math.abs(ry) < 0.1 ? "" : `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;

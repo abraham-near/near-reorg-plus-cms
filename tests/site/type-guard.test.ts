@@ -19,7 +19,10 @@ const EXCEPTIONS = [/face__|bx-face|svg|\btext\b|tspan|::marker/, /^\.l-mark$/, 
   /^\[data-near-flight\] \.ui-hero__(h|lede|actions a)$/,
   // the homepage's lake hero (D500): the approved handoff sizes its copy against the film (cqw on wider screens, vw on phones), so the copy sits on the
   // water at every width; its title and changing word are drawn in the canvas
-  /^\.pin--lake \.lake-copy p$/]
+  /^\.pin--lake \.lake-copy p$/,
+  // the homepage's revenue total ($13.39M USD): the display role, capped by its two columns' width (cqi) so it never runs into the chart's on a
+  // 13" laptop; it still reads var(--type-display) wherever that fits
+  /^\.rvd-big$/]
 const ALLOWED = /^(var\(--type-[a-z0-9-]+\)|[\d.]+em|calc\([^)]*em\s*\*[^)]*\)|calc\([\d.\s*]+em[^)]*\)|[\d.]+%|inherit|0)$/
 
 function cssFiles(): string[] {
