@@ -1,7 +1,7 @@
 // The site's structured data (JSON-LD, schema.org): what search engines and AI answer engines read to know who publishes the site and what a page is.
 // Nothing here is shown on the page; every value comes from copy, metadata or data the site already has (Dec 9).
 //   organization + website: every page of the site (app/(site)/layout.tsx), each with an @id the others point to
-//   blogPosting + breadcrumbs: each blog post (app/(site)/blog/[slug]/page.tsx)
+//   blogPosting + breadcrumbs: each blog post (app/(site)/blog/[slug]/page.tsx); a video post adds videoObject, which the BlogPosting points to
 //   blogIndex: /blog, the posts it lists
 import { siteOrigin } from "./site";
 import { SOCIAL } from "./social";
@@ -36,7 +36,9 @@ export function website() {
 
 type PostLd = {
   slug: string; title: string; description?: string | null; image?: string | null; publishedAt: string; updatedAt?: string;
-  category?: string | null; tags?: string[]; video?: boolean;
+  category?: string | null; tags?: string[];
+  /** a video post: the BlogPosting points to the page's VideoObject (videoObject) */
+  video?: boolean;
 };
 
 export function blogPosting(p: PostLd) {
@@ -58,6 +60,44 @@ export function blogPosting(p: PostLd) {
     inLanguage: "en",
     ...(p.category ? { articleSection: p.category } : {}),
     ...(p.tags?.length ? { keywords: p.tags.join(", ") } : {}),
+    ...(p.video ? { video: { "@id": `${url}#video` } } : {}),
+  };
+}
+
+/** seconds → an ISO 8601 duration ("PT1M32S"), as VideoObject.duration wants it */
+export const isoDuration = (seconds: number) => {
+  const s = Math.round(seconds), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+  return `PT${h ? `${h}H` : ""}${m ? `${m}M` : ""}${r || s === 0 ? `${r}S` : ""}`;
+};
+
+type VideoLd = {
+  slug: string; title: string; description?: string | null; thumbnail: string; publishedAt: string;
+  /** an uploaded file (site path) is the video itself; a YouTube/Vimeo player is its embed */
+  video: { kind: "file" | "embed"; src: string };
+  /** seconds, when known */
+  duration?: number | null;
+  /** the transcript's paragraphs (also on the page, under the video) */
+  transcript?: string[];
+};
+
+/** a video post's video, for Google's video results (name, thumbnail, date and the video's URL are what it requires) */
+export function videoObject(p: VideoLd) {
+  const url = at(`/blog/${p.slug}`);
+  return {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "@id": `${url}#video`,
+    name: p.title,
+    description: p.description || p.title,
+    thumbnailUrl: [at(p.thumbnail)],
+    uploadDate: p.publishedAt,
+    ...(p.video.kind === "file" ? { contentUrl: at(p.video.src) } : { embedUrl: p.video.src }),
+    ...(p.duration ? { duration: isoDuration(p.duration) } : {}),
+    ...(p.transcript?.length ? { transcript: p.transcript.join("\n\n") } : {}),
+    url,
+    mainEntityOfPage: url,
+    publisher: orgRef(),
+    inLanguage: "en",
   };
 }
 

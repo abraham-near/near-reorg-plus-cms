@@ -1,9 +1,13 @@
 'use client'
 
-import { forwardRef, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { AlignLeft, ArrowDown, ArrowUp, CalendarDays, Check, CircleDot, Clapperboard, Contrast, Eye, FileVideo, Hash, LayoutTemplate, Link2, ListOrdered, Plus, Tag, TriangleAlert, Upload, X } from 'lucide-react'
+import { AlignLeft, ArrowDown, ArrowUp, CalendarDays, Captions, Check, CircleDot, Clapperboard, Contrast, Eye, FileVideo, Hash, LayoutTemplate, Link2, ListOrdered, Plus, Tag, TriangleAlert, Upload, X } from 'lucide-react'
 import { Popover } from 'radix-ui'
+import { toast } from 'sonner'
+import { decodeCaptions, TRANSCRIPT_MAX, TRANSCRIPT_SOURCE_MAX, transcriptFromCaptions } from '@/cms/lib/posts/transcript'
+import { alignTranscript } from '@/cms/lib/posts/align'
+import { isCmsVideoUrl } from '@/cms/lib/posts/video'
 import { cn } from '@/cms/lib/utils'
 import { SITE_HOST } from './PublishDialog'
 import type { TaxonomyOption } from './types'
@@ -98,6 +102,13 @@ export type PostPropertiesProps = {
   onVideoBroken: (broken: boolean) => void
   /** the cover, used as the uploaded video's poster */
   poster: string | null
+  /** a video post's transcript (plain text, a blank line between paragraphs), shown collapsed under the video */
+  transcript: string
+  /** the subtitle file the transcript was read from ('' = none): the sync to the video is worked out from it */
+  transcriptSource: string
+  onTranscript: (value: string) => void
+  /** a subtitle file was read: its transcript and the file's text (both '' to remove) */
+  onTranscriptFile: (text: string, source: string) => void
 }
 
 /** Notion-style properties: label with icon on the left, value on the right, click to edit in place. */
@@ -206,6 +217,7 @@ export default function PostProperties(props: PostPropertiesProps) {
     </div>
 
     {props.format === 'video' && <VideoField {...props} />}
+    {props.format === 'video' && <TranscriptField {...props} />}
 
     {props.format === 'article' && <div className={rowClass}><Key icon={LayoutTemplate} htmlFor="post-layout">Layout</Key>
       <span><select id="post-layout" disabled={!editable} value={props.layout ?? 'b'} onChange={(event) => props.onLayout(event.target.value === 'b' ? null : event.target.value as PostLayout)} className="-mx-1.5 h-[30px] rounded-md border-0 bg-transparent px-1.5 text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/20 disabled:hover:bg-transparent">
@@ -257,6 +269,75 @@ function VideoField({ editable, video, videoValue, videoInvalid, videoRef, onVid
             : file ? 'The cover is the picture before it plays and in the blog index.'
               : 'Longer videos: upload them to YouTube or Vimeo and paste the link.'}
       </p>
+    </div>
+  </div>
+}
+
+/**
+ * How well the transcript follows its subtitle file, worked out as it is typed (the server does the same
+ * on save, src/cms/lib/posts/align.ts): the site marks the sentence being said and seeks on click.
+ */
+function useSyncStatus(text: string, source: string, video: string | null): { label: string; off: boolean } | null {
+  const [aligned, setAligned] = useState<{ source: string; sync: ReturnType<typeof alignTranscript>['sync'] } | null>(null)
+  const uploaded = !!video && isCmsVideoUrl(video)
+  const active = !!text && !!source.trim() && uploaded
+  useEffect(() => {
+    if (!active) return
+    const timer = setTimeout(() => setAligned({ source, sync: alignTranscript(text, source).sync }), 400)
+    return () => clearTimeout(timer)
+  }, [active, text, source])
+  if (!text || !source.trim() || !video) return null
+  if (!uploaded) return { label: 'Sync with the video works with uploaded videos, not YouTube or Vimeo links.', off: false }
+  if (!aligned || aligned.source !== source) return null
+  const { sync } = aligned
+  return !sync ? { label: 'Sync off: the text differs too much from the subtitles.', off: true }
+    : sync.level === 'sentence' ? { label: `Synced to the video, sentence by sentence · ${sync.c}% of words match the subtitles.`, off: false }
+      : { label: `Synced to the video by paragraph · ${sync.c}% of words match the subtitles.`, off: false }
+}
+
+/**
+ * A video post's transcript: read from the video's subtitles (.srt or .vtt, cleaned into paragraphs
+ * in the browser, src/cms/lib/posts/transcript.ts) or pasted, and editable. The site shows it
+ * collapsed under the video, in the page's HTML, where search engines and AI assistants read it.
+ */
+function TranscriptField({ editable, transcript, transcriptSource, videoValue, onTranscript, onTranscriptFile }: PostPropertiesProps) {
+  const fileRef = useRef<HTMLInputElement>(null)
+  const text = transcript.trim()
+  const words = text ? text.split(/\s+/).length : 0
+  const sync = useSyncStatus(text, transcriptSource, videoValue)
+  async function read(file: File | undefined) {
+    if (!file) return
+    // a subtitle file is text: anything much larger than the limit is not one
+    if (file.size > TRANSCRIPT_SOURCE_MAX * 4) {
+      toast.error(`${file.name}: this is not a subtitle file (too large).`)
+      return
+    }
+    const raw = decodeCaptions(await file.arrayBuffer())
+    const result = transcriptFromCaptions(raw)
+    if (!result.ok) {
+      toast.error(`${file.name}: ${result.error}`)
+      return
+    }
+    onTranscriptFile(result.text, raw)
+    toast.success(`Transcript read from ${file.name}. Check names and terms before saving.`)
+  }
+  return <div className={cn(rowClass, 'items-start')}><span className="pt-[5px]"><Key icon={Captions} htmlFor="post-transcript">Transcript</Key></span>
+    <div className="min-w-0 space-y-2 py-1">
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" disabled={!editable} onClick={() => fileRef.current?.click()} className="cms-press inline-flex h-7 items-center gap-1.5 rounded-md border border-input px-2 text-[13px] hover:bg-muted disabled:opacity-50">
+          <Upload className="size-3.5" aria-hidden />{text ? 'Replace from .srt / .vtt' : 'Upload .srt / .vtt'}
+        </button>
+        <input ref={fileRef} type="file" accept=".srt,.vtt,text/vtt,application/x-subrip" hidden tabIndex={-1} aria-hidden
+          onChange={(event) => { void read(event.target.files?.[0])
+            event.target.value = '' }} />
+        {text && editable && <button type="button" onClick={() => onTranscriptFile('', '')} className="cms-press inline-flex h-7 items-center gap-1 rounded-md px-2 text-[13px] text-muted-foreground hover:bg-muted hover:text-foreground"><X className="size-3.5" aria-hidden />Remove</button>}
+        {text && <span className="text-xs text-muted-foreground">{words.toLocaleString('en-US')} words</span>}
+      </div>
+      <textarea id="post-transcript" value={transcript} aria-describedby={sync ? 'post-transcript-sync' : undefined} disabled={!editable} maxLength={TRANSCRIPT_MAX} rows={text ? 8 : 3}
+        onChange={(event) => onTranscript(event.target.value)}
+        placeholder="Or paste the transcript here, with a blank line between paragraphs"
+        className="-mx-1.5 block max-h-[28rem] w-full resize-y rounded-md border border-[var(--border-soft)] bg-transparent px-2 py-1.5 text-sm leading-relaxed placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/20" />
+      {sync && <p id="post-transcript-sync" className={cn('text-xs', sync.off ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground')}>{sync.label}</p>}
     </div>
   </div>
 }

@@ -42,7 +42,7 @@ BreadcrumbList on posts, CollectionPage on `/blog`, `og:image` / `twitter:image`
 | **P2** | `robots.txt` blocks pages that carry noindex, and addresses that redirect | Explorations, `/foundation`, `/home-v*`, `/*-x` | Let them be crawled: the noindex and the 301 do the work |
 | **P2** | Long descriptions | `/economics` 262 chars, `/research` 225, `/history` 187 (aim ~120–160) | Copy: propose shorter ones |
 | **P2** | Generic titles | "Analytics · NEAR", "History · NEAR", "Research · NEAR" | Copy: propose descriptive ones |
-| **P2** | Video posts have no `VideoObject` | `src/lib/schema.ts` takes `video` but does not use it | Add it on PostV |
+| **P2** | Video posts have no `VideoObject` | `src/lib/schema.ts` takes `video` but does not use it | Done on the branch `feat/video-transcripts` (Dec 14): `videoObject()` on every video post, with its length and transcript; the transcript also shows as a closed line under the video |
 | **P2** | BreadcrumbList on posts only | | Add to the final pages |
 | **P2** | AI training policy not decided | At launch `robots.txt` allows every bot, training bots included | Decide (near.org today allows them all explicitly) |
 | **P3** | Brotli | gzip only | Railway / CDN |
