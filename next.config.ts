@@ -51,14 +51,12 @@ const nextConfig: NextConfig = {
       { source: "/:page(analytics|community|history|economics|solutions|research)-x", destination: "/:page", permanent: false },
       // Dec 15 2026 (D505): the iso hub hero (D) is /solutions; the previous page is a version again at /solutions-x
       { source: "/solutions-d", destination: "/solutions", permanent: false },
-      { source: "/chain-abstraction-c", destination: "/chain-abstraction", permanent: false },   // version C, the Linear hero, is the page since Dec 15, 2026 (D506); the Celestial (D503) is back at -b
-      { source: "/chain-abstraction-d", destination: "/chain-abstraction", permanent: false },   // version D, the isometric System and the builders picture in the site green, is the page since Dec 15, 2026 (D512)
       { source: "/home-v:v([1-6])", destination: "/", permanent: true },
       { source: "/home-v13", destination: "/", permanent: false },
       // the explorations removed on Dec 15, 2026 (the versions nobody links to; branch backup/2026-12-15-pre-cleanup keeps them): each old address
       // leads to the page it was a version of
       { source: "/home-v:v(7|8|9|10|11|12)", destination: "/", permanent: false },
-      { source: "/:page(analytics|brand|chain-abstraction|community|economics|history|protocol|research|solutions)-:v([a-e])", destination: "/:page", permanent: false },
+      { source: "/:page(analytics|brand|chain-abstraction|community|economics|history|protocol|research|solutions)-:v([a-e])", destination: "/:page", permanent: false },   // also Chain Abstraction's -c (the Linear hero) and -d (the isometric System), the page since Dec 15, 2026
       { source: "/blog-index-:v([a-d])", destination: "/blog", permanent: false },
       { source: "/hero-:v([a-h])", destination: "/", permanent: false },
       // the internal catalogs removed the same day (/extra, its buttons inventory, /index) lead home; the design system keeps only its proposal
