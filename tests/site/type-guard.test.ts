@@ -16,7 +16,10 @@ const OUTSIDE = /components\/design-system\//
 const EXCEPTIONS = [/face__|bx-face|svg|\btext\b|tspan|::marker/, /^\.l-mark$/, /fb-mission__big/, /^\.pd-(chip|kicker|h1)$/,
   // Community's flight hero (D499): the approved handoff's flock.css, kept as supplied, sets the hero copy against the screen's height on portrait
   // phones and very wide screens so the copy, the tree and the flock share one screen (its art is placed from the copy's height)
-  /^\[data-near-flight\] \.ui-hero__(h|lede|actions a)$/]
+  /^\[data-near-flight\] \.ui-hero__(h|lede|actions a)$/,
+  // the homepage's lake hero (D500): the approved handoff sizes its copy against the film (cqw on wider screens, vw on phones), so the copy sits on the
+  // water at every width; its title and changing word are drawn in the canvas
+  /^\.pin--lake \.lake-copy p$/]
 const ALLOWED = /^(var\(--type-[a-z0-9-]+\)|[\d.]+em|calc\([^)]*em\s*\*[^)]*\)|calc\([\d.\s*]+em[^)]*\)|[\d.]+%|inherit|0)$/
 
 function cssFiles(): string[] {
