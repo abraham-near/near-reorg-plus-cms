@@ -51,5 +51,9 @@ COPY --from=migrate /migrate /migrate
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/public ./public
+# whichever commands Railway runs work: railway.json's (node server.js; npm --prefix /migrate run db:deploy) or the service's older ones
+# (npm start; npm run db:deploy, still set in its settings and winning over railway.json in Dec 2026). This only edits the image's copy of
+# package.json, not the repo's, so `npm run db:deploy` and `npm start` keep their usual meaning locally.
+RUN npm pkg set scripts.db:deploy="npm --prefix /migrate run db:deploy" scripts.start="node server.js"
 EXPOSE 3000
 CMD ["node", "server.js"]
