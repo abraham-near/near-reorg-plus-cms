@@ -15,8 +15,7 @@ import { mountFan, type Film } from "./fan-scene";
 const BASE = "/economics/fan/";
 // Two encodes of the handoff's Fan.mp4 (2026-12-14): AV1 where it decodes in hardware, H.264 everywhere else (fan-scene.ts picks). New encodes
 // get new names. They sit in public/ beside the stills (as Analytics' rise.mp4), not in the media bucket: the scene streams the film with
-// fetch, and a same-origin file needs no CORS from the bucket (Dec 14). The H.264 encode is still to come: until it is here, a browser
-// without a smooth AV1 decoder shows the still.
+// fetch, and a same-origin file needs no CORS from the bucket (Dec 14). AV1 2.6 MB, H.264 4.3 MB; both fragmented, keyframes at 0 and 4 s.
 const FILMS: Film[] = [
   { src: `${BASE}fan-v2-av1.mp4`, type: 'video/mp4; codecs="av01.0.12M.10"', efficient: true },
   { src: `${BASE}fan-v2-h264.mp4`, type: 'video/mp4; codecs="avc1.640033"' },
