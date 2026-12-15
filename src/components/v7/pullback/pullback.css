@@ -80,7 +80,7 @@
 }
 @keyframes lake-mark { from { background-size: 0% 100%; } }
 /* ?rm=1 (the site's switch, html[data-rm] from its head script): the still with words before the first paint; media queries can't see the flag */
-html[data-rm] .pin--pullback .near-pullback picture img { content: url("/home-lake/still-2048.webp"); }
+html[data-rm] .pin--pullback .near-pullback picture img { content: url("/home-lake/still-2048-forest-d2.webp"); }
 /* v18 (Lawrence: "elegantly bring up the plate ... fade it up after it all loads ... prevents us from seeing anything popping on from load"): on ?water=2
    nothing shows in the hero's box until the canvas has its first true frame (the film's frame 0 under the simulated lake); then the whole picture
    rises out of the paper over 1.4 s on a soft-start ease (the entrance ease jumped ~15% on its first frame). No placeholder (v17's plate-w2 was a picture of a moving thing: any cut from it to the canvas shows).
@@ -89,11 +89,11 @@ html[data-w2]:not([data-rm]) .pin--pullback .near-pullback:not([data-still]) pic
 html[data-w2]:not([data-rm]) .pin--pullback .near-pullback:not([data-still]) canvas { opacity: 0; transition: opacity 1.4s cubic-bezier(.33, 0, .2, 1); }
 html[data-w2]:not([data-rm]) .pin--pullback .near-pullback[data-playing]:not([data-still]) canvas { opacity: 1; }
 html[data-w2]:not([data-rm]) .pin--pullback .near-pullback[data-still] picture { animation: pullback-rise 1.4s cubic-bezier(.33, 0, .2, 1) both; }
-html[data-w2]:not([data-rm]) .pin--pullback .near-pullback[data-still] picture img { content: url("/home-lake/still-2048.webp"); }
-@media (max-width: 760px) { html[data-w2]:not([data-rm]) .pin--pullback .near-pullback[data-still] picture img { content: url("/home-lake/still-1080.webp"); } }
+html[data-w2]:not([data-rm]) .pin--pullback .near-pullback[data-still] picture img { content: url("/home-lake/still-2048-forest-d2.webp"); }
+@media (max-width: 760px) { html[data-w2]:not([data-rm]) .pin--pullback .near-pullback[data-still] picture img { content: url("/home-lake/still-1080-forest-d2.webp"); } }
 html[data-w2]:not([data-rm]) .pin--pullback .near-pullback .pullback-fade { display: none; }   /* the picture already shows the still and rises itself: the 0.5 s layer on top, dropped mid-rise, made a dip */
 @keyframes pullback-rise { from { opacity: 0; } }
-@media (max-width: 760px) { html[data-rm] .pin--pullback .near-pullback picture img { content: url("/home-lake/still-1080.webp"); } }
+@media (max-width: 760px) { html[data-rm] .pin--pullback .near-pullback picture img { content: url("/home-lake/still-1080-forest-d2.webp"); } }
 /* a late film takes over the still (data-still) with a 400 ms crossfade rather than a cut: the still stays under it */
 .pin--pullback .near-pullback[data-still][data-playing] picture { visibility: visible; }
 .pin--pullback .near-pullback[data-still] canvas { visibility: visible; opacity: 0; }
