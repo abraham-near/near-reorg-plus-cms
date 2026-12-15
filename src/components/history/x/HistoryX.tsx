@@ -3,7 +3,7 @@
 // copy, the grid where it earns its place, no eyebrows or decorative numbers. From the top:
 //   1 the hero, on bare paper like the homepage's (no grid, no crosshair near the header): the H1 with its Kepler word, the subhead, the two actions |
 //     beside them (under them on phones), the art, decorative: a tree's cross section in a green glass rim that grows from a young section to the full
-//     one, inside a drawn iso frame (HeroRings.tsx, Dec 14 2026, D501; it replaced the Figma iso drawing, HeroIso.tsx, kept for a way back);
+//     one, inside a drawn iso frame (PorcelainRings.tsx, with animated SVG guides);
 //   2 Origin, on the grid: SectionHead (the heading | the two paragraphs);
 //   3 the milestones: SectionHead, then the system's Timeline (2017 → 2026): it pins while the years travel sideways, one at the centre at a time
 //     (its marker green, the others faint); on phones or with reduced motion the line scrolls sideways by hand;
@@ -15,7 +15,7 @@ import { useRef } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
 import { PageHero, SectionHead, Spacer, TextLink, Timeline } from "@/components/ui";
 import { HERO, MILESTONES, ORIGIN, TODAY } from "../content";
-import { HeroRings } from "./HeroRings";
+import { PorcelainRings } from "./PorcelainRings";
 import { mount } from "./motion";
 import "../../v3/proof-deeper/proof-deeper.css";
 import "./history-x.css";
@@ -32,7 +32,7 @@ export function HistoryX() {
       <PageHero id="hx-h1" title={HERO.h1} accent={HERO.accent} lede={HERO.sub}
         primary={{ label: HERO.primary.label, href: HERO.primary.href, external: isExt(HERO.primary.href) }}
         secondary={{ label: HERO.secondary.label, href: HERO.secondary.href, external: isExt(HERO.secondary.href) }}
-        art={<div className="hx-hero__art hx-hero__art--rings"><HeroRings /></div>} />
+        art={<div className="hx-hero__art hx-hero__art--rings"><PorcelainRings /></div>} />
 
       {/* ───────────── 2 · Origin, on the grid (components/ui SectionHead, split): the heading | the two paragraphs */}
       <section className="l-sec hx-origin" id="origin" aria-labelledby="hx-or-t">

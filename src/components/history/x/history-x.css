@@ -48,4 +48,7 @@
 @media (max-width: 859px) {
   .hs-x .hx-hero__art { justify-self: start; width: min(100%, 460px); }   /* the drawing is wide (1404 × 1128): the column's full width */
   .hs-x .hx-hero__art--rings { justify-self: center; width: min(112%, 600px); margin-inline: calc((100% - min(112%, 600px)) / 2); top: 0; }   /* a little wider than the text, into the margins */
+  /* the system caps the art's column at 560 px (ui/system.css); on tablets the text runs wider, so the tree sat left of it (critic v06, 768: 47–647 in
+     a 67–701 column). Here the column is the text's own width, so the tree centres on the text */
+  .hs-x .ui-hero__art:has(> .hx-hero__art--rings) { max-width: none; }
 }
