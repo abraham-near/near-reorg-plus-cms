@@ -22,6 +22,7 @@ import { useFigures } from "@/components/figures/FiguresProvider";
 import { BUILDERS, CLOSE, HERO, proofFor, SOLUTIONS, SPOTLIGHT } from "../content";
 import { HeroHub } from "../b/Hero";
 import { ShardWall } from "./ShardWall";
+import { PlateHub } from "../d/PlateHub";
 import { mount } from "./motion";
 import "../../v3/proof-deeper/proof-deeper.css";
 import "./solutions-x.css";
@@ -43,19 +44,27 @@ const fig = (v: string) => {
 /** the site's dot icons (v3/header/icons.ts), one per solution */
 const SOL_ICON: Record<string, string> = { payments: "near-com", agentic: "near-ai", defi: "chain-abstraction", treasury: "economics", ai: "quantum-security" };
 
-export function SolutionsX() {
+/** the hero's art: "hub" (Solutions B's drawing, the live /solutions) or "plate" (/solutions-d: the isometric hub plate after Lawrence's reference,
+ *  Dec 14 2026, ../d/solutions-d.css; a still mock, the graphic itself to be designed from it) */
+export type SolutionsHero = "hub" | "plate";
+const PLATE = "/solutions/hero/iso-hub-v05-objects.webp";   // v05: v03 with its floor lines taken out; the drawing draws them (D505)
+
+/** `plate`: the plate's src when hero="plate" (default: v03) */
+export function SolutionsX({ hero = "hub", plate = PLATE }: { hero?: SolutionsHero; plate?: string } = {}) {
   const PROOF = proofFor(useFigures());   // live: the route hands them down (FiguresProvider)
   const ref = useRef<HTMLDivElement>(null);
   useScrollMotion(ref, mount);
 
   return (
-    <div ref={ref} className="l-page so-x">
+    <div ref={ref} className={`l-page so-x${hero === "plate" ? " so-x--plate" : ""}`}>
       {/* ───────────── 1 · hero (PageHero): copy on the paper, one drawing. [[TBD: graphic by Ali]] placeholder: Solutions B's hub (NEAR and the five
           solutions round it), still, its labels hidden */}
       <PageHero id="sx-h1" title={HERO.h1} accent={HERO.accent} lede={HERO.sub}
         primary={{ label: HERO.primary.label, href: HERO.primary.href, external: isExt(HERO.primary.href) }}
         secondary={{ label: CLOSE.primary.label, href: CLOSE.primary.href, external: isExt(CLOSE.primary.href) }}
-        art={<figure className="sx-hero__art sx-art" aria-hidden="true"><HeroHub /></figure>} />
+        art={hero === "plate"
+          ? <PlateHub plate={plate} />
+          : <figure className="sx-hero__art sx-art" aria-hidden="true"><HeroHub /></figure>} />
 
       {/* ───────────── 2 · proof: the homepage's strip, five figures */}
       <section className="l-sec sx-proof" aria-label="NEAR in numbers">
