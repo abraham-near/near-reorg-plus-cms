@@ -17,6 +17,8 @@ export const metadata: Metadata = {
   description: META.description,
   alternates: { canonical: "/solutions" },
 };
+// ?plate= reads searchParams, so the page renders per request (as /foundation-art/transparency does); without this the build fails to prerender it.
+export const instant = false;
 
 // v08 (Dec 15): the plate is rendered in 3D from the same model the drawing is made from (hubModel.ts, the tool page /solutions-d/plate), so every
 // edge is straight and the drawing lies on it exactly; then run image to image (Nano Banana 2.1) for richer glass, with no mark in it, and the official
