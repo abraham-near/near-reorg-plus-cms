@@ -22,7 +22,8 @@ const ORIGIN = "/images/home/bw/origin-glass-model.webp";   // D347: K1, the sam
 export default async function Home() {
   await connection();
   // posts: up to seven per filter (two covers and five rows), the CMS's posts only; figures: NEAR in numbers' live volume and chains (Dune)
-  const [posts, figures] = await Promise.all([latestPosts(21, "home"), getFigures()]);
+  // the figures are not awaited (FiguresProvider takes the read): the page streams at once and they follow, below the first screen
+  const posts = await latestPosts(21, "home"), figures = getFigures();
   return <DeeperPostsProvider posts={posts}><FiguresProvider value={figures}><PullbackPage top="private" turn origin={ORIGIN} privHero={<WorldPullback />} /></FiguresProvider></DeeperPostsProvider>;
 }
 

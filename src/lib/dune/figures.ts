@@ -1,8 +1,8 @@
 import "server-only";
 // The site's live figures, read from Dune (https://docs.dune.com/api-reference): the Intents figures once a day, the NEAR price every six hours.
 // Each read is a "use cache" entry whose lifetime runs to the next scheduled hour (format.ts DAILY_HOURS, PRICE_HOURS), so a page serves the cached
-// figures and the first request after 04:00 UTC (or 10, 16, 22 for the price) reads Dune again in the background. Visitors never wait on Dune and
-// never cause more than one read per slot. Cost: about 2–4 Dune credits a day for the Intents query and a fraction of one per price read
+// figures and the first request after 04:00 UTC (or 10, 16, 22 for the price) reads Dune again in the background. Visitors never wait on Dune
+// (not even on an empty cache after a deploy: getFigures' WAIT) and never cause more than one read per slot. Cost: about 2–4 Dune credits a day for the Intents query and a fraction of one per price read
 // (~200–350 a month of the plan's 200K). A deploy reads once more when the pages are prerendered.
 //
 // The key is DUNE_API_KEY (Railway variables; never in the repo). Without it, or when Dune fails or returns something that does not look right,
@@ -92,9 +92,29 @@ async function readPrice(): Promise<Price | null> {
 const markIntents = (i: Figures["intents"], m: (s: string) => string): Figures["intents"] =>
   ({ ...i, volume: m(i.volume), fees: m(i.fees), tvl: m(i.tvl), chains: m(i.chains), assets: m(i.assets), swaps: m(i.swaps) });
 
-/** the site's figures: Dune's where it answered, lib/figures.ts's snapshot for the rest */
+// Never wait on Dune (Dec 15, 2026). The cached reads above answer at once while their entry lives; but the cache is the server process's memory, so
+// after every deploy or restart the first visitor's request ran Dune's query (5–20 s, up to TIMEOUT) before the page could stream: / took 10.4 s
+// to finish right after a deploy, 0.3 s on the next request. Now a read gets WAIT ms; past that the page goes on with the last good read (this
+// process's, else the database's, else lib/figures.ts's snapshot) while the read finishes in the background and fills the cache for the next
+// request. The build (prerendering /analytics) still waits for Dune, so a static page is never baked with the fallback.
+const WAIT = process.env.NEXT_PHASE === "phase-production-build" ? TIMEOUT + 5_000 : 1_000;
+async function within<T>(read: Promise<T>, fallback: () => Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<typeof LATE>((r) => { timer = setTimeout(() => r(LATE), WAIT); });
+  const first = await Promise.race([read, late]);
+  clearTimeout(timer);
+  if (first !== LATE) return first as T;
+  read.catch(() => {});   // it goes on, and fills the cache when Dune answers
+  return fallback();
+}
+const LATE = Symbol("late");
+const intentsFallback = async (): Promise<Intents | null> =>
+  lastIntents ?? (lastIntents = await withMostChains(intentsFromRow(await lastSnapshot<DailyRow>("intents")), 0));
+const priceFallback = async (): Promise<Price | null> => lastPrice ?? (lastPrice = priceFromRow(await lastSnapshot<PriceRow>("price")));
+
+/** the site's figures: Dune's where it answered (or the last good read, when it has not yet: see WAIT), lib/figures.ts's snapshot for the rest */
 export async function getFigures(): Promise<Figures> {
-  const [intents, price] = await Promise.all([readIntents(), readPrice()]);
+  const [intents, price] = await Promise.all([within(readIntents(), intentsFallback), within(readPrice(), priceFallback)]);
   const f = STATIC_FIGURES;
   return {
     asOf: intents?.asOf ?? f.asOf,
