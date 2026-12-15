@@ -40,7 +40,9 @@ const nextConfig: NextConfig = {
       { source: "/about-c", destination: "/history-c", permanent: true },
       { source: "/about-:v(a|b)", destination: "/history-:v", permanent: true },
       // the MVP versions X are the menu's pages now, at the plain addresses; their -x addresses still lead to them (not permanent: still exploring)
-      { source: "/:page(analytics|community|history|economics|solutions|research)-x", destination: "/:page", permanent: false },
+      { source: "/:page(analytics|community|history|economics|research)-x", destination: "/:page", permanent: false },
+      // Dec 15 2026 (D505): the iso hub hero (D) is /solutions; the previous page is a version again at /solutions-x
+      { source: "/solutions-d", destination: "/solutions", permanent: false },
       { source: "/chain-abstraction-c", destination: "/chain-abstraction", permanent: false },   // version C, the Linear hero, is the page since Dec 15, 2026 (D506); the Celestial (D503) is back at -b
       { source: "/home-v:v([1-6])", destination: "/", permanent: true },
       { source: "/home-v:v([1-6])/:path*", destination: "/", permanent: true },
