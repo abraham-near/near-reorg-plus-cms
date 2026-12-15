@@ -1,5 +1,5 @@
 "use client";
-// Homepage pullback (/home-v13, Dec 14, 2026): a fork of ../lake (the hero on /, D500) for Lawrence's alternate homepage. Copied file for file, with its
+// Homepage pullback (home v13, Dec 14, 2026; the hero on / since Dec 15, D504): a fork of ../lake (/home-v12's hero, D500), Lawrence's alternate homepage. Copied file for file, with its
 // classes renamed (pin--pullback, near-pullback, pullback-copy, pullback-fade, --pullback-mask) so its global CSS never reaches / after a client-side
 // visit; ./pullback.js is ../lake/lake.js with the same renames, and the film, plate and stills are still /home-lake/'s. Change this copy, not ../lake.
 // What follows is ../lake/WorldLake.tsx's note, as forked:
