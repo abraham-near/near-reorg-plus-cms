@@ -16,7 +16,7 @@ export const ATLAS = {
   steps: ["Foundation", "Our purpose", "Our commitment"],
   marks: ["FOUNDATION", "COMMUNITY"] as [string, string],
   height: "/foundation/atlas/height.bin",
-  plate: "/foundation/atlas/matterhorn.webp",
+  plate: "/foundation/atlas/matterhorn-v2.webp",   // Dec 15, 2026: q88, 468 -> 356 KB (SSIM 0.988), full size (the engine may zoom in)
 };
 
 /** a title line with its Kepler phrase (the phrase that ends the line) */

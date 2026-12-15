@@ -18,6 +18,9 @@ const BASE = "/economics/fan/";
 // fetch, and a same-origin file needs no CORS from the bucket (Dec 14). AV1 2.6 MB, H.264 4.3 MB; both fragmented, keyframes at 0 and 4 s.
 const FILMS: Film[] = [
   { src: `${BASE}fan-v2-av1.mp4`, type: 'video/mp4; codecs="av01.0.12M.10"', efficient: true },
+  // Dec 15, 2026: HEVC for Apple's hardware decoder (Macs and iPhones without AV1), 3.4 MB instead of H.264's 4.5 MB (VMAF 96 against it). No
+  // B-frames, so its second fragment starts exactly at the 4 s seam (film-cuts.ts); with them it did not, and the scene could not cut it
+  { src: `${BASE}fan-v2-hevc.mp4`, type: 'video/mp4; codecs="hvc1.1.6.L150.B0"', efficient: true },
   { src: `${BASE}fan-v2-h264.mp4`, type: 'video/mp4; codecs="avc1.640033"' },
 ];
 type Action = { label: string; href: string; external?: boolean };

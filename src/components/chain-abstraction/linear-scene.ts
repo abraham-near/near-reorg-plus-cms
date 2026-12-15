@@ -22,7 +22,7 @@ export function mountLinear({ track: wrap, hero, canvas, pause = null, assetBase
   const out = (x: number) => 1 - (1 - clamp(x)) ** 3;   // the entrances' long ease-out
   const mix = (a: number, b: number, t: number) => a + (b - a) * t;
   const load = (name: string) => { const i = new Image(); i.decoding = "async"; i.src = assetBase + name; return i; };
-  const glass = load("crystal.webp"), pearl = load("porcelain.webp"), light = load("caustic.webp");
+  const glass = load("crystal.webp"), pearl = load("porcelain-v2.webp"), light = load("caustic.webp");
   const tile = document.createElement("canvas"); tile.width = tile.height = 108;
   const bctx = tile.getContext("2d")!;
 

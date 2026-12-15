@@ -48,13 +48,26 @@ const nextConfig: NextConfig = {
       { source: "/about-c", destination: "/history-c", permanent: true },
       { source: "/about-:v(a|b)", destination: "/history-:v", permanent: true },
       // the MVP versions X are the menu's pages now, at the plain addresses; their -x addresses still lead to them (not permanent: still exploring)
-      { source: "/:page(analytics|community|history|economics|research)-x", destination: "/:page", permanent: false },
+      { source: "/:page(analytics|community|history|economics|solutions|research)-x", destination: "/:page", permanent: false },
       // Dec 15 2026 (D505): the iso hub hero (D) is /solutions; the previous page is a version again at /solutions-x
       { source: "/solutions-d", destination: "/solutions", permanent: false },
-      { source: "/chain-abstraction-c", destination: "/chain-abstraction", permanent: false },   // version C, the Linear hero, is the page since Dec 15, 2026 (D506); the Celestial (D503) is back at -b
-      { source: "/chain-abstraction-d", destination: "/chain-abstraction", permanent: false },   // version D, the isometric System and the builders picture in the site green, is the page since Dec 15, 2026 (D512)
       { source: "/home-v:v([1-6])", destination: "/", permanent: true },
-      { source: "/home-v13", destination: "/", permanent: false },   // home v13, the pullback, is the homepage since Dec 15, 2026 (D504); ?water= passes through
+      { source: "/home-v13", destination: "/", permanent: false },
+      // the explorations removed on Dec 15, 2026 (the versions nobody links to; branch backup/2026-12-15-pre-cleanup keeps them): each old address
+      // leads to the page it was a version of
+      { source: "/home-v:v(7|8|9|10|11|12)", destination: "/", permanent: false },
+      { source: "/:page(analytics|brand|chain-abstraction|community|economics|history|protocol|research|solutions)-:v([a-e])", destination: "/:page", permanent: false },   // also Chain Abstraction's -c (the Linear hero) and -d (the isometric System), the page since Dec 15, 2026
+      { source: "/blog-index-:v([a-d])", destination: "/blog", permanent: false },
+      { source: "/hero-:v([a-h])", destination: "/", permanent: false },
+      // the internal catalogs removed the same day (/extra, its buttons inventory, /index) lead home; the design system keeps only its proposal
+      { source: "/extra", destination: "/", permanent: false },
+      { source: "/extra/:path*", destination: "/", permanent: false },
+      { source: "/index", destination: "/", permanent: false },
+      { source: "/design-system", destination: "/design-system/proposed", permanent: false },
+      { source: "/design-system/:page(compare|components)", destination: "/design-system/proposed", permanent: false },
+      { source: "/post-:v(a|b|c|d|v)", destination: "/blog", permanent: false },
+      { source: "/foundation-art/:path*", destination: "/near-foundation", permanent: false },
+      { source: "/solutions-d/:path*", destination: "/solutions", permanent: false },   // home v13, the pullback, is the homepage since Dec 15, 2026 (D504); ?water= passes through
       { source: "/home-v:v([1-6])/:path*", destination: "/", permanent: true },
       // posts removed in the rebuild that have a close equivalent: one 301 straight to it, also from the old .html address (the rest answer
       // 410 in src/proxy.ts; the list is src/cms/lib/posts/removed.ts). Before the .html rule below, so that address is a single hop too.

@@ -2,17 +2,16 @@
 
 The new near.org: the site's pages and the NEAR CMS (the blog's back office) in one Next.js 16 app. Production deploys from `main` on Railway: https://near-reorg-plus-cms-last-version.up.railway.app
 
-- **`/index`** lists the **final pages**, one card each.
-- **`/extra`** lists the **explorations**: the other versions of each page and the ones not chosen.
+- The site's final pages are listed in `src/lib/final-pages.ts` (the sitemap and `npm run check:grid` read it). Since Dec 15, 2026 there is no catalog of versions (`/index` and `/extra` were removed); a version being explored lives at its own address until it is chosen or dropped.
 - The CMS has its own guide: [`src/cms/README.md`](src/cms/README.md). It covers roles, the editor, the Claude connector and the API.
 
 ## The site today
 
 | Address | Page | Code |
 |---|---|---|
-| `/` | **Homepage**: since Dec 14, 2026 (D500) the lake hero ("NEAR is private" and the cycling word drawn over the mountain-and-lake film, `src/components/v7/lake`, through V7Page's `privHero`), also at `/home-v12`; the page before it, with v10's type-only hero (Nov 25 to Dec 14), is `/home-v11`. The rest of the page, as before, in home v7's order: the rail (side scroll), then the dark Stack, then Real Usage, proof and Go deeper; the same page as `/home-v8`, except that the Stack's drawing turns in 3D into its pose as it forms, then holds still (Dec 2; `src/components/v7/stack/turn.ts`). Home v7 (`/home-v7`, the film hero) stays at its own address, also on `/index`; v10 (`/home-v10`, Stack second, the homepage Nov 20–25), v9 (`/home-v9`, the still headline) and v8 (`/home-v8`) are on `/extra`. | `src/components/v7` (on pieces of v1–v5) |
+| `/` | **Homepage**: since Dec 15, 2026 (D504) home v13, Lawrence's pullback: "NEAR is private" and the cycling word over the mountain-and-lake plate, its water simulated in code, the camera pulling back as you scroll (`src/components/v7/pullback`, through `PullbackPage`'s `privHero`; `/home-v13` redirects here). Then, in home v7's order: the rail, the dark Stack turning in 3D, Real Usage, proof and Go deeper. The earlier homes (v7–v12) were removed on Dec 15, 2026; their addresses redirect to `/`. | `src/components/v7/pullback` (on pieces of v1–v7) |
 | `/blog` | **Blog**: version E (Lawrence's choice). The CMS's posts, the lead post always on screen, All / Blog / Press / Watch as large words, tag pills you can combine (the CMS's tags, with NEAR AI, NEAR Intents, near.com and NEAR Protocol first), and the homepage's ruled cards with date and tags, nine at a time. | `src/components/blog/e` |
-| `/blog/<slug>` | **Blog post**: layout B (Cover) by default; `?layout=a\|c\|d` shows A, C or D. `/post-b` is the sample article. | `src/components/v3/post` |
+| `/blog/<slug>` | **Blog post**: layout B (Cover) by default; `?layout=a\|c\|d` shows A, C or D; a video post opens in the video layout (V). | `src/components/v3/post` |
 | `/near-foundation` | **NEAR Foundation**: Foundation E (Living columns), with F's pillars and F's Council. | `src/components/foundation/e` (+ `f`) |
 | `/analytics` | **Analytics**: X (MVP, the Nov 19 review). Sample figures until the live feed lands. | `src/components/analytics/x` |
 | `/economics` | **Economics**: X (MVP), from the October 2026 doc. | `src/components/economics/x` |
@@ -23,19 +22,15 @@ The new near.org: the site's pages and the NEAR CMS (the blog's back office) in 
 | `/protocol` | **Protocol** (Stack in the menu): the final page (since Nov 25, 2026), after the team's Figma collage: the Vercel page's (near-homepage-directions /protocol) isometric hero, index, Private Shard, dark run (quantum, Chain Signatures, developers) and Go deeper, with version B's pinned chapter (Nightshade 3.0, dynamic resharding), Speed and lower sections. Copy from the October 2026 doc. Illustrative motion, not live data. | `src/components/protocol/final` (+ `b/parts.tsx`) |
 | `/contact` | **Contact**: a short about, the form and NEAR's social links. Messages are saved in the database (`ContactMessage`, through `POST /api/contact`) and read in the CMS under Messages (admins only). | `src/components/contact` |
 | any unknown address | **404**: A, "Lost in the mist". | `src/components/notfound/a` |
-| `/index`, `/extra` | The two lists of pages (see below). | `src/app/(site)/index`, `src/app/(site)/extra` |
+| `/design-system/proposed` | The type research and the proposal applied: a working page for the team, not in the menu or the sitemap. | `src/components/design-system/proposed` |
 | `/admin` | The CMS. | `src/cms`, `src/app/(cms)` |
 | `/r/<code>` | A **review link** from the CMS (Comments): opens the site with the comments widget for whoever holds it. Never indexed. | `src/cms/lib/review`, `src/components/review` |
 
-Explorations that still have their own routes are listed at `/extra`:
-- home v12 at `/home-v12` (Dec 14, 2026, D500): the homepage with the lake hero ("NEAR is private" and the changing word drawn over a mountain-and-lake film with WebGL reflections; `src/components/v7/lake`, the approved handoff's module), to compare with `/`. On load the title's words rise in, then the copy, then the changing word after a moment (a word-free plate shows until the film's first frame). Its film is `public/home-lake/lake-1440.mp4` (one 4 MB file for every screen, committed): same origin on purpose, since WebGL can't read video from the `/cms/` bucket (no CORS header);
-- the blog post layouts `/post-a`, `/post-b`, `/post-c` and `/post-d` (D: the October 2026 Figma's blog look; the CMS picker still offers A–C only), and `/post-v`, the video post layout (a CMS post with Format: Video always opens in it);
-- the blog index versions A–D at `/blog-index-a…d` (E is the live `/blog`; A is direction J, the previous `/blog`, `src/components/v3/blog/j`): B and D from the October 2026 Figma's two blog frames (nodes 980:723, 756:41), C is B on the homepage's soft ruled grid (`src/components/blog/<letter>`). Not `/blog-b…d`: those still redirect to `/blog` (the old directions A–L);
-- the MVP versions X from the Nov 19 review (`src/components/<page>/x`) are the menu's Analytics, Community, History, Economics, Solutions and Research, at the plain addresses (`/analytics`…); `/analytics-x`, `/community-x`, `/history-x`, `/economics-x`, `/solutions-x` and `/research-x` still lead there (a temporary redirect). One version per page: mostly copy, no eyebrows or decorative numerals, no ruled grid by the header, the site's dot icons where they help, graphics as placeholders (`[[TBD: graphic by Ali]]`);
-- Analytics A–E at `/analytics-a`…`/analytics-e` (C was `/analytics` until Nov 19, 2026);
-- Economics A–C at `/economics-a…c`, History A–C at `/history-a…c` and Community A–C at `/community-a…c` (the menu's versions until Nov 19, 2026: Economics A, History C, Community B);
-- Protocol A–D at `/protocol-a`…`/protocol-d` (B was the menu's `/protocol` Nov 20–25, 2026; its sections are shared with the final page through `src/components/protocol/b/parts.tsx`). Copy verbatim from the October 2026 doc in `src/components/protocol/content.ts`.
-- Solutions, Research and Brand A–C at `/solutions-a…c`, `/research-a…c`, `/brand-a…c` (the menu's `/brand` isn't built yet: it redirects to `/brand-a` for now). Copy in `src/components/<page>/content.ts`: Solutions verbatim from the October 2026 doc, Research from its Technical Papers note and near.org/papers, Brand adapted from its agency brief.
+### What changed (December 15, 2026)
+
+- **Homepage:** home v13 (the pullback) is `/`.
+- **Cleanup:** every page no page of the site linked to was removed, with the code only it used: the older versions of each page (`/<page>-a`…`-e`, `/blog-index-a…d`), the earlier homes (`/home-v7`…`-v12`), the hero studies (`/hero-a…h`, `/extra/hero-*`), the post prototypes (`/post-a…d`, `/post-v`), the tools (`/foundation-art/*`, `/solutions-d/plate`), the catalogs `/index` and `/extra` (with `/extra/buttons`) and the design system's pages but its proposal. Their addresses redirect to the page they were a version of (`redirects()` in `next.config.ts`). The branch `backup/2026-12-15-pre-cleanup` keeps all of it.
+- **Footer:** the Official Rules link (to a page that never existed) is gone.
 
 ### What changed (November 2026)
 
@@ -57,49 +52,33 @@ Explorations that still have their own routes are listed at `/extra`:
 - **Contact:** rebuilt as about + form + social links.
 - **Hero film:** home v7's film is served from the media bucket (see "Big media").
 
-## Pages: /index and /extra
+## Pages and versions
 
-There are two lists, and each page belongs to one of them.
-
-| | `/index` | `/extra` |
-|---|---|---|
-| What | the final version of each page, at the address it ships at | explorations, versions to compare, versions not chosen |
-| List | `src/app/(site)/index/pages.ts` (`FINALS`) | `src/app/(site)/extra/pages.ts` (`GROUPS`) |
-| Pictures | `public/index/<id>.webp` | `public/extra/<name>.webp` |
-
-Both show a 1200×750 picture per card. Make it with the dev server running:
-
-```bash
-npm run capture -- /contact public/index/contact.webp          # path, output, optional wait in ms (default 5000)
-BASE=http://localhost:3000 npm run capture -- /blog public/index/blog.webp
-```
-
-`scripts/capture.mjs` loads the page in headless Chrome at 1440×900, scrolls to the top and saves the first screen as WebP. It reads from `BASE` (default `http://localhost:3300`) and uses Google Chrome on macOS unless `CHROME` names another binary.
+The final pages are listed in `src/lib/final-pages.ts`. There is no catalog page: a version being explored lives at its own address, reached by link.
 
 ### A new version of a page (an exploration)
 
-1. **Route:** add it under `src/app/(site)/<page>-<letter>/page.tsx`, for example `/contact-b` or `/foundation-g`.
+1. **Route:** add it under `src/app/(site)/<page>-<letter>/page.tsx`, for example `/contact-b`.
    - Its code goes in `src/components/<page>/<letter>/`.
    - Wrap it in `BlogShell` (`src/components/v3/blog/BlogShell.tsx`), which gives it the site's header, footer and v3 values.
-2. **List it:** add an entry to the right group in `extra/pages.ts` (or a new group), then capture its picture into `public/extra/`.
-3. **Leave the final page alone:** don't touch the final page or its entry in `index/pages.ts` until the new version is chosen.
+   - Keep it out of search: the `-<letter>` addresses are not in the sitemap; add the pattern to the noindex list in `next.config.ts` if it is new.
+2. **Leave the final page alone** until the new version is chosen.
+
+To share a picture of a page, `npm run capture -- <path> <out.webp>` (`scripts/capture.mjs`) saves its first screen at 1440×900 from the running dev server (`BASE`, default `http://localhost:3300`).
 
 ### When a version is chosen
 
 1. **Address:** move it to the final address.
    - Rename the route folder, for example `git mv src/app/(site)/contact-b src/app/(site)/contact`, after moving the old one aside or deleting it.
    - Give the old address a redirect in `next.config.ts` → `redirects()`.
-2. **`/index`:** update the page's entry in `index/pages.ts` (note and tags) and capture its picture again into `public/index/`.
-3. **`/extra`:** in `extra/pages.ts`, point the entry to the new address and mark it `featured: true`; unmark the old one.
-4. **Links:**
-   - Make sure the header (`src/components/v3/header/links.ts`) and footer (`src/components/v3/footer/Footer.tsx`) link to the final address.
-   - Also check the older shared header and footer in `src/components/shared/`.
-5. **Clean up:** delete versions nobody needs any more, with their components and pictures. Look for files nothing imports and assets nothing references before deleting.
+2. **List:** add the page to `src/lib/final-pages.ts` if it is new.
+3. **Links:** make sure the header (`src/components/v3/header/links.ts`) and footer (`src/components/v3/footer/Footer.tsx`) link to the final address.
+4. **Clean up:** delete versions nobody needs any more, with their components and pictures. Look for files nothing imports and assets nothing references before deleting.
 
 ## Building a page
 
 - **Shell:**
-  - `BlogShell` = `V3Header` (with `spread stay soft`) + `<main>` + `V3Footer`. There is no version switch or Extra pages chip on the pages: versions are reached from `/extra`.
+  - `BlogShell` = `V3Header` (with `spread stay soft`) + `<main>` + `V3Footer`. There is no version switch on the pages: a version is reached at its own address.
   - `FixVersion v="v3"` sets the page's values (`html[data-version="v3"]`, `src/styles/versions.css`).
 - **Type:**
   - Fonts load in `src/styles/fonts.ts`. Montreal Medium and Regular for the header load from `src/components/v3/header/font.ts`.
@@ -120,10 +99,9 @@ BASE=http://localhost:3000 npm run capture -- /blog public/index/blog.webp
   - `src/app/(site)/not-found.tsx` handles a page that calls `notFound()`.
   - Both render `NotFoundA`.
 
-## The homepage (home v7, v8 and v9)
+## The homepage (home v13)
 
-- **Route and owner:** the homepage is `src/app/(site)/page.tsx`: `V7Page top="private"` (v10's hero in v7's order, as `/home-v8`). `/home-v7` (earlier), `/home-v8`, `/home-v9` and `/home-v10` (on `/extra`) are the other versions, on the same code. Lawrence owns `src/components/v7`.
-- **Home v8 and v9** (`/home-v8`, `/home-v9`; v9 is `/`): Lawrence's branches `NEAR-is-private-CYCLE` and `NEAR-is-privacy-HEADLINE`, on the same `V7Page` with `top="private"` or `top="privacy"`. `top` swaps the hero and the intro for one type-only section (`v7/private`) and turns on those branches' lower page: the signed identity in the rail, Origin above Go deeper, the black-and-white photos, the voices one at a time (`v7/voices`) and the mailboxes. Their styles sit under `html[data-v7="priv"]` in `v7.css`, so `/home-v7` stays as it was.
+- **Route and owner:** the homepage is `src/app/(site)/page.tsx`: `PullbackPage top="private"` with `WorldPullback` as its hero (`src/components/v7/pullback`, Lawrence's; coordinate with him before changing it). The earlier homes were removed on Dec 15, 2026 (`/home-v7`…`-v13` redirect to `/`; branch `backup/2026-12-15-pre-cleanup` keeps them).
 - **Code:** `src/components/v7` builds the page from pieces of v1–v5:
   - `V1Page` and its boot (world, rail, Stack);
   - v4's rail and Stack;
@@ -183,7 +161,6 @@ Dev notes:
 ## Working with Claude
 
 Claude Code reads `CLAUDE.md` (which points here and to `AGENTS.md`). Before changing pages:
-- Read "Pages: /index and /extra" above.
-- Put new versions in `/extra`. A version reaches `/index` only once it is chosen.
-- Capture a picture for every card you add.
+- Read "Pages and versions" above.
+- Put new versions at their own address; a version replaces the final page only once it is chosen.
 - Keep this README's tables up to date.

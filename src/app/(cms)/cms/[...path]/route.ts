@@ -15,8 +15,9 @@ export async function GET(_req: Request, ctx: RouteContext<'/cms/[...path]'>) {
     status: 302,
     headers: {
       Location: url,
-      // Well under the signature lifetime (lib/bucket.ts) so a cached redirect never points at an expired URL.
-      'Cache-Control': 'public, max-age=3600',
+      // A day: a URL is signed at its 6-day window's start and valid 7 days (lib/bucket.ts), so a redirect cached at the window's very end
+      // still points at a live URL. Was an hour: a page view re-asked for every picture's redirect after it.
+      'Cache-Control': 'public, max-age=86400',
     },
   })
 }

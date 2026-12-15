@@ -50,22 +50,21 @@ const Photo = ({ p }: { p: { src: string; alt: string } }) => (
 
 /** `deeper`: News from NEAR's posts, the first two as covers and the rest as the list (the route reads them: lib/blog/deeper.ts); none: no section */
 /** `figures`: the live figures for the rails (the route reads them: lib/dune/figures.ts); none: lib/figures.ts's snapshot */
-/** `hero`: the hero's drawing, "linear" (/chain-abstraction since Dec 15, 2026, D506), "celestial" (the page Dec 14–15, now /chain-abstraction-b,
-    D503) or "cascade" (/chain-abstraction-a, D493); the copy is the same */
+/** `hero`: the hero's drawing, "linear" (/chain-abstraction since Dec 15, 2026, D506), "celestial" (the page Dec 14–15, D503) or "cascade"
+    (D493); the copy is the same. Only "linear" has a page; the other two stay as options. */
 /** version D's legend, top down as its drawing (D509, D510): your account, Intents, Omnibridge, Chain Signatures; the account's line is
     SYSTEM.accountFirst, which reads on its own as a first line */
 const SYS_D_LEGEND = [SYSTEM.accountFirst, SYSTEM.legend[1], SYSTEM.legend[2], SYSTEM.legend[0]];
 const HEROES = { celestial: HeroCelestial, cascade: HeroCascade, linear: HeroLinear };
-/** `system`: section 5's form, "plates" (the reference's four-layer plate | the copy, then the closing line | a photo) or "iso" (version D,
-    version D, Dec 15, 2026, the page since that day (D512): one isometric drawing whose layers draw what the legend says | the copy with the closing line; no photo) */
+/** `system`: section 5's form, "plates" (the reference's four-layer plate | the copy, then the closing line | a photo) or "iso" (version D, the
+    page since Dec 15, 2026 (D512): one isometric drawing whose layers draw what the legend says | the copy with the closing line; no photo) */
 export function ChainAbstraction({ deeper = [], figures = STATIC_FIGURES, hero = "linear", system = "iso" }: { deeper?: readonly DeeperEntry[]; figures?: Figures; hero?: keyof typeof HEROES; system?: "plates" | "iso" /* "iso", version D's isometric System (D508-D510), is the page since Dec 15, 2026 (D512); "plates" is the section before it */ }) {
   const RAILS = railsFor(figures);
   const Hero = HEROES[hero];   // one copy, three drawings
   return (
     <CaRoot>
       {/* ───────────── 1 · hero (the drawing: the "Linear", D506: ./HeroLinear.tsx, ./linear-scene.ts; the "Celestial" handoff, D503:
-          ./HeroCelestial.tsx, ./celestial-scene.ts, at /chain-abstraction-b; or the "Cascade" one, D493: ./HeroCascade.tsx, ./cascade-scene.ts,
-          at /chain-abstraction-a) */}
+          ./HeroCelestial.tsx, ./celestial-scene.ts; or the "Cascade" one, D493: ./HeroCascade.tsx, ./cascade-scene.ts; only the Linear has a page) */}
       <Hero>
         <div className="pf-hero__text">
           <h1 id="ca-h1" className="pf-h1 ca-h1" data-h1="">{HERO.name}</h1>

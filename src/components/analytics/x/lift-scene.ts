@@ -16,6 +16,8 @@ type Attrs = Record<string, string | number>;
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const ease = (x: number) => { x = clamp(x); return x * x * (3 - 2 * x); };
 
+import { pickFilm, type FilmSource } from "@/lib/media/films";
+
 // the handoff's tables (lift.js)
 const HEIGHTS = [66.8, 100.4, 83.6, 75.2, 100.4, 92, 96.2, 100.4, 163.4, 171.8, 134, 142.4, 171.8, 218, 150.8, 163.4];
 // each cap keeps its own travel, acceleration and scroll interval
@@ -45,13 +47,16 @@ export type LiftParts = {
   svg: SVGSVGElement;
   cue: HTMLElement | null; // the jump to Core stats
   stillSrc: string;        // the finished still (reduced motion, blocked, stalled or failed playback)
-  filmSrc: string;         // Rise.mp4: attached only when it will play (never under reduced motion)
+  films: FilmSource[];     // Rise.mp4's encodes, best first (lib/media/films.ts): one is attached only when it will play (never under reduced motion)
   prefix: string;          // makes the SVG's ids unique
 };
 
 export function mountLift(P: LiftParts) {
   const { track, stage, copy, art, still, film, svg, cue, prefix } = P;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  // the encode to play, picked once (a few ms; play() waits for it): AV1 or HEVC where they decode in hardware at the film's size, else H.264
+  let filmSrc = "";
+  const picked = pickFilm(film, P.films, { width: 2400, height: 1920, framerate: 60, bitrate: 1.2e6 }).then((src) => { filmSrc = src; });
   const id = (s: string) => `${prefix}-${s}`;
   const add = <K extends keyof SVGElementTagNameMap>(parent: Element, name: K, attrs: Attrs = {}) => {
     const el = document.createElementNS(NS, name) as SVGElementTagNameMap[K];
@@ -320,7 +325,8 @@ export function mountLift(P: LiftParts) {
   function play() {
     cancelAnimationFrame(raf); raf = 0;
     if (reduce.matches) { finish(); return; }
-    if (!film.getAttribute("src")) { film.src = P.filmSrc; still.dataset.loading = ""; }
+    if (!filmSrc) { void picked.then(() => { if (!dead) play(); }); return; }
+    if (!film.getAttribute("src")) { film.src = filmSrc; still.dataset.loading = ""; }
     else if (film.error) { finish(); return; }
     if (fallback) { still.src = still0; still.dataset.loading = ""; }
     fallback = false; endedAt = 0; time = 0; lastT = -1; lastMove = prevNow = performance.now();

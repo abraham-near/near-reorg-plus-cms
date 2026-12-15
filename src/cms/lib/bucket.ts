@@ -22,10 +22,13 @@ const client =
 
 export const bucketEnabled = client !== null
 
-// Signatures are anchored to the start of a daily window so every request in that window
-// gets the same URL — browsers and the bucket can then cache the media itself.
-const WINDOW_MS = 24 * 60 * 60 * 1000
-const EXPIRES_IN_S = 2 * 24 * 60 * 60
+// Signatures are anchored to the start of a 6-day window so every request in that window
+// gets the same URL — browsers and the bucket can then cache the media itself (keys are
+// content-hashed, the bucket sends immutable). Valid 7 days, S3's longest, so a URL signed at
+// a window's start outlives it by a day: the /cms redirect (cached a day) never points at an
+// expired one. Was a daily window (2-day expiry) until Dec 15, 2026: a re-download every day.
+const WINDOW_MS = 6 * 24 * 60 * 60 * 1000
+const EXPIRES_IN_S = 7 * 24 * 60 * 60
 
 /** Uploads one object. Keys are content-hashed (`cms/<sha1-16>.<ext>`), so they are cached as immutable. */
 export async function putMedia(key: string, body: Buffer, contentType: string, contentDisposition?: string) {
