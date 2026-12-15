@@ -37,7 +37,8 @@ const PLATES: Record<string, string> = {
 };
 
 export default async function SolutionsPage({ searchParams }: { searchParams: Promise<{ plate?: string }> }) {
-  const [figures, q] = await Promise.all([getFigures(), searchParams]);
+  // the figures are not awaited (FiguresProvider takes the read): the page streams at once and they follow, below the first screen
+  const figures = getFigures(), q = await searchParams;
   const plate = PLATES[q.plate ?? ""] ?? PLATES.v09;
   return <BlogShell home="/"><FiguresProvider value={figures}><SolutionsX hero="plate" plate={plate} /></FiguresProvider><CloseScene sub={CLOSE.sub} primary={CLOSE.primary} secondary={CLOSE.secondary} ruled /></BlogShell>;
 }
