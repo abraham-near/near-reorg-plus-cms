@@ -400,7 +400,7 @@ void main(){
   if(!ground){   // v17 (review): the noise only off the water
   float n=(fbm(fuv*vec2(3.2,4.)+vec2(.013*t,0.))-.5)*fw*1.1;
   e=S(0.,fw,fuv.x+n)*S(0.,fw,1.-fuv.x+n)*S(0.,fw*.7,fuv.y+n)*S(0.,fw*1.4,1.-fuv.y+n);
-  if(pl>.5){vec2 pu=puv(fuv);float pw=.04*S(0.,.002,dz),m=n*.25;e=S(0.,pw,pu.x+m)*S(0.,pw,1.-pu.x+m)*S(0.,pw*.7,pu.y+m);}   // v08: the mist only past the plate
+  if(pl>.5){vec2 pu=puv(fuv);float pw=.2*S(0.,.002,dz),m=n*.25;e=S(0.,pw,pu.x+m)*S(0.,pw,1.-pu.x+m)*S(0.,pw*.7,pu.y+m);}   // v08: the mist only past the plate   // forest (critic): .04 -> .2, the forest plate's textured clouds showed the narrow fade as a straight band at the left edge mid-pull
   }
   a=mix(paper,a,seen?e:0.);
  }
@@ -465,7 +465,7 @@ export function mountLake(root, url, opts={}) {
  const pin=root.closest('.pin'),copy=[...root.querySelectorAll('.pullback-copy > *')]
  const U={wo:0,sc:1,rz:1,tl:0,vl:1,cx:.06,tk:1,tb:0,fk:0,mi:0,gr:/[?&]grid=1/.test(location.search)?1:0,vm:0,lx:0,cxc:.33726,mvp:[.67,1],lpp:[.67,1],pl:0,hc:0,mr:/[?&]mirror=1/.test(location.search)?1:0,cl:pullOn&&/[?&]clean=1/.test(location.search)?1:0,wv:pullOn&&/[?&]water=2/.test(location.search)?2:pullOn&&/[?&]water=1/.test(location.search)?1:0,rt:0,sv:0,wr:0}
  // v08: the world plate and the range layers (03_design/home-hero/r08-pullback/world-plate/); ?plate=0 shows v07's mist instead, for comparison
- const PLATES=pullOn&&!/[?&]plate=0/.test(location.search)?['/home-lake/pullback-plate-v01.webp','/home-lake/pullback-far-v01.webp','/home-lake/pullback-matte-v01.webp']:[]
+ const PLATES=pullOn&&!/[?&]plate=0/.test(location.search)?['/home-lake/pullback-plate-forest-d2.webp','/home-lake/pullback-far-forest-d2.webp','/home-lake/pullback-matte-forest-d2.webp']:[]
  // v09 (?video=1, review): the rendered water (03_design/home-hero/r08-pullback/v09-video/): the rest loop and the move, scrubbed by the scroll
  const VID=pullOn&&/[?&]video=1/.test(location.search)?{loop:'/home-lake/v09/rest-loop-draft-v02.mp4',move:'/home-lake/v09/move-draft.mp4',s0:.15,s1:1.2,n:185,fps:24,line:.67381}:null
  const lpv=VID&&document.createElement('video'),mvv=VID&&document.createElement('video')
@@ -489,10 +489,14 @@ export function mountLake(root, url, opts={}) {
  // the <picture>). The canvas starts on the seed as soon as the fonts are in, the simulated lake moving from the first frame; the film takes over the
  // range when it arrives, and the title's intro runs on its clock as before. ?refl=film (v14's reflection) reads the film's water: full film, old start.
  let TOP=!!(opts.pull&&W2&&!/[?&]refl=film/.test(location.search))
- const TOP_URL='/home-lake/lake-top-1440.mp4'
+ // forest (branch, 2026-12-15, Lawrence: "a forest of trees instead of snow. It can be muted but should have some green"; "I want to create a new
+ // looping plate that we extend, It will replace the old plate"; "Use D2"): the plate is option D2, the lake film restyled by HappyWan Edit Video
+ // (Prime, 1080p, Weave; C's spruce still as reference, brighter morning light), looped (its last 1.5 s dissolve into its start) and graded so its
+ // sky meets the paper as the snow film's did (240,240,231); cropped and seeded as v17/v18 did. The pull-back plates are D2's first frame extended.
+ const TOP_URL='/home-lake/lake-top-forest-d2-1440.mp4'
  // v18 (Lawrence: a white flicker on load at the shoreline): the seed is the cropped film's own frame 0 (its 560 rows, the last row run down to fill
  // the texture), not plate-2048 (the canvas's output, its mist already in, so the mist went on twice), so the film's arrival changes nothing
- const seedP=TOP?(()=>{const i=new Image();i.decoding='async';i.src='/home-lake/film-top-0-1440.webp';return i.decode().then(()=>{const c=document.createElement('canvas');c.width=1440;c.height=900;const x=c.getContext('2d');x.drawImage(i,0,0);x.drawImage(i,0,559,1440,1,0,560,1440,340);return c}).catch(()=>null)})():Promise.resolve(null)
+ const seedP=TOP?(()=>{const i=new Image();i.decoding='async';i.src='/home-lake/film-top-forest-d2-0-1440.webp';return i.decode().then(()=>{const c=document.createElement('canvas');c.width=1440;c.height=900;const x=c.getContext('2d');x.drawImage(i,0,0);x.drawImage(i,0,559,1440,1,0,560,1440,340);return c}).catch(()=>null)})():Promise.resolve(null)
  let booted=false,preRaf=0,upT=-1
  const locs={}   // v17 (review): uniform locations, looked up once
  const gl=film.getContext('webgl2',{alpha:false})
@@ -548,6 +552,8 @@ function titleOffset(age,s=size){
 // "by design" holds 4 s longer than the film's 20 s loop allows (Lawrence, 2026-12-14): the words run on their own 24 s cycle, on a clock that counts the
 // film's laps (laps x 20 + its time), so every other word and every transition keeps its timing
 const cycle=24,hold=cycle-.245,AI_AT=+((typeof location!=="undefined"&&location.search.match(/[?&]ai=([\d.]+)/)||[])[1]??1.15)
+// forest branch: the D2 film is 440 frames at 24 fps (18.333 s: its last 1.5 s dissolved into its start), not the snow film's 20 s, so a lap counts its own length
+const LAP=440/24
 let inkA=.058,lastLayout=0,typesetAt=-1,metrics=[],offset,base,size,heading=[],laps=0,prevT=0,introRun=null,lead=2
 function smooth(x){x=clamp(x);return x*x*(3-2*x)}
 function measure(){
@@ -613,7 +619,7 @@ function draw(t,clock=t,still=false){
    lead=introRun?AI_AT:3   // v15 (Lawrence: AI waited too long after private; halve it): private reads as in when its fade clears (~.9 s), so the seen gap ~1.1 -> ~.55 s
  }
  if(lastLayout!==W)measure()
- let total=laps*20+t
+ let total=laps*LAP+t
  let pre=introRun&&total<lead,intro=pre?t:Infinity
  let w=((total-lead)%cycle+cycle)%cycle
  let n=pre?-1:Math.min(8,Math.floor(w/beat)),a=w-n*beat

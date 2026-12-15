@@ -29,7 +29,7 @@ import "./pullback.css";
 const BASE = "/home-lake/";
 // one film for every screen (2026-12-14): 1440 x 900 H.264 CRF 28, 4 MB, small enough for the repo; it scores as the old 1280 phone file did
 // against the 47 MB master, and on the page it reads as the old 1820 desktop file (06_tests/2026-12-14-home-lake/film-ab-r2/)
-const VIDEO = `${BASE}lake-1440.mp4`;
+const VIDEO = `${BASE}lake-forest-d2-1440.mp4`;   // forest branch: plate D2 (pullback.js has the note)
 const LATE = 2500;   // ms for the film to draw its first frame before the still with its words (and the copy) is shown instead
 /* the word-free plate is chosen in CSS media terms, before any script runs, only where the intro can play; the still with words is the fallback */
 const INTRO = "(prefers-reduced-motion: no-preference) and (scripting: enabled)";
@@ -92,7 +92,7 @@ export function WorldPullback() {
       const pic = root.querySelector<HTMLImageElement>("picture img");
       if (!fade || !pic?.currentSrc.includes("/plate-")) { swap(); return; }
       const img = new Image(); img.className = "pullback-fade"; img.alt = ""; img.setAttribute("aria-hidden", "true"); fading = img;
-      img.src = matchMedia("(max-width: 760px)").matches ? `${BASE}still-1080.webp` : `${BASE}still-2048.webp`;
+      img.src = matchMedia("(max-width: 760px)").matches ? `${BASE}still-1080-forest-d2.webp` : `${BASE}still-2048-forest-d2.webp`;
       img.decode().catch(() => {}).then(() => {
         if (fading !== img || !root.hasAttribute("data-still")) return;
         root.querySelector("picture")!.after(img);
@@ -130,10 +130,10 @@ export function WorldPullback() {
         {/* the plate (word-free, where the intro will play) or the still with its words: art-directed at the canvas's own sizes so it sits exactly
             where the canvas draws; alt="" keeps it from screen readers */}
         <picture>
-          <source data-plate="" media={`${INTRO} and (max-width: 760px)`} srcSet={`${BASE}plate-1080.webp`} width={1080} height={1231} />
-          <source data-plate="" media={INTRO} srcSet={`${BASE}plate-2048.webp`} width={2048} height={1280} />
-          <source media="(max-width: 760px)" srcSet={`${BASE}still-1080.webp`} width={1080} height={1231} />
-          <img src={`${BASE}still-2048.webp`} width={2048} height={1280} alt="" fetchPriority="high" decoding="async" />
+          <source data-plate="" media={`${INTRO} and (max-width: 760px)`} srcSet={`${BASE}plate-1080-forest-d2.webp`} width={1080} height={1231} />
+          <source data-plate="" media={INTRO} srcSet={`${BASE}plate-2048-forest-d2.webp`} width={2048} height={1280} />
+          <source media="(max-width: 760px)" srcSet={`${BASE}still-1080-forest-d2.webp`} width={1080} height={1231} />
+          <img src={`${BASE}still-2048-forest-d2.webp`} width={2048} height={1280} alt="" fetchPriority="high" decoding="async" />
         </picture>
         <canvas aria-hidden="true" />
         <div className="pullback-copy">
