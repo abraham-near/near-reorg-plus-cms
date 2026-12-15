@@ -37,8 +37,19 @@
 .pv-tr[data-live] .pv-tr__t { max-height: min(60vh, 36rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .pv-tr[data-live] .pv-tr__t:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .pv-tr[data-live] .pv-tr__seg { cursor: pointer; border-radius: 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-@media (hover: hover) { .pv-tr[data-live] .pv-tr__seg:hover { color: var(--ink); } }
-.pv-tr[data-live] .pv-tr__seg.is-on { color: var(--ink); background: color-mix(in srgb, var(--green) 26%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--green) 26%, transparent); }
+/* hover: a sentence reads as something to touch (a soft grey pad in the mark's shape); the box shows its thin scrollbar only while pointed at */
+@media (hover: hover) {
+  .pv-tr[data-live] .pv-tr__seg:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 6%, transparent); }
+  .pv-tr__t { scrollbar-color: transparent transparent; }
+  .pv-tr__t:hover, .pv-tr__t:focus-visible { scrollbar-color: var(--l-line) transparent; }
+}
+/* the sentence being said: green at 40%; while the video plays the rest of the text steps back, so the mark stands out by contrast (as synced
+   lyrics do). No weight change: bolder words would reflow the paragraph on every sentence. */
+.pv-tr[data-live] .pv-tr__t { transition: color 0.3s; }
+.pv-tr[data-live][data-playing] .pv-tr__t { color: color-mix(in srgb, var(--graphite) 55%, transparent); }
+.pv-tr[data-live] .pv-tr__seg { transition: color 0.2s, background-color 0.2s, box-shadow 0.2s; }
+.pv-tr[data-live] .pv-tr__seg.is-on, .pv-tr[data-live] .pv-tr__seg.is-on:hover { color: var(--ink); background: color-mix(in srgb, var(--green) 40%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--green) 40%, transparent); }
+@media (prefers-reduced-motion: reduce) { .pv-tr[data-live] .pv-tr__t, .pv-tr[data-live] .pv-tr__seg { transition: none; } }
 /* one keyboard stop per paragraph: hidden until it has focus, then it reads "Play from 0:31" */
 .pv-tr[data-live] .pv-tr__go { display: inline-block; position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; background: none; color: var(--ink); font: 500 var(--t-label)/1 var(--sans); letter-spacing: var(--t-label-tr); text-transform: uppercase; }
 .pv-tr[data-live] .pv-tr__go:focus-visible { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin-right: 0.75em; padding: 4px 6px; outline: 2px solid var(--ink); outline-offset: 1px; cursor: pointer; }
@@ -77,3 +88,6 @@
   .pv-aside .pa-keys { margin: 0 auto; }
   .pv-read--split:has(.pv-aside:not(.pv-aside--empty)) .pv-main { padding-top: 32px; }
 }
+
+/* a video post with no text under it: the closing row is the tags alone (PostV drops its Share, the facts row's is right above) */
+.pst-v .pv-end--tags { grid-template-columns: minmax(0, 1fr); }

@@ -62,6 +62,7 @@ export function PostV({ article: A }: { article: Article }) {
   useReveal(art);
   const text = "html" in A.body ? A.body.html.trim() !== "" : A.body.blocks.length > 0;
   const keys = A.takeaways.length > 0;
+  const read = text || keys;
   // with a transcript, the video and its transcript share one row (8 + 4, under the facts row's columns) and the text below keeps that split
   const side = !!A.video && !!A.transcript && A.transcript.length > 0;
 
@@ -97,7 +98,7 @@ export function PostV({ article: A }: { article: Article }) {
           )}
         </header>
 
-        {(text || keys) && (side ? (
+        {read && (side ? (
           <div ref={art} className="bl-row pv-read pv-read--split" data-row="">
             <div className="bl-cell pa-main pv-main">
               {text && <Body article={A} notes="foot" />}
@@ -115,12 +116,15 @@ export function PostV({ article: A }: { article: Article }) {
           </div>
         ))}
 
-        <footer>
-          <div className="bl-row pa-end" data-row="">
-            <div className="bl-cell pa-end__tags" data-rv=""><Tags article={A} /></div>
-            <div className="bl-cell pa-end__share" data-rv=""><Share title={A.title} /></div>
-          </div>
-        </footer>
+        {/* the closing Share only after text: with nothing between, the facts row's Share is right above it */}
+        {(read || A.tags.length > 0) && (
+          <footer>
+            <div className={`bl-row pa-end${read ? "" : " pv-end--tags"}`} data-row="">
+              <div className="bl-cell pa-end__tags" data-rv=""><Tags article={A} /></div>
+              {read && <div className="bl-cell pa-end__share" data-rv=""><Share title={A.title} /></div>}
+            </div>
+          </footer>
+        )}
       </article>
 
       {A.more.length > 0 && <section aria-labelledby="pa-more-t">

@@ -5,7 +5,7 @@
 // which do not run JavaScript, read it as is. Nothing here hides it any other way. Works without JavaScript; find-in-page opens it in Chrome.
 //
 // Synced (an uploaded video whose transcript the CMS lined up with its subtitles, Post.transcriptSync): each sentence is a span with its start
-// time. Only while the transcript is open, the sentence being said is marked and kept in view inside the transcript's own box (never by
+// time. Only while the transcript is open, the sentence being said is marked (and, while the video plays, the rest steps back) and kept in view inside the transcript's own box (never by
 // scrolling the page), and a click on a sentence plays the video from there. The words, and what crawlers read, are the same either way.
 import { useEffect, useRef, type ReactNode } from "react";
 import type { SyncSegment, TranscriptSync } from "@/lib/blog/transcript";
@@ -97,9 +97,11 @@ function useSync(ref: React.RefObject<HTMLDetailsElement | null>, sync: Transcri
       pending = window.setTimeout(() => { if (!window.getSelection()?.toString()) play(target); }, 250);
     };
     const quiet = () => { quietUntil = performance.now() + QUIET_AFTER_SCROLL; };
+    // while the video plays, the text around the marked sentence steps back (post-v.css [data-playing])
+    const playing = () => { if (video.paused || video.ended) delete details.dataset.playing; else details.dataset.playing = ""; };
     const passive = { passive: true };
     const handlers: [EventTarget, string, EventListener, AddEventListenerOptions?][] = [
-      [video, "timeupdate", mark], [video, "seeked", mark], [box, "click", seek as EventListener],
+      [video, "timeupdate", mark], [video, "seeked", mark], [video, "play", playing], [video, "pause", playing], [video, "ended", playing], [box, "click", seek as EventListener],
       [box, "wheel", quiet, passive], [box, "touchmove", quiet, passive], [box, "keydown", quiet],
     ];
     const listen = (yes: boolean) => {
@@ -110,6 +112,7 @@ function useSync(ref: React.RefObject<HTMLDetailsElement | null>, sync: Transcri
         else target.removeEventListener(type, fn, options);
       }
       if (yes) mark();
+      if (yes) playing(); else delete details.dataset.playing;
     };
     const toggle = () => listen(details.open);
     details.addEventListener("toggle", toggle);
@@ -122,6 +125,7 @@ function useSync(ref: React.RefObject<HTMLDetailsElement | null>, sync: Transcri
       spans[current]?.removeAttribute("aria-current");
       resize.disconnect();
       delete details.dataset.live;
+      delete details.dataset.playing;
       box.removeAttribute("tabindex");
       box.removeAttribute("role");
       box.removeAttribute("aria-label");
