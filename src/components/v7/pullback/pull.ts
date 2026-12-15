@@ -32,10 +32,11 @@ const PULL_V12 = {
   hand: typeof location !== "undefined" ? +(location.search.match(/[?&]hand=([\d.]+)/)?.[1] ?? 2.5) : 2.5,
 } as const;
 
-/** v12 runs with ?water=2 (read on the client; the server never uses the clock) */
-export const PULL_W2 = typeof location !== "undefined" && /[?&]water=2/.test(location.search);
+/** v12 runs with the coded water: the default since 2026-12-15 (Lawrence: "make it the default"); ?water=0 or ?water=1 bring back the older looks.
+ *  Read on the client; the server never uses the clock. */
+export const PULL_W2 = typeof location !== "undefined" && !/[?&]water=[01]/.test(location.search);
 export const PULL: typeof PULL_V11 | typeof PULL_V12 = PULL_W2 ? PULL_V12 : PULL_V11;
 
 /** v17: html[data-w2] (?water=2, not ?refl=film); v18: pullback.css holds the hero's box empty until the canvas's first frame, then fades it up */
 /** whether this load runs the pull-back: motion on (the OS setting and ?rm=1) and a desktop width; decided once, before the first paint, as html[data-pull] */
-export const PULL_HEAD = `(function(){try{var h=document.documentElement;if(/[?&]rm=1/.test(location.search))return;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(!matchMedia('(min-width: 761px)').matches)return;h.setAttribute('data-pull','');if(/[?&]water=2/.test(location.search)&&!/[?&]refl=film/.test(location.search))h.setAttribute('data-w2','')}catch(e){}})();`;
+export const PULL_HEAD = `(function(){try{var h=document.documentElement;if(/[?&]rm=1/.test(location.search))return;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(!matchMedia('(min-width: 761px)').matches)return;h.setAttribute('data-pull','');if(!/[?&]water=[01]/.test(location.search)&&!/[?&]refl=film/.test(location.search))h.setAttribute('data-w2','')}catch(e){}})();`;
