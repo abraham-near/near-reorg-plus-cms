@@ -141,6 +141,15 @@ export const GROUPS: Group[] = [
     ],
   },
   {
+    id: "chain-abstraction",
+    title: "Chain Abstraction",
+    note: "near.org/chain-abstraction, one page with two hero drawings from the team's handoffs; the rest of the page is the same. The Celestial (D503) is /chain-abstraction since Dec 14, 2026 (Lawrence's choice); the Cascade (D493), the page's hero Dec 13–14, is kept at /chain-abstraction-a.",
+    pages: [
+      { href: "/chain-abstraction", n: "B", name: "Chain Abstraction · Celestial", note: "The Celestial hero: six tilted orbits fade in round an emerald glass centre, settle into one plane and their beads line up as glass; scrolling turns it all to flat vectors and merges the paths into one expanding orbit, and back again. Canvas 2D, live and reversible with the scroll. On /chain-abstraction since Dec 14, 2026.", tags: ["Canvas 2D", "Scroll-driven", "Orbits"], img: "/extra/chain-abstraction.webp", featured: true },
+      { href: "/chain-abstraction-a", n: "A", name: "Chain Abstraction · Cascade", note: "The Cascade hero: a glass ring of chains opens, its paths pour down into one account, and scrolling draws it out as a halo; Canvas 2D with rendered sprites, live and reversible with the scroll. The page's hero Dec 13–14, 2026; not chosen.", tags: ["Canvas 2D", "Scroll-driven", "Glass"], img: "/extra/chain-abstraction-a.webp" },
+    ],
+  },
+  {
     id: "solutions",
     title: "Solutions",
     note: "near.org/solutions (Solutions, \"Explore use cases\" in the menu) from the October 2026 doc's Solutions Hub copy, three versions in the official pages' hand. Copy verbatim (components/solutions/content.ts); the logo wall uses the partner files in the repo, the rest set as names until their logos are in. X is /solutions, in the menu (since Nov 19, 2026). It is the MVP from the Nov 19 review: one version, mostly copy, no eyebrows or numerals, no grid by the header, graphics as placeholders for Ali.",
@@ -148,6 +157,7 @@ export const GROUPS: Group[] = [
       { href: "/solutions-a", n: "A", name: "Solutions · Ruled grid", note: "The homepage's ruled grid as a precise index: the five solutions as ruled rows (number, title, body, builder chips, link) that light as you scroll, Confidential Intents on the dark band, the builders as a ruled logo wall.", tags: ["Ruled grid", "Scroll index", "Logo wall"], img: "/extra/solutions-a.webp" },
       { href: "/solutions-b", n: "B", name: "Solutions · Drawn", note: "NEAR Foundation's isometric hand: each solution a small machine that builds as you scroll (payments crossing chains, agents settling, solvers bidding, a vault rebalancing, an enclave with the host locked out), the private shard under redaction bars.", tags: ["Iso drawings", "Foundation hand", "Builds on scroll"], img: "/extra/solutions-b.webp" },
       { href: "/solutions-c", n: "C", name: "Solutions · Editorial", note: "The homepage's big type and bw photos: the five solutions as chapters whose numeral and title hold while the story passes, the spotlight on a dark band, a quiet logo wall.", tags: ["Editorial", "Sticky chapters", "Dark band"], img: "/extra/solutions-c.webp" },
+      { href: "/solutions-d", n: "D", name: "Solutions · Iso hub hero", note: "X with a new hero: the isometric hub from Lawrence's reference (Dec 14, 2026), an emerald glass core with porcelain stations on hairline orbits, simplified. As the page opens the render fades up while its orbits and spokes draw themselves on; on the first scroll each piece turns into a clean vector drawing of itself, one by one from the core out; back at the top they turn back.", tags: ["Hero mock", "Iso hub", "Scroll turn"], img: "/extra/solutions-d.webp" },
       { href: "/solutions", n: "X", name: "Solutions · MVP", note: "A cleaned for the MVP: no kickers or numbering, a calm hero, the solutions and builders on the homepage's ruled grid with room to breathe, Confidential Intents as a dark band between them, dot icons on the solutions, two placeholder drawings from B awaiting Ali.", tags: ["MVP", "Grid", "Dark band"], img: "/extra/solutions-x.webp", featured: true },
     ],
   },

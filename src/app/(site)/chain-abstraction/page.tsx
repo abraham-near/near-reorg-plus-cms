@@ -8,7 +8,7 @@ import { CloseScene } from "@/components/shared/CloseScene";
 import { CLOSE, META } from "@/components/chain-abstraction/content";
 import { getFigures } from "@/lib/dune/figures";
 
-// near.org/chain-abstraction: the reference page (near-homepage-directions.vercel.app/chain-abstraction) ported onto v3's shell, closing with the
+// near.org/chain-abstraction: the hero is the "Celestial" handoff since Dec 14, 2026 (D503; the Cascade, D493, is at /chain-abstraction-a). The reference page (near-homepage-directions.vercel.app/chain-abstraction) ported onto v3's shell, closing with the
 // homepage's scene over its own ground. Copy: components/chain-abstraction/content.ts. Go deeper lists the CMS's newest posts (the reference's items
 // filling any gap): rendered on request as /blog is (the database is not reachable at build), the read cached by the CMS's tags.
 export const instant = false;
@@ -23,5 +23,5 @@ export const metadata: Metadata = {
 export default async function ChainAbstractionPage() {
   await connection();
   const [deeper, figures] = await Promise.all([latestPosts(8, "chain-abstraction"), getFigures()]);   // figures: the rails' live volume, swaps, chains (Dune)   // two covers and up to six rows, as many as fit beside them (shared/news: MediaList fit)
-  return <BlogShell home="/"><ChainAbstraction deeper={deeper} figures={figures} /><CloseScene photo={null} sub={CLOSE.sub} primary={CLOSE.primary} ruled /></BlogShell>;
+  return <BlogShell home="/"><ChainAbstraction deeper={deeper} figures={figures} hero="celestial" /><CloseScene photo={null} sub={CLOSE.sub} primary={CLOSE.primary} ruled /></BlogShell>;
 }

@@ -1,0 +1,58 @@
+/* The Chain Abstraction hero, version B: "Celestial" (./HeroCelestial.tsx, ./celestial-scene.ts; the handoff's source/celestial.css, scoped to the
+   page and fitted to the site's hero). The copy keeps the site's type, top (--hero-top) and left edge; the handoff's layout is kept otherwise:
+   - wide screens: a 210svh track pins the 100svh hero for 110svh of scroll, the art on the right (56 % wide, centred at 51 % height, edge mask);
+   - portrait up to 1199 px wide (phones and tablets; the handoff stops at 820): copy on top, the art under it, the whole hero pinned as above;
+   - short landscape screens (540 px tall or less): nothing pins; copy left, art right, the opening and the orbit play, the scroll changes nothing.
+   The art is transparent: the ground is the hero's own (the handoff's #f6f5f2 to #eeede9), washed to the page's paper as the drawing turns to
+   vectors. Scroll height is reserved only while the scene loads or runs, never for reduced motion, a failed load or no scripts. */
+.ca .ca-cel { position: relative; background: var(--paper); }
+.ca .pf-hero.ca-cel__hero { position: sticky; top: 0; display: block; box-sizing: border-box; min-height: 100vh; min-height: 100svh; margin: 0;
+  overflow: clip; isolation: isolate; padding: var(--hero-top, 180px) calc(var(--margin) + var(--l-pad)) 0;
+  background: linear-gradient(110deg, #f6f5f2 36%, #eeede9); }
+.ca .ca-cel__hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper); opacity: var(--wash, 0); }
+.ca .ca-cel__hero { --art: min(56vw, 120svh); --clear: calc(100vw - var(--art) * 0.86 - var(--margin) - var(--l-pad) - 32px); }   /* the copy ends before the art's drawn edge */
+.ca .ca-cel__hero .pf-hero__text { position: relative; z-index: 2; width: min(44vw, 720px, var(--clear)); }
+.ca .ca-cel__frame { position: absolute; inset: 0; pointer-events: none; }   /* the hero's box on wide screens; on phones, the space under the copy */
+.ca .ca-cel__art { position: absolute; right: -0.5vw; top: 51%; width: var(--art); aspect-ratio: 5 / 4; transform: translateY(-50%); pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 2.5%, #000 97.5%, transparent), linear-gradient(transparent, #000 9%, #000 91%, transparent);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 2.5%, #000 97.5%, transparent), linear-gradient(transparent, #000 9%, #000 91%, transparent);
+  mask-composite: intersect; }
+.ca .ca-cel__art > * { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.ca .ca-cel__art canvas, .ca [data-ca-running] .ca-cel__art img { visibility: hidden; }
+.ca [data-ca-running] .ca-cel__art canvas { visibility: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  .ca .ca-cel[data-ca-loading] { height: 210vh; height: 210svh; }
+  .ca .ca-cel[data-ca-loading] .ca-cel__art img { visibility: hidden; }
+}
+.ca .ca-cel[data-ca-running] { height: 210vh; height: 210svh; }
+.ca [data-ca-running] .pf-hero.ca-cel__hero { height: 100vh; height: 100svh; }
+/* the pause control: under the copy, at its left edge, never below the hero */
+.ca .ca-cel__pause { position: absolute; z-index: 3; left: calc(var(--margin) + var(--l-pad)); bottom: max(3%, 20px); }
+.ca .ca-cel__pause[hidden] { display: none; }
+@media (pointer: coarse) { .ca .ca-cel__pause { min-height: 44px; } }
+
+@media (min-width: 821px) and (max-height: 760px) and (orientation: landscape), (min-width: 821px) and (max-width: 1099px) and (orientation: landscape) {   /* short or narrow landscape: the copy comes up and steps down */
+  .ca .pf-hero.ca-cel__hero { padding-top: max(96px, 14vh); }
+  .ca .ca-cel__hero .pf-sub { font-family: var(--type-h3-lg-font); font-weight: var(--type-h3-lg-w); font-size: var(--type-h3-lg); line-height: var(--type-h3-lg-lh); letter-spacing: var(--type-h3-lg-tr); }
+}
+@media (max-width: 1199px) and (orientation: portrait) {
+  .ca .pf-hero.ca-cel__hero { display: flex; flex-direction: column; padding: max(88px, 11svh) 0 0; }
+  .ca .ca-cel__hero .pf-hero__text { box-sizing: content-box; width: auto; max-width: 34em; padding: 0 calc(var(--margin) + var(--l-pad)); }   /* 34em of copy, the padding outside it */
+  /* the art takes the room left under the copy (the site's type is larger than the handoff's), at most the screen's width, and keeps 56 px
+     under it for the pause control (container units: the art stays 5:4) */
+  .ca .ca-cel__frame { position: relative; inset: auto; flex: 1 1 0; min-height: min(64vw, 280px); margin-bottom: 56px; container-type: size;
+    display: flex; align-items: center; justify-content: center; }
+  .ca .ca-cel__art { position: relative; right: auto; top: auto; transform: none; flex: none; width: min(100cqw, 125cqh, 49svh); }
+  .ca .ca-cel__pause { bottom: max(1.4%, 12px); }
+}
+@media (max-width: 1199px) and (orientation: portrait) and (max-height: 680px) {   /* short phones: the hero grows to its content and pins by its foot
+     (--cel-h, its height, set by the renderer), still for 110svh of scroll; the copy steps down */
+  .ca .ca-cel[data-ca-running] { height: calc(var(--cel-h, 100svh) + 110svh); }
+  .ca [data-ca-running] .pf-hero.ca-cel__hero { height: auto; top: min(0px, calc(100svh - var(--cel-h, 100svh))); }
+  .ca .ca-cel__hero .pf-sub { font-family: var(--type-h3-lg-font); font-weight: var(--type-h3-lg-w); font-size: var(--type-h3-lg); line-height: var(--type-h3-lg-lh); letter-spacing: var(--type-h3-lg-tr); }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .ca .ca-cel[data-ca-loading], .ca .ca-cel[data-ca-running] { height: auto; }
+  .ca .pf-hero.ca-cel__hero, .ca [data-ca-running] .pf-hero.ca-cel__hero { position: relative; height: auto; padding-top: 88px; padding-bottom: 72px; }
+  .ca .ca-cel__hero { --art: min(52vw, 120svh); }
+}

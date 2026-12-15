@@ -1,0 +1,60 @@
+/* Solutions D · the iso hub hero (SolutionsX hero="plate", app/(site)/solutions-d). After Lawrence's reference (Dec 14 2026): the copy on the left on
+   bare paper, the hub large on the right and running off the screen's right edge. The plate (public/solutions/hero/iso-hub-v03.webp, 16:9, in PlateHub's svg with its drawing) is the
+   whole hero's ground, edge to edge: its left 40% is empty paper for the copy. Its paper is levelled to pure white and multiplied onto the page's
+   paper, so there is no box and no seam; its foot fades into the grid below. The copy keeps the system hero's type, top and left edge. */
+.so-x--plate .ui-hero { position: relative; }
+.so-x--plate .ui-hero__text { position: relative; z-index: 1; }
+/* the art is its own layer (z-index), so the multiply sits on it, not on the img: blended inside, it would only meet the layer's transparency */
+.so-x--plate .ui-hero__art { position: absolute; z-index: 0; inset: clamp(56px, 8vh, 88px) calc(-1 * var(--margin)) 0; align-self: auto; pointer-events: none;
+  mix-blend-mode: multiply; }
+.so-x--plate .sd-plate { position: absolute; inset: 0; margin: 0; }
+.so-x--plate .sd-svg { display: block; width: 100%; height: 100%; overflow: hidden;
+  /* the foot fades into the grid; the hub's outer stations fade back where they pass behind the copy (as the reference does) */
+  --sd-v: linear-gradient(to bottom, transparent 0, #000 9%, #000 86%, transparent 100%);
+  -webkit-mask-image: var(--sd-v), linear-gradient(to right, rgb(0 0 0 / 0.04) 30%, #000 50%); -webkit-mask-composite: source-in;
+  mask-image: var(--sd-v), linear-gradient(to right, rgb(0 0 0 / 0.04) 30%, #000 50%); mask-composite: intersect; }
+.so-x--plate .ui-hero__lede { max-width: 26em; }
+/* the page opens with the render faded out and the floor's lines undrawn: PlateHub's intro fades and draws them (no scripts: <noscript> in PlateHub) */
+@media (prefers-reduced-motion: no-preference) {
+  .so-x--plate .sd-img, .so-x--plate .sd-floor { opacity: 0; }
+}
+/* phones and portrait tablets: the system hero stacks; the plate sits under the copy, edge to edge, cropped to the hub */
+@media (max-width: 859.98px) {
+  .so-x--plate .ui-hero__art { position: relative; inset: auto; order: 1; max-width: none; aspect-ratio: 5 / 4;
+    margin-inline: calc(-1 * (var(--margin) + var(--ui-pad-x))); }
+  .so-x--plate .sd-svg { -webkit-mask-image: linear-gradient(to top, transparent 0, #000 12%), linear-gradient(to bottom, transparent 0, #000 24%);
+    mask-image: linear-gradient(to top, transparent 0, #000 12%), linear-gradient(to bottom, transparent 0, #000 24%); }
+}
+
+
+/* the drawing (HubVector.tsx), in the plate's px. Line weights in screen px: --u is plate px per screen px (PlateHub keeps it current), so a line
+   that draws on by its dash (pathLength 1, which non-scaling strokes break) is still a hairline at any width */
+.so-x--plate .sd-svg { --u: 1.9; }
+@media (min-width: 860px) { .so-x--plate .sd-m-floor__base { fill: url(#sd-g-left); } }
+.so-x--plate .sd-vec { --hair: calc(var(--u) * 0.8px); --edge: calc(var(--u) * 1.25px); }
+.so-x--plate .sd-vec * { vector-effect: none; }
+.so-x--plate .sd-pc { opacity: 0; }   /* each piece shows when it turns */
+.so-x--plate .sd-vec .sl polygon { stroke: none; }
+.so-x--plate .sd-vec .sl__e, .so-x--plate .sd-gl__e { fill: none; stroke: var(--sx-ink); stroke-width: var(--edge); stroke-linejoin: round; stroke-linecap: round; }
+.so-x--plate .sd-ring { fill: none; stroke: var(--sx-ink); stroke-opacity: 0.55; stroke-width: var(--hair); }
+.so-x--plate .sd-ring--core { stroke-opacity: 0.4; }
+.so-x--plate .sd-ring--far { stroke-opacity: 0.22; }
+.so-x--plate .sd-dash { fill: none; stroke: var(--sx-ink); stroke-opacity: 0.5; stroke-width: var(--hair); stroke-dasharray: calc(var(--u) * 3px) calc(var(--u) * 4px); }
+.so-x--plate .sd-tick { fill: none; stroke: var(--sx-ink); stroke-opacity: 0.4; stroke-width: var(--hair); }
+.so-x--plate .sd-spoke { fill: none; stroke: var(--sx-ink); stroke-opacity: 0.55; stroke-width: var(--hair); stroke-linecap: round; }
+.so-x--plate .sd-ant { fill: none; stroke: var(--sx-ink); stroke-width: var(--hair); stroke-linecap: round; }
+/* glass: clear, or pale green; its back edges dashed */
+.so-x--plate .sd-gl polygon { stroke: none; }
+.so-x--plate .sd-gl__t { fill: rgb(255 255 255 / 0.5); } .so-x--plate .sd-gl__l { fill: rgb(238 242 240 / 0.55); } .so-x--plate .sd-gl__r { fill: rgb(226 232 229 / 0.6); }
+.so-x--plate .sd-gl--g .sd-gl__t { fill: rgb(212 248 231 / 0.85); } .so-x--plate .sd-gl--g .sd-gl__l { fill: rgb(95 224 174 / 0.55); } .so-x--plate .sd-gl--g .sd-gl__r { fill: rgb(60 201 148 / 0.6); }
+.so-x--plate .sd-gl__h { fill: none; stroke: var(--sx-ink); stroke-opacity: 0.4; stroke-width: var(--hair); stroke-dasharray: calc(var(--u) * 2px) calc(var(--u) * 2.5px); }
+.so-x--plate .sd-gl__g { fill: none; stroke: var(--sx-ink); stroke-opacity: 0.3; stroke-width: var(--hair); }
+/* the centre: white plinths, the disc as green glass, the chip */
+.so-x--plate .sd-cy { fill: #ecebe8; stroke: none; }
+.so-x--plate .sd-cy__o { fill: none; stroke: var(--sx-ink); stroke-width: var(--edge); stroke-linejoin: round; }
+.so-x--plate .sd-cy__t { fill: #fff; stroke: var(--sx-ink); stroke-width: var(--edge); }
+.so-x--plate .sd-disc { fill: rgb(60 201 148 / 0.45); stroke: none; }
+.so-x--plate .sd-disc__t { fill: rgb(212 248 231 / 0.7); stroke: var(--sx-ink); stroke-width: var(--edge); }
+.so-x--plate .sd-disc__rim { fill: none; stroke: var(--sx-ink); stroke-opacity: 0.3; stroke-width: var(--hair); }
+.so-x--plate .sd-pin { fill: none; stroke: var(--sx-ink); stroke-opacity: 0.55; stroke-width: var(--hair); stroke-linecap: round; }
+.so-x--plate .sd-sigs circle { fill: var(--sx-g1); stroke: var(--sx-ink); stroke-width: calc(var(--u) * 0.7px); opacity: 0; }

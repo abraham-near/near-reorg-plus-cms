@@ -27,6 +27,7 @@ import { NextArt } from "./NextIso";
 import { WhyIcon } from "./WhyIcons";
 import { CaRoot } from "./CaRoot";
 import { HeroCascade } from "./HeroCascade";
+import { HeroCelestial } from "./HeroCelestial";
 import "../v3/proof-deeper/proof-deeper.css";
 import "../protocol/b/protocol-b.css";
 import "../protocol/final/protocol-final.css";
@@ -47,12 +48,16 @@ const Photo = ({ p }: { p: { src: string; alt: string } }) => (
 
 /** `deeper`: News from NEAR's posts, the first two as covers and the rest as the list (the route reads them: lib/blog/deeper.ts); none: no section */
 /** `figures`: the live figures for the rails (the route reads them: lib/dune/figures.ts); none: lib/figures.ts's snapshot */
-export function ChainAbstraction({ deeper = [], figures = STATIC_FIGURES }: { deeper?: readonly DeeperEntry[]; figures?: Figures }) {
+/** `hero`: the hero's drawing, "celestial" (/chain-abstraction since Dec 14, 2026, D503) or "cascade" (the version not chosen, /chain-abstraction-a,
+    D493); the copy is the same */
+export function ChainAbstraction({ deeper = [], figures = STATIC_FIGURES, hero = "celestial" }: { deeper?: readonly DeeperEntry[]; figures?: Figures; hero?: "cascade" | "celestial" }) {
   const RAILS = railsFor(figures);
+  const Hero = hero === "celestial" ? HeroCelestial : HeroCascade;   // one copy, two drawings
   return (
     <CaRoot>
-      {/* ───────────── 1 · hero (the drawing since Dec 13 is the "Cascade" handoff, D493: ./HeroCascade.tsx, ./cascade-scene.ts) */}
-      <HeroCascade>
+      {/* ───────────── 1 · hero (the drawing: the "Celestial" handoff, D503: ./HeroCelestial.tsx, ./celestial-scene.ts; or the "Cascade" one, D493:
+          ./HeroCascade.tsx, ./cascade-scene.ts, at /chain-abstraction-a) */}
+      <Hero>
         <div className="pf-hero__text">
           <h1 id="ca-h1" className="pf-h1 ca-h1" data-h1="">{HERO.name}</h1>
           <h2 className="pf-sub ca-hero__h" data-in=""><Acc h={HERO.h} a={HERO.accent} /></h2>
@@ -61,7 +66,7 @@ export function ChainAbstraction({ deeper = [], figures = STATIC_FIGURES }: { de
             <p data-in=""><Btn l={HERO.cta} /></p>
           </div>
         </div>
-      </HeroCascade>
+      </Hero>
 
       {/* ───────────── 2 · why */}
       <section className="l-sec ca-why" aria-label={WHY.label}>
