@@ -21,6 +21,7 @@ export function StepsSync() {
     const ticks = items.map((el) => el.querySelector<HTMLElement>(".ui-step__tick"));
     const frames = [...root.querySelectorAll<HTMLElement>(".ui-steps__frame")];
     const fill = root.querySelector<HTMLElement>(".ui-steps__fill");
+    const head = root.querySelector<HTMLElement>(":scope > .ui-steps__head");
     let active = -1, raf = 0;
 
     const set = (n: number) => {
@@ -33,6 +34,8 @@ export function StepsSync() {
     const frame = () => {
       raf = 0;
       const top = run.getBoundingClientRect().top, line = innerHeight * NOW, y = line - top;
+      // the head row is stuck once it has left its place at the top of the box: then its ground runs up to the screen's top (system.css)
+      if (head) root.toggleAttribute("data-stuck", head.getBoundingClientRect().top - root.getBoundingClientRect().top > 1);
       const H = run.offsetHeight, h = Math.max(0, Math.min(H, y));
       if (fill) fill.style.height = `${h.toFixed(1)}px`;
       // the dashes still joining under the solid line never run past the axis's foot: they take only what is left of it
@@ -57,11 +60,16 @@ export function StepsSync() {
 
     // the pin's height, so CSS can hold it at the reading line (system.css .ui-steps__pin)
     const pin = root.querySelector<HTMLElement>(".ui-steps__pin");
-    const ro = pin ? new ResizeObserver(() => { root.style.setProperty("--ui-pin-h", `${pin.offsetHeight}px`); onScroll(); }) : null;
-    if (pin && ro) ro.observe(pin);
+    const ro = new ResizeObserver(() => {
+      if (pin) root.style.setProperty("--ui-pin-h", `${pin.offsetHeight}px`);
+      if (head) root.style.setProperty("--ui-head-h", `${head.offsetHeight}px`);
+      onScroll();
+    });
+    if (pin) ro.observe(pin);
+    if (head) ro.observe(head);
     return () => {
-      removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); cancelAnimationFrame(raf); ro?.disconnect();
-      delete root.dataset.run; items.forEach((el) => el.classList.remove("is-hit"));
+      removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); cancelAnimationFrame(raf); ro.disconnect();
+      delete root.dataset.run; root.removeAttribute("data-stuck"); items.forEach((el) => el.classList.remove("is-hit"));
       if (fill) fill.style.height = "";
     };
   }, []);

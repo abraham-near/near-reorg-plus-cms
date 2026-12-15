@@ -46,6 +46,8 @@ export default async function PostPreviewPage({ params }: { params: Promise<{ id
   const state = isScheduled(post) ? <>Scheduled for <LocalTime value={post.publishedAt} /></> : isLive(post) ? <>Published <LocalTime value={post.publishedAt} /></> : post.status === 'ARCHIVED' ? 'Archived' : 'Draft'
   const categories = post.categories.map((join) => join.category.name)
   const notes = notesOf(post.body)
+  // A video post's transcript, collapsed under the video as on the site (src/components/v3/post/v/Transcript.tsx).
+  const transcript = post.video && post.transcript ? post.transcript.split(/\n\s*\n/).map((p) => p.replace(/\s+/g, ' ').trim()).filter(Boolean) : []
 
   return (
     <div className="mx-auto max-w-[720px] space-y-10 pb-16">
@@ -74,6 +76,12 @@ export default async function PostPreviewPage({ params }: { params: Promise<{ id
         {categories.length > 0 && <p className="text-xs font-semibold tracking-[.05em] text-primary">{categories.join(' · ').toUpperCase()}</p>}
         <h1 className="text-[40px] font-bold leading-[1.12] tracking-[-0.02em]">{post.title}</h1>
         {post.excerpt && <p className="text-lg leading-relaxed text-muted-foreground">{post.excerpt}</p>}
+        {transcript.length > 0 && (
+          <details className="group border-y border-[var(--border-soft)] py-3">
+            <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-semibold tracking-[.05em] text-muted-foreground [&::-webkit-details-marker]:hidden">TRANSCRIPT<span aria-hidden className="text-base font-normal group-open:hidden">+</span><span aria-hidden className="hidden text-base font-normal group-open:inline">–</span></summary>
+            <div className="space-y-3 pt-3 text-[15px] leading-relaxed">{transcript.map((p, i) => <p key={i}>{p}</p>)}</div>
+          </details>
+        )}
         <div className="cms-preview-body prose max-w-none text-[16.5px] leading-[1.7] prose-headings:tracking-[-0.01em] prose-a:text-primary prose-img:rounded-lg" dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(post.body) }} />
         {notes.length > 0 && (
           <section aria-label="Notes" className="space-y-2 border-t border-[var(--border-soft)] pt-5">

@@ -231,6 +231,14 @@ describe('create_draft', () => {
     expect(JSON.parse(calls[0].init.body as string)).toMatchObject({ video: 'https://youtu.be/dQw4w9WgXcQ' })
     expect(r.text).toContain('"video": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"')
   })
+  it('passes a video post\'s transcript and returns it with the post', async () => {
+    respond = () => ({ status: 201, json: post({ video: '/cms/talk.mp4', transcript: 'Welcome to NEAR.\n\nAgents hold money.' }) })
+    const { call } = await connect()
+    const r = await call('create_draft', { title: 'Hello World', html: '<p>About the talk.</p>', video: '/cms/talk.mp4', transcript: 'Welcome to NEAR.\n\nAgents hold money.' })
+    expect(r.isError).toBe(false)
+    expect(JSON.parse(calls[0].init.body as string)).toMatchObject({ transcript: 'Welcome to NEAR.\n\nAgents hold money.' })
+    expect(r.text).toContain('"transcript": "Welcome to NEAR.\\n\\nAgents hold money."')
+  })
   it('refuses a fourth takeaway and an unknown layout', async () => {
     const { call } = await connect()
     expect((await call('create_draft', { title: 'T', html: '<p>x</p>', takeaways: ['1', '2', '3', '4'] })).isError).toBe(true)

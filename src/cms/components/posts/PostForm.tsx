@@ -42,6 +42,8 @@ type Form = {
   coverTone: CoverTone | null
   /** The video field as typed or chosen (a /cms file or a YouTube/Vimeo link); sent normalized (videoToSend). */
   video: string
+  /** a video post's transcript, and the subtitle file it was read from ('' = none) */
+  transcript: string; transcriptSource: string
 }
 export type PostFormat = 'article' | 'video'
 /** status/publishedAt change only through explicit actions (publish, schedule, archive…); `blocking` disables the form meanwhile. */
@@ -61,6 +63,7 @@ function formFromPost(post: PostRecord | null): Form {
     takeaways: post?.takeaways ?? [], layout: (post?.layout as PostLayout | null | undefined) ?? null,
     coverTone: post?.coverTone === 'light' || post?.coverTone === 'dark' ? post.coverTone : null,
     video: post?.video ?? '',
+    transcript: post?.transcript ?? '', transcriptSource: post?.transcriptSource ?? '',
   }
 }
 
@@ -309,11 +312,13 @@ export default function PostForm({ initialPost, categories, tags, permissions }:
       videoRef.current?.focus()
       return null
     }
-    const { video: _typed, ...fields } = values
+    // the subtitle file goes only when a new one was read (or removed): it never changes otherwise, and it can be long
+    const { video: _typed, transcriptSource, ...fields } = values
     void _typed
+    const source = transcriptSource !== (current?.transcriptSource ?? '') ? { transcriptSource } : {}
     const rev = revRef.current
     const status = options.status ?? current?.status ?? 'DRAFT'
-    const json = { ...fields, ...(video !== 'invalid' ? { video } : {}), ...(slugAutoRef.current ? { autoSlug: true } : {}), status, ...(current ? { expectedUpdatedAt: current.updatedAt } : {}), ...(options.publishedAt !== undefined ? { publishedAt: options.publishedAt } : {}) }
+    const json = { ...fields, ...source, ...(video !== 'invalid' ? { video } : {}), ...(slugAutoRef.current ? { autoSlug: true } : {}), status, ...(current ? { expectedUpdatedAt: current.updatedAt } : {}), ...(options.publishedAt !== undefined ? { publishedAt: options.publishedAt } : {}) }
     let done = () => {}
     inflight.current = new Promise<void>((resolve) => { done = resolve })
     setSaving(true)
@@ -618,7 +623,10 @@ export default function PostForm({ initialPost, categories, tags, permissions }:
             markChanged() }}
           video={form.video} videoValue={videoValue === 'invalid' ? null : videoValue} videoInvalid={videoValue === 'invalid'} videoRef={videoRef}
           onVideo={(value) => { setVideoBroken(false)
-            update('video', value) }} onChooseVideo={() => setMediaField('video')} onVideoBroken={setVideoBroken} poster={cover} />
+            update('video', value) }} onChooseVideo={() => setMediaField('video')} onVideoBroken={setVideoBroken} poster={cover}
+          transcript={form.transcript} transcriptSource={form.transcriptSource} onTranscript={(value) => update('transcript', value)}
+          onTranscriptFile={(text, source) => { setForm((current) => ({ ...current, transcript: text, transcriptSource: source }))
+            markChanged() }} />
 
         <div ref={bodyRef} className="pt-5">
           <BlockEditor label="Post body" value={form.body} onChange={(value) => update('body', value)} editable={editable} onWordCount={setEditorWords} />

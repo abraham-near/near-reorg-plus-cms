@@ -270,50 +270,58 @@ enum Visibility {
 /// A post is live when status = PUBLISHED and publishedAt <= now. A PUBLISHED post with a future
 /// publishedAt is scheduled: it goes live on its own, nothing has to run at that moment.
 model Post {
-  id              String         @id @default(cuid())
-  slug            String         @unique
-  title           String
+  id               String         @id @default(cuid())
+  slug             String         @unique
+  title            String
   /// Sanitized HTML written by the editor (src/cms/lib/sanitize.ts).
-  body            String         @default("")
-  excerpt         String?
-  featuredImage   String?
+  body             String         @default("")
+  excerpt          String?
+  featuredImage    String?
   /// The cover's cuts (Dec 3, 2026), Media URLs like featuredImage: a crop of it made in the editor, or an image of their own.
   /// null = the site crops featuredImage from its centre. imageWide 16:9 (News' first cover, the blog's cards), imageSquare 1:1
   /// (News' second cover), imageTall 9:16 (kept for a taller layout and phone backgrounds). docs/news-image-ratios.md.
-  imageWide       String?
-  imageSquare     String?
-  imageTall       String?
-  metaTitle       String?
-  metaDescription String?
+  imageWide        String?
+  imageSquare      String?
+  imageTall        String?
+  metaTitle        String?
+  metaDescription  String?
   /// Social share image (Open Graph / X). Falls back to featuredImage.
-  metaImage       String?
+  metaImage        String?
   /// Up to three short key points, shown after the dek by the layouts that have them (Cover).
-  takeaways       String[]       @default([])
+  takeaways        String[]       @default([])
   /// The public layout: "a" Ruled, "b" Cover, "c" Notebook; null = the site default (Cover).
-  layout          String?
+  layout           String?
   /// The words over the cover (Cover layout): "light" = a light photo, ink words; "dark" = a dark photo, white words;
   /// null = Auto, read from the photo by the site (src/lib/blog/tone.ts).
-  coverTone       String?
+  coverTone        String?
   /// Set on a video post (shown with the video layout and as "Watch" in the blog index): an
   /// uploaded file's "/cms/<file>.mp4|webm", or a YouTube/Vimeo player URL
   /// (src/cms/lib/posts/video.ts). null = an article.
-  video           String?
-  status          Status         @default(DRAFT)
-  visibility      Visibility     @default(PUBLIC)
-  publishedAt     DateTime?
-  authorId        String?
-  lastEditedById  String?
-  lockedAt        DateTime?
-  lockedById      String?
+  video            String?
+  /// A video post's transcript: plain text, paragraphs separated by a blank line, shown collapsed
+  /// under the video on the site (src/cms/lib/posts/transcript.ts). null = none.
+  transcript       String?
+  /// The subtitle file (.srt/.vtt) the transcript was made from, kept to make it again.
+  transcriptSource String?
+  /// The transcript lined up with the subtitle file: a start time per sentence, so the site marks the
+  /// sentence being said and seeks on click (src/cms/lib/posts/align.ts). Derived on every save; null = no sync.
+  transcriptSync   Json?
+  status           Status         @default(DRAFT)
+  visibility       Visibility     @default(PUBLIC)
+  publishedAt      DateTime?
+  authorId         String?
+  lastEditedById   String?
+  lockedAt         DateTime?
+  lockedById       String?
   /// Set when the lock is held through an API token, so the owner's browser and Claude do not
   /// count as the same editor.
-  lockedByTokenId String?
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
-  author          User?          @relation("PostAuthor", fields: [authorId], references: [id], onDelete: SetNull)
-  lastEditedBy    User?          @relation("PostLastEditor", fields: [lastEditedById], references: [id], onDelete: SetNull)
-  categories      PostCategory[]
-  tags            Tag[]          @relation("PostToTag")
+  lockedByTokenId  String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  author           User?          @relation("PostAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  lastEditedBy     User?          @relation("PostLastEditor", fields: [lastEditedById], references: [id], onDelete: SetNull)
+  categories       PostCategory[]
+  tags             Tag[]          @relation("PostToTag")
 
   @@index([status, publishedAt])
   @@index([visibility])

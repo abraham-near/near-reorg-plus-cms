@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { cleanText, safeUrl } from '@/cms/lib/sanitize'
 import { isEmptyTakeaway } from './takeaways'
 import { normalizeVideo, VIDEO_INPUT_ERROR } from './video'
+import { TRANSCRIPT_MAX, TRANSCRIPT_SOURCE_MAX } from './transcript'
 
 // Stored as typed (see cleanText): never HTML, rendered as text everywhere.
 const line = (max: number) => z.string().max(max).transform((v) => cleanText(v, { singleLine: true }))
@@ -39,6 +40,10 @@ export const postFields = {
   /** the words over the Cover's photo: 'light' photo (ink words), 'dark' (white); null = Auto, read from the photo by the site */
   coverTone: z.enum(['light', 'dark']).nullable().optional(),
   video,
+  /** a video post's transcript, plain text (paragraphs split by a blank line); '' and null clear it */
+  transcript: z.string().max(TRANSCRIPT_MAX).transform((v) => cleanText(v).replace(/\r\n?/g, '\n').trim() || null).nullable().optional(),
+  /** the .srt/.vtt file the transcript came from, kept as text to make it again */
+  transcriptSource: z.string().max(TRANSCRIPT_SOURCE_MAX).transform((v) => cleanText(v) || null).nullable().optional(),
   status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']).optional(),
   visibility: z.enum(['PUBLIC', 'UNLISTED']).optional(),
   publishedAt: date,

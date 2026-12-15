@@ -3,7 +3,7 @@ import type { Prisma } from '@/generated/prisma/client'
 // This projection is also the boundary for revisions and client responses.
 export const postSelect = {
   id: true, slug: true, title: true, body: true, excerpt: true,
-  featuredImage: true, imageWide: true, imageSquare: true, imageTall: true, metaTitle: true, metaDescription: true, metaImage: true, takeaways: true, layout: true, coverTone: true, video: true,
+  featuredImage: true, imageWide: true, imageSquare: true, imageTall: true, metaTitle: true, metaDescription: true, metaImage: true, takeaways: true, layout: true, coverTone: true, video: true, transcript: true, transcriptSource: true,
   status: true, visibility: true, publishedAt: true,
   authorId: true, lastEditedById: true, lockedAt: true, lockedById: true, lockedByTokenId: true,
   createdAt: true, updatedAt: true,
@@ -15,6 +15,9 @@ export const postSelect = {
   },
   tags: { select: { id: true, name: true, slug: true } },
 } satisfies Prisma.PostSelect
+
+/** The list (GET /api/admin/posts): every field but the transcripts, which can be long and only the editor needs. */
+export const postListSelect = { ...postSelect, transcript: false, transcriptSource: false } satisfies Prisma.PostSelect
 
 export type AdminPost = Prisma.PostGetPayload<{ select: typeof postSelect }>
 export type PostContext = { params: Promise<{ id: string }> }

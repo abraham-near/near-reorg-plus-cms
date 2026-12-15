@@ -282,14 +282,34 @@ const B_STACKS = [{ x: 0.95, y: 2.1, n: 3 }, { x: 2.9, y: 1.0, n: 4 }, { x: 2.45
 const B_DOTS: [number, number, number, number] = [-1.0, -1.0, 5.0, 5.0];
 const B_VB = vbOf([[B_DOTS[0], B_DOTS[1], 0], [B_DOTS[2], B_DOTS[1], 0], [B_DOTS[0], B_DOTS[3], 0], [B_DOTS[2], B_DOTS[3], 0], [0, 0, B_THREAD_END], [B.S, 0, 0]], 14, { r: 150, t: 12 });
 
+// plate-top details, in a plate's own flat coordinates (U to a unit): the seal on Swiss law, the milestones on Purpose, the sweep in Oversight's lens
+const B_SEAL: V = [3.3 * U, 3.25 * U];
+const B_MILES = [0.3, 0.55, 0.8];
+const B_SWEEP0 = -0.6;   // the hand's angle at rest (radians, clockwise from the plate's x axis)
+function sweepD(a: number) {
+  const c = (B.S * U) / 2, r = 1.18 * U, w = 0.75;   // the wedge trails the hand by w radians
+  const p = (t: number) => `${f(c + r * Math.cos(t))},${f(c + r * Math.sin(t))}`;
+  return { hand: `M${f(c)},${f(c)}L${p(a)}`, wedge: `M${f(c)},${f(c)}L${p(a - w)}A${f(r)},${f(r)} 0 0 1 ${p(a)}Z` };
+}
+/** where the front corner guide (x = y = S) is at height z, on screen, before the plates' offsets */
+const B_BEAD_TOP = bTop(3), B_BEAD_BOT = bBot(0);
 function PlateTop({ k }: { k: number }) {
   const o = sp([0, 0, bTop(k)]), S = B.S * U, u = U;
-  if (k === 0) {   // Swiss law: a page of ruled text
+  if (k === 0) {   // Swiss law: a page of ruled text, sealed in its front corner with the Swiss cross
     const L = [2.9, 2.4, 2.75, 1.9, 2.6, 2.2, 1.4];
-    return <g transform={onTop(o)} className="tr-b-rules" stroke={INK} strokeOpacity={0.5} strokeLinecap="round">
-      <path d={`M${f(0.5 * u)},${f(0.55 * u)}h${f(1.1 * u)}`} strokeWidth={3} strokeOpacity={0.8} vectorEffect="none" />
-      {L.map((l, j) => <path key={j} d={`M${f(0.5 * u)},${f((1.05 + j * 0.4) * u)}h${f(l * u)}`} />)}
-    </g>;
+    const sc = B_SEAL, sr = 0.34 * u, a = 0.07 * u, b = 0.2 * u;
+    return <>
+      <g transform={onTop(o)} className="tr-b-rules" stroke={INK} strokeOpacity={0.5} strokeLinecap="round">
+        <path d={`M${f(0.5 * u)},${f(0.55 * u)}h${f(1.1 * u)}`} strokeWidth={3} strokeOpacity={0.8} vectorEffect="none" />
+        {L.map((l, j) => <path key={j} d={`M${f(0.5 * u)},${f((1.05 + j * 0.4) * u)}h${f(l * u)}`} />)}
+      </g>
+      <g transform={onTop(o)} className="tr-b-seal">
+        <circle cx={f(sc[0])} cy={f(sc[1])} r={f(sr)} fill="#FFFFFF" stroke={INK} />
+        <circle cx={f(sc[0])} cy={f(sc[1])} r={f(sr * 0.78)} fill="none" stroke={INK} strokeOpacity={0.35} strokeDasharray="1.5 2" />
+        <path className="tr-b-cross" d={`M${f(sc[0] - a)},${f(sc[1] - b)}h${f(2 * a)}v${f(b - a)}h${f(b - a)}v${f(2 * a)}h${f(a - b)}v${f(b - a)}h${f(-2 * a)}v${f(a - b)}h${f(a - b)}v${f(-2 * a)}h${f(b - a)}Z`} fill={INK} />
+        <circle className="tr-b-stamp" cx={f(sc[0])} cy={f(sc[1])} r={f(sr)} fill="none" stroke={GREEN} strokeWidth={1.4} opacity={0} />
+      </g>
+    </>;
   }
   if (k === 1) {   // Purpose: one line, one direction (ink: the thread and one ringed coin are the only green at rest)
     // along the plate's front band, the part no plate above covers, so it reads as this plate's own
@@ -297,15 +317,22 @@ function PlateTop({ k }: { k: number }) {
     return <g transform={onTop(o)} className="tr-b-purpose">
       <circle cx={f(x0)} cy={f(y)} r={4} fill={INK} />
       <path d={`M${f(x0)},${f(y)}H${f(x1)}`} stroke={INK} strokeWidth={1.6} strokeLinecap="round" vectorEffect="none" />
+      {/* a green glint that runs the line while the pulse passes this plate; invisible at rest */}
+      <path className="tr-b-aim tr-draw" d={`M${f(x0)},${f(y)}H${f(x1)}`} pathLength={1} stroke={GREEN} strokeWidth={2.6} strokeLinecap="round" fill="none" opacity={0} />
       <path d={`M${f(x1 - 0.4 * u)},${f(y - 0.3 * u)}L${f(x1)},${f(y)}L${f(x1 - 0.4 * u)},${f(y + 0.3 * u)}`} fill="none" stroke={INK} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" vectorEffect="none" />
+      {/* milestones on the way: they light green, one after another, as the glint passes */}
+      {B_MILES.map((m, j) => <circle key={j} className="tr-b-mile" data-i={j} cx={f(x0 + (x1 - x0) * m)} cy={f(y)} r={3} fill="#FFFFFF" stroke={INK} strokeWidth={1.2} />)}
     </g>;
   }
   if (k === 2) {   // Oversight: a lens with its cross hairs, the thread at its centre
     const c = S / 2, r = 1.25 * u, t = 0.35 * u;
     return <g transform={onTop(o)} className="tr-b-lens" fill="none" stroke={INK}>
       <circle cx={f(c)} cy={f(c)} r={f(r)} />
-      <circle cx={f(c)} cy={f(c)} r={f(0.85 * u)} strokeOpacity={0.4} strokeDasharray="2 3" />
+      <circle className="tr-b-scan" cx={f(c)} cy={f(c)} r={f(0.85 * u)} strokeOpacity={0.4} strokeDasharray="2 3" />
       <path d={`M${f(c - r - t)},${f(c)}h${f(2 * t)}M${f(c + r - t)},${f(c)}h${f(2 * t)}M${f(c)},${f(c - r - t)}v${f(2 * t)}M${f(c)},${f(c + r - t)}v${f(2 * t)}`} />
+      {/* the lens's sweep: a hand and the faint wedge it leaves, turning slowly while in view (at rest, its finished angle) */}
+      <path className="tr-b-wedge" d={sweepD(B_SWEEP0).wedge} fill={GREEN} fillOpacity={0.1} stroke="none" />
+      <path className="tr-b-hand" d={sweepD(B_SWEEP0).hand} stroke={GREEN} strokeOpacity={0.7} strokeWidth={1.3} strokeLinecap="round" vectorEffect="none" />
     </g>;
   }
   return null;
@@ -323,21 +350,27 @@ function Plate({ k }: { k: number }) {
       <path className="tr-b-edges tr-draw" d={boxEdges(0, 0, z0, B.S, B.S, B.T)} pathLength={1} fill="none" stroke={INK} strokeLinejoin="round" />
       <polygon className="tr-b-flash" points={b.t} fill="none" stroke={GREEN} strokeWidth={1.6} opacity={0} />
       {k === 3 && B_STACKS.map((s, j) => (
-        <g key={j}>{Array.from({ length: s.n }, (_, l) => <CoinAt key={l} c={B_COIN} at={sp([s.x, s.y, bTop(3) + l * B.CH])} k={j === 1 && l === s.n - 1 ? 1 : 0} />)}</g>
+        <g key={j} className="tr-b-stack">{Array.from({ length: s.n }, (_, l) => <CoinAt key={l} c={B_COIN} at={sp([s.x, s.y, bTop(3) + l * B.CH])} k={j === 1 && l === s.n - 1 ? 1 : 0} />)}</g>
       ))}
       <path className="tr-b-lead" d={`M${f(corner[0] + 6)},${f(corner[1])}h26`} stroke={INK} strokeOpacity={0.5} strokeDasharray="2 2" />
       <Chip at={[corner[0] + 36, corner[1]]} label={B_LABELS[k]} i={k} dot={B_DOT} />
     </g>
   );
 }
+/** gap k's vertical lines (the thread and, below the top plate, the three corner guides), their ends offset on screen by d0 (plate k) and d1
+ *  (plate k + 1, or the thread's end above the top plate), so the gaps stretch and close as the plates breathe */
+function gapD(k: number, d0 = 0, d1 = 0) {
+  const a = bTop(k), b = k < 3 ? bBot(k + 1) : B_THREAD_END;
+  const v = (x: number, y: number) => { const p = sp([x, y, a]), q = sp([x, y, b]); return `M${f(p[0])},${f(p[1] + d0)}L${f(q[0])},${f(q[1] + d1)}`; };
+  return { thread: v(B_C[0], B_C[1]), guides: k < 3 ? ([[B.S, 0], [B.S, B.S], [0, B.S]] as [number, number][]).map(([x, y]) => v(x, y)).join("") : "" };
+}
 function Gap({ k }: { k: number }) {
   // between plate k and k + 1: the corner guides and the green thread; drawn after plate k and before k + 1, so the glass above dims what it covers
-  const a = bTop(k), b = k < 3 ? bBot(k + 1) : B_THREAD_END;
-  const guides = k < 3 ? segs([[[B.S, 0, a], [B.S, 0, b]], [[B.S, B.S, a], [B.S, B.S, b]], [[0, B.S, a], [0, B.S, b]]]) : "";
+  const d = gapD(k);
   return (
     <g className="tr-gap" data-i={k}>
-      {guides && <path className="tr-b-guide" d={guides} fill="none" stroke={INK} strokeOpacity={0.45} strokeDasharray="2 3" />}
-      <path className="tr-b-thread tr-draw" d={path([[B_C[0], B_C[1], a], [B_C[0], B_C[1], b]])} pathLength={1} stroke={GREEN} strokeWidth={2.2} strokeLinecap="round" />
+      {d.guides && <path className="tr-b-guide" d={d.guides} fill="none" stroke={INK} strokeOpacity={0.45} strokeDasharray="2 3" />}
+      <path className="tr-b-thread tr-draw" d={d.thread} pathLength={1} stroke={GREEN} strokeWidth={2.2} strokeLinecap="round" />
     </g>
   );
 }
@@ -350,66 +383,159 @@ function ArtB() {
       <Svg vb={B_VB} className="tr-art--b" label="The Foundation drawn as an exploded stack of glass layers, Swiss law, purpose, oversight and the assets, every layer in view and bound by one green thread">
         <path className="tr-dots" d={dotsIn(...B_DOTS)} stroke={INK} strokeOpacity={0.42} strokeLinecap="round" />
         {[0, 1, 2, 3].map((k) => <g key={k}><Plate k={k} /><Gap k={k} /></g>)}
-        <circle className="tr-b-end" cx={f(end[0])} cy={f(end[1])} r={4.5} fill={GREEN} stroke={INK} />
-        <circle className="tr-b-ping" cx={f(end[0])} cy={f(end[1])} r={4.5} fill="none" stroke={GREEN} strokeWidth={1.5} opacity={0} />
+        <g className="tr-b-crown">
+          <circle className="tr-b-end" cx={f(end[0])} cy={f(end[1])} r={4.5} fill={GREEN} stroke={INK} />
+          <circle className="tr-b-ping" cx={f(end[0])} cy={f(end[1])} r={4.5} fill="none" stroke={GREEN} strokeWidth={1.5} opacity={0} />
+        </g>
+        {/* the pulse's soft trail: two smaller, fainter dots a beat behind it */}
+        <circle className="tr-b-trail" cx={f(start[0])} cy={f(start[1])} r={3.6} fill={GREEN} opacity={0} />
+        <circle className="tr-b-trail" cx={f(start[0])} cy={f(start[1])} r={2.6} fill={GREEN} opacity={0} />
         <circle className="tr-b-pulse" cx={f(start[0])} cy={f(start[1])} r={6} fill={GREEN} stroke={INK} opacity={0} />
+        {/* audit beads: once the pulse is up, three ink beads come back down the front corner to the base; invisible at rest */}
+        {[0, 1, 2].map((j) => { const p = sp([B.S, B.S, B_BEAD_TOP]); return <circle key={j} className="tr-b-bead" cx={f(p[0])} cy={f(p[1])} r={2.6} fill={INK} opacity={0} />; })}
       </Svg>
     </figure>
   );
 }
+// The motion (r03, 2026-12-14: a quick, soft arrival; a richer loop; the drawing's shapes unchanged, three details added on the plates).
+//   Arrival (about 2.3 s): the floor, the edges draw, the glass fills, the block opens from the top, the thread draws up, the labels type on.
+//   In view, always: the plates breathe (Swiss law, the base, stays still; each plate above floats a little more, out of phase), the thread and the
+//   corner guides stretch with them; the Oversight lens's sweep turns and its dashed ring scans.
+//   In view, every ~6 s: Swiss law's seal stamps a green ring and a pulse with a soft trail leaves it up the thread. Each plate it passes rises a
+//   touch and settles, its edge glows and its label's dot answers; Purpose's glint runs the arrow and lights its milestones; the lens's sweep
+//   brightens; at the top the ring opens and the asset stacks hop. Then three audit beads come back down the front corner to the base.
+const B_BOB = [0, 2, 3, 4];        // breathing amplitude per plate, in drawing units (1 ≈ 1.4 px at the section's size)
+const B_LIFT = [1.5, 3, 3.5, 4];   // the extra rise as the pulse passes
 const mountB: Mount = (root, { gsap, reduced }) => {
   const svg = root.querySelector("svg"); if (!svg || reduced) return;
   const plates = byI($$<SVGGElement>(svg, ".tr-plate"));
   const chips = byI($$<SVGGElement>(svg, ".tr-chip")), leads = $$(svg, ".tr-b-lead");
-  const edges = $$(svg, ".tr-b-edges"), guides = $$(svg, ".tr-b-guide"), threads = byI($$(svg, ".tr-b-thread").map((t, i) => { t.setAttribute("data-i", String(i)); return t; }));
-  const end = svg.querySelector(".tr-b-end"), ping = svg.querySelector<SVGCircleElement>(".tr-b-ping")!, pulse = svg.querySelector<SVGCircleElement>(".tr-b-pulse")!;
-  const faces = plates.map((p) => $$(p, ":scope > polygon:not(.tr-b-flash), :scope > g:not(.tr-chip), :scope > .tr-b-hidden"));
+  const edges = $$(svg, ".tr-b-edges"), guides = $$(svg, ".tr-b-guide");
+  const gaps = byI($$<SVGGElement>(svg, ".tr-gap")).map((g) => ({ thread: g.querySelector(".tr-b-thread")!, guide: g.querySelector(".tr-b-guide") }));
+  const threads = gaps.map((g) => g.thread);
+  const crown = svg.querySelector(".tr-b-crown")!, end = svg.querySelector(".tr-b-end");
+  const ping = svg.querySelector<SVGCircleElement>(".tr-b-ping")!, pulse = svg.querySelector<SVGCircleElement>(".tr-b-pulse")!;
+  const trail = $$<SVGCircleElement>(svg, ".tr-b-trail"), beads = $$<SVGCircleElement>(svg, ".tr-b-bead");
+  const aim = svg.querySelector(".tr-b-aim"), scan = svg.querySelector(".tr-b-scan"), stacks = $$<SVGGElement>(svg, ".tr-b-stack");
+  const miles = byI($$<SVGCircleElement>(svg, ".tr-b-mile")), stamp = svg.querySelector(".tr-b-stamp"), cross = svg.querySelector(".tr-b-cross");
+  const hand = svg.querySelector(".tr-b-hand")!, wedge = svg.querySelector(".tr-b-wedge")!;
+  const faces = plates.map((p) => $$(p, ":scope > polygon:not(.tr-b-flash), :scope > g:not(.tr-chip):not(.tr-b-stack), :scope > .tr-b-hidden"));
+  const coins = stacks.flatMap((s) => [...s.children]);
   const dots = svg.querySelector(".tr-dots");
+
+  // live state: each plate's offset (b, the breath; l, the lift as the pulse passes), the sweep's angle, the beads' way down (u: 0 top, 1 base)
+  const off = plates.map(() => ({ b: 0, l: 0 }));
+  const sweep = { a: B_SWEEP0 };
+  const way = beads.map(() => ({ u: 0 }));
+  const dyAt = (dy: number[], z: number) => {
+    for (let k = 0; k < 4; k++) {
+      if (z <= bTop(k)) return dy[k];
+      if (k < 3 && z < bBot(k + 1)) return dy[k] + (dy[k + 1] - dy[k]) * (z - bTop(k)) / (bBot(k + 1) - bTop(k));
+    }
+    return dy[3];
+  };
+  const apply = () => {
+    const dy = off.map((o) => o.b + o.l);
+    plates.forEach((p, k) => gsap.set(p, { y: dy[k] }));
+    gaps.forEach((g, k) => {
+      const d = gapD(k, dy[k], k < 3 ? dy[k + 1] : dy[3]);
+      g.thread.setAttribute("d", d.thread); if (g.guide) g.guide.setAttribute("d", d.guides);
+    });
+    gsap.set(crown, { y: dy[3] });
+    const s = sweepD(sweep.a); hand.setAttribute("d", s.hand); wedge.setAttribute("d", s.wedge);
+    beads.forEach((b, j) => {
+      const z = B_BEAD_TOP + (B_BEAD_BOT - B_BEAD_TOP) * way[j].u, p = sp([B.S, B.S, z]);
+      b.setAttribute("cx", f(p[0])); b.setAttribute("cy", f(p[1] + dyAt(dy, z)));
+    });
+  };
+
   // closed: every plate sits on the one below (moved down by its gaps), the gaps hidden
   plates.forEach((p, k) => gsap.set(p, { y: k * B.G * U }));
-  gsap.set([dots, end, ...leads, ...guides, ...faces.flat()], { opacity: 0 }); draw(gsap, [...edges, ...threads]);
+  gsap.set([dots, end, ...leads, ...guides, ...faces.flat(), ...coins], { opacity: 0 }); draw(gsap, [...edges, ...threads]);
+  if (aim) gsap.set(aim, { strokeDasharray: "0.18 1.4", strokeDashoffset: 0.18 });
+  // the arrival: quick, every step overlapping the last, soft eases only
   const tl = gsap.timeline({ paused: true });
-  tl.to(dots, { opacity: 1, duration: 0.7, ease: "power2.out" }, 0)
-    .to(edges, { strokeDashoffset: 0, duration: 1.0, ease: "power2.inOut", stagger: 0.08 }, 0.1)
-    .to(faces.flat(), { opacity: 1, duration: 0.8, ease: "sine.out" }, 0.6);
-  // the block opens from the top: each plate lifts 233 ms after the one above it, a heavy in-out
-  const open = 1.7, land: number[] = [];
-  [3, 2, 1].forEach((k, j) => { tl.to(plates[k], { y: 0, duration: 1.25, ease: "power3.inOut" }, open + j * 0.233); land[k] = open + j * 0.233 + 1.25; });
-  land[0] = open + 0.5;
-  tl.to(guides, { opacity: 1, duration: 0.6, ease: "power2.out", stagger: 0.1 }, open + 1.1);
-  threads.forEach((t, k) => tl.to(t, { strokeDashoffset: 0, duration: k === 3 ? 0.45 : 0.32, ease: k === 3 ? "power2.out" : "none" }, open + 1.6 + k * 0.32));
-  tl.to(end, { opacity: 1, duration: 0.3 }, open + 1.6 + 3 * 0.32 + 0.35);
-  // the labels once the stack is open, from the ground up as the copy reads: Swiss law, purpose, oversight, assets
-  const named = Math.max(...land) + 0.3;
-  [0, 1, 2, 3].forEach((k) => tl.to(leads[k], { opacity: 1, duration: 0.4 }, named + k * 0.233 - 0.1));
-  chipsIn(gsap, tl, chips, named, 0.233, true);
-  tl.to({}, { duration: 1.5 });   // hold the built stack before the first pulse
-  // in view: a pulse climbs the thread every 5 s, each plate's dot answering as it passes; a ring opens at the top
+  tl.to(dots, { opacity: 1, duration: 0.5, ease: "sine.out" }, 0)
+    .to(edges, { strokeDashoffset: 0, duration: 0.7, ease: "power2.inOut", stagger: 0.05 }, 0.05)
+    .to(faces.flat(), { opacity: 1, duration: 0.55, ease: "sine.inOut" }, 0.3)
+    .to(coins, { opacity: 1, duration: 0.3, ease: "sine.out", stagger: 0.025 }, 0.45);
+  const open = 0.7, land: number[] = [];
+  [3, 2, 1].forEach((k, j) => { tl.to(plates[k], { y: 0, duration: 0.95, ease: "power2.inOut" }, open + j * 0.12); land[k] = open + j * 0.12 + 0.95; });
+  land[0] = open + 0.3;
+  tl.to(guides, { opacity: 1, duration: 0.45, ease: "sine.out", stagger: 0.06 }, open + 0.65);
+  threads.forEach((t, k) => tl.to(t, { strokeDashoffset: 0, duration: 0.18, ease: k === 3 ? "sine.out" : "none" }, open + 0.75 + k * 0.17));
+  tl.to(end, { opacity: 1, duration: 0.3, ease: "sine.out" }, open + 0.75 + 4 * 0.17);
+  const named = Math.max(...land) - 0.2;
+  [0, 1, 2, 3].forEach((k) => tl.to(leads[k], { opacity: 1, duration: 0.35, ease: "sine.out" }, named + k * 0.1));
+  chipsIn(gsap, tl, chips, named, 0.1, true);
+  tl.to({}, { duration: 0.5 });   // a breath before the first pulse
+
+  // always, while in view: the breath, the lens's sweep (one turn in 9 s) and its dashed ring's scan (dash period 5: a 50 offset loops seamlessly)
+  const idle = gsap.timeline({ paused: true, onUpdate: apply });
+  off.forEach((o, k) => { if (B_BOB[k]) idle.to(o, { b: -B_BOB[k], duration: 2.2 + k * 0.15, ease: "sine.inOut", yoyo: true, repeat: -1 }, k * 0.45); });
+  idle.to(sweep, { a: B_SWEEP0 + Math.PI * 2, duration: 9, ease: "none", repeat: -1 }, 0);
+  if (scan) idle.to(scan, { strokeDashoffset: -50, duration: 14, ease: "none", repeat: -1 }, 0);
+
+  // every ~6 s
   const y0 = Number(pulse.getAttribute("cy")), y1 = Number(ping.getAttribute("cy"));
-  const loop = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 1.8 });
+  const loop = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 1.6, onUpdate: apply });
   const flashes = byI($$<SVGPolygonElement>(svg, ".tr-b-flash").map((p, i) => { p.setAttribute("data-i", String(i)); return p; }));
-  const climb = 1.6;
-  loop.set(pulse, { attr: { cy: y0 }, opacity: 0 }, 0).to(pulse, { opacity: 1, duration: 0.2 }, 0)
-    .to(pulse, { attr: { cy: y1 }, duration: climb, ease: "power3.inOut" }, 0)
-    .to(pulse, { opacity: 0, duration: 0.15 }, climb - 0.1)
-    .fromTo(ping, { attr: { r: 4.5 }, opacity: 1 }, { attr: { r: 18 }, opacity: 0, duration: 0.8, ease: "power2.out", immediateRender: false }, climb - 0.05);
-  // where the pulse is at each plate's top: invert power3.inOut numerically (good to a frame)
-  const ease = gsap.parseEase("power3.inOut");
+  const lead = 0.35, climb = 2.2, climbEase = "sine.inOut";   // lead: the seal stamps before the pulse leaves
+  // Swiss law's seal: a green ring opens from it, its cross blushes green
+  if (stamp) loop.fromTo(stamp, { attr: { r: 0.34 * U }, opacity: 0.95 }, { attr: { r: 0.95 * U }, opacity: 0, duration: 1.1, ease: "sine.out", immediateRender: false }, 0);
+  if (cross) loop.to(cross, { fill: GREEN, duration: 0.3, ease: "sine.out" }, 0).to(cross, { fill: INK, duration: 0.9, ease: "sine.inOut" }, 0.5);
+  // the pulse climbs, its trail a beat behind
+  [pulse, ...trail].forEach((c, j) => {
+    const lag = lead + j * 0.08, peak = [1, 0.4, 0.2][j];
+    loop.set(c, { attr: { cy: y0 }, opacity: 0 }, 0).to(c, { opacity: peak, duration: 0.3, ease: "sine.out" }, lag)
+      .to(c, { attr: { cy: y1 }, duration: climb, ease: climbEase }, lag)
+      .to(c, { opacity: 0, duration: 0.3, ease: "sine.in" }, climb + lag - 0.2);
+  });
+  const top = lead + climb;
+  loop.fromTo(ping, { attr: { r: 4.5 }, opacity: 0.9 }, { attr: { r: 20 }, opacity: 0, duration: 1.2, ease: "sine.out", immediateRender: false }, top - 0.05);
+  // where the pulse is at each plate's top: invert its ease numerically (good to a frame)
+  const ease = gsap.parseEase(climbEase);
   chips.forEach((c, k) => {
     const want = (bTop(k) - bTop(0)) / (B_THREAD_END - bTop(0));
     let t = 0; while (t < 1 && ease(t) < want) t += 0.005;
-    const dot = c.querySelector(".fb-schip__dot"), at = t * climb;
-    if (dot) loop.to(dot, { scale: 1.7, fill: GREEN, duration: 0.16, ease: "power2.out" }, at)
-      .to(dot, { scale: 1, duration: 0.16, ease: "power2.in" }, at + 0.16).to(dot, { fill: B_DOT, duration: 0.3, ease: "power2.in" }, at + 0.32);
-    // the plate's edge lights as the pulse passes, 233 ms behind it
-    // brief (80 ms on, 120 ms held, 150 ms off) so at most two plates are lit at once where the climb is fastest
-    loop.to(flashes[k], { opacity: 1, duration: 0.08, ease: "power2.out" }, at + 0.233).to(flashes[k], { opacity: 0, duration: 0.15, ease: "power2.in" }, at + 0.233 + 0.2);
+    const dot = c.querySelector(".fb-schip__dot"), at = lead + t * climb;
+    if (dot) loop.to(dot, { scale: 1.4, fill: GREEN, duration: 0.3, ease: "sine.out" }, at)
+      .to(dot, { scale: 1, duration: 0.5, ease: "sine.inOut" }, at + 0.3).to(dot, { fill: B_DOT, duration: 0.7, ease: "sine.inOut" }, at + 0.6);
+    // the plate rises a touch and its edge glows as the pulse passes, then both settle
+    loop.to(off[k], { l: -B_LIFT[k], duration: 0.45, ease: "sine.out" }, at)
+      .to(off[k], { l: 0, duration: 1.2, ease: "sine.inOut" }, at + 0.45)
+      .to(flashes[k], { opacity: 0.85, duration: 0.35, ease: "sine.out" }, at + 0.1)
+      .to(flashes[k], { opacity: 0, duration: 1.0, ease: "sine.inOut" }, at + 0.5);
+    // Purpose: a glint runs the arrow, in the one direction, lighting its milestones as it reaches them
+    if (k === 1 && aim) {
+      loop.set(aim, { strokeDashoffset: 0.18 }, at).to(aim, { opacity: 1, duration: 0.25, ease: "sine.out" }, at)
+        .to(aim, { strokeDashoffset: -1.2, duration: 1.1, ease: "power2.inOut" }, at).to(aim, { opacity: 0, duration: 0.3, ease: "sine.in" }, at + 0.85);
+      miles.forEach((m, j) => loop.to(m, { fill: GREEN, duration: 0.25, ease: "sine.out" }, at + 0.3 + j * 0.2)
+        .to(m, { fill: "#FFFFFF", duration: 0.8, ease: "sine.inOut" }, at + 1.3 + j * 0.12));
+    }
+    // Oversight: the sweep brightens as the pulse crosses the lens
+    if (k === 2) loop.to(wedge, { attr: { "fill-opacity": 0.24 }, duration: 0.35, ease: "sine.out" }, at)
+      .to(hand, { attr: { "stroke-opacity": 1 }, duration: 0.35, ease: "sine.out" }, at)
+      .to(wedge, { attr: { "fill-opacity": 0.1 }, duration: 1.0, ease: "sine.inOut" }, at + 0.5)
+      .to(hand, { attr: { "stroke-opacity": 0.7 }, duration: 1.0, ease: "sine.inOut" }, at + 0.5);
   });
-  const seen = whileSeen(root, loop);
-  tl.eventCallback("onComplete", () => seen.start());
+  // Assets, as the ring opens: the stacks hop one after another and settle
+  stacks.forEach((s, j) => loop.to(s, { y: -5, duration: 0.32, ease: "sine.out" }, top + 0.05 + j * 0.12)
+    .to(s, { y: 0, duration: 0.7, ease: "power2.out" }, top + 0.37 + j * 0.12));
+  // then the audit beads come back down the front corner, one after another, and fade at the base
+  beads.forEach((b, j) => {
+    const s = top + 0.4 + j * 0.28;
+    loop.set(way[j], { u: 0 }, 0).set(b, { opacity: 0 }, 0)
+      .to(b, { opacity: 0.85, duration: 0.3, ease: "sine.out" }, s)
+      .to(way[j], { u: 1, duration: 1.7, ease: "sine.inOut" }, s)
+      .to(b, { opacity: 0, duration: 0.35, ease: "sine.in" }, s + 1.45);
+  });
+
+  const seenIdle = whileSeen(root, idle), seen = whileSeen(root, loop);
+  tl.eventCallback("onComplete", () => { seenIdle.start(); seen.start(); });
   const st = new IntersectionObserver(([e]) => { if (e.intersectionRatio > 0.25) { tl.play(); st.disconnect(); } }, { threshold: [0, 0.25] });
   st.observe(root);
-  return () => { seen.stop(); st.disconnect(); };
+  return () => { seenIdle.stop(); seen.stop(); st.disconnect(); };
 };
 
 /* ═════════════════════════ C · Open for inspection ═════════════════════════ */

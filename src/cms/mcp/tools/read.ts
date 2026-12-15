@@ -9,7 +9,7 @@ export type RawPost = {
   metaDescription?: string | null; metaImage?: string | null
   categories?: { category: { id: string; name: string; slug: string } }[]; tags?: { id: string; name: string; slug: string }[]
   author?: { name: string | null } | null
-  takeaways?: string[]; layout?: string | null; coverTone?: string | null; video?: string | null
+  takeaways?: string[]; layout?: string | null; coverTone?: string | null; video?: string | null; transcript?: string | null
 }
 
 export function shapePost(origin: string, p: RawPost, withBody = false) {
@@ -23,7 +23,8 @@ export function shapePost(origin: string, p: RawPost, withBody = false) {
     metaTitle: p.metaTitle ?? null, metaDescription: p.metaDescription ?? null, metaImage: p.metaImage ?? null,
     categories: p.categories?.map((c) => c.category), tags: p.tags, author: p.author?.name ?? null,
     takeaways: p.takeaways ?? [], layout: p.layout ?? null, coverTone: p.coverTone ?? null, video: p.video ?? null,
-    ...(withBody ? { bodyHtml: p.body ?? '' } : {}),
+    // the transcript can be long: only get_post (with the body) carries it
+    ...(withBody ? { bodyHtml: p.body ?? '', transcript: p.transcript ?? null } : {}),
     ...postUrls(origin, p.id),
   }
 }
