@@ -75,11 +75,13 @@ const s01 = (t: number) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const out3 = (t: number) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
 
 const RAIL = { title: 150, stations: [235, 290, 345, 400], end: 470 };   /* world positions (vw) (the gate is the title's place) */
-const ARR = [49, 61, 73, 85];                                            /* when each station is centred (units) */
+/* v19 (pull.ts, ?water=2): every beat from "NEAR is the full stack."'s exit (17.5) on runs HD units earlier (data-near="out" only: buildNearOut's own numbers go through L()) */
+const HD = PULL.hand, L = (t: number) => t - HD;
+const ARR = [49, 61, 73, 85].map(L);                                            /* when each station is centred (units) */
 const SLIDE = 5.5;                                                       /* the slide between two places (units) */
-const TOTAL = 112.3;
-const TR = { t0: 95.8, k1: 104.3, g0: 97.3, g1: 106.3, ov: 12.5 };       /* the transition (units); the Stack slides in over the last TR.ov */
-const ID_OUT = 92.3;                                                      /* identity starts to leave (its hold: ARR[3] -> here, as the others' rest) */
+const TOTAL = L(112.3);
+const TR = { t0: L(95.8), k1: L(104.3), g0: L(97.3), g1: L(106.3), ov: 12.5 };       /* the transition (units); the Stack slides in over the last TR.ov */
+const ID_OUT = L(92.3);                                                      /* identity starts to leave (its hold: ARR[3] -> here, as the others' rest) */
 const RATE = { d: 9 / 112.5, m: 7 / 112.5 };                             /* screens per unit: 8.98 screens on desktop, 6.99 on phones */
 const DARK = "#262626", INK = "#1C1917", GREEN = "#00DC8D";
 const GREY = "rgba(28,25,23,.34)";                                       /* the line ahead of the green front (the page's --line) */
@@ -90,7 +92,7 @@ const STP: Stair = { dw: 0.16, dl: 0.55, dur: 1.6, span: 5.1 };          /* the 
 const SCREENS = () => TOTAL * (innerWidth <= 760 ? RATE.m : RATE.d);
 /* exit "none" (home v10, D239: the Stack comes before the rail, so nothing follows it to turn dark into): no tide; the timeline ends a beat after identity
    has left (95.2) and the pin lets go, the line and its tile scrolling away with the section */
-const OPEN_END = 97;
+const OPEN_END = L(97);
 const NB = 16;
 const FDS = 0.2;
 const RU = { step: 12, y0: 4, s: 6, a: 0.2 };                            /* the ruler: one tick every RU.step px of the world, RU.y0 under the line, RU.s long, alpha RU.a */
@@ -869,7 +871,7 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
     to(S, { pt: 1, duration: 2.2, ease: "back.out(2)" }, NODE);
     if (EARLY) {
       to(S, { pf: 1, duration: LINES ? 1.6 : 1.8, ease: "power2.out" }, LINES ? 5 : 2.3);           /* v6: the square draws round the tile once it has settled (with line 3, D126), and stays */
-      to(S, { gp: 1, duration: 1.6, ease: "back.out(2)" }, 34.2);                      /* the tile lands in it again with the answer's first word ("On NEAR") */
+      to(S, { gp: 1, duration: 1.6, ease: "back.out(2)" }, L(34.2));                      /* the tile lands in it again with the answer's first word ("On NEAR") */
       to(S, { rk: 0, duration: 2.5, ease: "power1.inOut" }, 10);                        /* the ink right of the square fades to the grey ahead as the thesis leaves (D118) */
     }
     /* 9 - 13 lines 1 and 2 dissolve; the end labels sweep out; the node shrinks away (the line stays) */
@@ -910,19 +912,19 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
     to(S, { wv: RAIL.title, duration: 7.5, ease: "power2.inOut" }, 10.5);
     if (LINES) {   /* line 3 after a beat, whole; and out whole */
       to(I.near, { a: 1, duration: 2.6, ease: "none" }, 4.2); to(I.rest1, { a: 1, duration: 2.6, ease: "none" }, 4.2);   /* with the tile and its square (D126) */
-      to(I.near, { o: 1, duration: 2.2, ease: "none" }, 17.5); leave(tl, I.rest1, 17.5, 2.2, 1.2, 2.8);
+      to(I.near, { o: 1, duration: 2.2, ease: "none" }, L(17.5)); leave(tl, I.rest1, L(17.5), 2.2, 1.2, 2.8);
     } else {
-      to(I.near, { o: 1, duration: 1.1, ease: "none" }, 17.5);
-      leave(tl, I.rest1, 17.7, 2.2, 1.2, 2.8);
+      to(I.near, { o: 1, duration: 1.1, ease: "none" }, L(17.5));
+      leave(tl, I.rest1, L(17.7), 2.2, 1.2, 2.8);
     }
-    to(I.prob, { a: 1, duration: STP.span, ease: "none" }, 20.3);
-    to(S, { ga: 1, duration: 5.4, ease: "none" }, 20.8);
-    to(I.prob, { o: 1, duration: 3.4, ease: "none" }, 29); to(I.prob, { dr: 1, duration: 4, ease: "none" }, 29.8);
-    to(S, { own: 1, duration: 6, ease: "none" }, 30);
-    to(I.ans, { a: 1, duration: 4.2, ease: "none" }, 34.2);
-    to(S, { mark: 1, duration: 2.6, ease: "power3.inOut" }, 40);
-    to(S, { gf: RAIL.title + 20, duration: 3.4, ease: "power2.out" }, 40);
-    to(S, { ik: RAIL.title + 20, duration: 3.4, ease: "power2.out" }, 40);
+    to(I.prob, { a: 1, duration: STP.span, ease: "none" }, L(20.3));
+    to(S, { ga: 1, duration: 5.4, ease: "none" }, L(20.8));
+    to(I.prob, { o: 1, duration: 3.4, ease: "none" }, L(29)); to(I.prob, { dr: 1, duration: 4, ease: "none" }, L(29.8));
+    to(S, { own: 1, duration: 6, ease: "none" }, L(30));
+    to(I.ans, { a: 1, duration: 4.2, ease: "none" }, L(34.2));
+    to(S, { mark: 1, duration: 2.6, ease: "power3.inOut" }, L(40));
+    to(S, { gf: RAIL.title + 20, duration: 3.4, ease: "power2.out" }, L(40));
+    to(S, { ik: RAIL.title + 20, duration: 3.4, ease: "power2.out" }, L(40));
     to(S, { ga: 2, duration: 3.4, ease: "none" }, ARR[0] - SLIDE + 0.3);
     to(I.ans, { o: 1, duration: 2.6, ease: "none" }, ARR[0] - SLIDE);
   }

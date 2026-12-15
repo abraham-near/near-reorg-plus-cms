@@ -438,7 +438,8 @@ function bezier(x1,y1,x2,y2){
  const B=(t,a,b)=>3*a*t*(1-t)*(1-t)+3*b*t*t*(1-t)+t*t*t
  return x=>{if(x<=0)return 0;if(x>=1)return 1;let lo=0,hi=1,t=x;for(let i=0;i<24;i++){t=(lo+hi)/2;if(B(t,x1,x2)<x)lo=t;else hi=t}return B(t,y1,y2)}
 }
-const heavy=bezier(.58,.01,.20,1),settle=bezier(.139,.559,.413,.999),even=bezier(.2,.2,.45,1)   // v16b: the water's long fade, near linear, easing out at the end
+const heavy=bezier(.58,.01,.20,1),settle=bezier(.139,.559,.413,.999),even=bezier(.2,.2,.45,1),linger=bezier(.3,.22,.12,1)   // v16b: the water's long fade, near linear, easing out at the end
+// v19 (Lawrence: "start the mountain fade out sooner and have it have a longer ease out on the fade"): linger, the range's fade on ?water=2: a soft start, then a long ease-out (37% gone at a fifth of the span, 77% at two fifths, the last tenth over its last ~45%)
 const H0=.578   // the film's horizon (measure() sets H to it; this is known before the first frame)
 const F=1.30,VJ=.005,ZB=F/VJ   // = the shader's F and VJ: the lens (film heights) and how far the range's foot sits below the eye level (the card's depth, ZB heights)
 const ZTH=26   // = the shader's ZTH: the title's plane, in camera heights
@@ -546,7 +547,7 @@ function titleOffset(age,s=size){
 // a late film (introRun false: the still with by design was showing) takes over on by design, held, which then leaves as usual and AI follows at 3 s
 // "by design" holds 4 s longer than the film's 20 s loop allows (Lawrence, 2026-12-14): the words run on their own 24 s cycle, on a clock that counts the
 // film's laps (laps x 20 + its time), so every other word and every transition keeps its timing
-const cycle=24,hold=cycle-.245
+const cycle=24,hold=cycle-.245,AI_AT=+((typeof location!=="undefined"&&location.search.match(/[?&]ai=([\d.]+)/)||[])[1]??1.15)
 let inkA=.058,lastLayout=0,typesetAt=-1,metrics=[],offset,base,size,heading=[],laps=0,prevT=0,introRun=null,lead=2
 function smooth(x){x=clamp(x);return x*x*(3-2*x)}
 function measure(){
@@ -608,7 +609,8 @@ function draw(t,clock=t,still=false){
    // the intro plays only from the film's start, and not once the still with its words has been shown (WorldLake: a slow video)
    introRun=t<.5&&!root.hasAttribute('data-still')
    root.setAttribute('data-intro',introRun?'run':'skip')
-   lead=introRun?1.45:3   // v15 (Lawrence: AI waited too long after private; halve it): private reads as in when its fade clears (~.9 s), so the seen gap ~1.1 -> ~.55 s
+   // v19 (Lawrence: "it also takes too long for the first word to drop down", the AI after NEAR is private): AI rises at 1.15 s (?ai=): v19 .85 was too early, so halfway between it and v18 1.45
+   lead=introRun?AI_AT:3   // v15 (Lawrence: AI waited too long after private; halve it): private reads as in when its fade clears (~.9 s), so the seen gap ~1.1 -> ~.55 s
  }
  if(lastLayout!==W)measure()
  let total=laps*20+t
@@ -747,7 +749,7 @@ function draw(t,clock=t,still=false){
    // the copy and Get started leave first, rising, one after the other (the 140 ms stagger, on the scroll)
    copy.forEach((el,i)=>{const u=settle(span(s,.02+.05*i,.2+.05*i));el.style.opacity=u>0?String(1-u):'';el.style.translate=u>0?'0 '+(-28*u).toFixed(2)+'px':''})
    // the hero leaves the page over PULL.out: what is left of it is the range in haze on the line, over the rail's own range coming in
-   const o=U.cl?1:1-span(s,PULL.out[0],PULL.out[1])
+   const o=U.cl?1:1-(U.wv>1?linger:(x=>x))(span(s,PULL.out[0],PULL.out[1]))   // v19: ?water=2 eases out long (linger); the others stay linear
    if(pin){pin.style.opacity=o<1?o.toFixed(3):'';pin.style.visibility=o<=0?'hidden':''}
    const g=o<=0
    if(g!==gone){gone=g;sync()}

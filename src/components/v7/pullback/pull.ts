@@ -11,6 +11,7 @@ const PULL_V11 = {
   enter: [0.34, 0.95],     // the section's arrival in place: its range fades in over the plate from the start; its first words rise in (~0.8) as the title goes
   out: [0.72, 1.18],        // the plate fades from under the section (the hero is behind the section's transparent stage)
   wout: [0.72, 1.18],       // (?water=2 only) the water's own fade; here the same as out, unused
+  hand: 0,                  // (?water=2 only) see PULL_V12
 } as const;
 
 // v12 (Lawrence, 2026-12-15, ?water=2 only): more travel across the water before the next shot; the title holds longer and is fully gone before the line;
@@ -22,8 +23,13 @@ const PULL_V12 = {
   title: [0.5, 0.8],      // holds sharp a beat longer (v11 .46 to .72), then fades out whole as it recedes
   ink: 0.78,              // the line draws on as the title's last trace leaves
   enter: [0.7, 1.1],      // the next section arrives a beat later (v11 .34 to .95); its first marks only as the title goes
-  out: [0.88, 1.35],      // the hero fades from under it (v11 .72 to 1.18), the camera still moving
+  out: [0.74, 1.5],       // v19 (Lawrence: the mountains start fading sooner, a longer ease-out): from .74 (with the water's, .66), on a long ease-out to 1.5 (pullback.js linger); v12 .88 to 1.35, linear: the hero fades from under it (v11 .72 to 1.18), the camera still moving
   wout: [0.66, 1.3],      // v16b (Lawrence: too soon; same start, much longer): ends just before the range (1.35), on an even curve (pullback.js); v16 .66 to 1.02   // v16 (Lawrence: "have the water start fading out sooner ... leave the timing of the mountains as is"): the lake goes to paper below the section's line first; the range keeps out
+  // v19 (Lawrence, 2026-12-15: "NEAR is the full stack." should hand over to the next phrase as the slide along the line stops, not after a lot of
+  // scrolling): the rail's timeline from that line's exit on (its exit, the problem, the answer, the stations, the end) runs this many units earlier,
+  // so the line leaves while the slide settles (15 - 17.2, the slide ends at 18) and "Whoever runs the stack beneath ..." climbs in as it stops (17.8);
+  // the pin is that much shorter (0.2 screen at 2.5). ?hand= to tune (0 = v18)
+  hand: typeof location !== "undefined" ? +(location.search.match(/[?&]hand=([\d.]+)/)?.[1] ?? 2.5) : 2.5,
 } as const;
 
 /** v12 runs with ?water=2 (read on the client; the server never uses the clock) */
