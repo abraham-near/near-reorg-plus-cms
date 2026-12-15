@@ -80,7 +80,7 @@ export const BEYOND = {
 export const CONTRAST = {
   h: "How is NEAR different from other quantum-safe chains?", a: "",   // Montreal only (Dec 3 review)
   body: "Most post-quantum protection in production today is narrower than it sounds. On NEAR, quantum safety is a default account-level property, live in production, not an opt-in tool or a roadmap item.",
-  img: "/quantum-r46/qs-vs-near.webp",   // the glass cube with the NEAR mark inside (Lawrence, Dec 3: «make this be the near logo in the glass»)
+  img: "/quantum/contrast/qs-vs-cube-3d.webp",   // the glass cube with the NEAR mark inside (Lawrence, Dec 3: «make this be the near logo in the glass»); rebuilt in 3D from the official icon.svg, D513 (Dec 15: «Finish A», «Build it»)
   head: ["Alternatives", "On NEAR"],
   rows: [
     ["A quantum-safe vault or account users opt into, separate from the default wallet", "Quantum-safe keys secure the account itself, by default"],
