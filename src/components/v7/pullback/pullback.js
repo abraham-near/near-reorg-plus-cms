@@ -19,7 +19,8 @@ uniform sampler2D wsA,wsB,wvr;uniform vec4 wL;   // wr: the world water's share 
 // clouds onto a flat grid ... and a grid from the horizon line coming at the camera"). sc: the range's scale now (1 at rest; the camera's distance back);
 // rz: the camera's height now, in its height at rest (the rise that lands the range's foot on the rail's line); asp: the canvas's width over its height;
 // tk: the type's opacity; tb: its blur; fk: the haze; mi: the mist passing the lens; gr: draw the two grids (?grid=1, for review)
-uniform float sc,rz,asp,tk,tb,fk,mi,gr,tl,vl,cx,pl,mr,hc,cl;   // v09: cl: ?clean=1, the scene alone (no type, no mist) for the video renders   // v08b: hc: the range eases back behind the section's right-hand label as it lands   // v08: pl: the plate is loaded (else the v07 mist); mr: the title's reflection as a true mirror across the water (?mirror=1, for review)   // v07: cx: where the camera's line of sight crosses the frame (uv x), solved in JS   // v04: tl: the camera's tilt up (as a shift of the frame, film heights); vl: how much of the hero's water veil is left (1 at rest)
+uniform float sc,rz,asp,tk,tb,fk,mi,gr,tl,vl,cx,pl,mr,hc,cl,wo;   // v16: wo: the water's own fade (?water=2), ahead of the hero's
+   // v09: cl: ?clean=1, the scene alone (no type, no mist) for the video renders   // v08b: hc: the range eases back behind the section's right-hand label as it lands   // v08: pl: the plate is loaded (else the v07 mist); mr: the title's reflection as a true mirror across the water (?mirror=1, for review)   // v07: cx: where the camera's line of sight crosses the frame (uv x), solved in JS   // v04: tl: the camera's tilt up (as a shift of the frame, film heights); vl: how much of the hero's water veil is left (1 at rest)
 in vec2 uv;
 out vec4 color;
 float hash(vec2 p){vec3 v=fract(p.xyx*.1031);v+=dot(v,v.zyx+33.33);return fract((v.x+v.y)*v.z);}
@@ -108,10 +109,13 @@ vec3 backdropR(vec2 pp,float dh,float dv){
   vec2 pu=puv(fuv);
   float fe=S(0.,.05,fuv.x)*S(0.,.05,1.-fuv.x)*S(0.,.035,fuv.y);
   a=mix(textureGrad(plate,pu,fx*ps,fy*ps).rgb,a,fe);
-  float sF=ZF/(ZF+D);
-  vec2 puF=puv(vec2(cx+pp.x/sF/asp,E0+pp.y/sF-(rz-1.)*F/ZF));
-  float ex=clamp(textureLod(matte,puF,0.).r-textureLod(matte,pu,0.).r,0.,1.)*S(0.,.002,1./sc-1.);
-  a=mix(a,textureGrad(farl,puF,fx*ps*sc/sF,fy*ps*sc/sF).rgb,ex);
+  float mv=S(0.,.002,1./sc-1.);
+  if(mv>0.){   // v17 (review): the far ridges' layer only once the camera has moved (it is 0 at rest: 21 reads saved per water pixel over 7 taps)
+   float sF=ZF/(ZF+D);
+   vec2 puF=puv(vec2(cx+pp.x/sF/asp,E0+pp.y/sF-(rz-1.)*F/ZF));
+   float ex=clamp(textureLod(matte,puF,0.).r-textureLod(matte,pu,0.).r,0.,1.)*mv;
+   a=mix(a,textureGrad(farl,puF,fx*ps*sc/sF,fy*ps*sc/sF).rgb,ex);
+  }
   a=mix(paper,a,S(0.,.04,pu.x)*S(0.,.04,1.-pu.x)*S(0.,.06,pu.y));
  }
  return mix(a,paper,.46*(1.-S(.57,.84,fuv.x))*S(-.26,-.07,fuv.y-H));
@@ -134,8 +138,13 @@ void main(){
  float fpw=length(fwidth(wpos))+1e-4;           // v10: a pixel's footprint on the water (world units), outside any branch so its derivative is defined
  // v11: the water's world position for every pixel (the sky's clamped), and its screen derivatives, taken here, outside any branch, for textureGrad
  float zq=rz*F/max(p.y,rz*VJ*sc*.5);vec2 wq=vec2(p.x*zq/F,zq-D),gx=dFdx(wq),gy=dFdy(wq);
- vec2 wg=vec2(0.);float wsg=0.;vec3 wrd=vec3(0.,-.3,1.);   // v11: the surface's slope, its roughness and the view ray here, for the title's reflection
+ vec2 wg=vec2(0.);float wsg=0.;vec3 wrd=vec3(0.,-.3,1.);vec2 wsl=vec2(0.),wlo=vec2(0.);float wR=0.;vec3 wbody=vec3(.5);   // v13: the surface's full slope, its Fresnel and its body colour here, for the title's reflection
+   // v11: the surface's slope, its roughness and the view ray here, for the title's reflection
  vec2 fuv=vec2(cx+q.x/asp,E0+q.y);
+ // v15 (Lawrence: flicker where the range meets the water): the range's own mapping, smooth across the horizon, and its derivatives taken here, outside
+ // any branch. On the waterline row each 2x2 pixel quad straddles water and range; there the implicit derivatives jumped, the photo was read from a
+ // coarse mip (its average, a light grey) and a 1 px line crawled along the shore as the camera moved
+ vec2 bf=vec2(cx+p.x/sc/asp,E0+p.y/sc-(rz-1.)*VJ),bgx=dFdx(bf),bgy=dFdy(bf),pgx=dFdx(puv(bf)),pgy=dFdy(puv(bf));
  float sF=ZF/(ZF+D);                            // v08: the far ridges' card: it recedes less than the range's (ZB), so they slide out from behind it
  vec2 fuvF=vec2(cx+p.x/sF/asp,E0+p.y/sF-(rz-1.)*F/ZF);
  float on0=S(0.,.002,dz)*pl;                    // the plate shows only once the camera leaves its rest: the first frame stays the film's
@@ -149,18 +158,22 @@ void main(){
  ink*=1.-cl;
  ink.a*=1.-S(.0,.004,tuv.y-H);
  vec3 a;
- if(v<0.){
-  a=grade(x,v);
+ if(v<0.||(wv>1.5&&!ground)){
+  // v15 (Lawrence: flicker where the range meets the water): on ?water=2 every pixel above the water's own horizon (ground) is the range (the film's
+  // horizon v and the water's differ by a sliver once the camera moves; that sliver drew the film's light shoreline as a 1 px line that crawled as the
+  // camera moved), and the range is read no lower than a few texels above its foot
+  vec2 fuvB=wv>1.5?vec2(fuv.x,min(fuv.y,H-REFL_FC)):fuv;
+  a=wv>1.5?textureGrad(scene,shot(x,fuvB.y-H),bgx,bgy).rgb:grade(x,v);
   if(on0>0.){
    // v08: the film inside its frame, the plate beyond it, over a narrow smoky seam (the plate was graded to meet the film's edge)
    float fw=.05,n=(fbm(fuv*vec2(3.2,4.)+vec2(.013*t,0.))-.5)*fw*1.1;
    float fe=S(0.,fw,fuv.x+n)*S(0.,fw,1.-fuv.x+n)*S(0.,fw*.7,fuv.y+n);
-   vec2 pu=puv(fuv);
-   a=mix(texture(plate,pu).rgb,a,mix(1.,fe,on0));
+   vec2 pu=puv(fuvB);
+   a=mix(wv>1.5?textureGrad(plate,pu,pgx,pgy).rgb:texture(plate,pu).rgb,a,mix(1.,fe,on0));
    // the far ridges, where the near range has moved off what it hid (none at rest)
    vec2 puF=puv(fuvF);
-   float ex=clamp(texture(matte,puF).r-texture(matte,pu).r,0.,1.)*on0;
-   a=mix(a,texture(farl,puF).rgb,ex);
+   float ex=wv>1.5?clamp(textureGrad(matte,puF,pgx,pgy).r-textureGrad(matte,pu,pgx,pgy).r,0.,1.)*on0:clamp(texture(matte,puF).r-texture(matte,pu).r,0.,1.)*on0;
+   a=mix(a,wv>1.5?textureGrad(farl,puF,pgx,pgy).rgb:texture(farl,puF).rgb,ex);
    k=mix(k,(ZF+D)/ZF,ex);
   }
   a=mix(a,paper,.46*(1.-S(.57,.84,x))*S(-.26,-.07,v));
@@ -284,11 +297,14 @@ void main(){
    float e0=textureGrad(wvr,u0,g0x,g0y).x/64.,e1=textureGrad(wvr,u1,g1x,g1y).y/64.,e2=textureGrad(wvr,u2,g2x,g2y).z/64.,e3=textureGrad(wvr,u3,g3x,g3y).w/64.;
    vec2 sl=s0+paw*(s1+s2+s3);
    float var=max(e0-dot(s0,s0),0.)+paw*paw*(max(e1-dot(s1,s1),0.)+max(e2-dot(s2,s2),0.)+max(e3-dot(s3,s3),0.));
-   vec3 n=normalize(vec3(-sl.x,1.,-sl.y));
+   // v15 (Lawrence: the corner where the range meets the water flickers): far out a pixel spans many waves, so the range's mirror is moved by less of
+   // the slope there and spread wider; the shimmer settles into a soft, still-moving mirror
+   float farW=S(REFL_FD0,REFL_FD1,zc/rz);
+   vec3 n=normalize(vec3(-sl.x*(1.-REFL_FDK*farW),1.,-sl.y*(1.-REFL_FDK*farW)));
    vec3 rr=reflect(rd,n);rr.y=max(rr.y,.002);
    float t0=(Zk-zc)/max(rr.z,.02);
    vec2 pr=vec2(F*(wpos.x+t0*rr.x)/Zk,F*(rz-t0*rr.y)/Zk);
-   float sg=sqrt(.5*var+1e-8),sv2=2.*sg*F*mix(1.,.4,S(6.,60.,zc/rz)),sh=sv2*(-rd.y);   // v11b (critic): the far band keeps a dark, broken mirror of the range (a calmer lee under the shore)
+   float sg=sqrt(.5*var+1e-8),sv2=min(REFL_SK*sg*F*mix(1.,REFL_FS,S(6.,60.,zc/rz)),REFL_SVM),sh=sv2*(-rd.y);   // v15 (Lawrence: flicker where the range meets the water): on the waterline row the pixel quad straddles the horizon, its derivatives explode and the mirror blurred to the whole picture's average (a light 1 px line that crawled as the camera moved): the spread is capped   // v11b (critic): the far band keeps a dark, broken mirror of the range (a calmer lee under the shore)
    vec3 refl=vec3(0.);float ws=0.;
    for(int j=-3;j<=3;j++){float fj=float(j),w=exp(-.28125*fj*fj);refl+=w*backdropR(pr+vec2(0.,.75*fj*sv2),sh+2e-4,.75*sv2+2e-4);ws+=w;}
    refl/=ws;
@@ -305,15 +321,42 @@ void main(){
    }
    a=wc;
    k=mix(1.+(1./sc-1.)*clamp(zc/ZB,0.,1.),1./sc,R);
-   wg=.3*s0+paw*(s1+s2+s3);wsg=sg;wrd=rd;   // v11b (critic): the title's reflection bends with the small ripples, not the swell (no venetian bars)
+   wg=.3*s0+paw*(s1+s2+s3);wsg=sg;wrd=rd;wsl=sl;wlo=s0+REFL_LO*paw*s1;wR=R;wbody=body;   // v15: wlo, the two longer cascades (50 m, 6.8 m): the swell that bends the type's mirror   // v11b (critic): the title's reflection bends with the small ripples, not the swell (no venetian bars)
   }
   float veil=(1.-S(.44,.69,x))*S(.038,.134,d);
   a=mix(a,paper,mix(.78*veil*vl,.94*S(.09,.32,d),mobile));   // v04: the veil (for the paragraph) lifts as the paragraph leaves, so the water's own texture carries the motion
   float nearField=S(.165,.425,d);
-  a=mix(a,paper,(wv>1.5?.15:.34)*nearField*vl);   // v11b (critic): the near water keeps its depth (the left veil for the copy stays)
+  a=mix(a,paper,(wv>1.5?0.:.34)*nearField*vl);   // v15: on ?water=2 the water runs to the frame's foot, no veil   // v11b (critic): the near water keeps its depth (the left veil for the copy stays)
   // v08 (?mirror=1): the title's plane mirrored across the water plane: its foot is at E0+F/ZTH, so the reflection starts that far below the horizon again
   float Mx=mix(H,E0+F/ZTH,mr),df=max(tuv.y-mix(H,2.*Mx-H,mr),0.);
-  if(df<.17 && tuv.x>gate-.02){
+  if(df<.17 && wv>1.5 && REFL_SIM>.5){   // v15 (Lawrence: between v13 and v14: caused by the water, but distorting more, not sharp for long): the physical reflection again; v14's homepage reflection with ?refl=film
+    // v13 (Lawrence: the title's reflection looks fake): the water mirrors the type as it mirrors the range. Each water point's reflected ray is bent by
+    // the surface's slope there (the slopes as resolved over this pixel's footprint, so far water averages its waves away instead of aliasing into dashes);
+    // the bend grows with the distance from the type's foot (crisp where the type meets the water, broken farther out). What the footprint cannot resolve
+    // spreads the reflection, long down and short across (filtered from the type's mip levels). The water that mirrors the dark type is shaded as water:
+    // its own body colour under the type's reflection, by the same Fresnel as the rest of the lake, so the mirror is softer than the type and fades near.
+    // v17 (Lawrence: "move the reflection of the type slightly away from the bottom of the underhangs ... the reflection of the underhangs should gradually
+    // start rippling"): the mirror line sits REFL_GAP below the descenders' foot, and the ripple has a floor (REFL_GF) from that line, growing from there
+    float dt=max(df-REFL_GAP,0.),stT=ZTH/(ZTH+D),g=mix(REFL_GF,1.,S(0.,REFL_G0,dt));   // v15: still sharpest at the foot, but it breaks up within a short way (v13b: pow(S(0,.2),1.6), sharp too long)
+    vec3 r0=reflect(wrd,vec3(0.,1.,0.)),r1=reflect(wrd,normalize(vec3(-wlo.x,1.,-wlo.y)));   // v15: bent by the swell, not the cm ripples (which shattered it into sparkles)
+    vec2 bend=REFL_BEND*clamp(F*vec2(REFL_BX*(r1.x/r1.z-r0.x/r0.z)/asp,-REFL_BY*(r1.y/max(r1.z,.05)-r0.y/r0.z))*g/stT,-.03,.03);   // v15 (sweep, matched to the homepage's film): the swell shifts the mirror sideways (bx 2) more than up and down (by .8), so the letters waver in bands
+    float RS=REFL_SPREAD,sy=(.0005+RS*wsg*F*g)/stT,sx=(.0005+REFL_SX*g+RS*wsg*F*(-wrd.y)*g)/(stT*asp);   // v15: the dashes smear across (the homepage's look), short down
+    vec2 base=vec2(tuv.x,H-dt)+bend;   // v17: mirrored about the line REFL_GAP below the foot
+    float cov=0.,ws=0.;vec3 rc=vec3(0.);   // v18: rc: the letters' colour under the mirror (the green full stop reflects green)
+    for(int j=-3;j<=3;j++){float fj=float(j),w=exp(-.28125*fj*fj);vec2 rp=base+vec2(0.,.75*fj*sy);
+     vec4 lt=textureGrad(letters,rp,vec2(sx,0.),vec2(0.,.75*sy+1e-4));float lw=w*lt.a*(1.-S(H-.002,H,rp.y))*mix(REFL_GATE,1.,S(gate,gate+.004,rp.x));cov+=lw;rc+=lw*lt.rgb;ws+=w;}
+    cov/=ws;
+    // v13b (critic, Gurney's rippled water): farther from the foot the mirror breaks into slivers along the crests: the wave faces tilted past ~0.7 sigma
+    // send the eye above the type, so the water shows between them
+    float zs=wsl.y/(wsg+1e-3);cov*=1.-.5*S(.3,.8,g)*S(.6,1.2,zs);   // v15: the slivers start sooner
+    // v18: the ink keeps v13b's tone; the accent (the green full stop) mirrors in its own colour, #00ec97, a little darker (REFL_AD). The letters'
+    // colour only says which is which: their faint edges come up un-premultiplied (near-transparent green rounds to a bright cyan), so read off the
+    // blurred levels it was a light teal (Lawrence: "make sure the green is accurate in the reflection ... too teal and bright")
+    rc/=max(cov,1e-5);float acc=S(.15,.5,rc.g-rc.r);
+    vec3 mir=mix(mix(wbody,vec3(.118,.114,.106),REFL_K*wR),vec3(0.,.925,.592)*REFL_AD,acc);   // v13b: the type's reflection keeps about the range's own contrast   // the water where its mirror holds the type
+    a=mix(a,mir,cov*(1.-S(.05,.21,dt))*S(0.,.0015,df-REFL_GAP)*tk*tk*water*(1.-cl));
+  }
+  else if(df<.17 && tuv.x>gate-.02){
     float dt=df;
     // Estimate slopes from brightness changes along and across each moving wave face.
     vec2 q=st;
@@ -331,17 +374,15 @@ void main(){
     float twist=tanh(5.4*lateral+1.6*band);
     vec2 drift=vec2((.0047+.050*dt)*twist,(.008+.109*dt)*tilt)*dist;
     float stT=ZTH/(ZTH+D);
-    if(wv>1.5){vec3 r0=reflect(wrd,vec3(0.,1.,0.)),r1=reflect(wrd,normalize(vec3(-wg.x,1.,-wg.y)));   // v11: the simulated surface bends the title's reflection
-     drift=clamp(.8*F*vec2((r1.x/r1.z-r0.x/r0.z)/asp,-(r1.y/max(r1.z,.05)-r0.y/r0.z))/stT,-.04,.04)*dist;}
+    // v14: on ?water=2 too, the homepage's own reflection (v11's override from the simulated slopes is gone: it read as a dashed grey stamp)
     vec2 ref=vec2(tuv.x,Mx-(tuv.y-Mx)*mix(1.047,1.,mr))+drift;   // v03: the type's reflection rides with the type's plane; the ripples under it are the water's own
     float rough=clamp(5.*abs(edge)+1.45*abs(face)+abs(tilt)*.33,0.,1.);
     vec2 blur=vec2(.00034+.00095*rough,.0006+.0028*rough)*(.55+7.*dt);
-    if(wv>1.5){rough=clamp(wsg*12.,0.,1.);blur=vec2(.00034+wsg*F*(-wrd.y)/asp,.0006+.8*wsg*F)/stT;}
     vec4 m=texture(letters,ref)*.4+.18*(texture(letters,ref+blur)+texture(letters,ref-blur))
           +.12*(texture(letters,ref+2.*blur)+texture(letters,ref-2.*blur));
     float alpha=.70*(1.-S(.018,.148,dt))*S(gate,gate+.004,ref.x)*(1.-S(H-.002,H,ref.y))*tk*tk;   // D504: the reflection goes with the type
     float glint=S(.014,.115,edge+.46*band);
-    float coverage=wv>1.5?1.-.3*rough:clamp(1.-.83*glint-.26*rough-.24*tilt,.07,1.1);
+    float coverage=clamp(1.-.83*glint-.26*rough-.24*tilt,.07,1.1);
     a=mix(a,a*(.078+m.rgb*.9),m.a*water*alpha*coverage*(1.-cl));
   }
  }
@@ -350,13 +391,17 @@ void main(){
  a=mix(a,vec3(dot(a,vec3(.299,.587,.114))),.45*far*fk);
  a=mix(a,paper,clamp(fk*far,0.,1.));
  a=mix(a,paper,hc*S(.6,.95,uv.x));   // v08b (critic): the label owns the right side when it lands
+ // v16 (Lawrence): the water fades out a beat before the range, split at the horizon (the section's line sits on it); a 2 px soft edge, no hairline
+ if(wo>1e-4){float hz=p.y-rz*VJ*sc;a=mix(a,paper,wo*S(-1.,1.,hz/max(fwidth(p.y),1e-5)));}
  // beyond what the film saw (its edges, the water beneath us): mist in the paper's colour, the film dissolving into it over a soft, smoky edge
  float fw=.24*S(0.,.002,dz);   // soft from the first pixel of travel: the film's cut edge (the range on the right) never shows hard
  if(fw>1e-4){
+  float e=1.;   // the water is laid everywhere (the film's, or its own re-laid): the plane runs to the frame's edges
+  if(!ground){   // v17 (review): the noise only off the water
   float n=(fbm(fuv*vec2(3.2,4.)+vec2(.013*t,0.))-.5)*fw*1.1;
-  float e=S(0.,fw,fuv.x+n)*S(0.,fw,1.-fuv.x+n)*S(0.,fw*.7,fuv.y+n)*S(0.,fw*1.4,1.-fuv.y+n);
+  e=S(0.,fw,fuv.x+n)*S(0.,fw,1.-fuv.x+n)*S(0.,fw*.7,fuv.y+n)*S(0.,fw*1.4,1.-fuv.y+n);
   if(pl>.5){vec2 pu=puv(fuv);float pw=.04*S(0.,.002,dz),m=n*.25;e=S(0.,pw,pu.x+m)*S(0.,pw,1.-pu.x+m)*S(0.,pw*.7,pu.y+m);}   // v08: the mist only past the plate
-  if(ground)e=1.;   // the water is laid everywhere (the film's, or its own re-laid): the plane runs to the frame's edges
+  }
   a=mix(paper,a,seen?e:0.);
  }
  // the mist passing the lens, faster than everything: it streams in from behind us toward the horizon while the camera moves
@@ -365,7 +410,7 @@ void main(){
   float s=fbm(m*vec2(2.2,3.1)+vec2(.02*t,-.6*dz))*fbm(m*vec2(5.1,6.3)-vec2(.03*t,.9*dz));
   a=mix(a,paper,mi*S(.1,.36,s));
  }
- a+=paper*(fbm(uv*vec2(2.,1.4)+vec2(.01*t,0.))-.5)*.018*clamp(dz,0.,1.);   // the mist is never a flat fill
+ if(wv<1.5)a+=paper*(fbm(uv*vec2(2.,1.4)+vec2(.01*t,0.))-.5)*.018*clamp(dz,0.,1.);   // v12: none on ?water=2   // the mist is never a flat fill
  if(gr>.5){
   // the two grids, for review: the water's (green, 1 camera height apart; brighter every 5) and the backdrop's (ink, 2 heights apart), and the film's frame
   float l=0.;
@@ -380,8 +425,8 @@ void main(){
  }
  float title=S(gate,gate+.006,tuv.x);
  // the type goes into the smoke: it dissolves through drifting noise as tk falls (not a flat fade; M8), the letters' own edges first
- float th=1.18-1.36*tk,sm=fbm(tuv*vec2(5.,7.)+vec2(.04*t,-.02*t));
- float keep=tk>=.999?1.:S(th-.1,th+.1,sm)*S(0.,.25,tk);
+ float th=1.18-1.36*tk;
+ float keep=tk>=.999?1.:wv>1.5?tk:S(th-.1,th+.1,fbm(tuv*vec2(5.,7.)+vec2(.04*t,-.02*t)))*S(0.,.25,tk);   // v17 (review): the noise only while the title dissolves   // v12 (Lawrence): on ?water=2 the whole title fades out as it recedes
  ink.a*=keep;
  vec3 exposed=ink.rgb*(.82+.20*a.g)+.046*a;
  float wrap=texture(letters,tuv+vec2(.00048,.00042)).a*keep*(1.-cl);
@@ -393,14 +438,17 @@ function bezier(x1,y1,x2,y2){
  const B=(t,a,b)=>3*a*t*(1-t)*(1-t)+3*b*t*t*(1-t)+t*t*t
  return x=>{if(x<=0)return 0;if(x>=1)return 1;let lo=0,hi=1,t=x;for(let i=0;i<24;i++){t=(lo+hi)/2;if(B(t,x1,x2)<x)lo=t;else hi=t}return B(t,y1,y2)}
 }
-const heavy=bezier(.58,.01,.20,1),settle=bezier(.139,.559,.413,.999)
+const heavy=bezier(.58,.01,.20,1),settle=bezier(.139,.559,.413,.999),even=bezier(.2,.2,.45,1)   // v16b: the water's long fade, near linear, easing out at the end
 const H0=.578   // the film's horizon (measure() sets H to it; this is known before the first frame)
 const F=1.30,VJ=.005,ZB=F/VJ   // = the shader's F and VJ: the lens (film heights) and how far the range's foot sits below the eye level (the card's depth, ZB heights)
 const ZTH=26   // = the shader's ZTH: the title's plane, in camera heights
-const ALIGN_AT=.55   // v07: the scroll (screens) at which the fading title's left edge meets the section headline's (the title is about half dissolved, the headline coming in)
-const BACK=34   // the camera's travel back, in its height at rest (v06: the card is ~260 heights out, so the range ends at ~88%)
+const W2=typeof location!=='undefined'&&/[?&]water=2/.test(location.search)   // v12: ?water=2's camera and clock
+const ALIGN_AT=W2?.65:.55   // v07: the scroll (screens) at which the fading title's left edge meets the section headline's (the title is about half dissolved, the headline coming in)
+const BACK=W2?67:34   // v12 (Lawrence: the range ~10% smaller at the end): ~.80 of its size, not .88, and twice the travel over the water
+// was: const BACK=34   // the camera's travel back, in its height at rest (v06: the card is ~260 heights out, so the range ends at ~88%)
 const DZ=BACK/ZB
-const RISE=3   // the camera ends three times as high as the film's (more of the water, seen more from above)
+const RISE=W2?.72:3   // v12 (Lawrence: the camera dips toward the water, never above where it starts; the horizon comes down by raising the aim, the solved tilt)
+// was: const RISE=3   // the camera ends three times as high as the film's (more of the water, seen more from above)
 // the camera at a point of the move (e: 0 to 1 on the heavy curve): how far back (the range's scale sc) and how high (rz, in heights at rest). The rise is
 // solved, not keyed: the range's foot (eye level + rz*VJ*sc) comes down onto the line on the same curve, so it lands with the camera and never snaps.
 // v04: the rise is keyed (1 to RISE) and the tilt is solved: whatever small tilt up puts the range's foot on the line, on the same curve (~2.6 deg at the end)
@@ -410,10 +458,11 @@ const TILT_P=1.6
 export function camAt(e,lineUV,H=H0){const sc=1/(1+DZ*e),rz=1+(RISE-1)*e,foot=H+(lineUV-H)*e**TILT_P;return {sc,rz,foot,tl:foot-(H-VJ)-rz*VJ*sc}}   // foot: where the water meets the range on screen (canvas uv)
 export function mountLake(root, url, opts={}) {
  const film=root.querySelector('canvas')
+ if(W2)root.setAttribute('data-water','2')   // v15: pullback.css lowers the film so the lake runs to the screen's foot
  // the pull-back runs where the page set html[data-pull] (motion on, desktop: ./pull.ts PULL_HEAD); otherwise the hero is exactly /'s
  const pullOn=!!opts.pull
  const pin=root.closest('.pin'),copy=[...root.querySelectorAll('.pullback-copy > *')]
- const U={sc:1,rz:1,tl:0,vl:1,cx:.06,tk:1,tb:0,fk:0,mi:0,gr:/[?&]grid=1/.test(location.search)?1:0,vm:0,lx:0,cxc:.33726,mvp:[.67,1],lpp:[.67,1],pl:0,hc:0,mr:/[?&]mirror=1/.test(location.search)?1:0,cl:pullOn&&/[?&]clean=1/.test(location.search)?1:0,wv:pullOn&&/[?&]water=2/.test(location.search)?2:pullOn&&/[?&]water=1/.test(location.search)?1:0,rt:0,sv:0,wr:0}
+ const U={wo:0,sc:1,rz:1,tl:0,vl:1,cx:.06,tk:1,tb:0,fk:0,mi:0,gr:/[?&]grid=1/.test(location.search)?1:0,vm:0,lx:0,cxc:.33726,mvp:[.67,1],lpp:[.67,1],pl:0,hc:0,mr:/[?&]mirror=1/.test(location.search)?1:0,cl:pullOn&&/[?&]clean=1/.test(location.search)?1:0,wv:pullOn&&/[?&]water=2/.test(location.search)?2:pullOn&&/[?&]water=1/.test(location.search)?1:0,rt:0,sv:0,wr:0}
  // v08: the world plate and the range layers (03_design/home-hero/r08-pullback/world-plate/); ?plate=0 shows v07's mist instead, for comparison
  const PLATES=pullOn&&!/[?&]plate=0/.test(location.search)?['/home-lake/pullback-plate-v01.webp','/home-lake/pullback-far-v01.webp','/home-lake/pullback-matte-v01.webp']:[]
  // v09 (?video=1, review): the rendered water (03_design/home-hero/r08-pullback/v09-video/): the rest loop and the move, scrubbed by the scroll
@@ -423,14 +472,28 @@ export function mountLake(root, url, opts={}) {
  const vids=VID?Promise.all([lpv,mvv].map(v=>new Promise(r=>v.readyState>=2?r():v.addEventListener('loadeddata',r,{once:true})))):null
  let vidOn=false,mvWant=0
  const plates=Promise.all(PLATES.map(src=>{const i=new Image();i.decoding='async';i.src=src;return i.decode().then(()=>i)}))
- let aligned=false,sNow=0,sTo=0,lineUV=-1,lineAt=0,pullDirty=true,gone=false,lastFrame=0,pullRaf=0
+ let lastDy='',aligned=false,sNow=0,sTo=0,lineUV=-1,lineAt=0,pullDirty=true,gone=false,lastFrame=0,pullRaf=0
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
  const screen=matchMedia('(max-width:760px)')
  const letters=document.createElement('canvas'), g=letters.getContext('2d')
  const words=['AI','money','markets','assets','agents','inference','cross-chain','execution','by design']
  let prog,H,mobile,W,L,gate,visible=false,raf=0,ready=false,disposed=false,failed=false,ocean=null
- const MSS=+(location.search.match(/[?&]mss=([\d.]+)/)||[])[1]||.0016,KV=+(location.search.match(/[?&]kv=([\d.]+)/)||[])[1]||80,PK=+(location.search.match(/[?&]peak=([\d.]+)/)||[])[1]||.9,TL=+(location.search.match(/[?&]tail=([\d.]+)/)||[])[1]||.6   // ?kv=: the ripple cutoff (rad/m)   // v11: the lake's mean-square slope (calmness), for review: ?mss=
+ const q=(k,d)=>(+((location.search.match(new RegExp('[?&]'+k+'=([\\d.]+)'))||[])[1]??d)).toFixed(4)   // v15 review knobs
+ const RS=+(location.search.match(/[?&]rs=([\d.]+)/)||[])[1]||.45,RB=+(location.search.match(/[?&]rb=([\d.]+)/)||[])[1]||2,RK=+(location.search.match(/[?&]rk=([\d.]+)/)||[])[1]||.75,RG=+((location.search.match(/[?&]rg=([\d.]+)/)||[])[1]??0)   // v13: the title's reflection: its spread, bend, strength and how much "NEAR is private" reflects (review knobs ?rs= ?rb= ?rk= ?rg=)
+ const MSS=+(location.search.match(/[?&]mss=([\d.]+)/)||[])[1]||.0023,KV=+(location.search.match(/[?&]kv=([\d.]+)/)||[])[1]||80,PK=+(location.search.match(/[?&]peak=([\d.]+)/)||[])[1]||.9,TL=+(location.search.match(/[?&]tail=([\d.]+)/)||[])[1]||.6   // ?kv=: the ripple cutoff (rad/m)   // v11: the lake's mean-square slope (calmness), for review: ?mss=
  const bg=document.createElement('video')
+ // v17 (Lawrence: "when the page loads, I see the water of the backplate before the new water in code appears"): on ?water=2 the film's water is never
+ // drawn (the lake is simulated), so the film is cropped to its range and sky (lake-top-1440.mp4: 1440 x 560, the frame's top 62%, 0.65 MB; the full
+ // film is 4.25 MB) and written into the top of a 1440 x 900 scene texture seeded with the film's first frame (plate-2048.webp, already loading for
+ // the <picture>). The canvas starts on the seed as soon as the fonts are in, the simulated lake moving from the first frame; the film takes over the
+ // range when it arrives, and the title's intro runs on its clock as before. ?refl=film (v14's reflection) reads the film's water: full film, old start.
+ let TOP=!!(opts.pull&&W2&&!/[?&]refl=film/.test(location.search))
+ const TOP_URL='/home-lake/lake-top-1440.mp4'
+ // v18 (Lawrence: a white flicker on load at the shoreline): the seed is the cropped film's own frame 0 (its 560 rows, the last row run down to fill
+ // the texture), not plate-2048 (the canvas's output, its mist already in, so the mist went on twice), so the film's arrival changes nothing
+ const seedP=TOP?(()=>{const i=new Image();i.decoding='async';i.src='/home-lake/film-top-0-1440.webp';return i.decode().then(()=>{const c=document.createElement('canvas');c.width=1440;c.height=900;const x=c.getContext('2d');x.drawImage(i,0,0);x.drawImage(i,0,559,1440,1,0,560,1440,340);return c}).catch(()=>null)})():Promise.resolve(null)
+ let booted=false,preRaf=0,upT=-1
+ const locs={}   // v17 (review): uniform locations, looked up once
  const gl=film.getContext('webgl2',{alpha:false})
  const textures=[]
  function newTexture(){const texture=gl.createTexture();textures.push(texture);return texture}
@@ -440,22 +503,23 @@ function tex(slot,img){
  for(let v of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,v,gl.CLAMP_TO_EDGE)
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)
 }
-function init(){
+function init(seed){
  if(!gl)return
  prog=gl.createProgram()
  for(let [type,source] of [[gl.VERTEX_SHADER,`#version 300 es
- out vec2 uv;void main(){vec2 p=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);uv=vec2(p.x,1.-p.y);gl_Position=vec4(p*2.-1.,0,1);}`],[gl.FRAGMENT_SHADER,fragment]]){
+ out vec2 uv;void main(){vec2 p=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);uv=vec2(p.x,1.-p.y);gl_Position=vec4(p*2.-1.,0,1);}`],[gl.FRAGMENT_SHADER,fragment.replace(/REFL_SPREAD/g,RS.toFixed(4)).replace(/REFL_BEND/g,RB.toFixed(4)).replace(/REFL_K/g,RK.toFixed(4)).replace(/REFL_GATE/g,RG.toFixed(4)).replace(/REFL_BX/g,q('bx',2)).replace(/REFL_BY/g,q('by',.8)).replace(/REFL_SX/g,q('sxk',.003)).replace(/REFL_LO/g,q('lo',.35)).replace(/REFL_G0/g,q('g0',.17)).replace(/REFL_GAP/g,q('gap',.005)).replace(/REFL_GF/g,q('gf',.3)).replace(/REFL_AD/g,q('ad',.8)).replace(/REFL_FD0/g,q('fd0',8)).replace(/REFL_FD1/g,q('fd1',40)).replace(/REFL_FDK/g,q('fdk',0)).replace(/REFL_SK/g,q('sk',2)).replace(/REFL_FS/g,q('fs',.5)).replace(/REFL_FC/g,q('fc',.003)).replace(/REFL_SVM/g,q('svm',.02)).replace(/REFL_SIM/g,/[?&]refl=film/.test(location.search)?'0.':'1.')]]){
  let s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s);gl.deleteShader(s)}
- gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);tex(0,bg);tex(1,letters);gl.uniform1i(gl.getUniformLocation(prog,'letters'),1)
+ gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);tex(0,seed||bg);tex(1,letters);gl.uniform1i(gl.getUniformLocation(prog,'letters'),1)
  if(U.wv===2){
   // v11: the simulated lake (./ocean.js); without float render targets, v10's water instead
   try{ocean=makeOcean(gl,{mss:MSS,kv:KV,peak:PK,tail:TL})}catch{ocean=null}
   gl.useProgram(prog)
-  if(!ocean)U.wv=1
+  if(!ocean){U.wv=1;TOP=false}   // v17: no simulated lake, so the full film (its water is drawn)
   else{
    ['wsA','wsB','wvr'].forEach((n,i)=>gl.uniform1i(gl.getUniformLocation(prog,n),7+i))
    gl.uniform4fv(gl.getUniformLocation(prog,'wL'),OCEAN_L.map(l=>l/1.6))   // a camera height at rest is taken as 1.6 m
    gl.activeTexture(gl.TEXTURE0);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);aniso()   // the reflection is filtered over its footprint
+   gl.activeTexture(gl.TEXTURE1);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);aniso();gl.activeTexture(gl.TEXTURE0)   // v13: the type too
   }
  }
 }
@@ -468,7 +532,7 @@ function layout(){
  mobile=matchMedia('(max-width:760px)').matches
  W=mobile?1080:2048;L=mobile?Math.round(1.14*W):1280
  film.width=letters.width=W;film.height=letters.height=L
- if(gl){gl.viewport(0,0,W,L);if(prog){gl.activeTexture(gl.TEXTURE1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,letters)}}
+ if(gl){gl.viewport(0,0,W,L);if(prog){gl.activeTexture(gl.TEXTURE1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,letters);if(ocean)gl.generateMipmap(gl.TEXTURE_2D)}}
 }
 const beat=2,entrance=.74
 // Load intro (Lawrence, 2026-12-14): on the first lap the title's three words rise in one by one (the cycling word's own entrance, 140 ms apart),
@@ -534,7 +598,9 @@ function paint(t,n,intro){
  }
  g.restore()
 }
-function draw(t,clock=t){
+function draw(t,clock=t,still=false){
+ let redraw=false
+ if(still){if(lastLayout!==W)measure()}else{
  t=t%20
  if(t<prevT-1)laps++
  prevT=t
@@ -542,33 +608,47 @@ function draw(t,clock=t){
    // the intro plays only from the film's start, and not once the still with its words has been shown (WorldLake: a slow video)
    introRun=t<.5&&!root.hasAttribute('data-still')
    root.setAttribute('data-intro',introRun?'run':'skip')
-   lead=introRun?2:3
+   lead=introRun?1.45:3   // v15 (Lawrence: AI waited too long after private; halve it): private reads as in when its fade clears (~.9 s), so the seen gap ~1.1 -> ~.55 s
  }
  if(lastLayout!==W)measure()
  let total=laps*20+t
  let pre=introRun&&total<lead,intro=pre?t:Infinity
  let w=((total-lead)%cycle+cycle)%cycle
  let n=pre?-1:Math.min(8,Math.floor(w/beat)),a=w-n*beat
- let stable=pre?intro>=headAt[2]+entrance:a>=entrance&&(n===8?w<hold-.005:a<1.74),key=pre?'pre':n,redraw=typesetAt!==key||!stable
+ let stable=pre?intro>=headAt[2]+entrance:a>=entrance&&(n===8?w<hold-.005:a<1.74),key=pre?'pre':n
+ redraw=typesetAt!==key||!stable
  if(redraw){paint(w,n,intro);typesetAt=stable?key:-1}
+ }
  if(gl){
+ if(!still){
+ if(bg.currentTime!==upT){upT=bg.currentTime   // v17 (review): only a new film frame is uploaded and mipmapped (scrolling redraws every frame)
  gl.activeTexture(gl.TEXTURE0)
- gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,bg)
+ gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,bg)   // v17: on ?water=2 the cropped film fills the texture's top 560 rows
  if(ocean)gl.generateMipmap(gl.TEXTURE_2D)
+ }
+ }
  gl.activeTexture(gl.TEXTURE1)
- if(redraw)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,letters)
+ if(redraw){gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,letters);if(ocean)gl.generateMipmap(gl.TEXTURE_2D)}   // v13: the type's mips, for its filtered reflection
  if(vidOn){for(const [i,v] of [[5,lpv],[6,mvv]])if(v.readyState>=2){gl.activeTexture(gl.TEXTURE0+i);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,v)}}
  if(!pullOn){U.sc=1;U.rz=1;U.tl=0;U.vl=1;U.hc=0}
  U.rt=(performance.now()/1000)%3600
  if(ocean){ocean.update(performance.now()/1000);gl.useProgram(prog);gl.viewport(0,0,W,L)}
- for(let [k,v] of Object.entries({t:clock,H,gate,mobile:+mobile,asp:W/L,...U})){if(Array.isArray(v))gl.uniform2f(gl.getUniformLocation(prog,k),v[0],v[1]);else gl.uniform1f(gl.getUniformLocation(prog,k),v)}
+ for(let [k,v] of Object.entries({t:clock,H,gate,mobile:+mobile,asp:W/L,...U})){const l=locs[k]??=gl.getUniformLocation(prog,k);if(Array.isArray(v))gl.uniform2f(l,v[0],v[1]);else gl.uniform1f(l,v)}   // v17 (review): locations cached
  pullDirty=false
  gl.drawArrays(gl.TRIANGLES,0,3)
  }
 }
 
  let lastTime=-1
- function stop(){bg.pause();cancelAnimationFrame(raf);raf=0}
+ function stop(){bg.pause();cancelAnimationFrame(raf);raf=0;cancelAnimationFrame(preRaf);preRaf=0}
+ // v17: until the film's first frame (its first draw sets data-intro), the canvas draws on the seed: the lake moves, the title waits for the film
+ function preLoop(){
+   preRaf=0
+   if(disposed||failed||!TOP||raf||root.hasAttribute('data-intro'))return
+   if(root.hasAttribute('data-still')){root.removeAttribute('data-playing');return}   // a slow film: the still with its words shows (WorldPullback LATE)
+   try{draw(0,0,true);root.setAttribute('data-playing','')}catch{fallback();return}
+   preRaf=requestAnimationFrame(preLoop)
+ }
  function fallback(){
    failed=true
    stop()
@@ -576,7 +656,7 @@ function draw(t,clock=t){
    root.removeAttribute('data-playing')
  }
  function loop(){
-   if(disposed||bg.paused)return
+   if(disposed||bg.paused){raf=0;return}   // v17 (review): a pause that skipped stop() no longer leaves raf set, so sync() can play again
    if(bg.readyState>=2&&(bg.currentTime!==lastTime||pullDirty)){
      lastTime=bg.currentTime
      try {draw(lastTime);root.setAttribute('data-playing','')}catch{fallback();return}
@@ -590,14 +670,18 @@ function draw(t,clock=t){
      if(motion.matches)root.removeAttribute('data-playing')
      return
    }
-   if(!bg.hasAttribute('src'))bg.src=url
+   if(!bg.hasAttribute('src')&&(ready||!TOP))bg.src=TOP?TOP_URL:url   // v17: ?water=2 picks its film once the seed is in (no seed: the full film)
+   if(ready&&TOP&&!raf&&!preRaf&&!root.hasAttribute('data-intro')&&!root.hasAttribute('data-still'))preRaf=requestAnimationFrame(preLoop)
    if(ready&&!raf)bg.play().then(()=>{if(!disposed&&!raf&&!bg.paused)loop()}).catch(e=>{if(e.name!=='AbortError')fallback()})
  }
  async function boot(){
+   if(booted)return
+   booted=true
    try{
-     await Promise.all([document.fonts.load('300 100px LakeN'),document.fonts.load('400 100px LakeK')])
+     const [,,seed]=await Promise.all([document.fonts.load('300 100px LakeN'),document.fonts.load('400 100px LakeK'),seedP])
      if(disposed)return
-     layout();init();ready=true;sync()
+     if(TOP&&!seed){TOP=false;booted=false;sync();return}   // v17: no seed: the old start (boot on the full film's first frame)
+     layout();init(seed);ready=true;sync()
      plates.then(imgs=>{if(disposed||!gl||!prog||imgs.length<3)return;imgs.forEach((img,i)=>{tex(2+i,img);if(ocean&&i<2){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);aniso()}gl.useProgram(prog);gl.uniform1i(gl.getUniformLocation(prog,['plate','farl','matte'][i]),2+i)});U.pl=1;pullDirty=true}).catch(()=>{})
      if(vids)vids.then(()=>{if(disposed||!gl||!prog)return;tex(5,lpv);tex(6,mvv);gl.useProgram(prog);gl.uniform1i(gl.getUniformLocation(prog,'lpt'),5);gl.uniform1i(gl.getUniformLocation(prog,'mvt'),6);vidOn=true;U.vm=1;lpv.play().catch(()=>{});pullDirty=true}).catch(()=>{})
    }catch{fallback()}
@@ -607,14 +691,15 @@ function draw(t,clock=t){
    const p=motion.matches?0:Math.max(0,Math.min(1,-r.top/(.75*r.height)))
    const k=p*p*(3-2*p)
    // v10 (?water=1): the near water is where the depth is, so the hero's foot fades late and short
-   const w=U.wv?settle(Math.min(1,Math.max(0,scrollY/innerHeight/.15))):0   // v10b: the first frame keeps the approved fade; it moves down as the world water comes in
-   const start=screen.matches?.69-.075*k:(.797-.211*k)*(1-w)+(.9-.06*k)*w
+   const w=U.wv>1?1:U.wv?settle(Math.min(1,Math.max(0,scrollY/innerHeight/.15))):0   // v15 (Lawrence: no white feathering at the bottom on load): ?water=2 starts with the short, late fade   // v10b: the first frame keeps the approved fade; it moves down as the world water comes in
+   const start=screen.matches?.69-.075*k:(.797-.211*k)*(1-w)+((U.wv>1?.975:.9)-.06*k)*w   // v15: on ?water=2 the foot's fade is the last 2.5% (~22 px at 1440; v14 177 px), at the screen's foot (pullback.css [data-water])
    const end=screen.matches?.98-.105*k:(.994-.19*k)*(1-w)+w
    const stops=Array.from({length:11},(_,i)=>{
      const x=i/10
      return 'rgba(0,0,0,'+(1-x*x*(3-2*x))+') '+100*(start+(end-start)*x)+'%'
    })
-   root.style.setProperty('--pullback-mask','linear-gradient(to bottom,'+stops.join(',')+')')
+   // v15b (Lawrence: "not have any of that little white feathered edge at the bottom"): on ?water=2 the lake runs to the hero's foot with no fade
+   root.style.setProperty('--pullback-mask',U.wv>1?'linear-gradient(black,black)':'linear-gradient(to bottom,'+stops.join(',')+')')
  }
  function resize(){
    fade()
@@ -643,20 +728,22 @@ function draw(t,clock=t){
    U.sc=c.sc;U.rz=c.rz;U.tl=c.tl
    // v05 (Lawrence): the section's line draws on where the water meets the range at that moment, then settles onto its place with the camera's ease
    const fr=film.getBoundingClientRect(),dy=(c.foot-lineUV)*fr.height
-   document.documentElement.style.setProperty('--pull-dy',e<1&&Math.abs(dy)>.05?dy.toFixed(2)+'px':'0px')
+   const pdy=e<1&&Math.abs(dy)>.05?dy.toFixed(2)+'px':'0px'
+   if(pdy!==lastDy){lastDy=pdy;document.documentElement.style.setProperty('--pull-dy',pdy)}   // v17 (review): a root custom property restyles the page: only on change
    U.vl=1-(U.wv?1:.7)*settle(span(s,.02,.4))                         // the water's veil lifts as the paragraph leaves
    U.tk=1-settle(span(s,PULL.title[0],PULL.title[1]))      // the type holds sharp, then blurs and dissolves into the smoke over PULL.title (v02: was gone by half the pull)
    U.tb=.006*settle(span(s,PULL.title[0]-.03,PULL.title[1]))
-   U.fk=1.05
+   U.wo=U.wv>1?even(span(s,PULL.wout[0],PULL.wout[1])):0   // v16b: an even curve (settle front-loads it: half gone in the first fifth)   // v16: the water's own fade, ahead of the range's (PULL.out)
+   U.fk=U.wv>1?0:1.05   // v12 (Lawrence): no haze over the scene on ?water=2; the hero's own fade is the transition
    U.wr=U.wv?settle(span(s,PULL.cam[0],PULL.cam[0]+.15)):0
-   U.hc=U.cl?0:U.wv?.55*settle(span(s,.55,.8)):(VID?.65*settle(span(s,.5,.75)):.4*settle(span(s,.7,.95)))   // v09b (critic): with the video's darker water, the right-hand label needs more, sooner
+   U.hc=U.cl?0:U.wv>1?.4*settle(span(s,.95,1.3)):U.wv?.55*settle(span(s,.55,.8)):(VID?.65*settle(span(s,.5,.75)):.4*settle(span(s,.7,.95)))   // v09b (critic): with the video's darker water, the right-hand label needs more, sooner
    if(VID){
      // v09: the capture's own pose at this scroll (its layout: cx .337, line .674 at 1920 x 1080) and at the loop's (s0); the move's frame for this scroll
      const cm=camAt(e,VID.line),c0=camAt(heavy(span(VID.s0,PULL.cam[0],PULL.cam[1])),VID.line)
      U.mvp=[cm.foot,cm.sc];U.lpp=[c0.foot,c0.sc];U.lx=settle(span(s,VID.s0,VID.s0+.12))
      if(vidOn&&mvv.duration){const f=Math.round(span(s,VID.s0,VID.s1)*(VID.n-1)),tt=Math.min(mvv.duration-.001,(f+.5)/VID.fps);mvWant=tt;if(Math.abs(mvv.currentTime-tt)>.01&&!mvv.seeking)mvv.currentTime=tt}
    }
-   U.mi=U.cl?0:.45*Math.sin(Math.PI*span(pc,0,.85))**1.5           // the mist past the lens: through the move, gone as it settles
+   U.mi=U.cl||U.wv>1?0:.45*Math.sin(Math.PI*span(pc,0,.85))**1.5           // the mist past the lens: through the move, gone as it settles
    // the copy and Get started leave first, rising, one after the other (the 140 ms stagger, on the scroll)
    copy.forEach((el,i)=>{const u=settle(span(s,.02+.05*i,.2+.05*i));el.style.opacity=u>0?String(1-u):'';el.style.translate=u>0?'0 '+(-28*u).toFixed(2)+'px':''})
    // the hero leaves the page over PULL.out: what is left of it is the range in haze on the line, over the rail's own range coming in
@@ -674,7 +761,7 @@ function draw(t,clock=t){
    U.sv+=(Math.min(1,Math.abs(sTo-sNow)*4)-U.sv)*(1-Math.exp(-dt/.35))   // v10: the scroll's speed, eased (the breeze rises and falls with it)
    if(Math.abs(sTo-sNow)<.0004)sNow=sTo
    pose(sNow)
-   if(!raf&&ready&&!gone&&bg.readyState>=2)try{draw(bg.currentTime)}catch{}
+   if(!raf&&ready&&!gone&&!failed&&!motion.matches&&bg.readyState>=2)try{draw(bg.currentTime)}catch{}
    if(sNow!==sTo||U.sv>.01)pullRaf=requestAnimationFrame(tick);else{lastFrame=0;U.sv=0}
  }
  function onScroll(){sTo=scrollY/innerHeight;if(!pullRaf)pullRaf=requestAnimationFrame(tick)}
@@ -694,6 +781,7 @@ function draw(t,clock=t){
  listen(film,'webglcontextlost',fallback)
  bg.muted=true;bg.loop=true;bg.playsInline=true;bg.preload='auto'
  listen(bg,'loadeddata',boot);listen(bg,'error',fallback)
+ if(TOP&&gl)boot()   // v17: ?water=2 starts on the seed, not on the film's first frame
  if(!gl)root.setAttribute('data-still','')
  fade()
  return function dispose(){
@@ -701,6 +789,8 @@ function draw(t,clock=t){
    if(pin){pin.style.opacity='';pin.style.visibility=''}
    copy.forEach(el=>{el.style.opacity='';el.style.translate=''});root.removeAttribute('data-pull');document.documentElement.style.removeProperty('--pull-dy');document.documentElement.removeAttribute('data-pull-hero')
    bg.removeAttribute('src');bg.load()
+   for(const v of [lpv,mvv])if(v){v.pause();v.removeAttribute('src');v.load()}   // v17 (review): ?video=1's films too
+   if(U.cl)delete window.__pull
    if(gl){textures.forEach(tex=>gl.deleteTexture(tex));if(prog)gl.deleteProgram(prog);ocean?.dispose()}
    root.removeAttribute('data-playing')
    root.style.removeProperty('--pullback-mask')

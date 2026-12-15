@@ -43,6 +43,13 @@
   .pin--pullback .pullback-copy { --pull: clamp(0px, 53.2cqw + 48px + 9svh - 100svh - var(--lift), 3cqw); top: calc(43.125cqw - var(--lift) - var(--pull)); }
 }
 
+/* v15 (?water=2, Lawrence: "the water should just extend to the edge of the frame"): the film is never lifted so far that the hero ends above the
+   screen's foot; where the 1.6:1 film is shorter than the screen it moves down instead, by up to 3cqw (the sky fading into paper above it, as on
+   portrait windows), so 1440 x 900 and 1920 x 1080 run the lake to the bottom edge; taller windows keep a paper strip of what is left */
+@media (min-width: 761px) {
+  .pin--pullback .near-pullback[data-water="2"] { --lift: max(min(53.2cqw + 48px + var(--gap) - 100svh, 10cqw, 14.9cqw - 96px, 62.5cqw - 100svh), -3cqw); }
+}
+
 @media (max-width: 760px) {
   .pin--pullback .near-pullback { aspect-ratio: auto; padding: 105vw 6vw 10vw; box-sizing: border-box; }
   .pin--pullback .near-pullback :is(canvas, picture, .pullback-fade) { height: 114vw; }
@@ -74,6 +81,18 @@
 @keyframes lake-mark { from { background-size: 0% 100%; } }
 /* ?rm=1 (the site's switch, html[data-rm] from its head script): the still with words before the first paint; media queries can't see the flag */
 html[data-rm] .pin--pullback .near-pullback picture img { content: url("/home-lake/still-2048.webp"); }
+/* v18 (Lawrence: "elegantly bring up the plate ... fade it up after it all loads ... prevents us from seeing anything popping on from load"): on ?water=2
+   nothing shows in the hero's box until the canvas has its first true frame (the film's frame 0 under the simulated lake); then the whole picture
+   rises out of the paper over 1.4 s on a soft-start ease (the entrance ease jumped ~15% on its first frame). No placeholder (v17's plate-w2 was a picture of a moving thing: any cut from it to the canvas shows).
+   A slow film or a failure (data-still): the still with its words rises the same way. Reduced motion keeps its still as before. */
+html[data-w2]:not([data-rm]) .pin--pullback .near-pullback:not([data-still]) picture { visibility: hidden; }
+html[data-w2]:not([data-rm]) .pin--pullback .near-pullback:not([data-still]) canvas { opacity: 0; transition: opacity 1.4s cubic-bezier(.33, 0, .2, 1); }
+html[data-w2]:not([data-rm]) .pin--pullback .near-pullback[data-playing]:not([data-still]) canvas { opacity: 1; }
+html[data-w2]:not([data-rm]) .pin--pullback .near-pullback[data-still] picture { animation: pullback-rise 1.4s cubic-bezier(.33, 0, .2, 1) both; }
+html[data-w2]:not([data-rm]) .pin--pullback .near-pullback[data-still] picture img { content: url("/home-lake/still-2048.webp"); }
+@media (max-width: 760px) { html[data-w2]:not([data-rm]) .pin--pullback .near-pullback[data-still] picture img { content: url("/home-lake/still-1080.webp"); } }
+html[data-w2]:not([data-rm]) .pin--pullback .near-pullback .pullback-fade { display: none; }   /* the picture already shows the still and rises itself: the 0.5 s layer on top, dropped mid-rise, made a dip */
+@keyframes pullback-rise { from { opacity: 0; } }
 @media (max-width: 760px) { html[data-rm] .pin--pullback .near-pullback picture img { content: url("/home-lake/still-1080.webp"); } }
 /* a late film takes over the still (data-still) with a 400 ms crossfade rather than a cut: the still stays under it */
 .pin--pullback .near-pullback[data-still][data-playing] picture { visibility: visible; }
