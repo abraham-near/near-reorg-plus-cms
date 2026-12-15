@@ -24,7 +24,7 @@ const CLEAR_AFTER = 80, CLEAR_UNTIL = 0.94;   // the handoff's header: away past
 
 export function FlockHero(props: Omit<PageHeroProps, "art">) {
   const track = useRef<HTMLDivElement>(null);
-  preload(`${BASE}Paper.png`, { as: "image", fetchPriority: "high" });
+  preload(`${BASE}Paper-v2.webp`, { as: "image", fetchPriority: "high" });
   useEffect(() => {
     const root = track.current!, html = document.documentElement;
     const stage = root.querySelector<HTMLElement>(".ui-hero")!, tree = root.querySelector<HTMLImageElement>("[data-tree]")!;
@@ -75,12 +75,12 @@ export function FlockHero(props: Omit<PageHeroProps, "art">) {
       <PageHero {...props} art={<>
         {/* the handoff's still: the finished opening (no scripts, reduced motion before the first frame, a failed paper) */}
         {/* eslint-disable-next-line @next/next/no-img-element -- the handoff's own files at fixed paths: the module and its CSS address them as they are */}
-        <img data-still="" src={`${BASE}Still.png`} width={748} height={748} alt="" decoding="async" />
+        <img data-still="" src={`${BASE}Still-v2.webp`} width={748} height={748} alt="" decoding="async" />
         <canvas data-paper="" aria-hidden="true" />
         <canvas data-flock="" aria-hidden="true" />
         {/* the paper tree the module reads and cuts (same origin, never shown itself) */}
         {/* eslint-disable-next-line @next/next/no-img-element -- the module reads this image's pixels: it must be the original file, same origin */}
-        <img data-tree="" hidden src={`${BASE}Paper.png`} width={1254} height={1254} alt="" />
+        <img data-tree="" hidden src={`${BASE}Paper-v2.webp`} width={1254} height={1254} alt="" />
       </>} />
     </div>
   );
