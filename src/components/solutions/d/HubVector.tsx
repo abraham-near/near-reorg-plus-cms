@@ -61,8 +61,13 @@ function Draw({ s }: { s: Solid }) {
     case "rbox": return <Turned s={s} />;
     case "cyl": {
       const c = coin(s.c[0], s.c[1], s.c[2], s.r, s.h), g = s.mat === "green";
+      // the glass's side as a band, closed along the top's front arc rather than across its middle: closed across the middle, the top's front half
+      // was filled twice and a light/dark seam ran across the disc (critic, v11)
+      const band = `${open(c.side)}A${f(c.rx)},${f(c.ry)} 0 0 1 ${f(c.cx - c.rx)},${f(c.cy)}Z`;
       return <>
-        <path className={g ? "sd-disc" : "sd-cy"} d={c.side} /><path className="sd-cy__o" d={open(c.side)} pathLength={1} />
+        {/* under the see-through glass, paper: the plinths' edges behind it don't show through (Lawrence, v11: "not show through the glass") */}
+        {g && <><path className="sd-disc__u" d={band} /><ellipse className="sd-disc__u" cx={f(c.cx)} cy={f(c.cy)} rx={f(c.rx)} ry={f(c.ry)} /></>}
+        <path className={g ? "sd-disc" : "sd-cy"} d={g ? band : c.side} /><path className="sd-cy__o" d={open(c.side)} pathLength={1} />
         <ellipse className={g ? "sd-disc__t" : "sd-cy__t"} cx={f(c.cx)} cy={f(c.cy)} rx={f(c.rx)} ry={f(c.ry)} pathLength={1} />
         {g && <ellipse className="sd-disc__rim" cx={f(c.cx)} cy={f(c.cy)} rx={f(c.rx * 0.9)} ry={f(c.ry * 0.9)} pathLength={1} />}
       </>;

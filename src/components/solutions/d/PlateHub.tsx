@@ -55,7 +55,7 @@ function mount(root: HTMLElement, { gsap, ScrollTrigger, reduced }: MotionCtx) {
     const g = svg.querySelector<SVGGElement>(`.sd-pc[data-i="${pc.i}"]`);
     const imgHole = svg.querySelector(`.sd-hole-img[data-i="${pc.i}"]`), floorHole = svg.querySelector(`.sd-hole-floor[data-i="${pc.i}"]`);
     if (!g) return;
-    const edges = $$<SVGElement>(g, "[pathLength]"), faces = $$<SVGElement>(g, ".d-f polygon, .sd-gl polygon, .sd-cy, .sd-cy__t, .sd-disc, .sd-disc__t, .sd-logo");
+    const edges = $$<SVGElement>(g, "[pathLength]"), faces = $$<SVGElement>(g, ".d-f polygon, .sd-gl polygon, .sd-cy, .sd-cy__t, .sd-disc__u, .sd-disc, .sd-disc__t, .sd-logo");
     const soft = $$<SVGElement>(g, ".sd-gl__h, .sd-ant");
     gsap.set(edges, { strokeDasharray: "1 1", strokeDashoffset: 1, opacity: 0, autoRound: false });
     if (faces.length) gsap.set(faces, { fillOpacity: 0 });
