@@ -1,8 +1,9 @@
 // b10's line icons (builder I, round 22, js/icons.js), ported for v3: the header's panels, the ruled page after the Stack and the footer.
-// Every <i data-icon="name"> under the root renders as inline SVG from public/nav/icons/<name>.svg (one file per icon).
+// Every <i data-icon="name"> under the root renders as inline SVG from public/nav/icons/<name>.svg (bundled: icon-set.gen.ts).
 // Hairline ink, one green element. Motion: an icon rests as dots along its paths and draws into lines when it first enters the view,
 // when its panel opens (draw(root)) and on hover / focus of its link; the green comes last. Reduced motion: drawn, no motion.
 import { afterTransition } from "@/lib/motion/arrival";
+import { ICON_SET } from "./icon-set.gen";
 const NS = "http://www.w3.org/2000/svg";
 const BASE = "/nav/icons/";
 // the files in public/nav/icons (an unknown name is never fetched)
@@ -28,10 +29,12 @@ type St = {
   T: number; raf: number; busy: boolean; size: number; measured: boolean; paths: Path[];
 };
 
+// the icons ship in the bundle (icon-set.gen.ts, `npm run icons`): a page used to ask for each file, 40-odd requests re-checked on every page view;
+// a name the set lacks still falls back to its file
 const cache = new Map<string, Promise<string>>();
 const load = (name: string) => {
   let p = cache.get(name);
-  if (!p) { p = fetch(BASE + name + ".svg").then((r) => r.text()); cache.set(name, p); }
+  if (!p) { p = name in ICON_SET ? Promise.resolve(ICON_SET[name]) : fetch(BASE + name + ".svg").then((r) => r.text()); cache.set(name, p); }
   return p;
 };
 // 'menu-account' and the like resolve to the base icon

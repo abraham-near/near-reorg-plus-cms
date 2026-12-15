@@ -25,9 +25,17 @@ const nextConfig: NextConfig = {
         { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
       ],
     };
+    // the files in public/ (films, pictures, icons): Next serves them with max-age=0, so every page view re-asked for each one and every deploy (a new
+    // ETag) sent the films again in full. A day fresh, then a week served from cache while it refreshes. Not /_next (hashed, immutable already),
+    // nor /cms (the CMS's media route sets its own), the API or the admin. A file whose content changes gets a new name (-v2, -v03…), as the
+    // repo already does, so nobody keeps an old one for a day.
+    const media = {
+      source: "/:path((?!_next/|cms/|api/|admin(?:/|$)).*\\.(?:mp4|webm|webp|avif|png|jpe?g|gif|svg|ico|woff2?|json|bin))",
+      headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+    };
     const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }];
-    if (process.env.SITE_INDEXABLE !== "true") return [security, { source: "/:path*", headers: noindex }];
-    return [security, ...["/admin/:path*", "/api/:path*", "/cms/:path*", "/r/:path*", "/extra", "/extra/:path*", "/design-system", "/design-system/:path*", "/index", "/home-v:n", "/post-:v(a|b|c|d|v)", "/blog-index-:v", "/analytics-:v", "/community-:v", "/history-:v", "/economics-:v", "/solutions-:v", "/research-:v", "/brand-:v", "/foundation-:v"]
+    if (process.env.SITE_INDEXABLE !== "true") return [security, media, { source: "/:path*", headers: noindex }];
+    return [security, media, ...["/admin/:path*", "/api/:path*", "/cms/:path*", "/r/:path*", "/extra", "/extra/:path*", "/design-system", "/design-system/:path*", "/index", "/home-v:n", "/post-:v(a|b|c|d|v)", "/blog-index-:v", "/analytics-:v", "/community-:v", "/history-:v", "/economics-:v", "/solutions-:v", "/research-:v", "/brand-:v", "/foundation-:v"]
       .map((source) => ({ source, headers: noindex }))];
   },
   // Old addresses of pages that moved: Foundation E is the Foundation page now (/near-foundation; versions A–D and F were removed), the blog's directions A–L were removed (J is /blog), and so were homes v1–v6 (v7 is "/") and the first Analytics C; History was /about (A and B are /history-a, -b). Since Nov 19, 2026 the menu's Analytics, Economics, History, Community, Solutions and Research are the X versions at the plain addresses (/<page>-x leads there); the versions they replaced are back at their letters (Analytics C /analytics-c, Economics A /economics-a, History C /history-c, Community B /community-b)

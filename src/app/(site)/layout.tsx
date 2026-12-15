@@ -21,7 +21,20 @@ const VT_HEAD = "(function(){var w=window,on=function(f){addEventListener('pager
 // pointer rests on it (~200 ms) or presses it, so by the click the next page has its HTML, CSS, fonts and JS loaded and React mounted, and the page
 // transition starts at once over a page that is ready (measured Dec 3 in production: ~190 ms frozen after the click, 13–15 stylesheets, the page mounting
 // under the rising curtain). The CMS, the API and review links are never speculated, nor links that leave the site or open elsewhere.
+// Opening a menu is intent too: the moment a header panel (desktop) or the map (phones, where there is no hover) opens, every page it lists is
+// prefetched (its HTML only: no render, no media), so the click lands on a page already on its way; the hover then prerenders as before. Chrome
+// re-evaluates the selector as the menu opens and closes. Not on page load: the 13 pages' HTML on every view would cost more than it saves.
+const MENU_OPEN = ".nv-panel.is-on a, .nv-map.is-open a";
 const SPECULATION = JSON.stringify({
+  prefetch: [{
+    where: { and: [
+      { href_matches: "/*" },
+      { selector_matches: MENU_OPEN },
+      { not: { href_matches: ["/admin", "/admin/*", "/api/*", "/cms/*", "/r/*"] } },
+      { not: { selector_matches: "[target], [download], [rel~=nofollow], [data-no-prerender]" } },
+    ] },
+    eagerness: "eager",
+  }],
   prerender: [{
     where: { and: [
       { href_matches: "/*" },
