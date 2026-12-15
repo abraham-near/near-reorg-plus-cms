@@ -17,17 +17,21 @@ import "./system.css";
 //                        continuously; the same value comes as a "ui-steps-progress" event on the root (detail: the number)
 //                a list  the pinned frame swaps to the active step's drawing; on phones each step shows its own above its text (pb-steps)
 //   side       which side the drawing sits on (left by default)
+//   head       the section's heading (or any head) as a ruled row across both columns at the top of the box: it stays (sticky, under the
+//              site's header) while the steps and the drawing pass beneath it, until the box ends (Chain Abstraction's Unlocks, Dec 14); the
+//              pinned drawing holds below it. Its ground is --ui-steps-bg (the paper by default; set it where the section has another)
 // The active step also gets aria-current="step". Without JavaScript the first step stays active, the ruler is drawn solid and everything still
 // reads in order.
 export type StepItem = { kicker?: string; title: string; sub?: string; body?: ReactNode; link?: ReactNode; art?: ReactNode };
-export type StepsProps = { steps: StepItem[]; art?: ReactNode | ReactNode[]; side?: "left" | "right"; as?: "h3" | "h4"; id?: string };
+export type StepsProps = { steps: StepItem[]; art?: ReactNode | ReactNode[]; side?: "left" | "right"; as?: "h3" | "h4"; id?: string; head?: ReactNode };
 
-export function Steps({ steps, art, side = "left", as: H = "h3", id }: StepsProps) {
+export function Steps({ steps, art, side = "left", as: H = "h3", id, head }: StepsProps) {
   const each = Array.isArray(art) ? art : null;
   const own = steps.some((s) => s.art);   // the steps carry their own drawings (phones show those)
-  const cls = ["ui-steps", side === "right" && "ui-steps--right", !art && "ui-steps--bare", each && "ui-steps--each", own && "ui-steps--own"].filter(Boolean).join(" ");
+  const cls = ["ui-steps", side === "right" && "ui-steps--right", !art && "ui-steps--bare", each && "ui-steps--each", own && "ui-steps--own", head && "ui-steps--head"].filter(Boolean).join(" ");
   return (
     <div className={cls} id={id} data-active="1">
+      {head && <div className="ui-steps__head">{head}</div>}
       {art && (
         <div className="ui-steps__art" aria-hidden={each ? true : undefined}>
           <div className="ui-steps__pin">

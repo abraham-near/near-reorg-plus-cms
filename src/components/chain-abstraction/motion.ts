@@ -29,7 +29,7 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
   const $$ = <T extends Element = HTMLElement>(s: string, el: ParentNode = root) => [...el.querySelectorAll<T>(s)];
   const { mono } = faces(root);
   const stages: Stage[] = [], offs: (() => void)[] = [], splits: SplitText[] = [];
-  const ac = new AbortController(), on = { signal: ac.signal }, passive = { signal: ac.signal, passive: true };
+  const ac = new AbortController(), on = { signal: ac.signal };
   let dead = false;
 
   /* ── the headings and the hero's lines ── */
@@ -50,37 +50,20 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
 
   /* the cards' icons are the site's own (<i data-icon>): ../v3/proof-deeper/motion.ts mounts them with the rest of the page's icons (round 47, V6) */
 
-  /* ── Unlocks: the step at the view's 60 % line sets the scene's state ── */
-  const unl = $("[data-steps]");
-  if (unl) {
-    const steps = $$("[data-s]", unl).filter((el) => !el.closest("svg"));
+  /* ── Unlocks (components/ui Steps, as Economics' loop): Steps' active step sets the scene's state ── */
+  const unl = $("[data-unl]"), run = unl ? $<HTMLElement>(".ui-steps", unl) : null;
+  if (unl && run) {
     const svg = $<SVGSVGElement>("figure[data-hub] svg", unl), el = svg ? collectHub(svg) : null;
-    let cur = "", target = 0, s = 0, time = 0, near = false;
-    const set = (x: HTMLElement) => {
-      const k = x.dataset.s || "1";
-      if (k === cur) return;
-      cur = k; target = Number(k) - 1;
-      steps.forEach((y) => y.classList.toggle("is-on", y === x));
+    let target = 0, s = 0, time = 0, near = false;
+    // StepsSync (components/ui) keeps data-active on the root (1, 2, 3) and says so on every scroll frame
+    const pick = () => {
+      const k = Math.max(0, Number(run.dataset.active || "1") - 1);
+      if (k === target) return;
+      target = k;
       if (reduced && el) paintHub(el, hubGeo(target, 0));
     };
-    const pick = () => {
-      const line = innerHeight * 0.6;
-      let at = steps[0];
-      steps.forEach((x) => { if (x.getBoundingClientRect().top <= line) at = x; });
-      if (at) set(at);
-    };
-    let raf = 0;
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; pick(); }); };
-    addEventListener("scroll", onScroll, passive);
-    addEventListener("resize", onScroll, on);
-    unl.addEventListener("focusin", (e) => { const x = steps.find((y) => y.contains(e.target as Node)); if (x) set(x); }, on);
-    unl.classList.add("is-live");
-    // the plate's stick: its height, so CSS can hold it at the middle of the screen (chain-abstraction.css .ca-unl__stick)
-    const stick = $<HTMLElement>(".ca-unl__stick", unl);
-    const ro = stick ? new ResizeObserver(() => unl.style.setProperty("--ca-pin-h", `${stick.offsetHeight}px`)) : null;
-    if (stick && ro) { ro.observe(stick); offs.push(() => ro.disconnect()); }
+    run.addEventListener("ui-steps-progress", pick, on);
     pick();
-    s = target;
     // the scene: eased toward the step's state, its clock running only while it is near the view
     if (el && svg && !reduced) {
       const io = new IntersectionObserver(([e]) => { near = e.isIntersecting; }, { rootMargin: "15% 0px" });
@@ -94,7 +77,6 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
       gsap.ticker.add(tick);
       offs.push(() => { gsap.ticker.remove(tick); io.disconnect(); });
     } else if (el) paintHub(el, hubGeo(target, 0));
-    offs.push(() => { cancelAnimationFrame(raf); unl.classList.toggle("is-live", false); });
     // phones: each step's own plate runs its state while it is near the view (hidden on desktop, so never near there)
     if (!reduced) {
       $$<HTMLElement>("figure[data-hub-m]", unl).forEach((fig) => {

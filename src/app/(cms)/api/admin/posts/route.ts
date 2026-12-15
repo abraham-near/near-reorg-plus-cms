@@ -3,7 +3,7 @@ import { db } from '@/cms/lib/db'
 import { requireActor } from '@/cms/lib/auth'
 import { HttpError, json, parseJson, route } from '@/cms/lib/http'
 import { createPostSchema, listSchema } from '@/cms/lib/posts/schema'
-import { postSelect } from '@/cms/lib/posts/select'
+import { postListSelect } from '@/cms/lib/posts/select'
 import { createPost } from '@/cms/lib/posts/service'
 import { postsListOrder, postsListWhere, stateWhere, toArchiveWhere } from '@/cms/lib/posts/list-where'
 
@@ -24,7 +24,7 @@ export const GET = route(async (req) => {
   const now = new Date()
   const { base, where } = postsListWhere(filters, now)
   const [posts, total, summary] = await Promise.all([
-    db.post.findMany({ where, select: postSelect, orderBy: postsListOrder(sort, order), take: limit, skip: (page - 1) * limit }),
+    db.post.findMany({ where, select: postListSelect, orderBy: postsListOrder(sort, order), take: limit, skip: (page - 1) * limit }),
     db.post.count({ where }),
     counts === 'true' ? countsOf(base, now) : undefined,
   ])

@@ -15,11 +15,12 @@ import { createPostSchema, updatePostSchema, type PostInput } from './schema'
 import { assertTokenPostWrite } from './token-rules'
 import { isCmsVideoUrl } from './video'
 import { isRetiredSlug } from './removed'
+import { alignTranscript } from './align'
 
 const VIDEO_MIMES = new Set(['video/mp4', 'video/webm'])
 import { notifyTokenPublish } from './token-notify'
 
-const RESTORED_FIELDS = ['title', 'body', 'excerpt', 'featuredImage', 'imageWide', 'imageSquare', 'imageTall', 'metaTitle', 'metaDescription', 'metaImage', 'takeaways', 'layout', 'coverTone', 'video'] as const
+const RESTORED_FIELDS = ['title', 'body', 'excerpt', 'featuredImage', 'imageWide', 'imageSquare', 'imageTall', 'metaTitle', 'metaDescription', 'metaImage', 'takeaways', 'layout', 'coverTone', 'video', 'transcript', 'transcriptSource'] as const
 
 export const LOCK_TTL_MS = 90_000
 export const activeLock = (post: Pick<AdminPost, 'lockedAt' | 'lockedById'>) => !!post.lockedById && !!post.lockedAt && post.lockedAt.getTime() > Date.now() - LOCK_TTL_MS
@@ -68,6 +69,25 @@ async function validateVideo(tx: Prisma.TransactionClient, input: PostInput, pre
   if (!input.video || input.video === previous?.video || !isCmsVideoUrl(input.video)) return
   const media = await tx.media.findUnique({ where: { url: input.video }, select: { mimeType: true } })
   if (!media || !VIDEO_MIMES.has(media.mimeType)) throw new HttpError(400, 'The video must be an MP4 or WebM file from the media library')
+}
+
+/**
+ * The transcript's sync to the video (Post.transcriptSync), worked out again when the transcript, its
+ * subtitle file or the video changes; nothing to write otherwise (autosave sends the transcript every time).
+ * Only an uploaded video syncs. A video swapped for the same talk (a YouTube link replaced by its upload)
+ * keeps syncing; a different talk comes with its own subtitles and text, and an old text against them
+ * falls under the threshold of words found.
+ */
+async function transcriptSync(tx: Prisma.TransactionClient, input: PostInput, previous?: AdminPost) {
+  const changed = (key: 'transcript' | 'transcriptSource' | 'video') => input[key] !== undefined && (input[key] ?? null) !== (previous?.[key] ?? null)
+  if (previous && !changed('transcript') && !changed('transcriptSource') && !changed('video')) return {}
+  const transcript = input.transcript !== undefined ? input.transcript : previous?.transcript
+  const source = input.transcriptSource !== undefined ? input.transcriptSource : previous?.transcriptSource
+  const video = input.video !== undefined ? input.video : previous?.video
+  if (!transcript || !source || !video || !isCmsVideoUrl(video)) return { transcriptSync: Prisma.DbNull }
+  const seconds = (await tx.media.findUnique({ where: { url: video }, select: { duration: true } }))?.duration
+  const { sync } = alignTranscript(transcript, source, seconds ? seconds * 1000 : null)
+  return { transcriptSync: sync ?? Prisma.DbNull }
 }
 
 /** The blog's Watch category (slug "watch"): video posts go in it by default. Made here if it was removed. */
@@ -144,12 +164,14 @@ async function prepare(tx: Prisma.TransactionClient, input: PostInput, user: Ses
   if (when.status === 'PUBLISHED' && isRetiredSlug(input.slug ?? previous?.slug ?? '')) throw new HttpError(409, RETIRED_SLUG)
   await validateTaxonomy(tx, input)
   await validateVideo(tx, input, previous)
+  const sync = await transcriptSync(tx, input, previous)
   input = await videoCategories(tx, input, previous)
   const { categoryIds, tagIds, body, expectedUpdatedAt: _expected, autoSlug: _auto, ...fields } = input
   void _expected
   void _auto
   return {
     ...fields,
+    ...sync,
     ...when,
     ...(body !== undefined || !previous ? { body: prepareBody(body) } : {}),
     lastEditedById: user.id,
@@ -188,7 +210,7 @@ async function updateInTransaction(tx: Prisma.TransactionClient, previous: Admin
 }
 
 async function afterUpdate(previous: AdminPost, post: AdminPost, user: SessionUser, req: Request, restored = false) {
-  await audit(user, { action: restored ? 'RESTORE' : 'UPDATE', entityType: 'POST', entityId: post.id, entityTitle: post.title, diff: diffFields(previous, post, ['updatedAt', 'lockedAt']) }, req)
+  await audit(user, { action: restored ? 'RESTORE' : 'UPDATE', entityType: 'POST', entityId: post.id, entityTitle: post.title, diff: diffFields(previous, post, ['updatedAt', 'lockedAt', 'transcriptSource']) }, req)
   if (previous.status !== post.status) await audit(user, { action: post.status === 'PUBLISHED' ? 'PUBLISH' : 'STATUS_CHANGE', entityType: 'POST', entityId: post.id, entityTitle: post.title, diff: { from: previous.status, to: post.status } }, req)
   revalidatePost(post.slug, previous.slug)
   await notifyTokenPublish(previous, post, user, req)

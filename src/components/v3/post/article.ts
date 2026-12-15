@@ -3,6 +3,7 @@
 // copy so the layouts can be compared on the same words and photos. Not NEAR's copy: no claims of ours, and the figures are marked as illustrative.
 // Inline marks in block text: **bold** and *italic* (Body.tsx renders them).
 import type { Video } from "@/lib/blog/video";
+import type { TranscriptSync } from "@/lib/blog/transcript";
 import type { CoverTone } from "@/lib/cover-tone";
 import { POSTS, TYPE_LABEL, href, img, type Type } from "../blog/data";
 
@@ -50,6 +51,10 @@ export type Article = {
   blogHref: string;
   /** a video post's video (PostV plays it at the top); absent or null for an article */
   video?: Video | null;
+  /** a video post's transcript, in paragraphs: PostV shows it collapsed under the video (Transcript.tsx); absent or [] = none */
+  transcript?: string[];
+  /** when each stretch of the transcript is said (uploaded videos): highlight and seek */
+  transcriptSync?: TranscriptSync | null;
 };
 
 const EXAMPLE = {

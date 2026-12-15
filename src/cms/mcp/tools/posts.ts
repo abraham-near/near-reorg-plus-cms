@@ -20,6 +20,7 @@ const meta = {
   layout: z.enum(['a', 'b', 'c']).nullable().optional().describe('The public layout: "a" Ruled, "b" Cover, "c" Notebook; null = the site default (Cover)'),
   coverTone: z.enum(['light', 'dark']).nullable().optional().describe('The words over the Cover layout\'s photo: "light" = a light photo, black words; "dark" = a dark photo, white words; null = Auto (the site reads the photo). Set it only when the person asks'),
   video: z.string().max(2048).nullable().optional().describe('Makes it a video post: an uploaded MP4/WebM\'s /cms/… URL (list_media with type "video") or a YouTube/Vimeo link. The video plays at the top and the post shows as Watch in the blog index. null clears it'),
+  transcript: z.string().max(100_000).nullable().optional().describe('A video post\'s transcript: plain text, a blank line between paragraphs (no timings or numbers). Shown collapsed under the video; search engines and AI assistants read it. Only text the person gave you (their transcript or subtitles), never written by you. null clears it'),
 }
 const META_KEYS = Object.keys(meta) as (keyof typeof meta)[]
 const pick = (a: Record<string, unknown>, keys: readonly string[]) => Object.fromEntries(keys.filter((k) => a[k] !== undefined).map((k) => [k, a[k]]))
