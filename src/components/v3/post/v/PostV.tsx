@@ -3,8 +3,10 @@
 // share), the video edge to edge in its own row, then the text that goes with it (optional) in one centred column, and the same foot as A: tags, the
 // author and three more posts as the index's cards. The video is either an uploaded MP4/WebM (<video>, the cover as its poster) or a YouTube/Vimeo player
 // (<iframe>); both only as lib/blog/video.ts rebuilt them. Nothing autoplays. Motion: A's (grid.ts + the title word by word + the body's blocks).
-// The video row is not a [data-ph] photo, so grid.ts's drift never moves the player. Under it, the transcript (when the CMS has one) is a
-// closed <details> row (Transcript.tsx): one quiet line for people, the whole text in the HTML for search engines and AI assistants.
+// The video row is not a [data-ph] photo, so grid.ts's drift never moves the player. With a transcript (when the CMS has one), the row splits
+// 8 + 4 like the facts row above it: the video under Published and Watch, the transcript under Share, as tall as the video and scrolling inside
+// itself; the text below keeps the split (the body on the left, the key takeaways under Share). Under 1100px it all stacks again and the
+// transcript is a closed <details> under the video (Transcript.tsx). Either way the whole text is in the HTML for search engines and AI assistants.
 import { useRef } from "react";
 import { SplitText } from "gsap/SplitText";
 import { useScrollMotion, type MotionCtx } from "@/lib/motion/scroll";
@@ -45,11 +47,23 @@ export function Player({ video, title, poster }: { video: Video; title: string; 
   );
 }
 
+function Keys({ items }: { items: string[] }) {
+  return (
+    <aside className="pa-keys" data-reveal="">
+      <p className="pa-keys__h t-label">Key takeaways</p>
+      <ul>{items.map((t) => <li key={t}>{t}</li>)}</ul>
+    </aside>
+  );
+}
+
 export function PostV({ article: A }: { article: Article }) {
   const ref = useRef<HTMLDivElement>(null), art = useRef<HTMLDivElement>(null);
   useScrollMotion(ref, mount);
   useReveal(art);
   const text = "html" in A.body ? A.body.html.trim() !== "" : A.body.blocks.length > 0;
+  const keys = A.takeaways.length > 0;
+  // with a transcript, the video and its transcript share one row (8 + 4, under the facts row's columns) and the text below keeps that split
+  const side = !!A.video && !!A.transcript && A.transcript.length > 0;
 
   return (
     <div ref={ref} className="bl pst pst-a pst-v">
@@ -70,34 +84,36 @@ export function PostV({ article: A }: { article: Article }) {
             <div className="bl-cell pa-fact pa-fact--share" data-rv=""><Share title={A.title} /></div>
           </div>
           {A.video && (
-            <div className="bl-row pa-hero" data-row="">
+            <div className={`bl-row pa-hero${side ? " pv-media" : ""}`} data-row="">
               <div className="bl-cell pa-hero__cell">
                 <Player video={A.video} title={A.title} poster={A.hero?.src} />
               </div>
+              {side && (
+                <div className="bl-cell pv-tr-cell">
+                  <Transcript paragraphs={A.transcript!} sync={A.video.kind === "file" ? A.transcriptSync : null} />
+                </div>
+              )}
             </div>
           )}
         </header>
 
-        {A.video && A.transcript && A.transcript.length > 0 && (
-          <div className="bl-row pv-tr-row" data-row="">
-            <div className="bl-cell pv-tr-cell"><Transcript paragraphs={A.transcript} sync={A.video.kind === "file" ? A.transcriptSync : null} /></div>
+        {(text || keys) && (side ? (
+          <div ref={art} className="bl-row pv-read pv-read--split" data-row="">
+            <div className="bl-cell pa-main pv-main">
+              {text && <Body article={A} notes="foot" />}
+              {htmlNotes(A) && <Footnotes article={A} />}
+            </div>
+            <div className={`bl-cell pv-aside${keys ? "" : " pv-aside--empty"}`} aria-hidden={keys ? undefined : true}>{keys && <Keys items={A.takeaways} />}</div>
           </div>
-        )}
-
-        {(text || A.takeaways.length > 0) && (
+        ) : (
           <div className="bl-row pv-read" data-row="">
             <div ref={art} className="bl-cell pa-main pv-main">
-              {A.takeaways.length > 0 && (
-                <aside className="pa-keys" data-reveal="">
-                  <p className="pa-keys__h t-label">Key takeaways</p>
-                  <ul>{A.takeaways.map((t) => <li key={t}>{t}</li>)}</ul>
-                </aside>
-              )}
+              {keys && <Keys items={A.takeaways} />}
               {text && <Body article={A} notes="foot" />}
               {htmlNotes(A) && <Footnotes article={A} />}
             </div>
           </div>
-        )}
+        ))}
 
         <footer>
           <div className="bl-row pa-end" data-row="">

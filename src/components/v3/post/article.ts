@@ -51,7 +51,7 @@ export type Article = {
   blogHref: string;
   /** a video post's video (PostV plays it at the top); absent or null for an article */
   video?: Video | null;
-  /** a video post's transcript, in paragraphs: PostV shows it collapsed under the video (Transcript.tsx); absent or [] = none */
+  /** a video post's transcript, in paragraphs: PostV shows it beside the video (under it, collapsed, on narrow screens; Transcript.tsx); absent or [] = none */
   transcript?: string[];
   /** when each stretch of the transcript is said (uploaded videos): highlight and seek */
   transcriptSync?: TranscriptSync | null;
