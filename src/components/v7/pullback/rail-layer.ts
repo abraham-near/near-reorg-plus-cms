@@ -360,7 +360,9 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
     M.Dmax = Math.max(Math.hypot((M.W / 2 + 10) * M.kx, M.Dv) * 1.02, Math.hypot((M.W / 2 + 10) * M.kx, fD(M.H + 0.75 * M.riseEnd - M.A[1])) * 1.08); M.Wf = M.Dmax * 0.45;
     P = makeLattice({ W: M.W, H: M.H, cx: M.cx, lineY: M.railY, pa, extra: M.riseEnd });
     /* canvases */
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    // at most 1.5 (was 2, Dec 15, 2026: performance over the last bit of crispness): the two canvases cover the screen, so at 2 a large retina
+    // screen redrew two ~10-megapixel canvases on every scroll frame; 1.5 is 44% fewer pixels
+    dpr = Math.min(1.5, window.devicePixelRatio || 1);
     for (const cv of [R.cv, R.cv2]) { cv.width = Math.round(M.W * dpr); cv.height = Math.round(M.H * dpr); }
     ctx2 = R.cv.getContext("2d") as CanvasRenderingContext2D; ctx3 = R.cv2.getContext("2d") as CanvasRenderingContext2D;
     S.finS = save.finS;

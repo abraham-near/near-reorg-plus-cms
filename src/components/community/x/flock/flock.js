@@ -933,8 +933,15 @@ export function mountFlock(track) {
     if (!disposed && !raf) raf = requestAnimationFrame(update);
   }
 
+  // Site change (Dec 15, 2026, performance): resize() reruns the flock's simulation (~80 ms), and the ResizeObserver's first call repeated the
+  // layout() the start had just done with nothing changed; a layout with the same measures now does nothing.
+  let measured = "";
   function layout() {
     if (disposed || !stage.clientWidth || !stage.clientHeight) return;
+    const key = [stage.clientWidth, stage.clientHeight, copy.offsetTop, copy.offsetHeight, track.offsetHeight,
+      matchMedia("(max-width:920px) and (orientation:portrait)").matches].join();
+    if (key === measured) return;
+    measured = key;
     resize();
     request();
   }
@@ -946,7 +953,12 @@ export function mountFlock(track) {
     .then(() => {
       if (disposed) return;
       cutPaper();
-
+      // Site change (Dec 15, 2026, performance): the paper cut (~180 ms) and the first layout's simulation (~80 ms) ran as one block on the main
+      // thread as the page arrived; a macrotask between them lets the browser paint and answer input in between. Same results, same order.
+      return new Promise((r) => setTimeout(r, 0));
+    })
+    .then(() => {
+      if (disposed) return;
       addEventListener("scroll", request, options);
       addEventListener("resize", layout, options);
       reduce.addEventListener("change", layout, options);
