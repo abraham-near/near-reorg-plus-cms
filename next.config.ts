@@ -41,7 +41,7 @@ const nextConfig: NextConfig = {
       { source: "/about-:v(a|b)", destination: "/history-:v", permanent: true },
       // the MVP versions X are the menu's pages now, at the plain addresses; their -x addresses still lead to them (not permanent: still exploring)
       { source: "/:page(analytics|community|history|economics|solutions|research)-x", destination: "/:page", permanent: false },
-      { source: "/chain-abstraction-b", destination: "/chain-abstraction", permanent: true },   // version B, the Celestial hero, is the page since Dec 14, 2026 (D503)
+      { source: "/chain-abstraction-c", destination: "/chain-abstraction", permanent: false },   // version C, the Linear hero, is the page since Dec 15, 2026 (D506); the Celestial (D503) is back at -b
       { source: "/home-v:v([1-6])", destination: "/", permanent: true },
       { source: "/home-v:v([1-6])/:path*", destination: "/", permanent: true },
       // posts removed in the rebuild that have a close equivalent: one 301 straight to it, also from the old .html address (the rest answer
