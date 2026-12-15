@@ -443,7 +443,7 @@ const heavy=bezier(.58,.01,.20,1),settle=bezier(.139,.559,.413,.999),even=bezier
 const H0=.578   // the film's horizon (measure() sets H to it; this is known before the first frame)
 const F=1.30,VJ=.005,ZB=F/VJ   // = the shader's F and VJ: the lens (film heights) and how far the range's foot sits below the eye level (the card's depth, ZB heights)
 const ZTH=26   // = the shader's ZTH: the title's plane, in camera heights
-const W2=typeof location!=='undefined'&&/[?&]water=2/.test(location.search)   // v12: ?water=2's camera and clock
+const W2=typeof location!=='undefined'&&!/[?&]water=[01]/.test(location.search)   // v12: ?water=2's camera and clock (the default since 2026-12-15, Lawrence: "make it the default"; ?water=0 or 1: the older looks)
 const ALIGN_AT=W2?.65:.55   // v07: the scroll (screens) at which the fading title's left edge meets the section headline's (the title is about half dissolved, the headline coming in)
 const BACK=W2?67:34   // v12 (Lawrence: the range ~10% smaller at the end): ~.80 of its size, not .88, and twice the travel over the water
 // was: const BACK=34   // the camera's travel back, in its height at rest (v06: the card is ~260 heights out, so the range ends at ~88%)
@@ -463,7 +463,7 @@ export function mountLake(root, url, opts={}) {
  // the pull-back runs where the page set html[data-pull] (motion on, desktop: ./pull.ts PULL_HEAD); otherwise the hero is exactly /'s
  const pullOn=!!opts.pull
  const pin=root.closest('.pin'),copy=[...root.querySelectorAll('.pullback-copy > *')]
- const U={wo:0,sc:1,rz:1,tl:0,vl:1,cx:.06,tk:1,tb:0,fk:0,mi:0,gr:/[?&]grid=1/.test(location.search)?1:0,vm:0,lx:0,cxc:.33726,mvp:[.67,1],lpp:[.67,1],pl:0,hc:0,mr:/[?&]mirror=1/.test(location.search)?1:0,cl:pullOn&&/[?&]clean=1/.test(location.search)?1:0,wv:pullOn&&/[?&]water=2/.test(location.search)?2:pullOn&&/[?&]water=1/.test(location.search)?1:0,rt:0,sv:0,wr:0}
+ const U={wo:0,sc:1,rz:1,tl:0,vl:1,cx:.06,tk:1,tb:0,fk:0,mi:0,gr:/[?&]grid=1/.test(location.search)?1:0,vm:0,lx:0,cxc:.33726,mvp:[.67,1],lpp:[.67,1],pl:0,hc:0,mr:/[?&]mirror=1/.test(location.search)?1:0,cl:pullOn&&/[?&]clean=1/.test(location.search)?1:0,wv:!pullOn||/[?&]water=0/.test(location.search)?0:/[?&]water=1/.test(location.search)?1:2,rt:0,sv:0,wr:0}
  // v08: the world plate and the range layers (03_design/home-hero/r08-pullback/world-plate/); ?plate=0 shows v07's mist instead, for comparison
  const PLATES=pullOn&&!/[?&]plate=0/.test(location.search)?['/home-lake/pullback-plate-forest-d2.webp','/home-lake/pullback-far-forest-d2.webp','/home-lake/pullback-matte-forest-d2.webp']:[]
  // v09 (?video=1, review): the rendered water (03_design/home-hero/r08-pullback/v09-video/): the rest loop and the move, scrubbed by the scroll
