@@ -56,5 +56,6 @@
 .so-x--plate .sd-disc { fill: rgb(60 201 148 / 0.45); stroke: none; }
 .so-x--plate .sd-disc__t { fill: rgb(212 248 231 / 0.7); stroke: var(--sx-ink); stroke-width: var(--edge); }
 .so-x--plate .sd-disc__rim { fill: none; stroke: var(--sx-ink); stroke-opacity: 0.3; stroke-width: var(--hair); }
-.so-x--plate .sd-pin { fill: none; stroke: var(--sx-ink); stroke-opacity: 0.55; stroke-width: var(--hair); stroke-linecap: round; }
+/* the NEAR mark inside the core's glass (v08): a white inlay, outlined */
+.so-x--plate .sd-logo { fill: rgb(255 255 255 / 0.92); stroke: var(--sx-ink); stroke-width: var(--edge); stroke-linejoin: round; }
 .so-x--plate .sd-sigs circle { fill: var(--sx-g1); stroke: var(--sx-ink); stroke-width: calc(var(--u) * 0.7px); opacity: 0; }
