@@ -5,7 +5,7 @@
 //     (a hero, a section that lives off the grid) is not a gap, nor is the room round a dark band (it is off the grid).
 // Exit code 1 if anything is found.
 //
-//   npm run check:grid                  the final pages (src/app/(site)/index/pages.ts) and the Stack's pages
+//   npm run check:grid                  the final pages (src/lib/final-pages.ts)
 //   npm run check:grid -- /economics    one or more paths
 //
 // BASE (default http://localhost:3300) is the server to read from; CHROME the browser binary (default: Google Chrome on macOS).
@@ -16,13 +16,12 @@ import { join } from "node:path";
 
 const BASE = process.env.BASE ?? "http://localhost:3300";
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const finals = [...readFileSync(new URL("../src/app/(site)/index/pages.ts", import.meta.url), "utf8").matchAll(/href: "(\/[^"]*)"/g)].map((m) => m[1])
-  .filter((p) => p !== "/this-page-does-not-exist");
+const finals = [...readFileSync(new URL("../src/lib/final-pages.ts", import.meta.url), "utf8").matchAll(/href: "(\/[^"]*)"/g)].map((m) => m[1]);
 // known, with their reason: reported, not failed
 const KNOWN = {
   "/": "the home (components/v7) is Lawrence's: coordinate with him before changing it",
 };
-const paths = process.argv.slice(2).length ? process.argv.slice(2) : [...new Set([...finals, "/chain-abstraction", "/quantum-security", "/brand"])];
+const paths = process.argv.slice(2).length ? process.argv.slice(2) : finals;
 
 // runs in the page: the grid's rows, their rules, and what lies between them
 const PROBE = `(() => {

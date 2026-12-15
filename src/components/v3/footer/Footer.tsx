@@ -30,7 +30,7 @@ const COLS: [string, Link[]][] = [
   ["Fundamentals", [{ name: "History", href: "/history" }, { name: "Roadmap", href: "https://roadmap.near.org/" }, { name: "Economics", href: "/economics" }]],
   ["Ecosystem", [{ name: "NEAR Foundation", href: "/near-foundation" }, { name: "Ecosystem", href: "https://www.near.org/ecosystem" }, { name: "Community", href: "/community" }, { name: "Governance", href: "https://houseofstake.org/" }]],
 ];
-const LEGAL: Link[] = [{ name: "Terms of Use", href: "/terms" }, { name: "Privacy Policy", href: "/privacy" }, { name: "Cookie Policy", href: "/cookies" }, { name: "Official Rules", href: "/official-rules" }];
+const LEGAL: Link[] = [{ name: "Terms of Use", href: "/terms" }, { name: "Privacy Policy", href: "/privacy" }, { name: "Cookie Policy", href: "/cookies" }];
 // NEAR Protocol's official accounts (the list from the social team, Dec 1, 2026), then GitHub (Reddit stays on /community: nine wrap the row)
 const UI = { line: "Privacy for agents and assets.", cta: "Get started", ctaU: "https://near.com", copy: "© 2026 NEAR. All rights reserved.", top: "Back to top", ext: " (another NEAR site)" };
 

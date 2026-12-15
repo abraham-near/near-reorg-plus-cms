@@ -1,9 +1,9 @@
-// Card pictures for /index and /extra: loads a page of the running dev server in headless Chrome at 1440×900, waits for its arrival, and saves the first
+// A picture of a page: loads it from the running dev server in headless Chrome at 1440×900, waits for its arrival, and saves the first
 // screen as a 1200×750 WebP.
 //
 //   npm run capture -- <path> <out.webp> [waitMs]
-//   npm run capture -- /contact public/index/contact.webp
-//   npm run capture -- /foundation-g public/extra/foundation-g.webp 6000
+//   npm run capture -- /contact /tmp/contact.webp
+//   npm run capture -- /history /tmp/history.webp 6000
 //
 // BASE (default http://localhost:3300) is the server to read from; CHROME the browser binary (default: Google Chrome on macOS).
 import { spawn } from "node:child_process";

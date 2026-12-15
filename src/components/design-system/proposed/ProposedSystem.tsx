@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import audit from "../data/baseline/type-audit.json";
 import kepler from "../data/baseline/kepler-audit.json";
 import { at, FAM_CSS, FAM_NAME, type Fam } from "../scale";
-import { DsSwitch } from "../DsSwitch";
 import { ACCENT_RULE, BASE, CANDIDATES, DECISIONS, fluid, MAX_GROWTH, PHASES, RATIO, RESEARCH, role, ROLES, step, STEPS, VW } from "./proposal";
 import { Preview, type Looks } from "./Preview";
 import { CloseScene } from "@/components/shared/CloseScene";
@@ -64,7 +63,6 @@ export function ProposedSystem() {
   return (
     <div className="ds">
       <nav className="ds-nav" aria-label="Sections">
-        <DsSwitch current="proposed" />
         <a href="#research">Research</a><a href="#scale">The scale</a><a href="#applied">Applied</a><a href="#map">Where each style goes</a>
         <a href="#kepler">Kepler</a><a href="#plan">How it was done</a>
       </nav>
@@ -177,7 +175,7 @@ export function ProposedSystem() {
   letter-spacing: var(--tracking-accent); /* ${ACCENT_RULE.tr}em */
   line-height: 0;
 }`}</code></pre>
-          <p className="ds-meta">Before: {kAcc.length} accents in {kLooks} looks (factors {[...new Set(kAcc.map((u) => u.ratio))].sort().join(", ")}). The audit is on the <a href="/design-system#kepler">Before</a> view.</p>
+          <p className="ds-meta">Before: {kAcc.length} accents in {kLooks} looks (factors {[...new Set(kAcc.map((u) => u.ratio))].sort().join(", ")}).</p>
         </Section>
 
         <Section id="plan" n="06" title="How it was done" lede="From five places that set type to one file, and the calls made on the way.">
@@ -204,8 +202,7 @@ export function ProposedSystem() {
           </div>
         </Section>
       </main>
-      <CloseScene sub="One file sets the type of every page. Change it there." primary={{ label: "See before / after", href: "/design-system/compare" }}
-        secondary={{ label: "The research", href: "#research" }} ruled />
+      <CloseScene sub="One file sets the type of every page. Change it there." primary={{ label: "The research", href: "#research" }} ruled />
     </div>
   );
 }
