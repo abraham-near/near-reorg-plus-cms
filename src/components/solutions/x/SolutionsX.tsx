@@ -44,7 +44,7 @@ const fig = (v: string) => {
 /** the site's dot icons (v3/header/icons.ts), one per solution */
 const SOL_ICON: Record<string, string> = { payments: "near-com", agentic: "near-ai", defi: "chain-abstraction", treasury: "economics", ai: "quantum-security" };
 
-/** the hero's art: "hub" (Solutions B's drawing, the live /solutions) or "plate" (/solutions-d: the isometric hub plate after Lawrence's reference,
+/** the hero's art: "hub" (Solutions B's drawing, /solutions-x) or "plate" (/solutions since Dec 15 2026: the isometric hub plate after Lawrence's reference,
  *  Dec 14 2026, ../d/solutions-d.css; a still mock, the graphic itself to be designed from it) */
 export type SolutionsHero = "hub" | "plate";
 const PLATE = "/solutions/hero/iso-hub-v05-objects.webp";   // v05: v03 with its floor lines taken out; the drawing draws them (D505)

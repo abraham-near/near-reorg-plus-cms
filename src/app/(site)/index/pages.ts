@@ -53,8 +53,8 @@ export const FINALS: Final[] = [
   },
   {
     id: "solutions", href: "/solutions", name: "Solutions",
-    note: "MVP (X, the Nov 19 review): a calm hero beside B's hub, then one continuous ruled grid with spacer rows: the proof strip, the solutions, Confidential Intents as a dark band off the grid, the builders, the grid running down into the close.",
-    tags: ["MVP", "Continuous grid", "Dark band"], img: "/index/solutions.webp",
+    note: "Iso hub hero (D, Dec 15 2026): an emerald glass core with porcelain stations on hairline orbits; on the first scroll each piece turns into a clean line drawing of itself, and the drawing turns with the scroll. Then one continuous ruled grid with spacer rows: the proof strip, the solutions, Confidential Intents as a dark band off the grid, the builders, the grid running down into the close.",
+    tags: ["Iso hub hero", "Continuous grid", "Dark band"], img: "/index/solutions.webp",
   },
   {
     id: "research", href: "/research", name: "Research",
