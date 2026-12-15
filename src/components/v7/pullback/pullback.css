@@ -48,7 +48,16 @@
    portrait windows), so the lake runs to the bottom edge down to a 1.42:1 window (3:2 screens included); taller windows keep a paper strip of what
    is left. Up to 3cqw until Dec 15, 2026: a 1969 x 1308 window (1.5:1) ended the water 18 px above the screen's foot on a hard edge. */
 @media (min-width: 761px) {
-  .pin--pullback .near-pullback[data-water="2"] { --lift: max(min(53.2cqw + 48px + var(--gap) - 100svh, 10cqw, 14.9cqw - 96px, 62.5cqw - 100svh), -8cqw); }
+  .pin--pullback .near-pullback[data-water="2"] { --lift: max(min(53.2cqw + 48px + var(--gap) - 100svh, 10cqw, 14.9cqw - 96px, 62.5cqw - 100svh), -8cqw);
+    /* what is still left of the screen under the hero (0 wherever the water reaches the foot) */
+    --short: max(0px, 100svh - 62.5cqw + var(--lift));
+    --bottom-fade: min(3 * var(--short), 14cqw); }
+  /* where it is left (4:3 and portrait windows) the water fades into the paper over three times that strip instead of ending on a hard edge
+     (Dec 15, 2026); elsewhere --bottom-fade is 0 and this layer is solid, so the lake still runs to the edge */
+  .pin--pullback .near-pullback[data-water="2"] :is(canvas, picture, .pullback-fade) {
+    mask-image: var(--pullback-mask, linear-gradient(black 81%, transparent 99%)), linear-gradient(transparent, black var(--top-fade)),
+      linear-gradient(to top, transparent, black var(--bottom-fade));
+    mask-composite: intersect; }
 }
 
 @media (max-width: 760px) {
