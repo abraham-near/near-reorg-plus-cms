@@ -1,0 +1,118 @@
+/* Home v12's hero, "Quiet titles on the lake" (D500): the approved ChatGPT handoff's hero.css (04_references/raw/2026-12-14-home-lake-handoff/source),
+   rule for rule, scoped under .pin--pullback so world.css' .hero (100svh) and the v3 header's styles don't reach it. Changes from the handoff:
+   - no @font-face: the canvas's LakeN (300) and LakeK are the site's own Montreal Book and Kepler Medium Condensed Italic, aliased in WorldLake.tsx;
+     the copy is set in the site's Montreal (Regular, 400: the handoff's LakeN 400);
+   - the highlight is the site's green (--green, #00dc8d); the handoff's #00ec97 stays only in the canvas's square (lake.js, unchanged);
+   - the button is the site's hero Get started (v3 buttons.css .hero .cta: the 48 px ink pill and its arrow), which matches the handoff's 149 x 47 at 1440;
+   - the copy's ink is the site's --ink. */
+.pin--pullback { height: auto; }
+.pin--pullback .near-pullback { position: relative; isolation: isolate; overflow: hidden; width: 100%; height: auto; aspect-ratio: 1.6; container-type: inline-size;
+  background: var(--paper, #f5f4f1); color: var(--ink); font-family: var(--font-sans); }
+.pin--pullback .near-pullback h1 { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; margin: 0; }
+.pin--pullback .near-pullback :is(canvas, picture, .pullback-fade) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none;
+  mask-image: var(--pullback-mask, linear-gradient(black 81%, transparent 99%)); }
+.pin--pullback .near-pullback picture img { width: 100%; height: 100%; display: block; }
+.pin--pullback .near-pullback:not([data-playing]) canvas, .pin--pullback .near-pullback[data-playing] picture { visibility: hidden; }
+.pin--pullback .pullback-copy { position: absolute; top: 69%; left: 5.35%; width: 47%; }
+.pin--pullback .pullback-copy p { margin: 0 0 2cqw; font: 400 1.55cqw/1.31 var(--font-sans); letter-spacing: -.024em; text-wrap: pretty; }
+.pin--pullback .pullback-copy mark { background: var(--green); color: inherit; }
+.pin--pullback .pullback-copy .cta { display: inline-flex; align-items: center; text-decoration: none; }
+
+/* Anchored to the bottom of the first screen (Lawrence, 2026-12-14: on a 2000 x 1068 screen "the content is too low ... move the video and all text
+   up"; on a 918 x 880 window "too high ... keep a nice distance from the bottom that is more consistent; when the page is wide, it looks better").
+   Above 760 px the film is 1.6:1 at full width (62.5cqw tall), so on its own its Get started row lands wherever the width puts it (53.2cqw + 48 px
+   down the film: the copy at 69%, four lines at 1.55cqw / 1.31, a 2cqw gap, the 48 px button). --lift moves the film and everything on it so that row
+   ends --gap above the bottom of the screen, the same gap at every size (about 150 px on the wide screens he liked):
+   - positive (the hero taller than the screen): sky is cropped off the top, and the hero gets that much shorter; capped at min(10cqw, 14.9cqw - 96 px)
+     so the peak (14.9cqw down the film) stays at least 32 px under the header's 64 px buttons; where the cap leaves Get started low (short windows),
+     the copy alone moves up over the water by up to 3cqw (--pull), keeping 4svh below it;
+   - negative (the hero shorter than the screen: narrower windows, portrait tablets): the film moves down, the hero gets that much taller, and the
+     space above the film is paper, the film's sky fading into it over three times the drop, up to 10cqw (--top-fade, a second mask layer; critic v08: a 29 px fade left a faint line).
+   The water still fades out at the hero's bottom edge either way (the module's --pullback-mask is the canvas's own). .pin--pullback is the query container
+   so the hero's own height can be in cqw. */
+.pin--pullback { container-type: inline-size; }
+@media (min-width: 761px) {
+  .pin--pullback .near-pullback { --gap: clamp(96px, 14svh, 160px); --lift: min(53.2cqw + 48px + var(--gap) - 100svh, 10cqw, 14.9cqw - 96px);
+    --top-fade: clamp(0px, -3 * var(--lift), 10cqw); aspect-ratio: auto; height: calc(62.5cqw - var(--lift)); }
+  .pin--pullback .near-pullback :is(canvas, picture, .pullback-fade) { top: calc(-1 * var(--lift)); bottom: auto; height: 62.5cqw;
+    mask-image: var(--pullback-mask, linear-gradient(black 81%, transparent 99%)), linear-gradient(transparent, black var(--top-fade));
+    mask-composite: intersect; }
+  /* where the capped lift still leaves Get started too low (short windows: 1366 x 657, 1536 x 730), the copy alone moves up over the water by up to
+     3cqw so the button keeps up to 9svh below it (critic v08: at 2cqw / 4svh it sat 17 px from the bottom at 1366 x 657; 3cqw passes the longest
+     reflections by about 10 px, without touching) */
+  .pin--pullback .pullback-copy { --pull: clamp(0px, 53.2cqw + 48px + 9svh - 100svh - var(--lift), 3cqw); top: calc(43.125cqw - var(--lift) - var(--pull)); }
+}
+
+/* v15 (?water=2, Lawrence: "the water should just extend to the edge of the frame"): the film is never lifted so far that the hero ends above the
+   screen's foot; where the 1.6:1 film is shorter than the screen it moves down instead, by up to 3cqw (the sky fading into paper above it, as on
+   portrait windows), so 1440 x 900 and 1920 x 1080 run the lake to the bottom edge; taller windows keep a paper strip of what is left */
+@media (min-width: 761px) {
+  .pin--pullback .near-pullback[data-water="2"] { --lift: max(min(53.2cqw + 48px + var(--gap) - 100svh, 10cqw, 14.9cqw - 96px, 62.5cqw - 100svh), -3cqw); }
+}
+
+@media (max-width: 760px) {
+  .pin--pullback .near-pullback { aspect-ratio: auto; padding: 105vw 6vw 10vw; box-sizing: border-box; }
+  .pin--pullback .near-pullback :is(canvas, picture, .pullback-fade) { height: 114vw; }
+  .pin--pullback .pullback-copy { position: relative; inset: auto; width: auto; }
+  .pin--pullback .pullback-copy p { font-size: 4.08vw; line-height: 1.35; margin: 0 0 5.2vw; }
+}
+
+/* Load intro (Lawrence, 2026-12-14; lake.js draws the title's part): the copy and Get started come on after the title's three words (which start at
+   .15, .29 and .43 s on the film's clock, 140 ms apart), the copy one secondary-motion lag (233 ms) after the last word, Get started 140 ms after it;
+   the cycling word follows at 2 s. The cycling words' own entrance in CSS terms: rise over 740 ms on a long ease-out with no overshoot, opacity and a
+   slight blur clear in the first 460 ms. Hidden before any script only where the intro can play (the media query matches the plate's <source>);
+   data-intro="run" (the film's first frame) or data-still (the still with its words: reduced data, a failure, a slow film) starts it; "skip" shows it. */
+@keyframes lake-rise { from { translate: 0 .7em; } }
+@keyframes lake-clear { from { opacity: 0; filter: blur(2px); } }
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  html:not([data-rm]) .pin--pullback .near-pullback:not([data-intro], [data-still]) .pullback-copy > * { opacity: 0; }
+  html:not([data-rm]) .pin--pullback .near-pullback:is([data-intro="run"], [data-still]) .pullback-copy > * {
+    animation: lake-rise .74s cubic-bezier(.139, .559, .413, .999) var(--d) both, lake-clear .46s cubic-bezier(.33, 0, .2, 1) var(--d) both; }
+  .pin--pullback .near-pullback[data-intro="run"] .pullback-copy > p { --d: .66s; }
+  .pin--pullback .near-pullback[data-intro="run"] .pullback-copy > .cta { --d: .8s; }
+  .pin--pullback .near-pullback[data-still]:not([data-intro="run"]) .pullback-copy > p { --d: 0s; }
+  .pin--pullback .near-pullback[data-still]:not([data-intro="run"]) .pullback-copy > .cta { --d: .14s; }
+  /* the highlight is the copy's last beat (critic v04: a solid green block read before the blurred words did): it sweeps in left to right */
+  html:not([data-rm]) .pin--pullback .near-pullback:is(:not([data-intro], [data-still]), [data-intro="run"], [data-still]) .pullback-copy mark {
+    background: linear-gradient(var(--green), var(--green)) no-repeat 0 0 / 100% 100%; }
+  html:not([data-rm]) .pin--pullback .near-pullback:not([data-intro], [data-still]) .pullback-copy mark { background-size: 0% 100%; }
+  html:not([data-rm]) .pin--pullback .near-pullback:is([data-intro="run"], [data-still]) .pullback-copy mark { animation: lake-mark .45s cubic-bezier(.139, .559, .413, .999) calc(var(--d) + .3s) both; }
+}
+@keyframes lake-mark { from { background-size: 0% 100%; } }
+/* ?rm=1 (the site's switch, html[data-rm] from its head script): the still with words before the first paint; media queries can't see the flag */
+html[data-rm] .pin--pullback .near-pullback picture img { content: url("/home-lake/still-2048.webp"); }
+/* v18 (Lawrence: "elegantly bring up the plate ... fade it up after it all loads ... prevents us from seeing anything popping on from load"): on ?water=2
+   nothing shows in the hero's box until the canvas has its first true frame (the film's frame 0 under the simulated lake); then the whole picture
+   rises out of the paper over 1.4 s on a soft-start ease (the entrance ease jumped ~15% on its first frame). No placeholder (v17's plate-w2 was a picture of a moving thing: any cut from it to the canvas shows).
+   A slow film or a failure (data-still): the still with its words rises the same way. Reduced motion keeps its still as before. */
+html[data-w2]:not([data-rm]) .pin--pullback .near-pullback:not([data-still]) picture { visibility: hidden; }
+html[data-w2]:not([data-rm]) .pin--pullback .near-pullback:not([data-still]) canvas { opacity: 0; transition: opacity 1.4s cubic-bezier(.33, 0, .2, 1); }
+html[data-w2]:not([data-rm]) .pin--pullback .near-pullback[data-playing]:not([data-still]) canvas { opacity: 1; }
+html[data-w2]:not([data-rm]) .pin--pullback .near-pullback[data-still] picture { animation: pullback-rise 1.4s cubic-bezier(.33, 0, .2, 1) both; }
+html[data-w2]:not([data-rm]) .pin--pullback .near-pullback[data-still] picture img { content: url("/home-lake/still-2048.webp"); }
+@media (max-width: 760px) { html[data-w2]:not([data-rm]) .pin--pullback .near-pullback[data-still] picture img { content: url("/home-lake/still-1080.webp"); } }
+html[data-w2]:not([data-rm]) .pin--pullback .near-pullback .pullback-fade { display: none; }   /* the picture already shows the still and rises itself: the 0.5 s layer on top, dropped mid-rise, made a dip */
+@keyframes pullback-rise { from { opacity: 0; } }
+@media (max-width: 760px) { html[data-rm] .pin--pullback .near-pullback picture img { content: url("/home-lake/still-1080.webp"); } }
+/* a late film takes over the still (data-still) with a 400 ms crossfade rather than a cut: the still stays under it */
+.pin--pullback .near-pullback[data-still][data-playing] picture { visibility: visible; }
+.pin--pullback .near-pullback[data-still] canvas { visibility: visible; opacity: 0; }
+.pin--pullback .near-pullback[data-still][data-playing] canvas { opacity: 1; transition: opacity .4s cubic-bezier(.33, 0, .2, 1); }
+/* the still with words fades in over the word-free plate (critic v06: was a cut), on the entrance ease; WorldLake.tsx then swaps the <picture> and drops it */
+.pin--pullback .near-pullback .pullback-fade { object-fit: fill; opacity: 0; transition: opacity .5s cubic-bezier(.139, .559, .413, .999); }   /* its box is the picture's (the :is rules above; critic v07: a later inset/height here put it at the wrong size) */
+.pin--pullback .near-pullback .pullback-fade.is-in { opacity: 1; }
+
+/* D504 (home v13): the pull-back. With html[data-pull] (motion on, desktop: ./pull.ts) the hero is fixed over the rail, which is pinned from the top of
+   the page, and its canvas pulls the camera back on the scroll (./pullback.js); it fades from the page over PULL.out. Paper under it, so nothing of the
+   rail shows before the hero lets it. Below the header (z 100). */
+html[data-pull] .pin--pullback { position: fixed; inset: 0 0 auto 0; height: 100vh; height: 100svh; z-index: 0; background: var(--paper, #f5f4f1); }
+/* v02: the hero sits BEHIND the section, whose stage is transparent until its tide turns it dark, so the section's line, words and range draw on over the
+   plate while it is still there: one dissolve, not two shots (Lawrence, 2026-12-14). While the hero shows, clicks pass through the section to it. */
+html[data-pull] .layer { z-index: 1; }
+html[data-pull]:not([data-ly-dark]) .layer { background: transparent; }
+html[data-pull-hero] .layer { pointer-events: none; }
+html[data-pull] .pin--pullback .pullback-copy > * { will-change: opacity, translate; }
+
+/* v05 (D504): while the camera settles, the section's line (drawn on the rail's canvases), its range and its end labels ride the water's join with the range;
+   --pull-dy (px) is set by the hero each frame and is 0 once the camera has landed */
+html[data-pull] .layer .rs__cv, html[data-pull] .layer .rs__cv2, html[data-pull] .layer .rs__ridges, html[data-pull] .layer .rs__end { translate: 0 var(--pull-dy, 0px); }
