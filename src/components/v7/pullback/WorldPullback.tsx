@@ -29,7 +29,20 @@ import "./pullback.css";
 const BASE = "/home-lake/";
 // one film for every screen (2026-12-14): 1440 x 900 H.264 CRF 28, 4 MB, small enough for the repo; it scores as the old 1280 phone file did
 // against the 47 MB master, and on the page it reads as the old 1820 desktop file (06_tests/2026-12-14-home-lake/film-ab-r2/)
-const VIDEO = `${BASE}lake-forest-d2-1440.mp4`;   // forest branch: plate D2 (pullback.js has the note)
+const VIDEO = `${BASE}lake-forest-d2-1440.mp4`;
+// Phones (Dec 15, 2026): the same film at 960 x 600 (scripts' encode, all 440 frames at 24 fps) instead of the 1440 x 900 one, 3.5 MB on every visit.
+// The film is mostly mist and grain, so it gives little: ~2 MB at VMAF 85–86 against the full film (some softening in the mist, chosen for the
+// weight). The first encode the phone can play: AV1, HEVC (every iPhone's decoder), else H.264 (2.7 MB). Desktop keeps the full film.
+const PHONE_FILMS: [string, string][] = [
+  [`${BASE}lake-forest-d2-960-av1.mp4`, 'video/mp4; codecs="av01.0.04M.10"'],
+  [`${BASE}lake-forest-d2-960-hevc.mp4`, 'video/mp4; codecs="hvc1.1.6.L93.B0"'],
+  [`${BASE}lake-forest-d2-960-h264.mp4`, 'video/mp4; codecs="avc1.64001F"'],
+];
+function phoneFilm(): string {
+  if (!matchMedia("(max-width: 760px)").matches) return VIDEO;
+  const v = document.createElement("video");
+  return (PHONE_FILMS.find(([, type]) => v.canPlayType(type) === "probably") ?? PHONE_FILMS[PHONE_FILMS.length - 1])[0];
+}   // forest branch: plate D2 (pullback.js has the note)
 const LATE = 2500;   // ms for the film to draw its first frame before the still with its words (and the copy) is shown instead
 /* the word-free plate is chosen in CSS media terms, before any script runs, only where the intro can play; the still with words is the fallback */
 const INTRO = "(prefers-reduced-motion: no-preference) and (scripting: enabled)";
@@ -113,7 +126,8 @@ export function WorldPullback() {
     aliasFonts().then((ok) => {
       if (dead) return;
       if (!ok) { console.warn("[lake] the site's fonts were not found for the canvas: the still stays"); still(); return; }
-      dispose = mountLake(root, VIDEO, { pull: document.documentElement.hasAttribute("data-pull") });
+      const pull = document.documentElement.hasAttribute("data-pull");
+      dispose = mountLake(root, pull ? VIDEO : phoneFilm(), { pull });
     });
     return () => {
       dead = true; clearTimeout(late); dispose?.(); mo.disconnect(); fading?.remove(); fading = null;
