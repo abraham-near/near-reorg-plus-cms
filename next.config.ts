@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 import { MOVED_POSTS } from "./src/cms/lib/posts/removed";
 
 const nextConfig: NextConfig = {
+  // Railway runs the standalone server (Dockerfile: server.js and only the node_modules it uses, not the whole project), so the image is small
+  // and deploys upload and start fast. Locally `next dev` and `next build` are unchanged.
+  output: "standalone",
   cacheComponents: true,
   devIndicators: false,
   partialPrefetching: true,
