@@ -6,6 +6,7 @@ import { drawGuides } from "./porcelain-motion";
 import "./porcelain.css";
 
 const src = "/history/porcelain";
+const AV1 = 'video/mp4; codecs="av01.0.08M.10"', HEVC = 'video/mp4; codecs="hvc1.1.6.L120.B0"', H264 = 'video/mp4; codecs="avc1.640032"';
 export function PorcelainRings() {
   const stage = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -73,8 +74,14 @@ export function PorcelainRings() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img alt="" src={src+"/still.webp"} />
       <video muted playsInline preload="none" disablePictureInPicture poster={src+"/first.webp"} tabIndex={-1}>
-        <source media="(max-width: 859px)" src={src+"/porcelain-mobile-v04.mp4"} type="video/mp4"/>
-        <source src={src+"/porcelain-v04.mp4"} type="video/mp4"/>
+        {/* three encodes each (scripts/encode-film.sh, Dec 15, 2026): the browser takes the first it can play. Desktop 1.2 MB -> AV1 404 KB,
+            phone 408 KB -> AV1 220 KB; HEVC for Apple's decoder, H.264 everywhere else. Same 72 frames at 24 fps. */}
+        <source media="(max-width: 859px)" src={src+"/porcelain-mobile-v05-av1.mp4"} type={AV1}/>
+        <source media="(max-width: 859px)" src={src+"/porcelain-mobile-v05-hevc.mp4"} type={HEVC}/>
+        <source media="(max-width: 859px)" src={src+"/porcelain-mobile-v05-h264.mp4"} type={H264}/>
+        <source src={src+"/porcelain-v05-av1.mp4"} type={AV1}/>
+        <source src={src+"/porcelain-v05-hevc.mp4"} type={HEVC}/>
+        <source src={src+"/porcelain-v05-h264.mp4"} type={H264}/>
       </video>
       <svg viewBox="-196 -70 2000 1440" fill="none" focusable="false">
         <defs>
