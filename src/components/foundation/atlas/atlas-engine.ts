@@ -139,6 +139,7 @@ export function mountAtlas(els: AtlasEls, o: AtlasOpts): () => void {
   let gl: WebGL2RenderingContext | null = null, prog: WebGLProgram | null = null, ready = false;
   const res: { buffers: WebGLBuffer[]; textures: WebGLTexture[]; shaders: WebGLShader[]; hBuffer: WebGLBuffer | null; img: WebGLTexture | null } = { buffers: [], textures: [], shaders: [], hBuffer: null, img: null };
   const plate = new Image();
+  let bitmap: ImageBitmap | null = null;   // the plate, decoded into a bitmap: uploads faster than the <img>
   plate.decoding = "async";
   let plateReady = false;
 
@@ -188,7 +189,7 @@ export function mountAtlas(els: AtlasEls, o: AtlasOpts): () => void {
     if (!gl || !prog || !ready || !res.img) return;
     const g = gl;
     g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, res.img);
-    g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, plate);
+    g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, bitmap ?? plate);
     g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
     g.uniform1f(g.getUniformLocation(prog, "loaded"), 1);
   }
@@ -385,9 +386,12 @@ export function mountAtlas(els: AtlasEls, o: AtlasOpts): () => void {
     gl = els.land.getContext("webgl2", { alpha: true, antialias: true });
     if (gl) { try { initGL(); } catch (err) { console.warn("Atlas: WebGL setup failed, drawing the simplified terrain", err); freeGL(); gl = null; } }
     els.flat.hidden = !!gl; els.land.hidden = !gl;
-    plate.onload = () => { if (disposed) return; plateReady = true; uploadPlate(); paint(); };
+    // decoded into a bitmap before the upload (Dec 15, 2026): handing texImage2D the <img> made the 3840x2560 plate's upload a ~105 ms block on
+    // the main thread as the page arrived; decode() and createImageBitmap do that work off it, and the bitmap uploads in ~14 ms (measured)
+    const onPlate = () => { if (disposed || plateReady) return; plateReady = true; uploadPlate(); paint(); };
     plate.src = o.plate;
-    if (plate.complete && plate.naturalWidth) { plateReady = true; uploadPlate(); }
+    plate.decode().then(() => (typeof createImageBitmap === "function" ? createImageBitmap(plate).then((b) => { bitmap = b; }, () => {}) : undefined))
+      .then(onPlate, () => { plate.onload = onPlate; if (plate.complete && plate.naturalWidth) onPlate(); });
     section.dataset.ready = "";
     paint();
   }).catch((err) => { console.warn("Atlas: terrain did not load", err); section.dataset.failed = ""; });

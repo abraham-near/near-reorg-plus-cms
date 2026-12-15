@@ -10,7 +10,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { mountLinear } from "./linear-scene";
 import "./celestial.css";
 
-const TEXTURES = "/chain-abstraction/celestial/", STILL = "/chain-abstraction/linear/still.webp";
+const TEXTURES = "/chain-abstraction/celestial/", STILL = "/chain-abstraction/linear/still-v2.webp";
 
 export function HeroLinear({ children }: { children: ReactNode }) {
   const track = useRef<HTMLDivElement>(null), hero = useRef<HTMLElement>(null);

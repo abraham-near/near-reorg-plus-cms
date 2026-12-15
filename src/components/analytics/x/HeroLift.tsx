@@ -11,8 +11,11 @@
 import { useEffect, useId, useRef } from "react";
 import { Accent, Button } from "@/components/ui";
 import { mountLift } from "./lift-scene";
+import { filmSources } from "@/lib/media/films";
 
 const BASE = "/analytics/lift/";
+// Rise.mp4 in three encodes (scripts/encode-film.sh, Dec 15, 2026: 2.36 MB -> AV1 348 KB, HEVC 312 KB, H.264 836 KB, same 153 frames)
+const RISE = filmSources(`${BASE}rise-v2`, { av1: "av01.0.13M.10", hevc: "hvc1.1.6.L153.B0", h264: "avc1.640034" });
 type Action = { label: string; href: string; external?: boolean };
 export type HeroLiftProps = { id: string; title: string; accent?: string; lede: string; primary: Action; next: string; nextLabel: string };
 
@@ -26,7 +29,7 @@ export function HeroLift({ id, title, accent, lede, primary, next, nextLabel }: 
     const v = film.current!;   // its source is attached by the engine, only where it will play (never under reduced motion)
     const destroy = mountLift({
       track: root, stage: stage.current!, copy: copy.current!, art: art.current!, still: still.current!, film: v, svg: svg.current!,
-      cue: cue.current, stillSrc: `${BASE}still.webp`, filmSrc: `${BASE}rise.mp4`, prefix,
+      cue: cue.current, stillSrc: `${BASE}still.webp`, films: RISE, prefix,
     });
     return () => destroy();
   }, [prefix]);

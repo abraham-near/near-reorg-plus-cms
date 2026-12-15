@@ -24,7 +24,7 @@ export function mountCelestial({ track: wrap, hero, canvas, pause = null, assetB
   const tilts = [-.17, .74, -.59, .12, -.39, .50], ratios = [.69, .44, .56, .36, .54, .52];
   const phase = [3.29 - tau, .39, 5.5 - tau, 5.92 - tau, 2.29, 3.62 - tau], sizes = [.166, .194, .227, .15, .138, .204];
   const load = (name: string) => { const i = new Image(); i.decoding = "async"; i.src = assetBase + name; return i; };
-  const glass = load("crystal.webp"), pearl = load("porcelain.webp"), light = load("caustic.webp");
+  const glass = load("crystal.webp"), pearl = load("porcelain-v2.webp"), light = load("caustic.webp");
   const tile = document.createElement("canvas"); tile.width = tile.height = 108;
   const bctx = tile.getContext("2d")!;
 
