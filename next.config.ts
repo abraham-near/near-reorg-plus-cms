@@ -60,7 +60,12 @@ const nextConfig: NextConfig = {
       { source: "/:page(analytics|brand|chain-abstraction|community|economics|history|protocol|research|solutions)-:v([a-e])", destination: "/:page", permanent: false },
       { source: "/blog-index-:v([a-d])", destination: "/blog", permanent: false },
       { source: "/hero-:v([a-h])", destination: "/", permanent: false },
-      { source: "/extra/hero-:name", destination: "/extra", permanent: false },
+      // the internal catalogs removed the same day (/extra, its buttons inventory, /index) lead home; the design system keeps only its proposal
+      { source: "/extra", destination: "/", permanent: false },
+      { source: "/extra/:path*", destination: "/", permanent: false },
+      { source: "/index", destination: "/", permanent: false },
+      { source: "/design-system", destination: "/design-system/proposed", permanent: false },
+      { source: "/design-system/:page(compare|components)", destination: "/design-system/proposed", permanent: false },
       { source: "/post-:v(a|b|c|d|v)", destination: "/blog", permanent: false },
       { source: "/foundation-art/:path*", destination: "/near-foundation", permanent: false },
       { source: "/solutions-d/:path*", destination: "/solutions", permanent: false },   // home v13, the pullback, is the homepage since Dec 15, 2026 (D504); ?water= passes through
