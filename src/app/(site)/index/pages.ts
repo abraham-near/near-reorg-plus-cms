@@ -12,18 +12,13 @@ export const FINALS: Final[] = [
     tags: ["Pullback hero", "Coded water", "Cycling word"], img: "/index/home.webp",
   },
   {
-    id: "home-v7", href: "/home-v7", name: "Home v7",
-    note: "The homepage before v8 and v9: G1's time-lapse film as the hero under its traced layer, the intro through the grid, the rail, the Stack in lit matte, proof and Go deeper.",
-    tags: ["Scroll-scrubbed film", "Tracked vectors", "Lit matte Stack"], img: "/index/home-v7.webp",
-  },
-  {
     id: "blog", href: "/blog", name: "Blog",
     note: "Version E: the heading, the lead post (always on screen), then All, Blog, Press and Watch as large words over tag pills you can combine (NEAR AI, NEAR Intents, near.com and NEAR Protocol first). Posts sit on the homepage's ruled cards with their date and tags, nine at a time. The CMS's posts first. The previous blog (direction J) is at /blog-index-a on /extra.",
     tags: ["CMS posts", "Blog / Press / Watch", "Tags", "Ruled cards"], img: "/index/blog.webp",
   },
   {
-    id: "post", href: "/post-b", path: "/blog/<slug>", name: "Blog post",
-    note: "Cover (layout B): the photo fills the first screen, then the article with a drop cap and pictures that leave the column. Every CMS post at /blog/<slug> uses it (a video post opens in the video layout, /post-v); this card opens the sample article.",
+    id: "post", href: "/blog/introducing-near-business", path: "/blog/<slug>", name: "Blog post",
+    note: "Cover (layout B): the photo fills the first screen, then the article with a drop cap and pictures that leave the column. Every CMS post at /blog/<slug> uses it (a video post opens in the video layout); this card opens one of the CMS's posts.",
     tags: ["Cover", "CMS article", "Layout B"], img: "/index/post.webp",
   },
   {
