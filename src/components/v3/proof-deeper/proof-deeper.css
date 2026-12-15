@@ -413,17 +413,17 @@
 .l-close__svg { display: block; height: 100%; width: auto; overflow: visible; fill: currentColor; }
 .l-close__rest { display: inline-block; }
 .l-close__bleed.is-scene .l-close__rest { padding: 0.3em 0.3em 0.3em 0; margin: -0.3em -0.3em -0.3em 0; } /* room for the soft mask */
-.l-close__bleed.is-scene :is(.l-close__h, .l-close__logo, .l-close__rest, .l-close__w) { will-change: transform; }
+/* not the word (.l-close__logo): as a layer of its own it was rastered at its small size and scaled up ×2.3 on arrival, blurry; motion.ts moves it in 2D
+   so it is repainted crisp at every scale */
+.l-close__bleed.is-scene :is(.l-close__h, .l-close__rest, .l-close__w) { will-change: transform; }
 .l-close__w { display: inline-block; }
 /* the scene: the bleed grows and its stage holds (overflow visible, so the stage can stick): 100 vh for the line (b10: 200 vh in all), then (v3)
    100 vh more while the footer rises over the held stage from below (the footer pulls itself up 100 vh: footer.css, html[data-close-cover]) */
 .l-close__bleed.is-scene { height: 300vh; min-height: 0; overflow: visible; }
 .l-close__bleed.is-scene .l-close__stage { position: sticky; top: 0; height: 100vh; min-height: 620px; }
-/* arrival, once: the tile settles, the letters rise out of their baseline one by one */
-.l-close__m, .l-close__c { transform-box: fill-box; transform-origin: 50% 50%; }
-:where(.l-page[data-motion]) .l-close__bleed:not(.is-lit) .l-close__m { opacity: 0; transform: scale(0.86); }
+/* arrival, once: the letters rise out of their baseline one by one (the word alone: no N tile since 15 Dec) */
+.l-close__c { transform-box: fill-box; transform-origin: 50% 50%; }
 :where(.l-page[data-motion]) .l-close__bleed:not(.is-lit) .l-close__c { transform: translateY(105%); }
-:where(.l-page[data-motion]) .l-close__bleed.is-lit .l-close__m { transition: opacity 0.9s var(--ease-glide), transform 1.4s var(--ease-settle); }
 :where(.l-page[data-motion]) .l-close__bleed.is-lit .l-close__c { transition: transform 1.2s var(--ease-settle) calc(0.18s + var(--c) * 0.08s); }
 :where(.l-page[data-motion]) .l-close__bleed:not(.is-scene):not(.is-lit) .l-close__rest { opacity: 0; translate: 0 18px; }
 :where(.l-page[data-motion]) .l-close__bleed:not(.is-scene).is-lit .l-close__rest { transition: opacity 1s var(--ease-glide) 0.5s, translate 1.3s var(--ease-settle) 0.5s; }

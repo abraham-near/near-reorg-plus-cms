@@ -8,7 +8,8 @@
 //   262–314 the iso chart builds (./iso.ts): the floor and the wall come in, the columns rise month by month and the cumulative line draws along
 //           them on the back wall (both rebuilt from the time), the $11.61M tag pops at its end;
 //   290–322 the gauge fills to 37 %;  304–334 the last 30 days count up;  324–336 the button;  the finished bento holds to the release.
-// The header's tone follows the ground (data-nav-tone). Phones, short screens, reduced motion: nothing here runs; the markup is the finished paper bento.
+// The header's tone follows the ground (data-nav-tone). Phones, short screens (or any window the finished bento does not fit), reduced motion: nothing
+// here runs; the markup is the finished paper bento.
 import { requestRefresh, type MotionCtx } from "@/lib/motion/scroll";
 import { smooth } from "@/lib/motion/smooth";
 import { ISO } from "./iso";
@@ -23,6 +24,9 @@ export function mount(root: HTMLElement, { reduced, gsap }: MotionCtx) {
     const $ = <E extends Element = HTMLElement>(s: string) => root.querySelector<E>(s)!;
     const $$ = <E extends Element = HTMLElement>(s: string) => [...root.querySelectorAll<E>(s)];
     const stage = $(".rvd-stage"), edgeLine = $(".rvd-edge");
+    // the scene holds the finished bento in one screen: where it would not fit (a 13" laptop's window, ~700–800 px tall), its foot was cut off
+    // under the figures; there the bento stays as it is, whole, as on phones (measured before the scene changes its layout)
+    if ($(".rvd-bento").offsetHeight > window.innerHeight) return;
     root.classList.add("is-scene");
     root.style.setProperty("--rvd-h", `${T}vh`);
 

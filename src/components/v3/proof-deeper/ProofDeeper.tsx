@@ -14,7 +14,7 @@ import { useScrollMotion } from "@/lib/motion/scroll";
 import { Button, MediaList, TextLink } from "@/components/ui";
 import { News, type NewsPost } from "../../shared/news/News";
 import { mount } from "./motion";
-import { LOCKUP_LETTERS, LOCKUP_TILE, LOCKUP_VIEWBOX } from "./lockup";
+import { LOCKUP_LETTERS, LOCKUP_WORD_VIEWBOX } from "./lockup";
 import { useDeeperPosts } from "./posts";
 import "./proof-deeper.css";
 import "./voice-modes.css";
@@ -341,9 +341,8 @@ export function ProofDeeper({ content: c = V3_CONTENT }: { content?: DeeperConte
                 <h2 id="l-close-t" className="l-display l-close__h">
                   <span className="l-close__logo">
                     <span className="sr-only">NEAR</span>
-                    <svg className="l-close__svg" viewBox={LOCKUP_VIEWBOX} aria-hidden="true" focusable="false">
+                    <svg className="l-close__svg" viewBox={LOCKUP_WORD_VIEWBOX} aria-hidden="true" focusable="false">
                       <defs><clipPath id="l-close-clip"><rect x="520" y="100" width="1100" height="312" /></clipPath></defs>
-                      <path className="l-close__m" d={LOCKUP_TILE} />
                       <g clipPath="url(#l-close-clip)">{LOCKUP_LETTERS.map((d, c) => <path key={c} className="l-close__c" style={{ ["--c" as string]: c }} d={d} />)}</g>
                     </svg>
                   </span>

@@ -1,10 +1,11 @@
 "use client";
-// A video post's transcript under the video (PostV): a native <details>, closed, so the page stays the video's and the transcript is one quiet line.
+// A video post's transcript beside the video (PostV, 1100px and up: open, a column as tall as the video that scrolls inside itself) or under it
+// (narrower screens): a native <details>, closed, so the page stays the video's and the transcript is one quiet line.
 // The text is in the server HTML whether it is open or not: search engines index content in disclosures that people can open, and AI crawlers,
 // which do not run JavaScript, read it as is. Nothing here hides it any other way. Works without JavaScript; find-in-page opens it in Chrome.
 //
 // Synced (an uploaded video whose transcript the CMS lined up with its subtitles, Post.transcriptSync): each sentence is a span with its start
-// time. Only while the transcript is open, the sentence being said is marked and kept in view inside the transcript's own box (never by
+// time. Only while the transcript is open, the sentence being said is marked (and, while the video plays, the rest steps back) and kept in view inside the transcript's own box (never by
 // scrolling the page), and a click on a sentence plays the video from there. The words, and what crawlers read, are the same either way.
 import { useEffect, useRef, type ReactNode } from "react";
 import type { SyncSegment, TranscriptSync } from "@/lib/blog/transcript";
@@ -96,9 +97,11 @@ function useSync(ref: React.RefObject<HTMLDetailsElement | null>, sync: Transcri
       pending = window.setTimeout(() => { if (!window.getSelection()?.toString()) play(target); }, 250);
     };
     const quiet = () => { quietUntil = performance.now() + QUIET_AFTER_SCROLL; };
+    // while the video plays, the text around the marked sentence steps back (post-v.css [data-playing])
+    const playing = () => { if (video.paused || video.ended) delete details.dataset.playing; else details.dataset.playing = ""; };
     const passive = { passive: true };
     const handlers: [EventTarget, string, EventListener, AddEventListenerOptions?][] = [
-      [video, "timeupdate", mark], [video, "seeked", mark], [box, "click", seek as EventListener],
+      [video, "timeupdate", mark], [video, "seeked", mark], [video, "play", playing], [video, "pause", playing], [video, "ended", playing], [box, "click", seek as EventListener],
       [box, "wheel", quiet, passive], [box, "touchmove", quiet, passive], [box, "keydown", quiet],
     ];
     const listen = (yes: boolean) => {
@@ -109,6 +112,7 @@ function useSync(ref: React.RefObject<HTMLDetailsElement | null>, sync: Transcri
         else target.removeEventListener(type, fn, options);
       }
       if (yes) mark();
+      if (yes) playing(); else delete details.dataset.playing;
     };
     const toggle = () => listen(details.open);
     details.addEventListener("toggle", toggle);
@@ -121,6 +125,7 @@ function useSync(ref: React.RefObject<HTMLDetailsElement | null>, sync: Transcri
       spans[current]?.removeAttribute("aria-current");
       resize.disconnect();
       delete details.dataset.live;
+      delete details.dataset.playing;
       box.removeAttribute("tabindex");
       box.removeAttribute("role");
       box.removeAttribute("aria-label");
@@ -128,8 +133,28 @@ function useSync(ref: React.RefObject<HTMLDetailsElement | null>, sync: Transcri
   }, [ref, sync]);
 }
 
+/** beside the video (PostV's split row, 1100px and up) the transcript is a column, not a disclosure: it stays open and its label is only a label */
+const SIDE = "(min-width: 1100px)";
+function useSide(ref: React.RefObject<HTMLDetailsElement | null>) {
+  useEffect(() => {
+    const details = ref.current, summary = details?.querySelector<HTMLElement>("summary");
+    if (!details || !summary || !details.closest(".pv-media")) return;
+    const mq = matchMedia(SIDE);
+    const keep = (event: Event) => { if (mq.matches) event.preventDefault(); };
+    const apply = () => {
+      if (mq.matches) { details.open = true; summary.tabIndex = -1; }
+      else summary.removeAttribute("tabindex");
+    };
+    apply();
+    mq.addEventListener("change", apply);
+    summary.addEventListener("click", keep);
+    return () => { mq.removeEventListener("change", apply); summary.removeEventListener("click", keep); summary.removeAttribute("tabindex"); };
+  }, [ref]);
+}
+
 export function Transcript({ paragraphs, sync = null }: { paragraphs: string[]; sync?: TranscriptSync | null }) {
   const ref = useRef<HTMLDetailsElement>(null);
+  useSide(ref);
   useSync(ref, sync);
   if (!paragraphs.length) return null;
   const byParagraph = paragraphs.map((_, p) => sync?.segments.filter((s) => s[0] === p) ?? []);
