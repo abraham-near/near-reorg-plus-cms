@@ -546,17 +546,43 @@ function layout(){
 // (loop) lowers its scale a step when frames run long. Only the film's buffer: the type's canvas (letters) and every uv stay at W x L, so nothing
 // moves; the water and the range turn a little softer. ?rq= pins the scale (review: ?rq=1 is the old full size, ?rq=.6 a slow machine's).
 const RQ_PIN=+(location.search.match(/[?&]rq=([\d.]+)/)||[])[1]||0
-const RQ_STEPS=[1,.8,.66,.55]
+// the governor's steps: the buffer's scale, then (last resort) the drawing rate. The film is 24 fps; the lake and the title's motion are drawn at
+// up to `hz` (draws were every display frame: 120 a second on a ProMotion screen).
+const RQ_STEPS=[{s:1,hz:60},{s:.8,hz:60},{s:.66,hz:60},{s:.55,hz:60},{s:.55,hz:30}]
 let rqStep=0,FW=0,FL=0
 function fitFilm(){
  const box=film.getBoundingClientRect().width
  const fit=box>0?Math.min(1,box*Math.min(devicePixelRatio||1,2)/W):1
- const s=RQ_PIN?Math.min(1,Math.max(.25,RQ_PIN)):Math.min(fit,RQ_STEPS[rqStep])
+ const s=RQ_PIN?Math.min(1,Math.max(.25,RQ_PIN)):Math.min(fit,RQ_STEPS[rqStep].s)
  const fw=Math.round(W*s),fl=Math.round(L*s)
  if(fw===FW&&fl===FL)return false
  FW=fw;FL=fl;film.width=FW;film.height=FL   // a new size clears the buffer: callers draw in the same task
  root.setAttribute('data-rq',s.toFixed(2))
  return true
+}
+const FILM_FPS=24   // every hero film (lake-forest-d2-*, lake-top-forest-d2-1440) is 24 fps
+// ?perf=1 (review, Dec 15, 2026: the water is slow in Safari): a readout on the hero of what each frame costs. Each stage ends in gl.finish(), so the GPU's
+// time lands in the stage that queued it (this slows the page itself: for comparing stages and browsers, not for judging smoothness).
+// vid: the film frame's upload and mips; type: the title's canvas upload; sim: the FFT lake; shade: the hero's shader over the whole buffer.
+const PERF=/[?&]perf=1/.test(location.search)
+const perf={vid:0,type:0,sim:0,shade:0,draws:0,ups:0,frames:0,from:0}
+function perfMark(k,t0){gl.finish();const t=performance.now();perf[k]+=t-t0;return t}
+if(PERF){
+ const hud=document.createElement('pre')
+ hud.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9999;margin:0;padding:8px 10px;background:rgba(0,0,0,.78);color:#0f6;font:12px/1.35 ui-monospace,monospace;pointer-events:none;white-space:pre'
+ document.body.appendChild(hud)
+ const ms=(k)=>perf.draws?(perf[k]/perf.draws).toFixed(1):'-'
+ const tick=(now)=>{
+  if(disposed){hud.remove();return}
+  perf.frames++;perf.from||=now
+  if(now-perf.from>=1000){
+   const s=(now-perf.from)/1000
+   hud.textContent=`rAF ${(perf.frames/s).toFixed(0)} fps   draws ${(perf.draws/s).toFixed(0)}/s   film uploads ${(perf.ups/s).toFixed(0)}/s\nscale ${root.getAttribute('data-rq')} @ ${RQ_STEPS[rqStep].hz} Hz   buffer ${FW}x${FL}   dpr ${devicePixelRatio}\nms per draw:  vid ${ms('vid')}  type ${ms('type')}  sim ${ms('sim')}  shade ${ms('shade')}`
+   Object.assign(perf,{vid:0,type:0,sim:0,shade:0,draws:0,ups:0,frames:0,from:now})
+  }
+  requestAnimationFrame(tick)
+ }
+ requestAnimationFrame(tick)
 }
 const beat=2,entrance=.74
 // Load intro (Lawrence, 2026-12-14): on the first lap the title's three words rise in one by one (the cycling word's own entrance, 140 ms apart),
@@ -647,23 +673,29 @@ function draw(t,clock=t,still=false){
  if(redraw){paint(w,n,intro);typesetAt=stable?key:-1}
  }
  if(gl){
+ let pt=PERF?performance.now():0
  if(!still){
- if(bg.currentTime!==upT){upT=bg.currentTime   // v17 (review): only a new film frame is uploaded and mipmapped (scrolling redraws every frame)
+ const fi=Math.floor(bg.currentTime*FILM_FPS+.01)   // the film frame on screen: currentTime moves on every display frame, the film only 24 times a second
+ if(fi!==upT){upT=fi;perf.ups++   // v17 (review): only a new film frame is uploaded and mipmapped (scrolling redraws every frame)
  gl.activeTexture(gl.TEXTURE0)
  gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,bg)   // v17: on ?water=2 the cropped film fills the texture's top 560 rows
  if(ocean)gl.generateMipmap(gl.TEXTURE_2D)
  }
  }
+ if(PERF)pt=perfMark('vid',pt)
  gl.activeTexture(gl.TEXTURE1)
- if(redraw){gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,letters);if(ocean)gl.generateMipmap(gl.TEXTURE_2D)}   // v13: the type's mips, for its filtered reflection
+ if(redraw){gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,letters);if(ocean)gl.generateMipmap(gl.TEXTURE_2D)}
+ if(PERF)pt=perfMark('type',pt)   // v13: the type's mips, for its filtered reflection
  if(vidOn){for(const [i,v] of [[5,lpv],[6,mvv]])if(v.readyState>=2){gl.activeTexture(gl.TEXTURE0+i);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,v)}}
  if(!pullOn){U.sc=1;U.rz=1;U.tl=0;U.vl=1;U.hc=0}
  U.rt=(performance.now()/1000)%3600
  if(ocean){ocean.update(performance.now()/1000);gl.useProgram(prog)}
+ if(PERF)pt=perfMark('sim',pt)
  gl.viewport(0,0,FW,FL)
  for(let [k,v] of Object.entries({t:clock,H,gate,mobile:+mobile,asp:W/L,...U})){const l=locs[k]??=gl.getUniformLocation(prog,k);if(Array.isArray(v))gl.uniform2f(l,v[0],v[1]);else gl.uniform1f(l,v)}   // v17 (review): locations cached
  pullDirty=false
  gl.drawArrays(gl.TRIANGLES,0,3)
+ if(PERF){perfMark('shade',pt);perf.draws++}
  }
 }
 
@@ -683,28 +715,30 @@ function draw(t,clock=t,still=false){
    root.setAttribute('data-still','')
    root.removeAttribute('data-playing')
  }
- // the governor (see fitFilm): rAF intervals while the film plays, after a settling time (the shader's compile, the first mips, the intro's type).
- // If their median over a window runs past SLOW ms (under ~40 fps: the GPU can't keep up), the buffer drops a step; it never climbs back (no
- // oscillation). Gaps over 250 ms (a tab switch, a stall) are not counted.
- const SLOW=25,SETTLE=1500,WINDOW=48
- let gT=0,gFrom=0,gSamples=[]
+ // the governor (see fitFilm, RQ_STEPS): the time between draws while the film plays, after a settling time (the shader's compile, the first mips,
+ // the intro's type). If their median over a window runs past 1.5x the step's rate (25 ms at 60: the GPU can't keep up), it takes the next step;
+ // it never climbs back (no oscillation). Gaps over 250 ms (a tab switch, a stall) are not counted.
+ const SETTLE=1500,WINDOW=48
+ let gT=0,gFrom=0,gSamples=[],lastDraw=0
  function govern(now){
-   if(RQ_PIN||rqStep>=RQ_STEPS.length-1)return false
+   if(RQ_PIN||PERF||rqStep>=RQ_STEPS.length-1)return false   // ?perf=1's gl.finish() slows every frame: the governor would read that as a slow GPU
    const dt=gT?now-gT:0;gT=now
    if(!gFrom){gFrom=now;return false}
    if(now-gFrom<SETTLE||!dt||dt>250)return false
    gSamples.push(dt)
    if(gSamples.length<WINDOW)return false
    const med=gSamples.sort((a,b)=>a-b)[WINDOW>>1];gSamples=[]
-   if(med<=SLOW)return false
-   rqStep++;gFrom=now   // a fresh settling time at the new size
+   if(med<=1500/RQ_STEPS[rqStep].hz)return false
+   rqStep++;gFrom=now;gT=0;root.setAttribute('data-hz',String(RQ_STEPS[rqStep].hz))   // a fresh settling time at the new step
    return fitFilm()
  }
  function loop(now){
+   now=now||performance.now()
    if(disposed||bg.paused){raf=0;gT=0;return}   // v17 (review): a pause that skipped stop() no longer leaves raf set, so sync() can play again
-   if(bg.readyState>=2&&govern(now||performance.now()))pullDirty=true   // resized: draw now, in this frame, so the cleared buffer never shows
-   if(bg.readyState>=2&&(bg.currentTime!==lastTime||pullDirty)){
-     lastTime=bg.currentTime
+   // draw at the step's rate (3 ms slack for the display's jitter), or at once when something changed (the scroll's pose, a refit)
+   if(bg.readyState>=2&&(pullDirty||now-lastDraw>=1000/RQ_STEPS[rqStep].hz-3)){
+     govern(now)   // a new size clears the buffer: the draw below repaints it in this same frame
+     lastDraw=now;lastTime=bg.currentTime
      try {draw(lastTime);root.setAttribute('data-playing','')}catch{fallback();return}
    }
    raf=requestAnimationFrame(loop)
@@ -750,7 +784,7 @@ function draw(t,clock=t,still=false){
  function resize(){
    fade()
    if(pullOn){measureLine();onScroll()}
-   if(ready&&screen.matches!==mobile){layout();lastTime=-1}
+   if(ready&&screen.matches!==mobile){layout();lastTime=-1;pullDirty=true}
    else if(ready&&fitFilm()){lastTime=-1;pullDirty=true;if(gl&&prog&&bg.readyState>=2)try{draw(bg.currentTime,bg.currentTime,true)}catch{}}   // a new box: refit, and repaint the cleared buffer now
  }
  // ── D504: the pull-back, a pure function of the scroll (smoothed as the rail's scrub is: it catches up over ~0.8 s) ──
@@ -823,7 +857,7 @@ function draw(t,clock=t,still=false){
  listen(window,'scroll',fade)
  if(pullOn)listen(window,'scroll',onScroll)
  listen(window,'resize',resize)
- listen(motion,'change',()=>{fade();lastTime=-1;sync()})
+ listen(motion,'change',()=>{fade();lastTime=-1;pullDirty=true;sync()})
  listen(document,'visibilitychange',sync)
  listen(film,'webglcontextlost',fallback)
  bg.muted=true;bg.loop=true;bg.playsInline=true;bg.preload='auto'
