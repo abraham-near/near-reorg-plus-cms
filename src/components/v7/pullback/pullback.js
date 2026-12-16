@@ -475,14 +475,15 @@ export function mountLake(root, url, opts={}) {
  // v09 (?video=1, review): the rendered water (03_design/home-hero/r08-pullback/v09-video/): the rest loop and the move, scrubbed by the scroll
  const VID=pullOn&&/[?&]video=1/.test(location.search)?{loop:'/home-lake/v09/rest-loop-draft-v02.mp4',move:'/home-lake/v09/move-draft.mp4',s0:.15,s1:1.2,n:185,fps:24,line:.67381}:null
  const lpv=VID&&document.createElement('video'),mvv=VID&&document.createElement('video')
- if(VID){for(const [v,src] of [[lpv,VID.loop],[mvv,VID.move]]){v.muted=true;v.playsInline=true;v.preload='auto';v.crossOrigin='anonymous';v.src=src};lpv.loop=true;mvv.addEventListener('seeked',()=>{pullDirty=true;if(Math.abs(mvv.currentTime-mvWant)>.01)mvv.currentTime=mvWant})}
+ if(VID){for(const [v,src] of [[lpv,VID.loop],[mvv,VID.move]]){v.muted=true;v.playsInline=true;v.preload='auto';v.crossOrigin='anonymous';v.src=src};lpv.loop=true;mvv.addEventListener('seeked',()=>{if(Math.abs(mvv.currentTime-mvWant)>.01)mvv.currentTime=mvWant})}
  const vids=VID?Promise.all([lpv,mvv].map(v=>new Promise(r=>v.readyState>=2?r():v.addEventListener('loadeddata',r,{once:true})))):null
  let vidOn=false,mvWant=0
  const plates=Promise.all(PLATES.map(src=>{const i=new Image();i.decoding='async';i.src=src;return i.decode().then(()=>i)}))
- let lastDy='',aligned=false,sNow=0,sTo=0,lineUV=-1,lineAt=0,pullDirty=true,gone=false,lastFrame=0,pullRaf=0
+ let lastMask='',lastDy='',aligned=false,sNow=0,sTo=0,lineUV=-1,lineAt=0,gone=false,lastFrame=0,pullRaf=0
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
  const screen=matchMedia('(max-width:760px)')
  const letters=document.createElement('canvas'), g=letters.getContext('2d')
+ const strip=document.createElement('canvas'), sg=strip.getContext('2d')   // the title's band, for its upload (draw)
  const words=['AI','money','markets','assets','agents','inference','cross-chain','execution','by design']
  let prog,H,mobile,W,L,gate,visible=false,raf=0,ready=false,disposed=false,failed=false,ocean=null
  const q=(k,d)=>(+((location.search.match(new RegExp('[?&]'+k+'=([\\d.]+)'))||[])[1]??d)).toFixed(4)   // v15 review knobs
@@ -569,29 +570,49 @@ function fitFilm(){
 // how the film reaches its texture: whole, by texImage2D (WebKit copies a video on the GPU only for this call; texSubImage2D read it back on the CPU,
 // ~7 ms a frame in Safari), or ?vup=sub, v17's texSubImage2D into the seeded texture, for comparison
 const VUP_SUB=/[?&]vup=sub/.test(location.search)
+const TUP_FULL=/[?&]tup=full/.test(location.search)
 let sceneH=900
 const FILM_FPS=24   // every hero film (lake-forest-d2-*, lake-top-forest-d2-1440) is 24 fps
 // ?perf=1 (review, Dec 15, 2026: the water is slow in Safari): a readout on the hero of what each frame costs. Each stage ends in gl.finish(), so the GPU's
 // time lands in the stage that queued it (this slows the page itself: for comparing stages and browsers, not for judging smoothness).
 // vid: the film frame's upload and mips; type: the title's canvas upload; sim: the FFT lake; shade: the hero's shader over the whole buffer.
 const PERF=/[?&]perf=1/.test(location.search)
-const perf={vid:0,type:0,sim:0,shade:0,draws:0,ups:0,frames:0,from:0,err:''}
+const perf={vid:0,type:0,sim:0,shade:0,draws:0,ups:0,frames:0,from:0,err:'',paint:0,pose:0,poses:0,at:{},all:0,scroll:'-'}
+// the load's timeline (ms since the page started): fonts and seed in, the shader built (and how long that took), the film asked for, its first data,
+// its first frame drawn, the still with words shown (a film later than LATE)
+const mark=(k,v)=>{if(PERF&&perf.at[k]===undefined)perf.at[k]=Math.round(v??performance.now())}
 function perfMark(k,t0){gl.finish();const t=performance.now();perf[k]+=t-t0;return t}
 if(PERF){
  const hud=document.createElement('pre')
  hud.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9999;margin:0;padding:8px 10px;background:rgba(0,0,0,.78);color:#0f6;font:12px/1.35 ui-monospace,monospace;pointer-events:none;white-space:pre'
  document.body.appendChild(hud)
  const ms=(k)=>perf.draws?(perf[k]/perf.draws).toFixed(1):'-'
+ // the last scroll, held once it stops (a screenshot can't be taken while scrolling): its frame rate, draws, slowest frame and the main thread's share
+ let sAt=0,prev=0
+ let sEv=0
+ // every frame drawn while the page scrolls (an event in the last 300 ms), added up since the load: Safari's events come in bursts, so one scroll
+ // split into many short ones. Frames over 33 ms (under 30 fps) are counted as hitches.
+ const SC={ms:0,f:0,d:0,max:0,slow:0}
+ const sum=()=>{const s=SC.ms/1000;perf.scroll=s<.05?'-':`fps ${(SC.f/s).toFixed(0)}   draws ${(SC.d/s).toFixed(0)}/s   slowest frame ${SC.max.toFixed(0)} ms   hitches ${SC.slow}   over ${s.toFixed(1)} s`}
+ let dPrev=0
+ for(const [t,n] of [[window,'scroll'],[document,'scroll'],[window,'wheel'],[window,'touchmove']])t.addEventListener(n,()=>{sAt=performance.now();sEv++},{passive:true,capture:true})
  const tick=(now)=>{
   if(disposed){hud.remove();return}
   perf.frames++;perf.from||=now
+  const dt=prev?now-prev:0;prev=now
+  if(now-sAt<300&&dt&&dt<500){SC.ms+=dt;SC.f++;SC.d+=perf.all-dPrev;SC.max=Math.max(SC.max,dt);if(dt>33.4)SC.slow++}
+  dPrev=perf.all
+  if(root.hasAttribute('data-still'))mark('still');if(root.hasAttribute('data-intro'))mark('film')
   if(now-perf.from>=1000){
+   sum()
    const s=(now-perf.from)/1000
-   hud.textContent=`rAF ${(perf.frames/s).toFixed(0)} fps   draws ${(perf.draws/s).toFixed(0)}/s   film uploads ${(perf.ups/s).toFixed(0)}/s\nscale ${root.getAttribute('data-rq')} @ ${RQ_STEPS[rqStep].hz} Hz   buffer ${FW}x${FL}   dpr ${devicePixelRatio}\nms per draw:  vid ${ms('vid')}  type ${ms('type')}  sim ${ms('sim')}  shade ${ms('shade')}\n`+
+   hud.textContent=`rAF ${(perf.frames/s).toFixed(0)} fps   draws ${(perf.draws/s).toFixed(0)}/s   film uploads ${(perf.ups/s).toFixed(0)}/s\nscale ${root.getAttribute('data-rq')} @ ${RQ_STEPS[rqStep].hz} Hz   buffer ${FW}x${FL}   dpr ${devicePixelRatio}\nms per draw:  vid ${ms('vid')}  type ${ms('type')}  sim ${ms('sim')}  shade ${ms('shade')}   paint ${ms('paint')} (title, CPU)   scroll ${perf.poses?(perf.pose/perf.poses).toFixed(1):'-'} ms/frame\n`+
+    `last scroll: ${perf.scroll}   (events ${sEv}, y ${Math.round(scrollY)})\n`+
+    `load ${Object.entries(perf.at).map(([k,v])=>k+' '+v).join('  ')||'-'}\n`+
     `hero ${['data-intro','data-still','data-playing'].filter(a=>root.hasAttribute(a)).map(a=>a.slice(5)+(root.getAttribute(a)?'='+root.getAttribute(a):'')).join(' ')||'-'}   visible ${visible}   ready ${ready}   failed ${failed}   loop ${raf?'on':'off'}   pre ${preRaf?'on':'off'}\n`+
     `film ${(bg.currentSrc||bg.getAttribute('src')||'none').split('/').pop()}   paused ${bg.paused}   ready ${bg.readyState}   t ${bg.currentTime.toFixed(2)}   net ${bg.networkState}${bg.error?'   error '+bg.error.code:''}\n`+
     `motion ${motion.matches?'reduced':'on'}   hidden ${document.hidden}${perf.err?'\nerror: '+perf.err:''}`
-   Object.assign(perf,{vid:0,type:0,sim:0,shade:0,draws:0,ups:0,frames:0,from:now})
+   Object.assign(perf,{vid:0,type:0,sim:0,shade:0,draws:0,ups:0,frames:0,from:now,paint:0,pose:0,poses:0})
   }
   requestAnimationFrame(tick)
  }
@@ -663,6 +684,12 @@ function paint(t,n,intro){
  }
  g.restore()
 }
+// the rows paint() can touch: the cycling word (risen up to .196 of its size above its baseline, its ascent, its blur) down to its descent, and the
+// fixed words above it on phones
+function band(){
+ const fixed=(mobile?.124:.067)*W,hy=mobile?base-size*.80-fixed*.14:base
+ return [Math.max(0,Math.floor(Math.min(hy-fixed*1.35,base-size*1.35))),Math.min(L,Math.ceil(base+size*.55))]
+}
 function draw(t,clock=t,still=false){
  let redraw=false
  if(still){if(lastLayout!==W)measure()}else{
@@ -683,7 +710,7 @@ function draw(t,clock=t,still=false){
  let n=pre?-1:Math.min(8,Math.floor(w/beat)),a=w-n*beat
  let stable=pre?intro>=headAt[2]+entrance:a>=entrance&&(n===8?w<hold-.005:a<1.74),key=pre?'pre':n
  redraw=typesetAt!==key||!stable
- if(redraw){paint(w,n,intro);typesetAt=stable?key:-1}
+ if(redraw){const p0=PERF?performance.now():0;paint(w,n,intro);typesetAt=stable?key:-1;if(PERF)perf.paint+=performance.now()-p0}
  }
  if(gl){
  let pt=PERF?performance.now():0
@@ -698,7 +725,16 @@ function draw(t,clock=t,still=false){
  }
  if(PERF)pt=perfMark('vid',pt)
  gl.activeTexture(gl.TEXTURE1)
- if(redraw){gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,letters);if(ocean)gl.generateMipmap(gl.TEXTURE_2D)}
+ if(redraw){
+  // only the title's band is uploaded (paint() draws nothing outside it): Safari read the whole 2048 x 1280 canvas back on every redraw (~7 ms;
+  // the intro and each word's entrance and exit redraw every frame). ?tup=full uploads the whole canvas, as before, for comparison.
+  if(TUP_FULL)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,letters)
+  else{   // copied into a canvas of the band's size (canvas to canvas stays on the GPU; getImageData read back ~10 ms in Chrome), which is uploaded
+   const [y0,y1]=band(),h=y1-y0
+   if(strip.width!==W||strip.height!==h){strip.width=W;strip.height=h}else sg.clearRect(0,0,W,h)
+   sg.drawImage(letters,0,y0,W,h,0,0,W,h)
+   gl.texSubImage2D(gl.TEXTURE_2D,0,0,y0,gl.RGBA,gl.UNSIGNED_BYTE,strip)}
+  if(ocean)gl.generateMipmap(gl.TEXTURE_2D)}
  if(PERF)pt=perfMark('type',pt)   // v13: the type's mips, for its filtered reflection
  if(vidOn){for(const [i,v] of [[5,lpv],[6,mvv]])if(v.readyState>=2){gl.activeTexture(gl.TEXTURE0+i);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,v)}}
  if(!pullOn){U.sc=1;U.rz=1;U.tl=0;U.vl=1;U.hc=0}
@@ -707,9 +743,8 @@ function draw(t,clock=t,still=false){
  if(PERF)pt=perfMark('sim',pt)
  gl.viewport(0,0,FW,FL)
  for(let [k,v] of Object.entries({t:clock,H,gate,mobile:+mobile,asp:W/L,...U})){const l=locs[k]??=gl.getUniformLocation(prog,k);if(Array.isArray(v))gl.uniform2f(l,v[0],v[1]);else gl.uniform1f(l,v)}   // v17 (review): locations cached
- pullDirty=false
  gl.drawArrays(gl.TRIANGLES,0,3)
- if(PERF){perfMark('shade',pt);perf.draws++}
+ if(PERF){perfMark('shade',pt);perf.draws++;perf.all++}
  }
 }
 
@@ -750,8 +785,9 @@ function draw(t,clock=t,still=false){
  function loop(now){
    now=now||performance.now()
    if(disposed||bg.paused){raf=0;gT=0;return}   // v17 (review): a pause that skipped stop() no longer leaves raf set, so sync() can play again
-   // draw at the step's rate (3 ms slack for the display's jitter), or at once when something changed (the scroll's pose, a refit)
-   if(bg.readyState>=2&&(pullDirty||now-lastDraw>=1000/RQ_STEPS[rqStep].hz-3)){
+   // draw at the step's rate (3 ms slack for the display's jitter), the scroll's pose included: it waits for the next slot (at most one frame),
+   // rather than drawing on every display frame (a scroll drew 120 a second on a ProMotion screen; a refit draws itself, in resize)
+   if(bg.readyState>=2&&now-lastDraw>=1000/RQ_STEPS[rqStep].hz-3){
      govern(now)   // a new size clears the buffer: the draw below repaints it in this same frame
      lastDraw=now;lastTime=bg.currentTime
      try {draw(lastTime);root.setAttribute('data-playing','')}catch(e){fallback(e);return}
@@ -765,7 +801,9 @@ function draw(t,clock=t,still=false){
      if(motion.matches)root.removeAttribute('data-playing')
      return
    }
-   if(!bg.hasAttribute('src')&&(ready||!TOP))bg.src=TOP?TOP_URL:url   // v17: ?water=2 picks its film once the seed is in (no seed: the full film)
+   // the film is asked for as soon as the hero shows, alongside the fonts, the seed and the shader (Safari: the shader alone can take a second, and a film
+   // still loading at LATE brought the still with its words in, under the canvas's own); a seed that fails switches to the full film (boot)
+   if(!bg.hasAttribute('src')){bg.src=TOP?TOP_URL:url;mark('src')}
    if(ready&&TOP&&!raf&&!preRaf&&!root.hasAttribute('data-intro')&&!root.hasAttribute('data-still'))preRaf=requestAnimationFrame(preLoop)
    if(ready&&!raf)bg.play().then(()=>{if(!disposed&&!raf&&!bg.paused)loop()}).catch(e=>{if(e.name!=='AbortError')fallback(e);else perf.err='play(): AbortError'})
  }
@@ -775,10 +813,11 @@ function draw(t,clock=t,still=false){
    try{
      const [,,seed]=await Promise.all([document.fonts.load('300 100px LakeN'),document.fonts.load('400 100px LakeK'),seedP])
      if(disposed)return
-     if(TOP&&!seed){TOP=false;booted=false;sync();return}   // v17: no seed: the old start (boot on the full film's first frame)
-     layout();init(seed);ready=true;sync()
-     plates.then(imgs=>{if(disposed||!gl||!prog||imgs.length<3)return;imgs.forEach((img,i)=>{tex(2+i,img);if(ocean&&i<2){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);aniso()}gl.useProgram(prog);gl.uniform1i(gl.getUniformLocation(prog,['plate','farl','matte'][i]),2+i)});U.pl=1;pullDirty=true}).catch(()=>{})
-     if(vids)vids.then(()=>{if(disposed||!gl||!prog)return;tex(5,lpv);tex(6,mvv);gl.useProgram(prog);gl.uniform1i(gl.getUniformLocation(prog,'lpt'),5);gl.uniform1i(gl.getUniformLocation(prog,'mvt'),6);vidOn=true;U.vm=1;lpv.play().catch(()=>{});pullDirty=true}).catch(()=>{})
+     mark('assets')
+     if(TOP&&!seed){TOP=false;booted=false;if(bg.hasAttribute('src'))bg.src=url;sync();return}   // v17: no seed: the old start (boot on the full film's first frame)
+     const i0=performance.now();layout();init(seed);ready=true;if(PERF)perf.at.shader=Math.round(performance.now()-i0)+' ms';sync()
+     plates.then(imgs=>{if(disposed||!gl||!prog||imgs.length<3)return;imgs.forEach((img,i)=>{tex(2+i,img);if(ocean&&i<2){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);aniso()}gl.useProgram(prog);gl.uniform1i(gl.getUniformLocation(prog,['plate','farl','matte'][i]),2+i)});U.pl=1}).catch(()=>{})
+     if(vids)vids.then(()=>{if(disposed||!gl||!prog)return;tex(5,lpv);tex(6,mvv);gl.useProgram(prog);gl.uniform1i(gl.getUniformLocation(prog,'lpt'),5);gl.uniform1i(gl.getUniformLocation(prog,'mvt'),6);vidOn=true;U.vm=1;lpv.play().catch(()=>{})}).catch(()=>{})
    }catch(e){fallback(e)}
  }
  function fade(){
@@ -794,13 +833,17 @@ function draw(t,clock=t,still=false){
      return 'rgba(0,0,0,'+(1-x*x*(3-2*x))+') '+100*(start+(end-start)*x)+'%'
    })
    // v15b (Lawrence: "not have any of that little white feathered edge at the bottom"): on ?water=2 the lake runs to the hero's foot with no fade
-   root.style.setProperty('--pullback-mask',U.wv>1?'linear-gradient(black,black)':'linear-gradient(to bottom,'+stops.join(',')+')')
+   const m=U.wv>1?'linear-gradient(black,black)':'linear-gradient(to bottom,'+stops.join(',')+')'
+   if(m!==lastMask){lastMask=m;root.style.setProperty('--pullback-mask',m)}   // every scroll event: only on change
  }
  function resize(){
    fade()
+   // the ultrawide strips (pullback.css .pullback-ambient, a 40 px blur of the plate) only where the film is capped narrower than the screen: elsewhere
+   // their mask hid them, but Safari still blurred the full-screen layer, and again on each frame the pin's opacity changed
+   if(pin)pin.toggleAttribute('data-capped',root.getBoundingClientRect().width<pin.getBoundingClientRect().width-1)
    if(pullOn){measureLine();onScroll()}
-   if(ready&&screen.matches!==mobile){layout();lastTime=-1;pullDirty=true}
-   else if(ready&&fitFilm()){lastTime=-1;pullDirty=true;if(gl&&prog&&bg.readyState>=2)try{draw(bg.currentTime,bg.currentTime,true)}catch{}}   // a new box: refit, and repaint the cleared buffer now
+   if(ready&&screen.matches!==mobile){layout();lastTime=-1}
+   else if(ready&&fitFilm()){lastTime=-1;if(gl&&prog&&bg.readyState>=2)try{draw(bg.currentTime,bg.currentTime,true)}catch{}}   // a new box: refit, and repaint the cleared buffer now
  }
  // ── D504: the pull-back, a pure function of the scroll (smoothed as the rail's scrub is: it catches up over ~0.8 s) ──
  // the rail's line, where the horizon lands, measured on the pinned rail under the hero (in the canvas's own uv); until it exists, 62% of the screen
@@ -825,7 +868,9 @@ function draw(t,clock=t,still=false){
    // v05 (Lawrence): the section's line draws on where the water meets the range at that moment, then settles onto its place with the camera's ease
    const fr=film.getBoundingClientRect(),dy=(c.foot-lineUV)*fr.height
    const pdy=e<1&&Math.abs(dy)>.05?dy.toFixed(2)+'px':'0px'
-   if(pdy!==lastDy){lastDy=pdy;document.documentElement.style.setProperty('--pull-dy',pdy)}   // v17 (review): a root custom property restyles the page: only on change
+   // v17 (review): only on change. On the rail's .layer, not the root: a custom property on the root restyles the whole page (Safari: every frame of the move)
+   const ly=pdy!==lastDy&&document.querySelector('.layer .rs__rail')?.closest('.layer')
+   if(ly){lastDy=pdy;ly.style.setProperty('--pull-dy',pdy)}   // no rail yet: the next pose sets it
    U.vl=1-(U.wv?1:.7)*settle(span(s,.02,.4))                         // the water's veil lifts as the paragraph leaves
    U.tk=1-settle(span(s,PULL.title[0],PULL.title[1]))      // the type holds sharp, then blurs and dissolves into the smoke over PULL.title (v02: was gone by half the pull)
    U.tb=.006*settle(span(s,PULL.title[0]-.03,PULL.title[1]))
@@ -848,7 +893,6 @@ function draw(t,clock=t,still=false){
    const g=o<=0
    if(g!==gone){gone=g;sync()}
    document.documentElement.toggleAttribute('data-pull-hero',!g)   // while the hero shows, the section over it lets clicks through to it
-   pullDirty=true
  }
  function tick(now){
    pullRaf=0
@@ -856,14 +900,16 @@ function draw(t,clock=t,still=false){
    sNow+=(sTo-sNow)*(1-Math.exp(-dt/.2))
    U.sv+=(Math.min(1,Math.abs(sTo-sNow)*4)-U.sv)*(1-Math.exp(-dt/.35))   // v10: the scroll's speed, eased (the breeze rises and falls with it)
    if(Math.abs(sTo-sNow)<.0004)sNow=sTo
+   const p0=PERF?performance.now():0
    pose(sNow)
+   if(PERF){perf.pose+=performance.now()-p0;perf.poses++}
    if(!raf&&ready&&!gone&&!failed&&!motion.matches&&bg.readyState>=2)try{draw(bg.currentTime)}catch{}
    if(sNow!==sTo||U.sv>.01)pullRaf=requestAnimationFrame(tick);else{lastFrame=0;U.sv=0}
  }
  function onScroll(){sTo=scrollY/innerHeight;if(!pullRaf)pullRaf=requestAnimationFrame(tick)}
  if(pullOn){root.setAttribute('data-pull','');sTo=sNow=scrollY/innerHeight;measureLine();pose(sNow)}
  // v09 (?clean=1, review only): frame-by-frame control for the video renders: __pull.frame(s,t) poses the camera at scroll s and draws the film at time t
- if(U.cl)window.__pull={frame:async(s,t)=>{stop();pose(s);bg.currentTime=t;await new Promise(r=>bg.addEventListener('seeked',r,{once:true}));pullDirty=true;draw(t)},get:()=>({cx:U.cx,lineUV,rect:film.getBoundingClientRect().toJSON()})}
+ if(U.cl)window.__pull={frame:async(s,t)=>{stop();pose(s);bg.currentTime=t;await new Promise(r=>bg.addEventListener('seeked',r,{once:true}));draw(t)},get:()=>({cx:U.cx,lineUV,rect:film.getBoundingClientRect().toJSON()})}
  const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()})
  const ro=new ResizeObserver(resize)
  io.observe(root);ro.observe(root)
@@ -872,18 +918,18 @@ function draw(t,clock=t,still=false){
  listen(window,'scroll',fade)
  if(pullOn)listen(window,'scroll',onScroll)
  listen(window,'resize',resize)
- listen(motion,'change',()=>{fade();lastTime=-1;pullDirty=true;sync()})
+ listen(motion,'change',()=>{fade();lastTime=-1;sync()})
  listen(document,'visibilitychange',sync)
  listen(film,'webglcontextlost',fallback)
  bg.muted=true;bg.loop=true;bg.playsInline=true;bg.preload='auto'
- listen(bg,'loadeddata',boot);listen(bg,'error',fallback)
+ listen(bg,'loadeddata',boot);if(PERF)listen(bg,'loadeddata',()=>mark('data'));listen(bg,'error',fallback)
  if(TOP&&gl)boot()   // v17: ?water=2 starts on the seed, not on the film's first frame
  if(!gl)root.setAttribute('data-still','')
  fade()
  return function dispose(){
    disposed=true;stop();controller.abort();io.disconnect();ro.disconnect();cancelAnimationFrame(pullRaf)
    if(pin){pin.style.opacity='';pin.style.visibility=''}
-   copy.forEach(el=>{el.style.opacity='';el.style.translate=''});root.removeAttribute('data-pull');document.documentElement.style.removeProperty('--pull-dy');document.documentElement.removeAttribute('data-pull-hero')
+   copy.forEach(el=>{el.style.opacity='';el.style.translate=''});root.removeAttribute('data-pull');document.documentElement.style.removeProperty('--pull-dy');document.querySelectorAll('.layer').forEach(l=>l.style.removeProperty('--pull-dy'));pin?.removeAttribute('data-capped');document.documentElement.removeAttribute('data-pull-hero')
    bg.removeAttribute('src');bg.load()
    for(const v of [lpv,mvv])if(v){v.pause();v.removeAttribute('src');v.load()}   // v17 (review): ?video=1's films too
    if(U.cl)delete window.__pull
