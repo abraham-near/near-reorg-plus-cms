@@ -460,7 +460,7 @@ const RISE=W2?.72:3   // v12 (Lawrence: the camera dips toward the water, never 
 // solved, not keyed: the range's foot (eye level + rz*VJ*sc) comes down onto the line on the same curve, so it lands with the camera and never snaps.
 // v04: the rise is keyed (1 to RISE) and the tilt is solved: whatever small tilt up puts the range's foot on the line, on the same curve (~2.6 deg at the end)
 // v05: the tilt that lands the join on the line follows e^1.6 (same start, same settle, no second curve): the horizon stays up while the title is on screen
-// (it was carrying the title down onto the line), and comes down as the title goes; the section's line rides the join meanwhile (--pull-dy)
+// (it was carrying the title down onto the line), and comes down as the title goes; the section's line rides the join meanwhile (their translate, set in pose())
 const TILT_P=1.6
 export function camAt(e,lineUV,H=H0){const sc=1/(1+DZ*e),rz=1+(RISE-1)*e,foot=H+(lineUV-H)*e**TILT_P;return {sc,rz,foot,tl:foot-(H-VJ)-rz*VJ*sc}}   // foot: where the water meets the range on screen (canvas uv)
 export function mountLake(root, url, opts={}) {
@@ -479,6 +479,9 @@ export function mountLake(root, url, opts={}) {
  const vids=VID?Promise.all([lpv,mvv].map(v=>new Promise(r=>v.readyState>=2?r():v.addEventListener('loadeddata',r,{once:true})))):null
  let vidOn=false,mvWant=0
  const plates=Promise.all(PLATES.map(src=>{const i=new Image();i.decoding='async';i.src=src;return i.decode().then(()=>i)}))
+ let riderEls=[],riderWait=0
+ // the section's line (its two canvases), its range and its end labels: they ride the water's join while the camera settles (nothing else sets their translate)
+ const riders=()=>riderEls.length&&riderEls[0].isConnected?riderEls:(riderEls=[...document.querySelectorAll('.layer .rs__cv, .layer .rs__cv2, .layer .rs__ridges, .layer .rs__end')])
  let lastMask='',lastDy='',aligned=false,sNow=0,sTo=0,lineUV=-1,lineAt=0,gone=false,lastFrame=0,pullRaf=0
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
  const screen=matchMedia('(max-width:760px)')
@@ -504,7 +507,10 @@ export function mountLake(root, url, opts={}) {
  // v18 (Lawrence: a white flicker on load at the shoreline): the seed is the cropped film's own frame 0 (its 560 rows, the last row run down to fill
  // the texture), not plate-2048 (the canvas's output, its mist already in, so the mist went on twice), so the film's arrival changes nothing
  const seedP=TOP?(()=>{const i=new Image();i.decoding='async';i.src='/home-lake/film-top-forest-d2-0-1440.webp';return i.decode().then(()=>{const c=document.createElement('canvas');c.width=1440;c.height=900;const x=c.getContext('2d');x.drawImage(i,0,0);x.drawImage(i,0,559,1440,1,0,560,1440,340);return c}).catch(()=>null)})():Promise.resolve(null)
- let booted=false,preRaf=0,upT=-1
+ let booted=false,preRaf=0,upT=-1,filmNew=true
+ // the film's new frames: the browser says when one is presented (requestVideoFrameCallback, Safari 15.4+; after Lawrence's v21, PR #65); without it,
+ // by the frame number on the film's clock (draw)
+ const rvfc='requestVideoFrameCallback' in HTMLVideoElement.prototype
  const locs={}   // v17 (review): uniform locations, looked up once
  const gl=film.getContext('webgl2',{alpha:false})
  const textures=[]
@@ -633,7 +639,7 @@ function titleOffset(age,s=size){
 const cycle=24,hold=cycle-.245,AI_AT=+((typeof location!=="undefined"&&location.search.match(/[?&]ai=([\d.]+)/)||[])[1]??1.15)
 // forest branch: the D2 film is 440 frames at 24 fps (18.333 s: its last 1.5 s dissolved into its start), not the snow film's 20 s, so a lap counts its own length
 const LAP=440/24
-let inkA=.058,lastLayout=0,typesetAt=-1,metrics=[],offset,base,size,heading=[],laps=0,prevT=0,introRun=null,lead=2
+let inkA=.058,lastLayout=0,typesetAt=-1,bandY=0,bandY1=0,metrics=[],offset,base,size,heading=[],laps=0,prevT=0,introRun=null,lead=2
 function smooth(x){x=clamp(x);return x*x*(3-2*x)}
 function measure(){
  H=mobile?.578:.578
@@ -650,6 +656,14 @@ function measure(){
    let m=g.measureText(s)
    return {w:m.width}
  })
+ // the rows the title can ever paint, from the fonts' own ink (after Lawrence's v21, PR #65): the highest ascent and lowest descent of the cycling words
+ // and of the fixed words, the rise (titleOffset, .196 em), the "by design" square (.109 em), the blur (up to .029 em, 3 sigma) and a margin
+ let aK=0,dK=0
+ for(const w of words){const m=g.measureText(w);aK=Math.max(aK,m.actualBoundingBoxAscent);dK=Math.max(dK,m.actualBoundingBoxDescent)}
+ font('N',fixed,-.055)
+ const hy=mobile?base-size*.80-fixed*.14:base,mN=g.measureText(heads.join(' ')),pad=.1*Math.max(size,fixed)+4
+ bandY=Math.max(0,Math.floor(Math.min(hy-mN.actualBoundingBoxAscent-.196*fixed,base-Math.max(aK,.109*size)-.196*size)-pad))
+ bandY1=Math.min(L,Math.ceil(Math.max(hy+mN.actualBoundingBoxDescent,base+dK)+pad))
  lastLayout=W
 }
 function paint(t,n,intro){
@@ -684,12 +698,8 @@ function paint(t,n,intro){
  }
  g.restore()
 }
-// the rows paint() can touch: the cycling word (risen up to .196 of its size above its baseline, its ascent, its blur) down to its descent, and the
-// fixed words above it on phones
-function band(){
- const fixed=(mobile?.124:.067)*W,hy=mobile?base-size*.80-fixed*.14:base
- return [Math.max(0,Math.floor(Math.min(hy-fixed*1.35,base-size*1.35))),Math.min(L,Math.ceil(base+size*.55))]
-}
+// the rows paint() can touch (measure())
+function band(){return bandY1>bandY?[bandY,bandY1]:[0,L]}
 function draw(t,clock=t,still=false){
  let redraw=false
  if(still){if(lastLayout!==W)measure()}else{
@@ -715,8 +725,8 @@ function draw(t,clock=t,still=false){
  if(gl){
  let pt=PERF?performance.now():0
  if(!still){
- const fi=Math.floor(bg.currentTime*FILM_FPS+.01)   // the film frame on screen: currentTime moves on every display frame, the film only 24 times a second
- if(fi!==upT){upT=fi;perf.ups++   // v17 (review): only a new film frame is uploaded and mipmapped (scrolling redraws every frame)
+ const fi=rvfc?-1:Math.floor(bg.currentTime*FILM_FPS+.01)   // the film frame on screen: currentTime moves on every display frame, the film only 24 times a second
+ if(rvfc?filmNew:fi!==upT){upT=fi;filmNew=false;perf.ups++   // v17 (review): only a new film frame is uploaded and mipmapped (scrolling redraws every frame)
  gl.activeTexture(gl.TEXTURE0)
  if(VUP_SUB)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,bg)   // v17: on ?water=2 the cropped film fills the texture's top 560 rows
  else{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bg);U.scy=bg.videoHeight?sceneH/bg.videoHeight:1}   // the film whole, at its own size (see scy in the shader)
@@ -869,8 +879,9 @@ function draw(t,clock=t,still=false){
    const fr=film.getBoundingClientRect(),dy=(c.foot-lineUV)*fr.height
    const pdy=e<1&&Math.abs(dy)>.05?dy.toFixed(2)+'px':'0px'
    // v17 (review): only on change. On the rail's .layer, not the root: a custom property on the root restyles the whole page (Safari: every frame of the move)
-   const ly=pdy!==lastDy&&document.querySelector('.layer .rs__rail')?.closest('.layer')
-   if(ly){lastDy=pdy;ly.style.setProperty('--pull-dy',pdy)}   // no rail yet: the next pose sets it
+   // `translate` straight on the four things that ride the join (after Lawrence's v21, PR #65): a custom property on the rail's section restyled its
+   // ~1,100 elements a frame in Safari. Until the rail has built its stage, look again shortly, so a load mid-move still lands the line.
+   if(pdy!==lastDy){const els=riders();if(els.length){lastDy=pdy;const v=pdy==='0px'?'':'0 '+pdy;for(const el of els)el.style.translate=v}else if(!riderWait)riderWait=setTimeout(()=>{riderWait=0;if(!disposed){lineUV=-1;pose(sNow)}},200)}   // lineUV=-1: the line is measured again, on the rail now there
    U.vl=1-(U.wv?1:.7)*settle(span(s,.02,.4))                         // the water's veil lifts as the paragraph leaves
    U.tk=1-settle(span(s,PULL.title[0],PULL.title[1]))      // the type holds sharp, then blurs and dissolves into the smoke over PULL.title (v02: was gone by half the pull)
    U.tb=.006*settle(span(s,PULL.title[0]-.03,PULL.title[1]))
@@ -909,7 +920,7 @@ function draw(t,clock=t,still=false){
  function onScroll(){sTo=scrollY/innerHeight;if(!pullRaf)pullRaf=requestAnimationFrame(tick)}
  if(pullOn){root.setAttribute('data-pull','');sTo=sNow=scrollY/innerHeight;measureLine();pose(sNow)}
  // v09 (?clean=1, review only): frame-by-frame control for the video renders: __pull.frame(s,t) poses the camera at scroll s and draws the film at time t
- if(U.cl)window.__pull={frame:async(s,t)=>{stop();pose(s);bg.currentTime=t;await new Promise(r=>bg.addEventListener('seeked',r,{once:true}));draw(t)},get:()=>({cx:U.cx,lineUV,rect:film.getBoundingClientRect().toJSON()})}
+ if(U.cl)window.__pull={frame:async(s,t)=>{stop();pose(s);bg.currentTime=t;await new Promise(r=>bg.addEventListener('seeked',r,{once:true}));filmNew=true;draw(t)},get:()=>({cx:U.cx,lineUV,rect:film.getBoundingClientRect().toJSON()})}
  const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()})
  const ro=new ResizeObserver(resize)
  io.observe(root);ro.observe(root)
@@ -922,14 +933,15 @@ function draw(t,clock=t,still=false){
  listen(document,'visibilitychange',sync)
  listen(film,'webglcontextlost',fallback)
  bg.muted=true;bg.loop=true;bg.playsInline=true;bg.preload='auto'
- listen(bg,'loadeddata',boot);if(PERF)listen(bg,'loadeddata',()=>mark('data'));listen(bg,'error',fallback)
+ listen(bg,'loadeddata',boot);if(rvfc){const onFrame=()=>{filmNew=true;if(!disposed)bg.requestVideoFrameCallback(onFrame)};bg.requestVideoFrameCallback(onFrame)}
+ if(PERF)listen(bg,'loadeddata',()=>mark('data'));listen(bg,'error',fallback)
  if(TOP&&gl)boot()   // v17: ?water=2 starts on the seed, not on the film's first frame
  if(!gl)root.setAttribute('data-still','')
  fade()
  return function dispose(){
-   disposed=true;stop();controller.abort();io.disconnect();ro.disconnect();cancelAnimationFrame(pullRaf)
+   disposed=true;stop();controller.abort();io.disconnect();ro.disconnect();cancelAnimationFrame(pullRaf);clearTimeout(riderWait)
    if(pin){pin.style.opacity='';pin.style.visibility=''}
-   copy.forEach(el=>{el.style.opacity='';el.style.translate=''});root.removeAttribute('data-pull');document.documentElement.style.removeProperty('--pull-dy');document.querySelectorAll('.layer').forEach(l=>l.style.removeProperty('--pull-dy'));pin?.removeAttribute('data-capped');document.documentElement.removeAttribute('data-pull-hero')
+   copy.forEach(el=>{el.style.opacity='';el.style.translate=''});root.removeAttribute('data-pull');for(const el of riders())el.style.translate='';pin?.removeAttribute('data-capped');document.documentElement.removeAttribute('data-pull-hero')
    bg.removeAttribute('src');bg.load()
    for(const v of [lpv,mvv])if(v){v.pause();v.removeAttribute('src');v.load()}   // v17 (review): ?video=1's films too
    if(U.cl)delete window.__pull
