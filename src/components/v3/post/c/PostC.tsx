@@ -11,6 +11,7 @@ import { Body, Footnotes, Share, Tags, htmlNotes } from "../Body";
 import { useActiveSection, useReadProgress, useReveal } from "../hooks";
 import "../post.css";
 import "./post-c.css";
+import { cmsImg, SIZES } from "@/lib/media/cms-image";
 
 export function PostC({ article: A }: { article: Article }) {
   const ref = useRef<HTMLDivElement>(null), art = useRef<HTMLDivElement>(null), rail = useRef<HTMLElement>(null), left = useRef<HTMLSpanElement>(null);
@@ -48,7 +49,7 @@ export function PostC({ article: A }: { article: Article }) {
           </div>
           {A.hero && (
             <figure className="pc-open__fig">
-              <div className="pc-open__ph"><img src={A.hero.src} alt={A.hero.alt} /></div>
+              <div className="pc-open__ph"><img src={A.hero.src} {...cmsImg(A.hero.src, SIZES.full)} alt={A.hero.alt} /></div>
               {A.hero.cap && <figcaption className="pb-cap">{A.hero.cap}</figcaption>}
             </figure>
           )}
@@ -100,7 +101,7 @@ export function PostC({ article: A }: { article: Article }) {
                 <span className="pc-more__n">{String(i + 1).padStart(2, "0")}</span>
                 <span className="pc-more__l">{p.label}</span>
                 <span className="pc-more__title">{p.title}</span>
-                <span className="pc-more__ph" aria-hidden="true">{p.img && <img src={p.img} alt="" loading="lazy" />}</span>
+                <span className="pc-more__ph" aria-hidden="true">{p.img && <img src={p.img} {...cmsImg(p.img, SIZES.card)} alt="" loading="lazy" />}</span>
                 <span className="pc-more__go" aria-hidden="true"><Arrow /></span>
               </a>
             </li>

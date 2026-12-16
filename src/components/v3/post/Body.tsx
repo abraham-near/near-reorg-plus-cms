@@ -7,6 +7,7 @@ import { Fragment, useState, useSyncExternalStore, type ReactNode } from "react"
 import { isExt } from "../blog/data";
 import { Arrow, Photo } from "../blog/parts";
 import type { Article, Block, Img, MorePost } from "./article";
+import { cmsImg, SIZES } from "@/lib/media/cms-image";
 
 /** **bold** and *italic* inside a string */
 export function inline(t: string): ReactNode[] {
@@ -20,10 +21,12 @@ export const notesOf = (a: Article) => ("blocks" in a.body ? a.body.blocks.flatM
 /** an HTML body (the CMS) has numbered footnotes in every layout: the layouts whose typed notes sit beside the text (A, C) list them at its end too */
 export const htmlNotes = (a: Article) => "html" in a.body && !!a.notes?.length;
 
+/** how wide a body picture is drawn, for its srcset (lib/media/cms-image.ts): the text column, wider ("wide"), or the screen ("bleed") */
+const FIG_SIZES: Record<string, string> = { col: SIZES.column, wide: "(max-width: 1100px) 100vw, 1200px", bleed: SIZES.full };
 export function Figure({ img, cls = "", eager, size }: { img: Img; cls?: string; eager?: boolean; size?: string }) {
   return (
     <figure className={`pb-fig ${cls}`} data-size={size} data-reveal="">
-      <div className="pb-fig__ph"><img className="pb-fig__img" src={img.src} alt={img.alt} loading={eager ? "eager" : "lazy"} decoding="async" /></div>
+      <div className="pb-fig__ph"><img className="pb-fig__img" src={img.src} {...cmsImg(img.src, FIG_SIZES[size ?? ""] ?? SIZES.full)} alt={img.alt} loading={eager ? "eager" : "lazy"} decoding="async" /></div>
       {img.cap && <figcaption className="pb-cap">{img.cap}</figcaption>}
     </figure>
   );
@@ -63,7 +66,7 @@ export function Body({ article, notes = "aside" }: { article: Article; notes?: "
         return (
           <figure key={i} className="pb-pair" data-reveal="">
             <div className="pb-pair__row">
-              {b.imgs.map((m) => <div key={m.src} className="pb-fig__ph"><img className="pb-fig__img" src={m.src} alt={m.alt} loading="lazy" decoding="async" /></div>)}
+              {b.imgs.map((m) => <div key={m.src} className="pb-fig__ph"><img className="pb-fig__img" src={m.src} {...cmsImg(m.src, "(max-width: 860px) 100vw, 600px")} alt={m.alt} loading="lazy" decoding="async" /></div>)}
             </div>
             {b.cap && <figcaption className="pb-cap">{b.cap}</figcaption>}
           </figure>

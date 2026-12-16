@@ -2,7 +2,8 @@ import 'server-only'
 import { Prisma } from '@/generated/prisma/client'
 import { readFile, unlink } from 'node:fs/promises'
 import path from 'node:path'
-import { bucketEnabled, deleteMedia, getMediaObject } from '@/cms/lib/bucket'
+import { bucketEnabled, deleteMedia, getMediaObject, headMedia } from '@/cms/lib/bucket'
+import { variantKeys } from '@/cms/lib/media-variants'
 import { contentDisposition, optimizeImage, webpName, writeObject } from '@/cms/lib/media'
 import { db } from '@/cms/lib/db'
 import { HttpError } from '@/cms/lib/http'
@@ -145,6 +146,8 @@ export async function removeMedia(id: string, force: boolean, user: Actor, req?:
   // The kept original goes with it (only a key of ours: cms/<hash>.<ext>).
   const keys = [media.key, ...(media.originalKey && /^cms\/[0-9a-f]{16}\.[a-z0-9]+$/.test(media.originalKey) && media.originalKey !== media.key ? [media.originalKey] : [])]
   try {
+    // its smaller copies (lib/media-variants.ts) go first, only where they were made: a missing one is not an error
+    if (bucketEnabled) for (const v of variantKeys(media.key)) if ((await headMedia(v)) !== null) await deleteMedia(v)
     for (const key of keys) {
       if (bucketEnabled) await deleteMedia(key)
       else if (process.env.NODE_ENV !== 'production') {

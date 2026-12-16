@@ -21,6 +21,7 @@ import "./voice-modes.css";
 import { INTENTS, NETWORK } from "@/lib/figures";
 import { fixed } from "@/lib/figure-audit";
 import { useFigures } from "@/components/figures/FiguresProvider";
+import { cmsSrcSet } from "@/lib/media/cms-image";
 
 // proof/ProofStrip.tsx (figures as of 31 Oct 2026, the client's placeholders)
 // `live`: the figure follows the live figures (lib/dune/figures.ts) when the route hands them down (FiguresProvider); `value` is the fallback
@@ -126,7 +127,7 @@ const Arrow = () => (
 );
 /* a Go deeper cover (1600 x 900) also comes 960 px wide (-960.webp): the featured cell is at most ~5/12 of the page, so a 1x screen takes the small one
    (a fifth of the bytes) and a 2x screen the full one */
-const srcSetOf = (src: string) => (/^\/v3\/deeper\/[a-z-]+\.webp$/.test(src) ? `${src.replace(".webp", "-960.webp")} 960w, ${src} 1600w` : undefined);
+const srcSetOf = (src: string) => (/^\/v3\/deeper\/[a-z-]+\.webp$/.test(src) ? `${src.replace(".webp", "-960.webp")} 960w, ${src} 1600w` : cmsSrcSet(src));   // a CMS post's cover: its 640 / 1280 copies (lib/media/cms-image.ts)
 const Photo = ({ src, cls }: { src: string | null; cls: string }) => {
   if (!src) return <div className={`l-ph ${cls}`} data-ph="" />;   // a CMS post without a photo: an empty frame, no stock picture
   const set = srcSetOf(src);

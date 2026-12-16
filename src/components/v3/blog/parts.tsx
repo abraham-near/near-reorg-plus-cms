@@ -3,6 +3,7 @@
 // and the filter tablist with its sliding green dot (click, arrows, Home / End; roving tabindex).
 import { useLayoutEffect, useRef, type KeyboardEvent } from "react";
 import { FILTERS, TYPE_LABEL, href, img, isExt, type FilterKey, type Post } from "./data";
+import { cmsImg, SIZES } from "@/lib/media/cms-image";
 
 // the fonts have no → (drawn, as in their GoArrow.tsx)
 export const Arrow = () => (
@@ -14,8 +15,8 @@ export const Ext = () => (
 export const ExtSr = ({ h }: { h: string }) => (isExt(h) ? <span className="sr-only"> (another site)</span> : null);
 
 /** a photo in its frame: the image is taller than the frame, so it can drift inside it (data-ph: grid.ts) */
-export const Photo = ({ src, cls = "", eager }: { src: string; cls?: string; eager?: boolean }) => (
-  <div className={`bl-ph ${cls}`} data-ph=""><img className="bl-img" src={src} alt="" loading={eager ? "eager" : "lazy"} decoding="async" /></div>
+export const Photo = ({ src, cls = "", eager, sizes = SIZES.card }: { src: string; cls?: string; eager?: boolean; sizes?: string }) => (
+  <div className={`bl-ph ${cls}`} data-ph=""><img className="bl-img" src={src} {...cmsImg(src, sizes)} alt="" loading={eager ? "eager" : "lazy"} decoding="async" /></div>
 );
 
 /** a post card: its photo (a play mark on a talk), the type, the title, the source and an arrow that steps in on hover; a disclosure note stays under it */
