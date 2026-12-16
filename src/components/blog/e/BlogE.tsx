@@ -4,8 +4,9 @@
 // The heading with a short line at its right; the lead post, always on screen (D242) unless a search is on; then the filters and a grid of cards.
 //   - Types: All, Blog, Press, Watch as large words, one at a time, the chosen one in ink with the site's green dot sliding to it (as Go deeper's tabs).
 //     Blog, Press and Watch only show while a live (CMS) post of that type exists; All always does.
-//   - Search, at the row's right: every word in the title, excerpt, source or tags (accents and case ignored); kept in the URL (?q=) to share; "/" focuses
-//     it, Esc clears it. While a search is on, the lead is listed with the rest (shown only when it matches).
+//   - Search, at the row's right: every word in the title, excerpt, source or tags (accents and case ignored), at once; then the posts that have the words
+//     in their text or their video's transcript, asked of the server (/api/blog/search) and listed after those, each with the passage that has them.
+//     Kept in the URL (?q=) to share; "/" focuses it, Esc clears it. While a search is on, the lead is listed with the rest (shown only when it matches).
 //   - Categories: pills under them, several at once (a post in any of them shows), × on a chosen pill, then Clear. The CMS's topic categories the live
 //     posts carry, A to Z (Blog, Press and Watch are the type row's, not pills; live.ts). One row that scrolls sideways, swiped or dragged (Dec 9).
 //   - Cards: the homepage's own (Go deeper, proof-deeper.css): cells of a ruled grid with + where the lines meet, the photo inset 24 px, the type and the
@@ -17,13 +18,16 @@ import type { BlogItem } from "@/components/blog/live";
 import { Button } from "@/components/ui";
 import { href, isExt, type FilterKey, type Type } from "@/components/v3/blog/data";
 import { DEEPER_TAGS, tagKey } from "./tags";
+import { fold, joinMatches, MIN_INSIDE, parseHits, searchPhrase, searchWords, type Hit } from "@/lib/blog/search-text";
 import { cmsImg } from "@/lib/media/cms-image";
 import "./blog-e.css";
 
 const STEP = 9;   // cards shown at first, and added by each Show more
-const NONE: BlogItem[] = [];
+const PAUSE_MS = 250, GIVE_UP_MS = 5000;   // the search inside the posts: asked after a pause in the typing, and given up on after 5 s
+const NONE: BlogItem[] = [], NO_HITS: Hit[] = [];
 const LABEL: Record<Type, string> = { read: "Blog", story: "Press", watch: "Watch" };
 const TABS: { key: FilterKey; label: string }[] = [{ key: "all", label: "All" }, { key: "read", label: "Blog" }, { key: "story", label: "Press" }, { key: "watch", label: "Watch" }];
+const FAILED = "Couldn’t search inside the posts just now.";
 const plural = (n: number) => `${n} ${n === 1 ? "post" : "posts"}`;
 
 /** a CMS post's own photo (null: none); a Go deeper item's black-and-white one */
@@ -35,8 +39,6 @@ const linkOf = (p: BlogItem) => { const h = href(p); return isExt(h) ? { href: h
 const tagsOf = (p: BlogItem) => p.tags ?? DEEPER_TAGS[p.id] ?? [];
 /** a post's topic categories (the pills) */
 const catsOf = (p: BlogItem) => p.cats ?? [];
-/** lower case, without accents: "Café" finds "cafe" */
-const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 /** what a search reads of a post */
 const textOf = (p: BlogItem) => fold([p.title, p.excerpt ?? "", p.source, ...tagsOf(p), ...catsOf(p)].join(" "));
 /** the line under the title: a Go deeper item's source (a publication); none for the CMS's posts, whose author (NEAR) is not shown */
@@ -60,6 +62,46 @@ function Tags({ p }: { p: BlogItem }) {
   const seen = new Map<string, string>();
   for (const t of tagsOf(p)) if (!seen.has(tagKey(t))) seen.set(tagKey(t), t);
   return seen.size ? <span className="be-ctags">{[...seen].map(([k, n]) => <span key={k}>{n}</span>)}</span> : null;
+}
+
+/** why a post found by its content is listed: the passage, its words marked; on a video, that it is said in it */
+function Passage({ hit }: { hit: Hit }) {
+  if (!hit.parts.length) return null;
+  return (
+    <span className="be-hit">
+      {hit.in === "transcript" ? <span className="be-hit__in">In the transcript<span className="sr-only">: </span></span> : <span className="sr-only">In the text: </span>}
+      <span className="be-hit__x">{hit.parts.map((t, i) => (i % 2 ? <mark key={i}>{t}</mark> : t))}</span>
+    </span>
+  );
+}
+
+/**
+ * The posts whose text or transcript has the words (`phrase`), from the server. Asked once the typing pauses; a new search, a cleared one or leaving
+ * the page drops the one under way, and an answer counts only for the words it was asked with. `failed`: there is none to be had for these words.
+ */
+function useInside(phrase: string): { hits: Hit[]; pending: boolean; failed: boolean } {
+  const [got, setGot] = useState<{ phrase: string; hits: Hit[] | null } | null>(null);
+  const asked = phrase.length >= MIN_INSIDE, here = asked && got?.phrase === phrase;
+  useEffect(() => {
+    if (!asked || here) return;
+    const stop = new AbortController();
+    let left = false;
+    let limit: number | undefined;
+    const pause = window.setTimeout(async () => {
+      limit = window.setTimeout(() => stop.abort(), GIVE_UP_MS);
+      let hits: Hit[] | null = null;
+      try {
+        const res = await fetch(`/api/blog/search?q=${encodeURIComponent(phrase)}`, { signal: stop.signal });
+        if (res.ok) hits = parseHits(await res.json());
+      } catch { /* offline, too slow or not JSON: the posts found by title stay */ }
+      window.clearTimeout(limit);
+      if (!left) setGot({ phrase, hits });
+    }, PAUSE_MS);
+    return () => { left = true; window.clearTimeout(pause); window.clearTimeout(limit); stop.abort(); };
+  }, [phrase, asked, here]);
+  // a failure is forgotten once the words change, so typing them again asks again
+  useEffect(() => () => setGot((g) => (g?.hits ? g : null)), [phrase]);
+  return { hits: (here && got?.hits) || NO_HITS, pending: asked && !here, failed: here && !got?.hits };
 }
 
 /** a row that scrolls sideways: a finger swipes it natively; a mouse drags it (a drag past 5 px is not a click on the pill under it) */
@@ -109,12 +151,15 @@ export function BlogE({ live = NONE }: { live?: BlogItem[] }) {
   const [shown, setShown] = useState(STEP);
   const [q, setQ] = useState("");
   const on = new Set(picked);
-  const words = fold(q).split(/\s+/).filter(Boolean);
+  const words = searchWords(q);
   const searching = words.length > 0;
+  const { hits, pending, failed } = useInside(searchPhrase(q));
   // the lead stays on screen whatever type or tag is chosen (D242): those narrow the grid under it. A search lists it with the rest.
-  const matches = (p: BlogItem) => (tab === "all" || p.type === tab) && (!on.size || catsOf(p).some((c) => on.has(tagKey(c))))
-    && (!searching || words.every((w) => textOf(p).includes(w)));
-  const list = all.filter((p) => (searching || p !== lead) && matches(p));
+  // Both lists of results, the ones found by their card and the ones found inside, narrow the same way.
+  const matches = (p: BlogItem) => (tab === "all" || p.type === tab) && (!on.size || catsOf(p).some((c) => on.has(tagKey(c))));
+  const list: { post: BlogItem; hit?: Hit }[] = searching
+    ? joinMatches(all, (p) => { const t = textOf(p); return words.every((w) => t.includes(w)); }, hits).filter((r) => matches(r.post))
+    : all.filter((p) => p !== lead && matches(p)).map((post) => ({ post }));
   const leadMatches = !searching && !!lead && matches(lead);
   const chosen = cats.filter((c) => on.has(tagKey(c))).join(" or ");
   const pickTab = (k: FilterKey) => { setTab(k); setShown(STEP); };
@@ -196,7 +241,9 @@ export function BlogE({ live = NONE }: { live?: BlogItem[] }) {
               {q ? <button type="button" className="be-search__x" onClick={() => { search(""); searchRef.current?.focus(); }} aria-label="Clear the search">×</button>
                 : <kbd className="be-search__k" aria-hidden="true">/</kbd>}
             </label>
-            <p className="be-n" aria-live="polite">{plural(list.length)}</p>
+            <p className="be-n" aria-hidden="true">{pending ? (list.length ? `${plural(list.length)}…` : "Searching…") : plural(list.length)}</p>
+            {/* said once, when the search is over: the count above changes twice */}
+            <p className="sr-only" role="status">{pending ? "" : `${plural(list.length)}${failed ? `. ${FAILED}` : ""}`}</p>
           </div>
         </div>
         {cats.length > 0 && <div className="be-tags" role="group" aria-label="Show posts by category" ref={pillsRef}>
@@ -214,23 +261,26 @@ export function BlogE({ live = NONE }: { live?: BlogItem[] }) {
 
       {list.length > 0 ? (
         <ul className="be-grid">
-          {list.slice(0, shown).map((p) => (
+          {list.slice(0, shown).map(({ post: p, hit }) => (
             <li key={p.id} className="be-cell">
               <a className="be-card" {...linkOf(p)}>
                 <Pic p={p} lazy />
                 <Meta p={p} />
                 <h3 className="be-card__title">{p.title}</h3>
                 {srcOf(p) && <span className="be-src">{srcOf(p)}</span>}
+                {hit && <Passage hit={hit} />}
                 <Tags p={p} />
               </a>
             </li>
           ))}
         </ul>
+      ) : pending ? (
+        <p className="be-empty" data-busy="">Searching inside posts and transcripts…</p>
       ) : (
         // nothing in the grid: say so, minding the lead above when it matches what is chosen (it stays on screen, D242)
         <p className="be-empty">
           {searching
-            ? `No ${tab === "all" ? "" : `${LABEL[tab]} `}posts${on.size ? ` on ${chosen}` : ""} match “${q.trim()}”.`
+            ? `No ${tab === "all" ? "" : `${LABEL[tab]} `}posts${on.size ? ` on ${chosen}` : ""} match “${q.trim()}”.${failed ? ` ${FAILED}` : ""}`
             : leadMatches
               ? `The post above is the only ${tab === "all" ? "" : `${LABEL[tab]} `}post${on.size ? ` on ${chosen}` : ""} so far.`
               : `No ${tab === "all" ? "" : `${LABEL[tab]} `}posts${on.size ? ` on ${chosen}` : ""} yet.`}
@@ -238,6 +288,7 @@ export function BlogE({ live = NONE }: { live?: BlogItem[] }) {
           {on.size > 0 && <>{" "}<button type="button" className="be-clear" onClick={clear}>Clear categories</button></>}
         </p>
       )}
+      {list.length > 0 && (pending || failed) && <p className="be-note">{pending ? "Searching inside posts and transcripts…" : FAILED}</p>}
       {list.length > shown && (
         <div className="be-more"><Button variant="secondary" icon="none" onClick={() => setShown((n) => n + STEP)}>Show more <span aria-hidden="true">+</span></Button></div>
       )}
