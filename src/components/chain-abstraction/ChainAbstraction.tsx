@@ -17,16 +17,18 @@
 //     newest posts (lib/blog/deeper.ts, read by the route), the reference's items filling any gap.
 // Copy: ./content.ts. Drawings: ./drawings.ts. Motion: ./motion.ts (CaRoot runs it). A server component: only CaRoot runs in the browser.
 import { Acc, Btn, Deeper, More, Spacer } from "../protocol/b/parts";
-import { BUILD, CHAPTER, DEEPER, HERO, NEXT, railsFor, SYSTEM, UNLOCKS, WHY } from "./content";
+import { BUILD, CHAPTER, DEEPER, HERO, NEXT, SYSTEM, UNLOCKS, WHY } from "./content";
 import { STATIC_FIGURES, type Figures } from "@/lib/figures";
 import type { DeeperEntry } from "@/lib/blog/deeper";
 import { SYSTEM as SYSTEM_ART } from "./drawings";
-import { Accent, CardRow, Cell, DarkBand, FeatureCard, Row, SectionHead, StatRow, Steps } from "@/components/ui";
+import { Accent, CardRow, DarkBand, FeatureCard, Steps } from "@/components/ui";
 import { HubArt } from "./AccountHub";
 import { SystemIso } from "./SystemIso";
 import { NextArt } from "./NextIso";
 import { WhyIcon } from "./WhyIcons";
 import { CaRoot } from "./CaRoot";
+import { CaRails } from "./CaRails";
+import { FiguresProvider } from "@/components/figures/FiguresProvider";
 import { HeroCascade } from "./HeroCascade";
 import { HeroCelestial } from "./HeroCelestial";
 import { HeroLinear } from "./HeroLinear";
@@ -49,7 +51,8 @@ const Photo = ({ p }: { p: { src: string; alt: string } }) => (
 );
 
 /** `deeper`: News from NEAR's posts, the first two as covers and the rest as the list (the route reads them: lib/blog/deeper.ts); none: no section */
-/** `figures`: the live figures for the rails (the route reads them: lib/dune/figures.ts); none: lib/figures.ts's snapshot */
+/** `figures`: the live figures for the rails (the route reads them: lib/dune/figures.ts), or the read itself unawaited (the page then streams
+    without waiting on it: ./CaRails); none: lib/figures.ts's snapshot */
 /** `hero`: the hero's drawing, "linear" (/chain-abstraction since Dec 15, 2026, D506), "celestial" (the page Dec 14–15, D503) or "cascade"
     (D493); the copy is the same. Only "linear" has a page; the other two stay as options. */
 /** version D's legend, top down as its drawing (D509, D510): your account, Intents, Omnibridge, Chain Signatures; the account's line is
@@ -58,8 +61,7 @@ const SYS_D_LEGEND = [SYSTEM.accountFirst, SYSTEM.legend[1], SYSTEM.legend[2], S
 const HEROES = { celestial: HeroCelestial, cascade: HeroCascade, linear: HeroLinear };
 /** `system`: section 5's form, "plates" (the reference's four-layer plate | the copy, then the closing line | a photo) or "iso" (version D, the
     page since Dec 15, 2026 (D512): one isometric drawing whose layers draw what the legend says | the copy with the closing line; no photo) */
-export function ChainAbstraction({ deeper = [], figures = STATIC_FIGURES, hero = "linear", system = "iso" }: { deeper?: readonly DeeperEntry[]; figures?: Figures; hero?: keyof typeof HEROES; system?: "plates" | "iso" /* "iso", version D's isometric System (D508-D510), is the page since Dec 15, 2026 (D512); "plates" is the section before it */ }) {
-  const RAILS = railsFor(figures);
+export function ChainAbstraction({ deeper = [], figures = STATIC_FIGURES, hero = "linear", system = "iso" }: { deeper?: readonly DeeperEntry[]; figures?: Figures | Promise<Figures>; hero?: keyof typeof HEROES; system?: "plates" | "iso" /* "iso", version D's isometric System (D508-D510), is the page since Dec 15, 2026 (D512); "plates" is the section before it */ }) {
   const Hero = HEROES[hero];   // one copy, three drawings
   return (
     <CaRoot>
@@ -177,24 +179,8 @@ export function ChainAbstraction({ deeper = [], figures = STATIC_FIGURES, hero =
       {/* ───────────── 6 · the rails, on the system's DarkBand (off the grid: no rules, no +, a hairline over each figure, the text at the grid's
           line): the head (SectionHead), the figures (StatRow), the trajectory, the products (a small label | the line) */}
       <Spacer after />
-      <DarkBand id="proof" className="l-sec ca-rails ca-rails--dark ca-dark" labelledBy="ca-rails-t">
-        <SectionHead id="ca-rails-t" title={RAILS.h} accent={RAILS.accent} />
-        {/* the figures as /analytics' (the shared StatRow: the same boxes, roles and order, the figure then its name; C13, E2E fix pass) */}
-        <div className="ca-rails__stats"><StatRow items={RAILS.figs.map((f) => ({ value: f.n + f.u, caption: f.c }))} /></div>
-        <Row className="ca-rails__traj" reveal>
-          <Cell>
-            <i className="ca-traj" aria-hidden="true">
-              {RAILS.traj.map((x, i) => <b key={x} className={i === RAILS.traj.length - 1 ? "is-now" : undefined} style={{ ["--x" as string]: `${x}%`, ["--i" as string]: i }} />)}
-            </i>
-            <p className="ca-traj__t">{RAILS.trajText}</p>
-          </Cell>
-        </Row>
-        {/* the products: a small label | the line at the role of /economics' «That's the flywheel» (Dec 3 review, C14 · C15) */}
-        <Row cols="5fr 7fr" className="ca-rails__eco">
-          <Cell className="ca-eco__l"><p className="t-small ca-eco__lead">{RAILS.ecoLead}</p></Cell>
-          <Cell className="ca-eco__r"><p className="t-h3 ca-eco__names">{RAILS.ecoNames}</p></Cell>
-        </Row>
-      </DarkBand>
+      {/* the rails' figures stream in: the section renders with the snapshot and takes the live figures when the read resolves (./CaRails) */}
+      <FiguresProvider value={figures}><CaRails /></FiguresProvider>
 
       {/* ───────────── 7 · next: one account, today to tomorrow (./NextIso.tsx) */}
       <section id="next" className="l-sec ca-next" aria-labelledby="ca-next-t">

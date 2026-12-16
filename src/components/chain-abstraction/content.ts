@@ -100,6 +100,9 @@ const month = (at: string) => Number(at.slice(0, 4)) * 12 + Number(at.slice(5, 7
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const monthName = (at: string) => `${MONTHS[Number(at.slice(5, 7)) - 1]} ${at.slice(0, 4)}`;
 
+/** the figure without its "+" (the row adds its own), the audit mark kept: a live "41M+" arrives as "41M+" + LIVE, so the "+" is not last
+    (Dec 15, 2026: the page read "41M++") */
+const noPlus = (s: string) => s.replace(/\+([\u2062-\u2064]?)$/, "$1");
 export const railsFor = (f: Figures) => {
   const traj = [...MILESTONES, { b: f.intents.volumeN, at: f.asOf.slice(0, 7) }];
   return {
@@ -107,8 +110,8 @@ export const railsFor = (f: Figures) => {
     accent: "",   // no italics (Dec 3 review, C13)
     figs: [
       { n: `$${f.intents.volumeN}B${markOf(f.intents.volume)}`, u: "+", c: "All-time cross-chain volume" },
-      { n: f.intents.swaps.replace(/\+$/, ""), u: "+", c: "Swaps executed" },   // e.g. "41M+"
-      { n: f.intents.chains.replace(/\+$/, ""), u: "+", c: "Chains connected" },  // e.g. "35+"
+      { n: noPlus(f.intents.swaps), u: "+", c: "Swaps executed" },   // e.g. "41M+"
+      { n: noPlus(f.intents.chains), u: "+", c: "Chains connected" },  // e.g. "35+"
       { n: "<$0.01", u: "", c: "Typical swap fee" },
     ] as { n: string; u: string; c: string }[],
     /** the growth line: each point at its place in time; the last is the figure above it */
