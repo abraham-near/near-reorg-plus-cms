@@ -150,10 +150,9 @@ html[data-pull]:not([data-ly-dark]) .layer { background: transparent; }
 html[data-pull-hero] .layer { pointer-events: none; }
 html[data-pull] .pin--pullback .pullback-copy > * { will-change: opacity, translate; }
 
-/* v05 (D504): while the camera settles, the section's line (drawn on the rail's canvases), its range and its end labels ride the water's join with the range;
-   --pull-dy (px) is set by the hero each frame, on .layer itself (v20: on <html> it restyled the whole page and Safari dropped to 9 fps), and is 0
-   once the camera has landed */
-html[data-pull] .layer .rs__cv, html[data-pull] .layer .rs__cv2, html[data-pull] .layer .rs__ridges, html[data-pull] .layer .rs__end { translate: 0 var(--pull-dy, 0px); }
+/* v05 (D504): while the camera settles, the section's line (drawn on the rail's canvases), its range and its end labels ride the water's join with the range.
+   v21: the hero sets their `translate` itself, each frame of the move (pullback.js riders()), and clears it once the camera has landed. It was a custom
+   property here (--pull-dy), first on <html>, then on .layer: either way a change restyled hundreds of elements a frame, and Safari couldn't keep up. */
 
 /* Ultrawide (Dec 15, 2026; prototype, against the paper sides): where the film is capped narrower than the screen, the strips beside it show the lake
    itself, blurred, instead of paper: the word-free plate (already loaded for the hero) at the screen's width, its horizon on the film's, so the sky
