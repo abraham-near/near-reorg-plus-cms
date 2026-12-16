@@ -5,6 +5,12 @@ const fragment = `#version 300 es
 precision highp float;
 uniform sampler2D scene,letters,plate,farl,matte,mvt,lpt;   // v09: mvt: the rendered move (scrubbed by scroll), lpt: the rendered rest loop   // v08: the world plate (the film's frame 0 widened, graded to the film), the far-range layer, the near range's matte
 uniform float t,H,mobile,gate;
+// the film's texture (Dec 16, 2026, Safari): the film is uploaded whole (texImage2D, WebKit's GPU path for video) at its own size, so a cropped film
+// (lake-top: the frame's top 560 of 900 rows) fills only part of the layout the shader reads in. scy maps the layout's v onto it (900/560; 1 for a
+// full film); below the crop CLAMP_TO_EDGE runs the last row down, as the seed's own copy of that row did.
+uniform float scy;
+vec4 scn(sampler2D s,vec2 u){return texture(s,vec2(u.x,u.y*scy));}
+vec4 scnG(sampler2D s,vec2 u,vec2 dx,vec2 dy){vec2 k=vec2(1.,scy);return textureGrad(s,u*k,dx*k,dy*k);}
 // v09 (?video=1): the water is rendered video, not the projection. vm: on; lx: the rest loop (0) to the move (1); cxc: the captures' cx (1920 x 1080);
 // mvp, lpp: the move's and the loop's pose in the capture (its foot, its scale): every pixel maps to where the capture saw it
 uniform float vm,lx,cxc;uniform vec2 mvp,lpp;
@@ -59,9 +65,9 @@ vec3 paper=vec3(.961,.957,.945);
 vec2 shot(float x,float v){
  return vec2(x,H+v);
 }
-float lum(vec2 p){return dot(texture(scene,p).rgb,vec3(.25,.65,.1));}
+float lum(vec2 p){return dot(scn(scene,p).rgb,vec3(.25,.65,.1));}
 vec3 grade(float x,float v){
- vec3 a=texture(scene,shot(x,v)).rgb;
+ vec3 a=scn(scene,shot(x,v)).rgb;
  return a;
 }
 // v10: the range, the sky and the plate as the camera now sees them at screen point pp (relative to the eye level; y down): the same mapping as the
@@ -104,7 +110,7 @@ vec3 backdropR(vec2 pp,float dh,float dv){
  vec2 q=vec2(pp.x/sc,pp.y/sc-(rz-1.)*VJ);
  vec2 fuv=vec2(cx+q.x/asp,min(E0+q.y,H-.0008));
  vec2 fx=vec2(dh/(sc*asp),0.),fy=vec2(0.,dv/sc),ps=vec2(1440./2080.,900./1170.);
- vec3 a=textureGrad(scene,fuv,fx,fy).rgb;
+ vec3 a=scnG(scene,fuv,fx,fy).rgb;
  if(pl>.5){
   vec2 pu=puv(fuv);
   float fe=S(0.,.05,fuv.x)*S(0.,.05,1.-fuv.x)*S(0.,.035,fuv.y);
@@ -163,7 +169,7 @@ void main(){
   // horizon v and the water's differ by a sliver once the camera moves; that sliver drew the film's light shoreline as a 1 px line that crawled as the
   // camera moved), and the range is read no lower than a few texels above its foot
   vec2 fuvB=wv>1.5?vec2(fuv.x,min(fuv.y,H-REFL_FC)):fuv;
-  a=wv>1.5?textureGrad(scene,shot(x,fuvB.y-H),bgx,bgy).rgb:grade(x,v);
+  a=wv>1.5?scnG(scene,shot(x,fuvB.y-H),bgx,bgy).rgb:grade(x,v);
   if(on0>0.){
    // v08: the film inside its frame, the plate beyond it, over a narrow smoky seam (the plate was graded to meet the film's edge)
    float fw=.05,n=(fbm(fuv*vec2(3.2,4.)+vec2(.013*t,0.))-.5)*fw*1.1;
@@ -196,7 +202,7 @@ void main(){
     vec2 f=fract(c);float wgt=(1.-abs(2.*f.x-1.))*(1.-abs(2.*f.y-1.))+1e-3;
     float zz=ZMIN+.15+f.y*PZ, xx=(f.x-.5)*PZ*1.6;   // a patch of the film's water .15 to 2.35 heights past its nearest row
     float yy=F/zz;vec2 sp=vec2(.55+xx*F/zz/asp,E0+yy);
-    vec3 c3=texture(scene,sp).rgb;c3=mix(c3,paper,vl*(.78*(1.-S(.44,.69,sp.x))*S(.038,.134,sp.y-H)+.34*S(.165,.425,sp.y-H)));   // the hero's own veil, lifting with vl as the paragraph leaves
+    vec3 c3=scn(scene,sp).rgb;c3=mix(c3,paper,vl*(.78*(1.-S(.44,.69,sp.x))*S(.038,.134,sp.y-H)+.34*S(.165,.425,sp.y-H)));   // the hero's own veil, lifting with vl as the paragraph leaves
     r+=c3*wgt;wsum+=wgt;}
    r/=wsum;
    float wP=0.;vec3 flc=r;                        // how much of this water is seen water (the film's, mirrored past its edge), at its true distance
@@ -205,7 +211,7 @@ void main(){
     // across that edge (continuous at the edge by symmetry, moving, rippled as the film's), with a trace of the plate's range mirrored in near the shore
     float wF=S(ZMIN,ZMIN+bw+1e-4,wz)*(1.-S(1.5,1.95,fuv.x));
     if(wF>0.){
-     vec3 fl=texture(scene,vec2(2.-fuv.x,fuv.y)).rgb;
+     vec3 fl=scn(scene,vec2(2.-fuv.x,fuv.y)).rgb;
      float lr=dot(fl,vec3(.25,.65,.1))-.5;
      vec3 rf=texture(plate,puv(vec2(fuv.x+lr*.01,H-d*1.04+lr*.05*(.05+d)))).rgb;
      fl=mix(fl,rf,.3*(1.-S(.05,.2,d))*(1.-S(1.25,1.38,fuv.x)));
@@ -463,7 +469,7 @@ export function mountLake(root, url, opts={}) {
  // the pull-back runs where the page set html[data-pull] (motion on, desktop: ./pull.ts PULL_HEAD); otherwise the hero is exactly /'s
  const pullOn=!!opts.pull
  const pin=root.closest('.pin'),copy=[...root.querySelectorAll('.pullback-copy > *')]
- const U={wo:0,sc:1,rz:1,tl:0,vl:1,cx:.06,tk:1,tb:0,fk:0,mi:0,gr:/[?&]grid=1/.test(location.search)?1:0,vm:0,lx:0,cxc:.33726,mvp:[.67,1],lpp:[.67,1],pl:0,hc:0,mr:/[?&]mirror=1/.test(location.search)?1:0,cl:pullOn&&/[?&]clean=1/.test(location.search)?1:0,wv:!pullOn||/[?&]water=0/.test(location.search)?0:/[?&]water=1/.test(location.search)?1:2,rt:0,sv:0,wr:0}
+ const U={scy:1,wo:0,sc:1,rz:1,tl:0,vl:1,cx:.06,tk:1,tb:0,fk:0,mi:0,gr:/[?&]grid=1/.test(location.search)?1:0,vm:0,lx:0,cxc:.33726,mvp:[.67,1],lpp:[.67,1],pl:0,hc:0,mr:/[?&]mirror=1/.test(location.search)?1:0,cl:pullOn&&/[?&]clean=1/.test(location.search)?1:0,wv:!pullOn||/[?&]water=0/.test(location.search)?0:/[?&]water=1/.test(location.search)?1:2,rt:0,sv:0,wr:0}
  // v08: the world plate and the range layers (03_design/home-hero/r08-pullback/world-plate/); ?plate=0 shows v07's mist instead, for comparison
  const PLATES=pullOn&&!/[?&]plate=0/.test(location.search)?['/home-lake/pullback-plate-forest-d2.webp','/home-lake/pullback-far-forest-d2.webp','/home-lake/pullback-matte-forest-d2.webp']:[]
  // v09 (?video=1, review): the rendered water (03_design/home-hero/r08-pullback/v09-video/): the rest loop and the move, scrubbed by the scroll
@@ -514,7 +520,7 @@ function init(seed){
  for(let [type,source] of [[gl.VERTEX_SHADER,`#version 300 es
  out vec2 uv;void main(){vec2 p=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);uv=vec2(p.x,1.-p.y);gl_Position=vec4(p*2.-1.,0,1);}`],[gl.FRAGMENT_SHADER,fragment.replace(/REFL_SPREAD/g,RS.toFixed(4)).replace(/REFL_BEND/g,RB.toFixed(4)).replace(/REFL_K/g,RK.toFixed(4)).replace(/REFL_GATE/g,RG.toFixed(4)).replace(/REFL_BX/g,q('bx',2)).replace(/REFL_BY/g,q('by',.8)).replace(/REFL_SX/g,q('sxk',.003)).replace(/REFL_LO/g,q('lo',.35)).replace(/REFL_G0/g,q('g0',.17)).replace(/REFL_GAP/g,q('gap',.005)).replace(/REFL_GF/g,q('gf',.3)).replace(/REFL_AD/g,q('ad',.8)).replace(/REFL_FD0/g,q('fd0',8)).replace(/REFL_FD1/g,q('fd1',40)).replace(/REFL_FDK/g,q('fdk',0)).replace(/REFL_SK/g,q('sk',2)).replace(/REFL_FS/g,q('fs',.5)).replace(/REFL_FC/g,q('fc',.003)).replace(/REFL_SVM/g,q('svm',.02)).replace(/REFL_SIM/g,/[?&]refl=film/.test(location.search)?'0.':'1.')]]){
  let s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s);gl.deleteShader(s)}
- gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);tex(0,seed||bg);tex(1,letters);gl.uniform1i(gl.getUniformLocation(prog,'letters'),1)
+ gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);tex(0,seed||bg);sceneH=seed?seed.height:bg.videoHeight;tex(1,letters);gl.uniform1i(gl.getUniformLocation(prog,'letters'),1)
  if(U.wv===2){
   // v11: the simulated lake (./ocean.js); without float render targets, v10's water instead
   try{ocean=makeOcean(gl,{mss:MSS,kv:KV,peak:PK,tail:TL})}catch{ocean=null}
@@ -560,12 +566,16 @@ function fitFilm(){
  root.setAttribute('data-rq',s.toFixed(2))
  return true
 }
+// how the film reaches its texture: whole, by texImage2D (WebKit copies a video on the GPU only for this call; texSubImage2D read it back on the CPU,
+// ~7 ms a frame in Safari), or ?vup=sub, v17's texSubImage2D into the seeded texture, for comparison
+const VUP_SUB=/[?&]vup=sub/.test(location.search)
+let sceneH=900
 const FILM_FPS=24   // every hero film (lake-forest-d2-*, lake-top-forest-d2-1440) is 24 fps
 // ?perf=1 (review, Dec 15, 2026: the water is slow in Safari): a readout on the hero of what each frame costs. Each stage ends in gl.finish(), so the GPU's
 // time lands in the stage that queued it (this slows the page itself: for comparing stages and browsers, not for judging smoothness).
 // vid: the film frame's upload and mips; type: the title's canvas upload; sim: the FFT lake; shade: the hero's shader over the whole buffer.
 const PERF=/[?&]perf=1/.test(location.search)
-const perf={vid:0,type:0,sim:0,shade:0,draws:0,ups:0,frames:0,from:0}
+const perf={vid:0,type:0,sim:0,shade:0,draws:0,ups:0,frames:0,from:0,err:''}
 function perfMark(k,t0){gl.finish();const t=performance.now();perf[k]+=t-t0;return t}
 if(PERF){
  const hud=document.createElement('pre')
@@ -577,7 +587,10 @@ if(PERF){
   perf.frames++;perf.from||=now
   if(now-perf.from>=1000){
    const s=(now-perf.from)/1000
-   hud.textContent=`rAF ${(perf.frames/s).toFixed(0)} fps   draws ${(perf.draws/s).toFixed(0)}/s   film uploads ${(perf.ups/s).toFixed(0)}/s\nscale ${root.getAttribute('data-rq')} @ ${RQ_STEPS[rqStep].hz} Hz   buffer ${FW}x${FL}   dpr ${devicePixelRatio}\nms per draw:  vid ${ms('vid')}  type ${ms('type')}  sim ${ms('sim')}  shade ${ms('shade')}`
+   hud.textContent=`rAF ${(perf.frames/s).toFixed(0)} fps   draws ${(perf.draws/s).toFixed(0)}/s   film uploads ${(perf.ups/s).toFixed(0)}/s\nscale ${root.getAttribute('data-rq')} @ ${RQ_STEPS[rqStep].hz} Hz   buffer ${FW}x${FL}   dpr ${devicePixelRatio}\nms per draw:  vid ${ms('vid')}  type ${ms('type')}  sim ${ms('sim')}  shade ${ms('shade')}\n`+
+    `hero ${['data-intro','data-still','data-playing'].filter(a=>root.hasAttribute(a)).map(a=>a.slice(5)+(root.getAttribute(a)?'='+root.getAttribute(a):'')).join(' ')||'-'}   visible ${visible}   ready ${ready}   failed ${failed}   loop ${raf?'on':'off'}   pre ${preRaf?'on':'off'}\n`+
+    `film ${(bg.currentSrc||bg.getAttribute('src')||'none').split('/').pop()}   paused ${bg.paused}   ready ${bg.readyState}   t ${bg.currentTime.toFixed(2)}   net ${bg.networkState}${bg.error?'   error '+bg.error.code:''}\n`+
+    `motion ${motion.matches?'reduced':'on'}   hidden ${document.hidden}${perf.err?'\nerror: '+perf.err:''}`
    Object.assign(perf,{vid:0,type:0,sim:0,shade:0,draws:0,ups:0,frames:0,from:now})
   }
   requestAnimationFrame(tick)
@@ -678,7 +691,8 @@ function draw(t,clock=t,still=false){
  const fi=Math.floor(bg.currentTime*FILM_FPS+.01)   // the film frame on screen: currentTime moves on every display frame, the film only 24 times a second
  if(fi!==upT){upT=fi;perf.ups++   // v17 (review): only a new film frame is uploaded and mipmapped (scrolling redraws every frame)
  gl.activeTexture(gl.TEXTURE0)
- gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,bg)   // v17: on ?water=2 the cropped film fills the texture's top 560 rows
+ if(VUP_SUB)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,bg)   // v17: on ?water=2 the cropped film fills the texture's top 560 rows
+ else{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bg);U.scy=bg.videoHeight?sceneH/bg.videoHeight:1}   // the film whole, at its own size (see scy in the shader)
  if(ocean)gl.generateMipmap(gl.TEXTURE_2D)
  }
  }
@@ -706,11 +720,12 @@ function draw(t,clock=t,still=false){
    preRaf=0
    if(disposed||failed||!TOP||raf||root.hasAttribute('data-intro'))return
    if(root.hasAttribute('data-still')){root.removeAttribute('data-playing');return}   // a slow film: the still with its words shows (WorldPullback LATE)
-   try{draw(0,0,true);root.setAttribute('data-playing','')}catch{fallback();return}
+   try{draw(0,0,true);root.setAttribute('data-playing','')}catch(e){fallback(e);return}
    preRaf=requestAnimationFrame(preLoop)
  }
- function fallback(){
+ function fallback(e){
    failed=true
+   if(e){perf.err=String(e&&e.message||e).slice(0,140);console.warn('[lake] the film fell back to the still:',e)}
    stop()
    root.setAttribute('data-still','')
    root.removeAttribute('data-playing')
@@ -739,7 +754,7 @@ function draw(t,clock=t,still=false){
    if(bg.readyState>=2&&(pullDirty||now-lastDraw>=1000/RQ_STEPS[rqStep].hz-3)){
      govern(now)   // a new size clears the buffer: the draw below repaints it in this same frame
      lastDraw=now;lastTime=bg.currentTime
-     try {draw(lastTime);root.setAttribute('data-playing','')}catch{fallback();return}
+     try {draw(lastTime);root.setAttribute('data-playing','')}catch(e){fallback(e);return}
    }
    raf=requestAnimationFrame(loop)
  }
@@ -752,7 +767,7 @@ function draw(t,clock=t,still=false){
    }
    if(!bg.hasAttribute('src')&&(ready||!TOP))bg.src=TOP?TOP_URL:url   // v17: ?water=2 picks its film once the seed is in (no seed: the full film)
    if(ready&&TOP&&!raf&&!preRaf&&!root.hasAttribute('data-intro')&&!root.hasAttribute('data-still'))preRaf=requestAnimationFrame(preLoop)
-   if(ready&&!raf)bg.play().then(()=>{if(!disposed&&!raf&&!bg.paused)loop()}).catch(e=>{if(e.name!=='AbortError')fallback()})
+   if(ready&&!raf)bg.play().then(()=>{if(!disposed&&!raf&&!bg.paused)loop()}).catch(e=>{if(e.name!=='AbortError')fallback(e);else perf.err='play(): AbortError'})
  }
  async function boot(){
    if(booted)return
@@ -764,7 +779,7 @@ function draw(t,clock=t,still=false){
      layout();init(seed);ready=true;sync()
      plates.then(imgs=>{if(disposed||!gl||!prog||imgs.length<3)return;imgs.forEach((img,i)=>{tex(2+i,img);if(ocean&&i<2){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);aniso()}gl.useProgram(prog);gl.uniform1i(gl.getUniformLocation(prog,['plate','farl','matte'][i]),2+i)});U.pl=1;pullDirty=true}).catch(()=>{})
      if(vids)vids.then(()=>{if(disposed||!gl||!prog)return;tex(5,lpv);tex(6,mvv);gl.useProgram(prog);gl.uniform1i(gl.getUniformLocation(prog,'lpt'),5);gl.uniform1i(gl.getUniformLocation(prog,'mvt'),6);vidOn=true;U.vm=1;lpv.play().catch(()=>{});pullDirty=true}).catch(()=>{})
-   }catch{fallback()}
+   }catch(e){fallback(e)}
  }
  function fade(){
    const r=root.getBoundingClientRect()
