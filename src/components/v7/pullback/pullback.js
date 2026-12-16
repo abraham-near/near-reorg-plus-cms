@@ -536,8 +536,27 @@ function layout(){
  lastLayout=0;typesetAt=-1
  mobile=matchMedia('(max-width:760px)').matches
  W=mobile?1080:2048;L=mobile?Math.round(1.14*W):1280
- film.width=letters.width=W;film.height=letters.height=L
- if(gl){gl.viewport(0,0,W,L);if(prog){gl.activeTexture(gl.TEXTURE1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,letters);if(ocean)gl.generateMipmap(gl.TEXTURE_2D)}}
+ letters.width=W;letters.height=L
+ fitFilm()
+ if(gl){if(prog){gl.activeTexture(gl.TEXTURE1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,letters);if(ocean)gl.generateMipmap(gl.TEXTURE_2D)}}
+}
+// The film's drawing buffer (Lawrence, Dec 15, 2026: "water is slow in safari"). The shader reads ~30 textures per pixel (four FFT cascades, the 7-tap
+// mirror of the range, the type's mirror), and it ran at a fixed 2048 x 1280 (1080 x 1231 on phones) whatever the screen. Two cuts, the same in every
+// browser (no user-agent checks): the buffer is never larger than the canvas's box on screen at up to 2 device pixels per CSS pixel, and a governor
+// (loop) lowers its scale a step when frames run long. Only the film's buffer: the type's canvas (letters) and every uv stay at W x L, so nothing
+// moves; the water and the range turn a little softer. ?rq= pins the scale (review: ?rq=1 is the old full size, ?rq=.6 a slow machine's).
+const RQ_PIN=+(location.search.match(/[?&]rq=([\d.]+)/)||[])[1]||0
+const RQ_STEPS=[1,.8,.66,.55]
+let rqStep=0,FW=0,FL=0
+function fitFilm(){
+ const box=film.getBoundingClientRect().width
+ const fit=box>0?Math.min(1,box*Math.min(devicePixelRatio||1,2)/W):1
+ const s=RQ_PIN?Math.min(1,Math.max(.25,RQ_PIN)):Math.min(fit,RQ_STEPS[rqStep])
+ const fw=Math.round(W*s),fl=Math.round(L*s)
+ if(fw===FW&&fl===FL)return false
+ FW=fw;FL=fl;film.width=FW;film.height=FL   // a new size clears the buffer: callers draw in the same task
+ root.setAttribute('data-rq',s.toFixed(2))
+ return true
 }
 const beat=2,entrance=.74
 // Load intro (Lawrence, 2026-12-14): on the first lap the title's three words rise in one by one (the cycling word's own entrance, 140 ms apart),
@@ -640,7 +659,8 @@ function draw(t,clock=t,still=false){
  if(vidOn){for(const [i,v] of [[5,lpv],[6,mvv]])if(v.readyState>=2){gl.activeTexture(gl.TEXTURE0+i);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,v)}}
  if(!pullOn){U.sc=1;U.rz=1;U.tl=0;U.vl=1;U.hc=0}
  U.rt=(performance.now()/1000)%3600
- if(ocean){ocean.update(performance.now()/1000);gl.useProgram(prog);gl.viewport(0,0,W,L)}
+ if(ocean){ocean.update(performance.now()/1000);gl.useProgram(prog)}
+ gl.viewport(0,0,FW,FL)
  for(let [k,v] of Object.entries({t:clock,H,gate,mobile:+mobile,asp:W/L,...U})){const l=locs[k]??=gl.getUniformLocation(prog,k);if(Array.isArray(v))gl.uniform2f(l,v[0],v[1]);else gl.uniform1f(l,v)}   // v17 (review): locations cached
  pullDirty=false
  gl.drawArrays(gl.TRIANGLES,0,3)
@@ -663,8 +683,26 @@ function draw(t,clock=t,still=false){
    root.setAttribute('data-still','')
    root.removeAttribute('data-playing')
  }
- function loop(){
-   if(disposed||bg.paused){raf=0;return}   // v17 (review): a pause that skipped stop() no longer leaves raf set, so sync() can play again
+ // the governor (see fitFilm): rAF intervals while the film plays, after a settling time (the shader's compile, the first mips, the intro's type).
+ // If their median over a window runs past SLOW ms (under ~40 fps: the GPU can't keep up), the buffer drops a step; it never climbs back (no
+ // oscillation). Gaps over 250 ms (a tab switch, a stall) are not counted.
+ const SLOW=25,SETTLE=1500,WINDOW=48
+ let gT=0,gFrom=0,gSamples=[]
+ function govern(now){
+   if(RQ_PIN||rqStep>=RQ_STEPS.length-1)return false
+   const dt=gT?now-gT:0;gT=now
+   if(!gFrom){gFrom=now;return false}
+   if(now-gFrom<SETTLE||!dt||dt>250)return false
+   gSamples.push(dt)
+   if(gSamples.length<WINDOW)return false
+   const med=gSamples.sort((a,b)=>a-b)[WINDOW>>1];gSamples=[]
+   if(med<=SLOW)return false
+   rqStep++;gFrom=now   // a fresh settling time at the new size
+   return fitFilm()
+ }
+ function loop(now){
+   if(disposed||bg.paused){raf=0;gT=0;return}   // v17 (review): a pause that skipped stop() no longer leaves raf set, so sync() can play again
+   if(bg.readyState>=2&&govern(now||performance.now()))pullDirty=true   // resized: draw now, in this frame, so the cleared buffer never shows
    if(bg.readyState>=2&&(bg.currentTime!==lastTime||pullDirty)){
      lastTime=bg.currentTime
      try {draw(lastTime);root.setAttribute('data-playing','')}catch{fallback();return}
@@ -713,6 +751,7 @@ function draw(t,clock=t,still=false){
    fade()
    if(pullOn){measureLine();onScroll()}
    if(ready&&screen.matches!==mobile){layout();lastTime=-1}
+   else if(ready&&fitFilm()){lastTime=-1;pullDirty=true;if(gl&&prog&&bg.readyState>=2)try{draw(bg.currentTime,bg.currentTime,true)}catch{}}   // a new box: refit, and repaint the cleared buffer now
  }
  // ── D504: the pull-back, a pure function of the scroll (smoothed as the rail's scrub is: it catches up over ~0.8 s) ──
  // the rail's line, where the horizon lands, measured on the pinned rail under the hero (in the canvas's own uv); until it exists, 62% of the screen
