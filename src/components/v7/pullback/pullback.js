@@ -473,6 +473,8 @@ export function mountLake(root, url, opts={}) {
  const vids=VID?Promise.all([lpv,mvv].map(v=>new Promise(r=>v.readyState>=2?r():v.addEventListener('loadeddata',r,{once:true})))):null
  let vidOn=false,mvWant=0
  const plates=Promise.all(PLATES.map(src=>{const i=new Image();i.decoding='async';i.src=src;return i.decode().then(()=>i)}))
+ let layerEl=null
+ const railLayer=()=>layerEl&&layerEl.isConnected?layerEl:(layerEl=document.querySelector('.layer'))   // where --pull-dy is set (v20)
  let lastDy='',aligned=false,sNow=0,sTo=0,lineUV=-1,lineAt=0,pullDirty=true,gone=false,lastFrame=0,pullRaf=0
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
  const screen=matchMedia('(max-width:760px)')
@@ -737,7 +739,9 @@ function draw(t,clock=t,still=false){
    // v05 (Lawrence): the section's line draws on where the water meets the range at that moment, then settles onto its place with the camera's ease
    const fr=film.getBoundingClientRect(),dy=(c.foot-lineUV)*fr.height
    const pdy=e<1&&Math.abs(dy)>.05?dy.toFixed(2)+'px':'0px'
-   if(pdy!==lastDy){lastDy=pdy;document.documentElement.style.setProperty('--pull-dy',pdy)}   // v17 (review): a root custom property restyles the page: only on change
+   // v20 (Safari): on the rail's own section, not <html>: a custom property on the root restyles the whole page each frame of the move, which WebKit
+   // can't keep up with (9 fps halfway through the pull, 55 with it here; 06_tests/2026-12-15-home-safari-check). pullback.css scopes its use to .layer.
+   if(pdy!==lastDy){const ly=railLayer();if(ly){lastDy=pdy;ly.style.setProperty('--pull-dy',pdy)}}
    U.vl=1-(U.wv?1:.7)*settle(span(s,.02,.4))                         // the water's veil lifts as the paragraph leaves
    U.tk=1-settle(span(s,PULL.title[0],PULL.title[1]))      // the type holds sharp, then blurs and dissolves into the smoke over PULL.title (v02: was gone by half the pull)
    U.tb=.006*settle(span(s,PULL.title[0]-.03,PULL.title[1]))
@@ -795,7 +799,7 @@ function draw(t,clock=t,still=false){
  return function dispose(){
    disposed=true;stop();controller.abort();io.disconnect();ro.disconnect();cancelAnimationFrame(pullRaf)
    if(pin){pin.style.opacity='';pin.style.visibility=''}
-   copy.forEach(el=>{el.style.opacity='';el.style.translate=''});root.removeAttribute('data-pull');document.documentElement.style.removeProperty('--pull-dy');document.documentElement.removeAttribute('data-pull-hero')
+   copy.forEach(el=>{el.style.opacity='';el.style.translate=''});root.removeAttribute('data-pull');railLayer()?.style.removeProperty('--pull-dy');document.documentElement.removeAttribute('data-pull-hero')
    bg.removeAttribute('src');bg.load()
    for(const v of [lpv,mvv])if(v){v.pause();v.removeAttribute('src');v.load()}   // v17 (review): ?video=1's films too
    if(U.cl)delete window.__pull

@@ -151,7 +151,8 @@ html[data-pull-hero] .layer { pointer-events: none; }
 html[data-pull] .pin--pullback .pullback-copy > * { will-change: opacity, translate; }
 
 /* v05 (D504): while the camera settles, the section's line (drawn on the rail's canvases), its range and its end labels ride the water's join with the range;
-   --pull-dy (px) is set by the hero each frame and is 0 once the camera has landed */
+   --pull-dy (px) is set by the hero each frame, on .layer itself (v20: on <html> it restyled the whole page and Safari dropped to 9 fps), and is 0
+   once the camera has landed */
 html[data-pull] .layer .rs__cv, html[data-pull] .layer .rs__cv2, html[data-pull] .layer .rs__ridges, html[data-pull] .layer .rs__end { translate: 0 var(--pull-dy, 0px); }
 
 /* Ultrawide (Dec 15, 2026; prototype, against the paper sides): where the film is capped narrower than the screen, the strips beside it show the lake
