@@ -17,6 +17,7 @@ import type { BlogItem } from "@/components/blog/live";
 import { Button } from "@/components/ui";
 import { href, isExt, type FilterKey, type Type } from "@/components/v3/blog/data";
 import { DEEPER_TAGS, tagKey } from "./tags";
+import { cmsImg } from "@/lib/media/cms-image";
 import "./blog-e.css";
 
 const STEP = 9;   // cards shown at first, and added by each Show more
@@ -41,9 +42,11 @@ const textOf = (p: BlogItem) => fold([p.title, p.excerpt ?? "", p.source, ...tag
 /** the line under the title: a Go deeper item's source (a publication); none for the CMS's posts, whose author (NEAR) is not shown */
 const srcOf = (p: BlogItem) => (p.id.startsWith("cms-") ? null : p.source);
 
-function Pic({ p, className = "", lazy }: { p: BlogItem; className?: string; lazy?: boolean }) {
+/** a CMS photo comes 640 and 1280 px wide too (lib/media/cms-image.ts): a card a third of the page loads the small one */
+const LEAD_SIZES = "(max-width: 640px) 100vw, (max-width: 1023px) 50vw, 58vw", CARD_SIZES = "(max-width: 640px) 100vw, (max-width: 1023px) 50vw, 34vw";
+function Pic({ p, className = "", lazy, sizes = CARD_SIZES }: { p: BlogItem; className?: string; lazy?: boolean; sizes?: string }) {
   const src = picOf(p);
-  return <span className={`be-pic ${className}`}>{src && <img src={src} alt="" loading={lazy ? "lazy" : undefined} />}</span>;
+  return <span className={`be-pic ${className}`}>{src && <img src={src} {...cmsImg(src, sizes)} alt="" loading={lazy ? "lazy" : undefined} />}</span>;
 }
 
 /** the type, and the date when the post has one */
@@ -165,7 +168,7 @@ export function BlogE({ live = NONE }: { live?: BlogItem[] }) {
 
       {lead && !searching && (
         <a className="be-lead" {...linkOf(lead)}>
-          <Pic p={lead} className="be-lead__pic" />
+          <Pic p={lead} className="be-lead__pic" sizes={LEAD_SIZES} />
           <span className="be-lead__text">
             <Meta p={lead} />
             <h2 className="be-lead__title">{lead.title}</h2>

@@ -90,14 +90,17 @@ export function mount(root: HTMLElement, { reduced, gsap, ScrollTrigger }: Motio
   const ss = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const OPEN: [number, number, number, number] = [0.12, 0.4, 0.6, 0.88];   /* t (0: its top at the view's foot, 1: its foot at the top): opens, open, closes, closed */
   const near = new Set<HTMLElement>();
-  const pio = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? near.add(e.target as HTMLElement) : near.delete(e.target as HTMLElement))), { rootMargin: "20% 0px 20% 0px" });
+  // the loop runs only while a photo is near the screen (Dec 15, 2026: it was asked for every frame for the page's whole life, twice per page with
+  // the close's own mount, doing nothing while no photo was near); the observer wakes it when one comes near
+  let wake = () => {};
+  const pio = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? near.add(e.target as HTMLElement) : near.delete(e.target as HTMLElement))); wake(); }, { rootMargin: "20% 0px 20% 0px" });
   const memo = new WeakMap<HTMLElement, string>();
   if (!reduced) {
     $$("[data-ph]").forEach((p) => pio.observe(p));
     const tick = () => {
-      if (dead) return;
+      raf = 0;
+      if (dead || !near.size) return;
       raf = requestAnimationFrame(tick);
-      if (!near.size) return;
       const vh = innerHeight, list: [HTMLElement, DOMRect][] = [];
       near.forEach((p) => list.push([p, p.getBoundingClientRect()]));
       list.forEach(([p, r]) => {
@@ -123,7 +126,8 @@ export function mount(root: HTMLElement, { reduced, gsap, ScrollTrigger }: Motio
         if (memo.get(p) !== v) { memo.set(p, v); (p.firstElementChild as HTMLElement).style.translate = `0 ${v}`; }
       });
     };
-    raf = requestAnimationFrame(tick);
+    wake = () => { if (!raf && !dead && near.size) raf = requestAnimationFrame(tick); };
+    wake();
   }
 
   /* ── the voices: one scene (gsap) ── */

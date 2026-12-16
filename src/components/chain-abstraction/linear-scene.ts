@@ -167,7 +167,7 @@ export function mountLinear({ track: wrap, hero, canvas, pause = null, assetBase
 
   type Item = { z: number; draw: () => void };
   function paint(T: number, p: number) {
-    const w = Math.round(canvas.clientWidth * Math.min(devicePixelRatio * 1.5, 2.5)), h = Math.round(w * .8);
+    const w = Math.round(canvas.clientWidth * Math.min(devicePixelRatio * 1.5, 2)), h = Math.round(w * .8);
     if (!w) return;
     if (w !== canvas.width) { canvas.width = w; canvas.height = h; }
     const scale = w / 7.78;

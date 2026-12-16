@@ -75,11 +75,11 @@ describe('prepareBody', () => {
     expect(html).toBe('<figure class="pb-quote" data-reveal=""><blockquote><p>Said well.</p></blockquote><figcaption class="pb-quote__by">Someone</figcaption></figure>')
   })
 
-  it('makes a paragraph of one image a figure, with its size from the Media table and its title as the caption', () => {
-    const src = '/cms/abc.webp'
+  it('makes a paragraph of one image a figure, with its size and srcset from the Media table and its title as the caption', () => {
+    const src = '/cms/0123456789abcdef.webp'
     expect(imageUrls(`<p><img src="${src}" alt="A"></p>`)).toEqual([src])
     const { html } = prepareBody(`<p><img src="${src}" alt="A" title="The caption"></p><p>Inline <img src="/x.png"> image</p>`, { [src]: { w: 800, h: 600, alt: 'Stored' } })
-    expect(html).toContain('<figure class="pb-fig pb-fig--free" data-size="col" data-reveal=""><div class="pb-fig__ph"><img src="/cms/abc.webp" alt="A" loading="lazy" decoding="async" width="800" height="600" class="pb-fig__img"></div><figcaption class="pb-cap">The caption</figcaption></figure>')
+    expect(html).toContain('<figure class="pb-fig pb-fig--free" data-size="col" data-reveal=""><div class="pb-fig__ph"><img src="/cms/0123456789abcdef.webp" alt="A" loading="lazy" decoding="async" width="800" height="600" srcset="/cms/0123456789abcdef.w640.webp 640w, /cms/0123456789abcdef.webp 800w" sizes="(max-width: 860px) 100vw, 860px" class="pb-fig__img"></div><figcaption class="pb-cap">The caption</figcaption></figure>')
     expect(html).toContain('<p class="pb-p">Inline <img src="/x.png" loading="lazy" decoding="async" alt=""> image</p>')
   })
 

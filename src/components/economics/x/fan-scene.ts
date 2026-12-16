@@ -154,7 +154,7 @@ export function mountFan(parts: FanParts): Fan {
     const row = parts.metrics();
     margin = row ? row.getBoundingClientRect().left - frame.left : winW * 0.066;
     passTop = pass.getBoundingClientRect().top + scrollY;
-    dpr = Math.min(2, devicePixelRatio); canvas.width = Math.round(winW * dpr); canvas.height = Math.round(winH * dpr);
+    dpr = Math.min(1.5, devicePixelRatio); canvas.width = Math.round(winW * dpr); canvas.height = Math.round(winH * dpr);
     dirty = true; wake();
   }
 

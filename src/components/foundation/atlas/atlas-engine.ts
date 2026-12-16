@@ -335,7 +335,7 @@ export function mountAtlas(els: AtlasEls, o: AtlasOpts): () => void {
   }
   function resize() {
     W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return;
-    R = Math.min(devicePixelRatio || 1, 2);
+    R = Math.min(devicePixelRatio || 1, 1.5);
     for (const k of [els.land, els.flat, cv]) { k.width = Math.round(W * R); k.height = Math.round(H * R); }
     c.setTransform(R, 0, 0, R, 0, 0);
     // phones (the handoff's rule), and portrait tablets too: our type is larger there than the handoff's desktop column allows (atlas.css keeps the same rule)

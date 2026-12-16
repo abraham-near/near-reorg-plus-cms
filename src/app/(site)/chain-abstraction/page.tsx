@@ -24,6 +24,7 @@ export const metadata: Metadata = {
 
 export default async function ChainAbstractionPage() {
   await connection();
-  const [deeper, figures] = await Promise.all([latestPosts(8, "chain-abstraction"), getFigures()]);   // figures: the rails' live volume, swaps, chains (Dune)   // two covers and up to six rows, as many as fit beside them (shared/news: MediaList fit)
+  const figures = getFigures();   // the rails' live volume, swaps, chains (Dune): handed down unawaited, so the page never waits on it (Dec 15, 2026; CaRails)
+  const deeper = await latestPosts(8, "chain-abstraction");   // two covers and up to six rows, as many as fit beside them (shared/news: MediaList fit)
   return <BlogShell home="/"><ChainAbstraction deeper={deeper} figures={figures} hero="linear" system="iso" /* D512 */ /><CloseScene photo={null} sub={CLOSE.sub} primary={CLOSE.primary} ruled /></BlogShell>;
 }

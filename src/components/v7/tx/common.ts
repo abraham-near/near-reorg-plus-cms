@@ -100,7 +100,7 @@ export function canvasLoop(stage: HTMLElement, draw: (ctx: CanvasRenderingContex
   const ctx = canvas.getContext("2d")!;
   let w = 0, h = 0, dpr = 1, last = "", raf = 0;
   const layout = () => {
-    w = stage.clientWidth; h = stage.clientHeight; dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = stage.clientWidth; h = stage.clientHeight; dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); last = "";
     onLayout?.();
   };
