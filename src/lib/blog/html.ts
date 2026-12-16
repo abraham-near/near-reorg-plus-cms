@@ -3,6 +3,11 @@
 // lists, quotes, figures and code. Tags with no pb-* twin (tables, h4, hr, inline code…) are styled under .pb-body--html (post.css).
 // Plus the small text helpers: heading ids, word count, reading time. Runs on the server only (jsdom, through isomorphic-dompurify).
 import DOMPurify from "isomorphic-dompurify";
+import { cmsSrcSet, SIZES } from "@/lib/media/cms-image";
+
+/** how wide a body picture is drawn, for its srcset: the text column, wider ("wide"), the screen ("bleed"); a pair's picture, half the wider frame */
+const FIG_SIZES: Record<string, string> = { col: SIZES.column, wide: "(max-width: 1100px) 100vw, 1200px", bleed: SIZES.full };
+const PAIR_SIZES = "(max-width: 860px) 100vw, 600px";
 
 export type Section = { id: string; t: string };
 /** what the Media table knows about an image, by its URL */
@@ -135,11 +140,18 @@ export function prepareBody(html: string, media: Record<string, MediaInfo> = {},
     if (!img.getAttribute("alt")) img.setAttribute("alt", m?.alt || "");
   });
 
+  // a library photo also comes 640 and 1280 px wide (lib/media/cms-image.ts): its srcset, at the width it is drawn (the column, wider, the screen)
+  const responsive = (img: Element, sizes: string) => {
+    const src = img.getAttribute("src")!, set = cmsSrcSet(src, media[src]?.w);
+    if (set && !img.hasAttribute("srcset")) { img.setAttribute("srcset", set); img.setAttribute("sizes", sizes); }
+  };
+
   // a figure in the layouts' markup around one image (its own proportions: .pb-fig--free), as wide as the editor set it (data-size: wide / bleed)
   const figure = (img: Element, cap: string | null) => {
     const asked = img.getAttribute("data-size"), size = asked === "wide" || asked === "bleed" ? asked : "col";
     img.removeAttribute("data-size");
     const fig = el("figure", size === "bleed" ? "pb-fig" : "pb-fig pb-fig--free"); fig.setAttribute("data-size", size); fig.setAttribute("data-reveal", "");
+    responsive(img, FIG_SIZES[size]);
     const ph = el("div", "pb-fig__ph"); img.classList.add("pb-fig__img"); ph.append(img); fig.append(ph);
     if (cap) { const c = el("figcaption", "pb-cap"); c.textContent = cap; fig.append(c); }
     return fig;
@@ -150,7 +162,7 @@ export function prepareBody(html: string, media: Record<string, MediaInfo> = {},
     const fig = el("figure", "pb-pair"); fig.setAttribute("data-reveal", "");
     const row = el("div", "pb-pair__row");
     const cap = imgs.map((img) => img.getAttribute("title")).find((t) => t && t.trim()) ?? null;
-    for (const img of imgs) { img.removeAttribute("title"); img.removeAttribute("data-size"); img.classList.add("pb-fig__img"); const ph = el("div", "pb-fig__ph"); ph.append(img); row.append(ph); }
+    for (const img of imgs) { img.removeAttribute("title"); img.removeAttribute("data-size"); responsive(img, PAIR_SIZES); img.classList.add("pb-fig__img"); const ph = el("div", "pb-fig__ph"); ph.append(img); row.append(ph); }
     fig.append(row);
     if (cap) { const c = el("figcaption", "pb-cap"); c.textContent = cap; fig.append(c); }
     return fig;

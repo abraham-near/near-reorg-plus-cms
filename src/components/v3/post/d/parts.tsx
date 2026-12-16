@@ -4,6 +4,7 @@
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { isExt } from "../../blog/data";
 import type { MorePost } from "../article";
+import { cmsImg, SIZES } from "@/lib/media/cms-image";
 
 /** the title with its accent word (the Figma sets one word of every title in Kepler): a word in *asterisks* is the accent; else the last word, when it
  *  is a plain lowercase word of four letters or more (never a name, an acronym or a figure); else no accent. The words read the same either way. */
@@ -51,7 +52,7 @@ export function Card({ p, j }: { p: MorePost; j: number }) {
   const ext = isExt(p.href);
   return (
     <article className="pd-card pd-box" data-reveal="" style={{ ["--d" as string]: `${j * 0.07}s` }}>
-      <span className="pd-card__ph">{p.img ? <img src={p.img} alt="" loading="lazy" decoding="async" /> : <span className="pb-noimg" aria-hidden="true" />}</span>
+      <span className="pd-card__ph">{p.img ? <img src={p.img} {...cmsImg(p.img, SIZES.card)} alt="" loading="lazy" decoding="async" /> : <span className="pb-noimg" aria-hidden="true" />}</span>
       <div className="pd-card__body">
         <Label>{p.label}</Label>
         <h3 className="pd-card__t">

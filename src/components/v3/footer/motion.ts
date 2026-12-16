@@ -61,7 +61,7 @@ function wordmark(root: HTMLElement, box: HTMLElement | null, reduced: boolean):
   type Geo = { W: number; H: number; dpr: number; k: number; face: string; tmp: HTMLCanvasElement };
   let G: Geo | null = null, key = "", prog = reduced ? 1 : 0, t0 = 0, raf = 0, dead = false;
   function build() {
-    const r = box!.getBoundingClientRect(), W = Math.round(r.width), H = Math.round(r.height), dpr = Math.min(2, window.devicePixelRatio || 1);
+    const r = box!.getBoundingClientRect(), W = Math.round(r.width), H = Math.round(r.height), dpr = Math.min(1.5, window.devicePixelRatio || 1);
     if (!W || !H) return false;
     const k0 = W + "x" + H + "@" + dpr; if (key === k0) return true; key = k0;
     const face = getComputedStyle(root).getPropertyValue("--fw-face").trim() || "#f5f4f1";

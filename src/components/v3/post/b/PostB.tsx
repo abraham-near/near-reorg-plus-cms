@@ -18,6 +18,7 @@ import { Body, Footnotes, Share, Tags } from "../Body";
 import { useReadProgress, useReveal } from "../hooks";
 import "../post.css";
 import "./post-b.css";
+import { cmsImg, cmsSrcSet, SIZES } from "@/lib/media/cms-image";
 
 function mount(root: HTMLElement, ctx: MotionCtx) {
   const cover = root.querySelector<HTMLElement>(".pb-cover");
@@ -54,9 +55,11 @@ function useTall() {
 /** the attributes that set a photo's words (post-b.css) and the header over it (header/motion.ts) */
 const toneAttrs = (t: CoverTone, tall: boolean) => ({ "data-tone": t.text, "data-tall-tone": t.tallText, "data-nav-tone": tall ? t.tallNav : t.nav });
 
-function Cover({ src, tall, alt, cls, lazy }: { src: string; tall?: string | null; alt: string; cls?: string; lazy?: boolean }) {
-  const img = <img className={cls} src={src} alt={alt} loading={lazy ? "lazy" : undefined} />;
-  return tall ? <picture><source media={TALL} srcSet={tall} />{img}</picture> : img;
+/** a CMS photo and its 9:16 cut come 640 and 1280 px wide too (lib/media/cms-image.ts); `sizes`: how wide it is drawn (the cover: the screen) */
+function Cover({ src, tall, alt, cls, lazy, sizes = SIZES.full }: { src: string; tall?: string | null; alt: string; cls?: string; lazy?: boolean; sizes?: string }) {
+  const img = <img className={cls} src={src} {...cmsImg(src, sizes)} alt={alt} loading={lazy ? "lazy" : undefined} />;
+  const tallSet = tall ? cmsSrcSet(tall) : undefined;
+  return tall ? <picture><source media={TALL} srcSet={tallSet ?? tall} sizes={tallSet ? sizes : undefined} />{img}</picture> : img;
 }
 
 export function PostB({ article: A }: { article: Article }) {
@@ -115,7 +118,7 @@ export function PostB({ article: A }: { article: Article }) {
       {next && (
         <section className="pbv-next" aria-labelledby="pbv-next-t">
           <a className="pbv-next__a" href={next.href} data-ui-host="" {...toneAttrs(nextTone, tall)}>
-            <div className="pbv-next__ph">{next.img && <Cover src={next.img} tall={next.imgTall} alt="" lazy />}</div>
+            <div className="pbv-next__ph">{next.img && <Cover src={next.img} tall={next.imgTall} alt="" lazy sizes={SIZES.half} />}</div>
             <div className="pbv-next__in">
               <p className="pbv-next__l">Up next · {next.label}</p>
               <h2 id="pbv-next-t" className="pbv-next__t">{next.title}</h2>
@@ -129,7 +132,7 @@ export function PostB({ article: A }: { article: Article }) {
         {rest.map((p) => (
           <li key={p.key}>
             <a className="pbv-rest__a" href={p.href}>
-              <div className="pbv-rest__ph">{p.img && <img src={p.img} alt="" loading="lazy" />}</div>
+              <div className="pbv-rest__ph">{p.img && <img src={p.img} {...cmsImg(p.img, SIZES.card)} alt="" loading="lazy" />}</div>
               <p className="pbv-rest__l">{p.label}</p>
               <p className="pbv-rest__t">{p.title}</p>
             </a>

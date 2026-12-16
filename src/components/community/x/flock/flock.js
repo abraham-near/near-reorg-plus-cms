@@ -73,7 +73,7 @@ export function mountFlock(track) {
     W = stage.clientWidth;
     H = stage.clientHeight;
     M = matchMedia("(max-width:920px) and (orientation:portrait)").matches;
-    const d = Math.min(devicePixelRatio, 2);
+    const d = Math.min(devicePixelRatio, 1.5);
     paper.width = W * d;
     paper.height = H * d;
     paper.getContext("2d").setTransform(d, 0, 0, d, 0, 0);

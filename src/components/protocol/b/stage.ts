@@ -15,7 +15,7 @@ export function stage(canvas: HTMLCanvasElement, frame: Frame, { reduced, still 
   };
   const size = () => {
     if (!c) return;
-    const r = canvas.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    const r = canvas.getBoundingClientRect(), dpr = Math.min(1.5, window.devicePixelRatio || 1);
     w = r.width; h = r.height;
     canvas.width = Math.max(1, Math.round(w * dpr)); canvas.height = Math.max(1, Math.round(h * dpr));
     c.setTransform(dpr, 0, 0, dpr, 0, 0);

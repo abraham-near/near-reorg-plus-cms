@@ -39,14 +39,17 @@
    - the cap is the widest film whose Get started row still ends --gap above the bottom with the lift above (both branches of its min());
    - it never goes under min(1600 px, the widest film the 3cqw pull still fits with 4svh below), so the laptop windows tuned above (1366 x 657,
      1536 x 730) keep their full-width film and their pull;
-   - at 1.6:1 and narrower (and 1920 x 1080, 2000 x 1068, 2560 x 1440) the cap is wider than the screen and nothing changes.
+   - at 1.6:1 and narrower (and 1920 x 1080, 2000 x 1068, 2560 x 1440) the cap is wider than the screen and nothing changes;
+   - and it is never narrower than 2.1 times the screen's height (Dec 15, 2026: the film scales at full width up to a 2.1:1 window, where it
+     started capping at ~1.89:1 before): only ultrawide screens (21:9, 32:9) get the paper sides. At 2.1:1 Get started still ends ~90 px above
+     the foot (at 21:9 it would be ~19 px); past it the film stays 2.1 x the height wide, so there is no jump at the threshold.
    Registered so children get the computed length: in their own context 100cqw is the film's width, not the screen's. */
 @property --pull-w { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @property --pull-side { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @media (min-width: 761px) {
   .pin--pullback :is(.near-pullback, .pullback-ambient) { --gap: clamp(96px, 14svh, 160px);
     --pull-w: min(100cqw, max(min((100svh - var(--gap) - 48px) / .432, (100svh - var(--gap) - 144px) / .383),
-      min(1600px, (96svh - 48px) / .402, (96svh - 144px) / .353)));
+      min(1600px, (96svh - 48px) / .402, (96svh - 144px) / .353), 2.1 * 100svh));
     --pull-side: clamp(0px, 2 * (100cqw - var(--pull-w)), .035 * var(--pull-w)); }
   .pin--pullback .near-pullback {
     --lift: min(.532 * var(--pull-w) + 48px + var(--gap) - 100svh, .1 * var(--pull-w), .149 * var(--pull-w) - 96px);

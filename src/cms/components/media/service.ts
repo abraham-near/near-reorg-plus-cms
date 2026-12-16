@@ -2,7 +2,8 @@ import 'server-only'
 import { Prisma } from '@/generated/prisma/client'
 import { readFile, unlink } from 'node:fs/promises'
 import path from 'node:path'
-import { bucketEnabled, deleteMedia, getMediaObject } from '@/cms/lib/bucket'
+import { bucketEnabled, deleteMedia, getMediaObject, headMedia } from '@/cms/lib/bucket'
+import { variantKeys } from '@/cms/lib/media-variants'
 import { contentDisposition, optimizeImage, webpName, writeObject } from '@/cms/lib/media'
 import { db } from '@/cms/lib/db'
 import { HttpError } from '@/cms/lib/http'
@@ -151,6 +152,8 @@ export async function removeMedia(id: string, force: boolean, user: Actor, req?:
         await unlink(path.join(process.cwd(), 'public', key)).catch((error: NodeJS.ErrnoException) => { if (error.code !== 'ENOENT') throw error })
       } else throw new Error('Media storage is not configured')
     }
+    // then its smaller copies (lib/media-variants.ts), after the photo: a copy made while it was being deleted finds no photo and goes too
+    if (bucketEnabled) for (const v of variantKeys(media.key)) if ((await headMedia(v)) !== null) await deleteMedia(v)
   } catch (error) {
     console.error('[cms] media storage deletion failed', error)
     throw new HttpError(503, 'Storage deletion failed. The file record was kept; retry later.')
