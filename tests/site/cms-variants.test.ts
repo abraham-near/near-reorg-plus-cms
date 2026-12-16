@@ -14,7 +14,7 @@ describe("CMS photo variants", () => {
   });
 
   it("every srcset entry but the photo itself is a variant the CMS serves, cut from that photo", () => {
-    for (const src of ["/cms/057a03260c1eb493.webp", "/cms/review/abc-123.webp"]) {
+    for (const src of ["/cms/057a03260c1eb493.webp", "/cms/0123456789abcdef.webp"]) {
       const urls = cmsSrcSet(src)!.split(", ").map((e) => e.split(" ")[0]);
       expect(urls.at(-1)).toBe(src);
       for (const u of urls.slice(0, -1)) expect(parseVariant(u.slice(1))?.source).toBe(src.slice(1));
@@ -23,19 +23,22 @@ describe("CMS photo variants", () => {
   });
 
   it("offers only the copies narrower than the photo, the photo at its own width", () => {
-    expect(cmsSrcSet("/cms/a.webp", 957)).toBe("/cms/a.w640.webp 640w, /cms/a.webp 957w");
-    expect(cmsSrcSet("/cms/a.webp", 1400)).toBe("/cms/a.w640.webp 640w, /cms/a.w1280.webp 1280w, /cms/a.webp 1400w");
-    expect(cmsSrcSet("/cms/a.webp", 600)).toBeUndefined();
+    const a = "/cms/0123456789abcdef";
+    expect(cmsSrcSet(`${a}.webp`, 957)).toBe(`${a}.w640.webp 640w, ${a}.webp 957w`);
+    expect(cmsSrcSet(`${a}.webp`, 1400)).toBe(`${a}.w640.webp 640w, ${a}.w1280.webp 1280w, ${a}.webp 1400w`);
+    expect(cmsSrcSet(`${a}.webp`, 600)).toBeUndefined();
   });
 
   it("no srcset for anything that is not a CMS photo", () => {
-    for (const src of [null, "", "/cms/abc.png", "/cms/abc.svg", "/cms/abc.w640.webp", "/v3/deeper/x.webp", "https://x.test/cms/a.webp", "/cms/abc.mp4"]) {
+    for (const src of [null, "", "/cms/abc.png", "/cms/abc.svg", "/cms/abc.w640.webp", "/v3/deeper/x.webp", "https://x.test/cms/a.webp", "/cms/abc.mp4", "/cms/review/0123456789abcdef.webp", "/cms/abc.webp"]) {
       expect(cmsSrcSet(src)).toBeUndefined();
     }
   });
 
   it("the CMS refuses widths it does not make and keys that are not variants", () => {
-    expect(parseVariant("cms/abc.w641.webp")).toBeNull();
+    expect(parseVariant("cms/0123456789abcdef.w641.webp")).toBeNull();
+    expect(parseVariant("cms/review/0123456789abcdef.w640.webp")).toBeNull();
+    expect(variantKeys("cms/review/0123456789abcdef.webp")).toEqual([]);
     expect(parseVariant("cms/abc.webp")).toBeNull();
     expect(parseVariant("cms/abc.w640.png")).toBeNull();
     expect(variantKeys("cms/abc.mp4")).toEqual([]);

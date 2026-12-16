@@ -4,7 +4,7 @@
 // Anything else (a static file, a video poster, an SVG, a GIF, a URL elsewhere) gets no srcset and loads as before.
 export const CMS_VARIANT_WIDTHS = [640, 1280] as const
 
-const PHOTO = /^\/cms\/(?:[\w-]+\/)*[\w-]+\.webp$/
+const PHOTO = /^\/cms\/[0-9a-f]{16}\.webp$/   // a library photo only (the CMS makes copies of nothing else)
 
 /** The srcset for a CMS photo, or undefined for anything else. `width`: the photo's own, when known (the Media table): only the copies narrower
     than it are offered, the photo at its width; unknown, the photo counts as 2000w (its widest possible). */

@@ -146,14 +146,14 @@ export async function removeMedia(id: string, force: boolean, user: Actor, req?:
   // The kept original goes with it (only a key of ours: cms/<hash>.<ext>).
   const keys = [media.key, ...(media.originalKey && /^cms\/[0-9a-f]{16}\.[a-z0-9]+$/.test(media.originalKey) && media.originalKey !== media.key ? [media.originalKey] : [])]
   try {
-    // its smaller copies (lib/media-variants.ts) go first, only where they were made: a missing one is not an error
-    if (bucketEnabled) for (const v of variantKeys(media.key)) if ((await headMedia(v)) !== null) await deleteMedia(v)
     for (const key of keys) {
       if (bucketEnabled) await deleteMedia(key)
       else if (process.env.NODE_ENV !== 'production') {
         await unlink(path.join(process.cwd(), 'public', key)).catch((error: NodeJS.ErrnoException) => { if (error.code !== 'ENOENT') throw error })
       } else throw new Error('Media storage is not configured')
     }
+    // then its smaller copies (lib/media-variants.ts), after the photo: a copy made while it was being deleted finds no photo and goes too
+    if (bucketEnabled) for (const v of variantKeys(media.key)) if ((await headMedia(v)) !== null) await deleteMedia(v)
   } catch (error) {
     console.error('[cms] media storage deletion failed', error)
     throw new HttpError(503, 'Storage deletion failed. The file record was kept; retry later.')
