@@ -370,7 +370,7 @@ export function mountWave({ wrap, stage, canvas, copy }: WaveParts, narrowBelow 
   const request = () => { if (!raf && !gone) raf = requestAnimationFrame(draw); };
   function draw(now: number) {
     raf = 0;
-    const h = stage.clientHeight, w = stage.clientWidth, d = Math.min(devicePixelRatio, 2);
+    const h = stage.clientHeight, w = stage.clientWidth, d = Math.min(devicePixelRatio, 1.5);
     if (!w || !h) return;
     if (canvas.width !== Math.round(w * d) || canvas.height !== Math.round(h * d)) { canvas.width = Math.round(w * d); canvas.height = Math.round(h * d); }
     const box = wrap.getBoundingClientRect();

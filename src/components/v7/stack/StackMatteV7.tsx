@@ -156,7 +156,7 @@ export function StackMatteV7({ turn = false }: { turn?: boolean }) {
         if (!r.width || !r.height) return;
         const s = Math.min(r.width / VW, r.height / VH), ox = (r.width - VW * s) / 2, oy = (r.height - VH * s) / 2;
         const x = r.left - a.left - art.clientLeft + ox, y = r.top - a.top - art.clientTop + oy - PAD.top * s;
-        const w = VW * s, h = (VH + PAD.top + PAD.bottom) * s, dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = VW * s, h = (VH + PAD.top + PAD.bottom) * s, dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         Object.assign(canvas.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
         const k = `${Math.round(w * dpr)}x${Math.round(h * dpr)}`;
         if (k !== size) { size = k; gl.resize(Math.round(w), Math.round(h), dpr); last = ""; }

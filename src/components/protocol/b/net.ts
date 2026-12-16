@@ -67,7 +67,7 @@ export function createNet(o: NetOpts) {
   const dotsLayer = (w: number, h: number) => {
     const key = `${w}x${h}`;
     if (dotsCache && dotsKey === key) return dotsCache;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
     const cv = document.createElement("canvas"); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     const c = cv.getContext("2d"); if (!c) return null;
     c.scale(dpr, dpr); c.fillStyle = ink(0.13);
