@@ -42,4 +42,12 @@ describe('/api/csp-report', () => {
     expect((await send('x'.repeat(20_000))).status).toBe(204)
     expect(warn).toHaveBeenCalledTimes(1)
   })
+  it('never lets a report forge a log line', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    await send(JSON.stringify({ 'csp-report': { 'document-uri': 'https://near.org/a', 'violated-directive': 'frame-src\n[cms] admin logged in', 'blocked-uri': 'https://x.example' } }))
+    await send(JSON.stringify({ 'csp-report': { 'document-uri': 'https://near.org/b%0A', 'violated-directive': 'img-src', 'blocked-uri': 'inline\n[cms] fake line' } }))
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn.mock.calls[0][0]).not.toMatch(/\n/)
+    expect(warn.mock.calls[0][0]).toBe('[csp] would block img-src inline[cms]fakeline on /b%0A (/api/csp-report)')
+  })
 })
