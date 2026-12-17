@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import audit from "../data/baseline/type-audit.json";
 import kepler from "../data/baseline/kepler-audit.json";
-import { at, FAM_CSS, FAM_NAME, type Fam } from "../scale";
+import { at, faceName, FAM_CSS, type Fam } from "../scale";
 import { ACCENT_RULE, BASE, CANDIDATES, DECISIONS, fluid, MAX_GROWTH, PHASES, RATIO, RESEARCH, role, ROLES, step, STEPS, VW } from "./proposal";
 import { Preview, type Looks } from "./Preview";
 import { CloseScene } from "@/components/shared/CloseScene";
@@ -126,7 +126,7 @@ export function ProposedSystem() {
                 <div className="ds-step__meta">
                   <code>{x.name}</code><span className="ds-meta"> = --step-{x.step}</span>
                   <p><b>{x.job}</b></p>
-                  <p className="ds-meta"><span className="ds-num">{px(s.min)} / {px(at(v, 768))} / {px(s.max)} / {px(s.top)} px</span> · {FAM_NAME[x.fam]} {x.w} · LH {x.lh} · {x.tr}em{x.upper ? " · caps" : ""}</p>
+                  <p className="ds-meta"><span className="ds-num">{px(s.min)} / {px(at(v, 768))} / {px(s.max)} / {px(s.top)} px</span> · {faceName(x.fam, x.w)} {x.w} · LH {x.lh} · {x.tr}em{x.upper ? " · caps" : ""}</p>
                 </div>
               </li>
             ); })}

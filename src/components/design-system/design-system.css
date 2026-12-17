@@ -26,7 +26,7 @@
 /* the summary */
 .ds-hero { padding: var(--space-9) 0 var(--space-8); border-bottom: 1px solid var(--rule); }
 .ds-eyebrow { display: block; margin-bottom: var(--space-4); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-2); }
-.ds-hero h1 { max-width: 17ch; margin: 0; font-size: var(--text-page-h1); font-weight: 500; line-height: 0.98; letter-spacing: -0.035em; }
+.ds-hero h1 { max-width: 17ch; margin: 0; font-size: var(--text-page-h1); font-weight: 400; line-height: 0.98; letter-spacing: -0.035em; }
 .ds-hero h1 em, .ds-sec h2 em { font-family: var(--font-acc); font-size: var(--accent-scale); font-weight: 500; letter-spacing: -0.02em; line-height: 0; }
 .ds-lede { max-width: 62ch; margin: var(--space-5) 0 0; font-size: var(--text-lede); line-height: 1.45; letter-spacing: -0.006em; color: var(--ink); }
 .ds-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0; margin: var(--space-8) 0 0; border-top: 1px solid var(--line); }
@@ -39,8 +39,8 @@
 /* sections */
 .ds-sec { padding: var(--space-9) 0 0; scroll-margin-top: calc(var(--nav-h) + 16px); }
 .ds-sec__head { margin-bottom: var(--space-7); }
-.ds-sec h2 { margin: 0; font-size: var(--text-h2); font-weight: 500; line-height: 1.04; letter-spacing: -0.025em; }
-.ds-h3, .ds-role__h h3 { margin: var(--space-7) 0 var(--space-4); font-size: var(--text-h4); font-weight: 500; letter-spacing: -0.008em; line-height: 1.25; }
+.ds-sec h2 { margin: 0; font-size: var(--text-h2); font-weight: 400; line-height: 1.04; letter-spacing: -0.025em; }
+.ds-h3, .ds-role__h h3 { margin: var(--space-7) 0 var(--space-4); font-size: var(--text-h4); font-weight: 400; letter-spacing: -0.008em; line-height: 1.25; }
 .ds-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 0 var(--space-8); }
 .ds-cols > * { min-width: 0; }
 
@@ -106,7 +106,7 @@
 .ds-gal { display: grid; gap: var(--space-8); }
 .ds-comp { border-top: 1px solid var(--rule); padding-top: var(--space-5); }
 .ds-comp__head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3) var(--space-7); margin-bottom: var(--space-5); }
-.ds-comp__head h3 { margin: 0; font-size: var(--text-h3); font-weight: 500; line-height: 1.12; letter-spacing: -0.015em; }
+.ds-comp__head h3 { margin: 0; font-size: var(--text-h3); font-weight: 400; line-height: 1.12; letter-spacing: -0.015em; }
 .ds-comp__head p { margin: 6px 0 0; }
 .ds-comp__info { display: grid; gap: 6px; font-size: var(--text-small); }
 .ds-comp__info dt { font-size: var(--text-caption); color: var(--ink-2); }
@@ -144,7 +144,7 @@
 .pr-research { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--space-7) var(--space-6); margin: 0; padding: 0; list-style: none; }
 .pr-research li { padding-top: var(--space-4); border-top: 1px solid var(--rule); min-width: 0; }
 .pr-research .ds-eyebrow { margin-bottom: var(--space-3); }
-.pr-research h3 { margin: 0 0 var(--space-3); font-size: var(--text-h4); font-weight: 500; letter-spacing: -0.008em; line-height: 1.25; }
+.pr-research h3 { margin: 0 0 var(--space-3); font-size: var(--text-h4); font-weight: 400; letter-spacing: -0.008em; line-height: 1.25; }
 .pr-research p { margin: 0 0 var(--space-3); font-size: var(--text-small); line-height: 1.55; }
 .pr-research a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; }
 .pr-we { padding-left: 12px; border-left: 2px solid var(--green); }
@@ -182,7 +182,7 @@
 .cmp-bad { color: var(--ds-off); }
 .cmp-g { padding-top: var(--space-8); scroll-margin-top: calc(var(--nav-h) + 72px); }
 .cmp-g__h { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3) var(--space-7); margin-bottom: var(--space-5); }
-.cmp-g__h h3 { margin: 0 0 6px; font-size: var(--text-h3); font-weight: 500; line-height: 1.12; letter-spacing: -0.015em; }
+.cmp-g__h h3 { margin: 0 0 6px; font-size: var(--text-h3); font-weight: 400; line-height: 1.12; letter-spacing: -0.015em; }
 .cmp-g__h p { margin: 0; }
 .cmp-tally { display: grid; gap: 8px; margin: 0; font-size: var(--text-small); }
 .cmp-tally div { display: grid; grid-template-columns: 64px 1fr; gap: 12px; }

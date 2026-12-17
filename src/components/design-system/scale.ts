@@ -2,7 +2,7 @@
 // The live scale is src/design-system/type.ts.
 // Every size is a CSS clamp(min, a rem + b vw, max); `at()` resolves one at a viewport width so the page can compare it with what was measured.
 
-import { FAM_NAME, FONT, type Fam } from "@/design-system/type";
+import { FAM_NAME, faceName, FONT, type Fam } from "@/design-system/type";
 export type { Fam };
 
 /** px of a clamp() at a viewport width (1rem = 16px) */
@@ -48,4 +48,4 @@ export function matchToken(d: number | null, t: number | null, m: number | null)
 
 /** the faces, from the one source */
 export const FAM_CSS = FONT;
-export { FAM_NAME };
+export { FAM_NAME, faceName };

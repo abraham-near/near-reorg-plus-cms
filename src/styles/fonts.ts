@@ -6,8 +6,8 @@ import localFont from "next/font/local";
 export const montreal = localFont({
   src: [
     { path: "../fonts/PPNeueMontreal-Regular.woff2", weight: "400", style: "normal" },
-    // No Medium on the page: weight 500 (headings, labels, buttons) is drawn with the Regular cut too.
-    { path: "../fonts/PPNeueMontreal-Regular.woff2", weight: "500", style: "normal" },
+    // Weight 500 (card titles, labels, buttons) is the real Medium cut, never Regular passed off as 500.
+    { path: "../fonts/PPNeueMontreal-Medium.woff2", weight: "500", style: "normal" },
   ],
   variable: "--font-montreal",
   display: "swap",

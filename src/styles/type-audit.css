@@ -1,0 +1,65 @@
+/* Typography audit, Dec 15, 2026 (Figma "2026_12_N_WEB_Kerning"): every visual fix in one file, one section per item, for review.
+   Add ?audit=off to any URL to see the site as it was (the switch is in app/(site)/layout.tsx); ?audit=on brings it back. Once the reviewers choose,
+   the items they keep move into their components and this file goes.
+   Items 01 and 02 are in the source (design-system/type.ts, styles/fonts.ts), not here: the switch can't turn the Medium file off.
+   Every rule starts with A, html:not([data-audit="off"]), which also adds (0,1,1) so it wins over a page's own rule for the same element. */
+
+/* ── 03 · Card title 24 px: one role on every page · Medium 500, tracking −0.8%, line height 1.25 (role H4) ── */
+html:not([data-audit="off"]) :is(.be-card__title, .pb-idx__i b, .pf-feats__t, .ui-card__t.t-h4, .ui-qa__t, .ui-stat__t, .sx-lg__name,
+  .bx-vr__t, .bx-trait__t, .bx-file__n, .bx-sw__n, .bx-nm tbody th, .rvd-h3,
+  /* the feature list's small titles (its first title is H3 size, 32 px, and keeps Book) */
+  .news > .ui-ml__media + .ui-ml__media .l-feat__t, .pr-b .pb-deeper__row .l-feat-cell + .l-feat-cell .l-feat__t, .l-feat-cell--b .l-feat__t) {
+  font-family: var(--type-h4-font); font-weight: var(--type-h4-w); line-height: var(--type-h4-lh); letter-spacing: var(--type-h4-tr);
+}
+
+/* ── 04 · Card description 15 px: role Small everywhere · Regular 400, line height 1.5, tracking 0; a link inside takes it too ── */
+html:not([data-audit="off"]) :is(.pb-idx__i p, .pb-idx__go .ui-link__t) {
+  font-family: var(--type-small-font); font-weight: var(--type-small-w); font-size: var(--type-small); line-height: var(--type-small-lh); letter-spacing: var(--type-small-tr);
+}
+
+/* ── 05 · Lede 24 px: role Lede everywhere · Regular 400, tracking −0.6%, line height 1.45 (the newsletter lede included) ── */
+html:not([data-audit="off"]) :is(.l-lede, .pf-hero__lede, .ui-head__lede, .t-lede, .ca-lead, .pb-step__sub, .cmx-legion__sub) {
+  font-family: var(--type-lede-font); font-weight: var(--type-lede-w); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr);
+}
+
+/* ── 06 · Uppercase labels 13 px: role Label everywhere · Medium 500, tracking 6%, line height 1.3 (blog post tags, /contact's form labels, "Follow NEAR") ── */
+html:not([data-audit="off"]) :is(.t-label, .pbv-cover__label, .pbv-rest__l) {
+  font-family: var(--type-label-font); font-weight: var(--type-label-w); font-size: var(--type-label); line-height: var(--type-label-lh);
+  letter-spacing: var(--type-label-tr); text-transform: uppercase;
+}
+
+/* ── 07 · /contact's H1 on the rule · role H1: line height 0.98, tracking −3.5% ── */
+html:not([data-audit="off"]) .ct-h1 { line-height: var(--type-h1-lh); letter-spacing: var(--type-h1-tr); }
+
+/* ── 08 · Off-scale sizes snapped to the scale ── */
+html:not([data-audit="off"]) .br-x .bx-face__s { font-size: var(--type-display); }                 /* /brand Typography: 112.8 → 101 px */
+html:not([data-audit="off"]) .rvd-big { font-size: var(--type-display); }                          /* home revenue total: 96.2 → 101 px */
+html:not([data-audit="off"]) .rvd-big .rvd-unit { font-size: var(--type-h3-lg); }                  /* its USD: 40.4 → 42.6 px */
+html:not([data-audit="off"]) .rvd-d__u { font-size: var(--type-body); }                            /* the 30-day figures' USD: 17.9 → 18 px */
+html:not([data-audit="off"]) .pin--pullback .pullback-copy p {                                     /* home hero subtitle: 22.1 px, −2.4% → Lede */
+  font-family: var(--type-lede-font); font-weight: var(--type-lede-w); font-size: var(--type-lede); line-height: var(--type-lede-lh); letter-spacing: var(--type-lede-tr);
+}
+
+/* ── 09 · Line heights: running text takes its role's (15 px → 1.5, 18 px → 1.55), one-line UI 1.2 ── */
+html:not([data-audit="off"]) :is(.l-fig__c, .cs-form__h, .cs-form__sub, .bx-face__r, .bx-face__c, .be-n, .anx-svc__u, .cmx-ev__m) { line-height: var(--type-small-lh); }
+html:not([data-audit="off"]) :is(.ui-link__t, .l-fig__u, .stk-url) { line-height: 1.2; }
+
+/* ── 10 · Diagram labels: one role · Regular 400, 15 px, tracking −2%, line height 1.2 (the most used, /near-foundation's) ──
+   SVG labels are set in the drawing's own units, so 15 there is 15 at the drawing's natural size. Code keeps Mono. */
+html:not([data-audit="off"]) :is(.ei-name a, .rvd-tick, .ec-x .ex-lp__lb, .ca .ca-nx text, .ca .ca-nx-t, .br-x .bx-style__labs text) {
+  font-family: var(--type-small-font); font-weight: 400; font-size: var(--type-small); line-height: 1.2; letter-spacing: -0.02em;
+}
+
+/* ── 11 · /quantum-security "One rotation ahead.": the paragraph shares the headline's cap line, like the other ~20 sections ── */
+@media (min-width: 860px) {   /* side by side; stacked on phones, where there is no cap line to share */
+  /* the paragraph's cell starts where the headline's does (its padding), and the paragraph drops by the difference between the two cap lines'
+     distance from their line tops: 0.1215 of the display size for the headline, 0.363em for the lede (measured, Montreal Book / Regular) */
+  html:not([data-audit="off"]) .qs .qs-ahead__lc { align-items: flex-start; padding-top: clamp(72px, 11vh, 120px); }
+  html:not([data-audit="off"]) .qs .qs-ahead__lede { margin-top: calc(0.1215 * var(--type-display) - 0.363em); }
+}
+
+/* ── 12 · One marker: the 10 px circle (the card index's, the most used). Each keeps its colour and states ── */
+html:not([data-audit="off"]) :is(.qs .qs-vs .qs-vs__mk, .qs .qs-vs__mk, .pr-b .pb-idx__dot, .s7-tip__dot, .ui-tl__dot, .ui-steps__cursor, .fa__dot) {
+  width: 10px; height: 10px; border-radius: 50%;
+}
+html:not([data-audit="off"]) .ui-steps__cursor { left: -5px; top: -5px; }

@@ -8,11 +8,17 @@ import { indexable, OG_IMAGE, siteOrigin } from "@/lib/site";
 import { ldText, organization, SITE_DESCRIPTION, website } from "@/lib/schema";
 import "../globals.css";
 import "@/styles/view-transitions.css";
+import "@/styles/type-audit.css";
 
 // when this page arrives through a page transition (styles/view-transitions.css), window.__vtDone (a promise, settled when it ends): the motion hook
 // holds the page's intros, and the sections below the first screen, until then. A page prerendered by SPECULATION (below) loads and mounts unseen, before
 // anyone clicks: its __vtDone is set at once and stays pending until the page is shown (`pagereveal` on activation) and its transition has ended, so every
 // intro, the isometrics and the header's first frames wait for the visitor, exactly as on a page loaded on the click.
+// the typography audit's switch (styles/type-audit.css): ?audit=off shows the site as it was, ?audit=on brings the fixes back; the choice holds
+// for the visit (sessionStorage), so the reviewers can walk the pages in either state
+const AUDIT_HEAD = "(function(){try{var q=new URLSearchParams(location.search).get('audit'),s=sessionStorage;if(q)s.setItem('audit',q);"
+  + "if(s.getItem('audit')==='off')document.documentElement.setAttribute('data-audit','off')}catch(e){}})();";
+
 const VT_HEAD = "(function(){var w=window,on=function(f){addEventListener('pagereveal',f,{once:true})},end=function(e){return e.viewTransition?e.viewTransition.finished.catch(function(){}):Promise.resolve()};"
   + "if(document.prerendering){w.__vtDone=new Promise(function(r){on(function(e){end(e).then(r)})})}"
   + "else on(function(e){if(e.viewTransition)w.__vtDone=end(e)})})();";
@@ -71,6 +77,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={fontVariables} suppressHydrationWarning>
       <head>
         <InlineScript html="document.documentElement.setAttribute('data-js','')" />
+        <InlineScript html={AUDIT_HEAD} />
         {/* data-version (v1 | v2): which homepage direction the shared pieces render in (styles/versions.css). The homes fix their own. */}
         <InlineScript html={VERSION_HEAD} />
         {/* window.__vtDone, when this page arrives through a page transition */}

@@ -136,7 +136,7 @@
 /* ---------------------------------------------------------------- 4 · type: the two faces, large */
 .br-x .bx-face { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
 .br-x .bx-face__meta { display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 36px var(--l-pad) 40px; }
-.br-x .bx-face__n { font-family: var(--sans-display); font-weight: 500; font-size: var(--t-h3); line-height: var(--t-h3-lh); letter-spacing: var(--t-h3-tr); }
+.br-x .bx-face__n { font-family: var(--sans-display); font-weight: 400; font-size: var(--t-h3); line-height: var(--t-h3-lh); letter-spacing: var(--t-h3-tr); }
 .br-x .bx-face__r { max-width: 26em; font-size: var(--t-small); line-height: var(--t-small-lh); color: var(--graphite); text-wrap: pretty; }
 .br-x .bx-face__c { max-width: 26em; font-size: var(--t-small); line-height: var(--t-small-lh); color: var(--muted); }
 .br-x .bx-face__spec { display: flex; flex-direction: column; justify-content: space-between; gap: 36px; padding: 40px calc(var(--l-pad) * 2) 40px calc(var(--l-pad) * 1.5); }
