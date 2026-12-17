@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { htmlBlocks } from '@/lib/blog/search-html'
-import { block, findIn, fold, foldWithMap, hasWords, joinMatches, parseHits, searchPhrase, searchWords, snippet, wordAt, type Hit } from '@/lib/blog/search-text'
+import { block, findIn, fold, foldWithMap, hasWords, joinMatches, markWords, parseHits, searchPhrase, searchWords, snippet, wordAt, type Hit } from '@/lib/blog/search-text'
 
 // The blog index's search inside the posts (lib/blog/search-text.ts, search-html.ts): the rules, without a database or a browser.
 const find = (blocks: string[], q: string, meta = '') => findIn(blocks.map((b) => block(b, 'text')), fold(meta), searchWords(q), searchPhrase(q))
@@ -161,6 +161,12 @@ describe('joining the results', () => {
   it('gives every post the server found its passage, a card\'s too; a card it did not find has none', () => {
     const r = joinMatches(all, (p) => p.title === 'c' || p.title === 'b', [hit('d'), hit('c'), hit('a')])
     expect(r.map((x) => [x.post.title, x.hit?.slug ?? null])).toEqual([['b', null], ['c', 'c'], ['d', 'd'], ['a', 'a']])
+  })
+  it('marks the searched words in a whole title, as a passage marks them, and leaves a title without them as it is', () => {
+    expect(markWords('NEAR’s Private Shard: private by design', searchWords('private'))).toEqual(['NEAR’s ', 'Private', ' Shard: ', 'private', ' by design'])
+    expect(markWords('Introducing NEAR AI Private Inference', searchWords('private ai'))).toEqual(['Introducing NEAR ', 'AI', ' ', 'Private', ' Inference'])
+    expect(markWords('Chain Signatures', searchWords('ai'))).toEqual(['Chain Signatures'])   // not the "ai" in "chain"
+    expect(markWords('Café Protocols', searchWords('cafe protocol'))).toEqual(['', 'Café', ' ', 'Protocol', 's'])
   })
   it('matches a card by its words as the server does: from a word\'s start, a short one whole', () => {
     const card = fold('Chain Signatures on NEAR Protocol · Near AI')

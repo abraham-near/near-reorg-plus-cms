@@ -95,15 +95,34 @@ export function findIn(blocks: Block[], meta: string, words: string[], phrase: s
 
 const BEFORE = 40, LENGTH = 140;
 
-/** about 140 characters of `raw` around the needles (folded), cut at words, with every needle in it marked */
-export function snippet(raw: string, needles: string[]): string[] {
+type Mark = { a: number; b: number; w: string };
+/** where the needles (folded) are in `raw`, in its own positions, first first (folding changes a text's length) */
+function marksIn(raw: string, needles: string[]): Mark[] {
   const { text, from, to } = foldWithMap(raw);
-  const marks: { a: number; b: number; w: string }[] = [];   // in the original's positions
+  const marks: Mark[] = [];
   for (const w of needles) {
     for (let i = findWord(text, w); i >= 0; i = findWord(text, w, i + w.length)) marks.push({ a: from[i], b: to[i + w.length - 1], w });
   }
+  return marks.sort((x, y) => x.a - y.a || y.b - x.b);
+}
+
+/** `raw` whole, in turns plain and marked (the odd parts are the words found), as a snippet's parts; [raw] when none is in it */
+export function markWords(raw: string, words: string[]): string[] {
+  const parts: string[] = [];
+  let at = 0;
+  for (const m of marksIn(raw, words)) {
+    if (m.a < at) continue;   // inside one already marked
+    parts.push(raw.slice(at, m.a), raw.slice(m.a, m.b));
+    at = m.b;
+  }
+  parts.push(raw.slice(at));
+  return parts;
+}
+
+/** about 140 characters of `raw` around the needles (folded), cut at words, with every needle in it marked */
+export function snippet(raw: string, needles: string[]): string[] {
+  const marks = marksIn(raw, needles);
   if (!marks.length) return [];
-  marks.sort((x, y) => x.a - y.a || y.b - x.b);
   // start at the mark with the most different needles close after it
   let start = marks[0], most = 0;
   marks.forEach((m, i) => {

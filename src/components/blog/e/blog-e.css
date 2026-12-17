@@ -17,6 +17,9 @@
 .be-type::before { content: ""; width: 0; height: 6px; margin-right: 0; border-radius: 50%; background: var(--emerald); transform: scale(0);
   transition: transform 0.3s var(--ease-settle), width 0.3s var(--ease-settle), margin 0.3s var(--ease-settle); }
 .be-date { font-size: var(--type-caption); color: var(--muted); font-variant-numeric: tabular-nums; }
+/* while a search is on, the post's main category after its type (context: the search itself never matches a category) */
+.be-kind { display: inline-flex; align-items: center; min-width: 0; gap: 6px; }
+.be-cat { overflow: hidden; font-size: var(--type-caption); letter-spacing: var(--type-caption-tr); color: var(--muted); white-space: nowrap; text-overflow: ellipsis; }
 .be-src { display: block; font-size: var(--type-small); line-height: var(--type-small-lh); color: var(--muted); }
 /* a post's tags: small words at the card's foot; the ones you chose in ink */
 .be-ctags { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--type-caption); color: var(--muted); }
@@ -109,7 +112,8 @@
 .be-hit { display: block; margin-top: 12px; font-size: var(--type-small); line-height: var(--type-small-lh); color: var(--graphite); }
 .be-hit__in { display: block; margin-bottom: 4px; font-size: var(--type-caption); font-weight: 500; letter-spacing: var(--type-caption-tr); color: var(--ink); }
 .be-hit__x { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; overflow-wrap: anywhere; }
-.be-hit mark { padding: 0 0.12em; background: rgb(0 220 141 / 0.22); color: inherit; }
+/* the searched words, marked the same in the passage, the title, the tags and the category */
+.be-hit mark, .be-card__title mark, .be-ctags mark, .be-cat mark { padding: 0 0.12em; background: rgb(0 220 141 / 0.22); color: inherit; }
 .be-card .be-ctags { margin-top: auto; padding-top: 18px; }
 
 .be-more { display: flex; justify-content: center; padding-top: clamp(40px, 6vh, 64px); }

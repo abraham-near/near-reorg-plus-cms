@@ -19,13 +19,13 @@ import type { BlogItem } from "@/components/blog/live";
 import { Button } from "@/components/ui";
 import { href, isExt, type FilterKey, type Type } from "@/components/v3/blog/data";
 import { DEEPER_TAGS, tagKey } from "./tags";
-import { fold, hasWords, joinMatches, MIN_INSIDE, parseHits, searchPhrase, searchWords, type Hit } from "@/lib/blog/search-text";
+import { fold, hasWords, joinMatches, markWords, MIN_INSIDE, parseHits, searchPhrase, searchWords, type Hit } from "@/lib/blog/search-text";
 import { cmsImg } from "@/lib/media/cms-image";
 import "./blog-e.css";
 
 const STEP = 9;   // cards shown at first, and added by each Show more
 const PAUSE_MS = 250, GIVE_UP_MS = 5000;   // the search inside the posts: asked after a pause in the typing, and given up on after 5 s
-const NONE: BlogItem[] = [], NO_HITS: Hit[] = [];
+const NONE: BlogItem[] = [], NO_HITS: Hit[] = [], NO_WORDS: string[] = [];
 const LABEL: Record<Type, string> = { read: "Blog", story: "Press", watch: "Watch" };
 const TABS: { key: FilterKey; label: string }[] = [{ key: "all", label: "All" }, { key: "read", label: "Blog" }, { key: "story", label: "Press" }, { key: "watch", label: "Watch" }];
 const FAILED = "Couldn’t search inside the posts just now.";
@@ -52,17 +52,31 @@ function Pic({ p, className = "", lazy, sizes = CARD_SIZES }: { p: BlogItem; cla
   return <span className={`be-pic ${className}`}>{src && <img src={src} {...cmsImg(src, sizes)} alt="" loading={lazy ? "lazy" : undefined} />}</span>;
 }
 
-/** the type, and the date when the post has one */
-function Meta({ p }: { p: BlogItem }) {
-  const d = dateOf(p);
-  return <span className="be-meta"><span className="be-type">{LABEL[p.type]}</span>{d && <time className="be-date" dateTime={p.date}>{d}</time>}</span>;
+/** `text` with the searched words in it marked (as a passage's), or as it is when there is no search */
+function Marked({ text, words }: { text: string; words: string[] }) {
+  if (!words.length) return <>{text}</>;
+  return <>{markWords(text, words).map((t, i) => (i % 2 ? <mark key={i}>{t}</mark> : t))}</>;
 }
 
-/** a post's tags, each once (the CMS's "Near AI" and "NEAR AI" are one) */
-function Tags({ p }: { p: BlogItem }) {
+/** the type, and the date when the post has one. `words`: a search is on, so the post's main category shows after its type, for context */
+function Meta({ p, words }: { p: BlogItem; words?: string[] }) {
+  const d = dateOf(p), cat = words?.length ? catsOf(p)[0] : undefined;
+  return (
+    <span className="be-meta">
+      <span className="be-kind">
+        <span className="be-type">{LABEL[p.type]}</span>
+        {cat && <span className="be-cat"><span aria-hidden="true">·</span> <Marked text={cat} words={words!} /></span>}
+      </span>
+      {d && <time className="be-date" dateTime={p.date}>{d}</time>}
+    </span>
+  );
+}
+
+/** a post's tags, each once (the CMS's "Near AI" and "NEAR AI" are one); a search's words marked */
+function Tags({ p, words = NO_WORDS }: { p: BlogItem; words?: string[] }) {
   const seen = new Map<string, string>();
   for (const t of tagsOf(p)) if (!seen.has(tagKey(t))) seen.set(tagKey(t), t);
-  return seen.size ? <span className="be-ctags">{[...seen].map(([k, n]) => <span key={k}>{n}</span>)}</span> : null;
+  return seen.size ? <span className="be-ctags">{[...seen].map(([k, n]) => <span key={k}><Marked text={n} words={words} /></span>)}</span> : null;
 }
 
 /** why a post found by its content is listed: the passage, its words marked; on a video, that it is said in it */
@@ -266,11 +280,11 @@ export function BlogE({ live = NONE }: { live?: BlogItem[] }) {
             <li key={p.id} className="be-cell">
               <a className="be-card" {...linkOf(p)}>
                 <Pic p={p} lazy />
-                <Meta p={p} />
-                <h3 className="be-card__title">{p.title}</h3>
+                <Meta p={p} words={words} />
+                <h3 className="be-card__title"><Marked text={p.title} words={words} /></h3>
                 {srcOf(p) && <span className="be-src">{srcOf(p)}</span>}
                 {hit && <Passage hit={hit} />}
-                <Tags p={p} />
+                <Tags p={p} words={words} />
               </a>
             </li>
           ))}
