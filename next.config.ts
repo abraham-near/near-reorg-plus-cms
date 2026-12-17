@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
   // Security headers for the site's routes; /admin and /api/admin get theirs from src/proxy.ts, which stays the only source there. No
   // Content-Security-Policy (embeds: YouTube, Luma, the films). X-Frame-Options only stops other sites framing ours.
   async headers() {
+    const CMS_NOT_MEDIA = "/cms/:path((?!.*\\.(?:jpe?g|png|webp|avif|gif|mp4|webm)$).*)";
     const security = {
       source: "/:path((?!admin(?:/|$)|api/admin(?:/|$)).*)",
       headers: [
@@ -35,7 +36,8 @@ const nextConfig: NextConfig = {
     };
     const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }];
     if (process.env.SITE_INDEXABLE !== "true") return [security, media, { source: "/:path*", headers: noindex }];
-    return [security, media, ...["/admin/:path*", "/api/:path*", "/cms/:path*", "/r/:path*", "/extra", "/extra/:path*", "/design-system", "/design-system/:path*", "/index", "/home-v:n", "/post-:v(a|b|c|d|v)", "/blog-index-:v", "/analytics-:v", "/community-:v", "/history-:v", "/economics-:v", "/solutions-:v", "/research-:v", "/brand-:v", "/foundation-:v"]
+    // /cms: the blog's pictures and videos may be indexed (image and video search, the sitemap lists them); anything else there keeps noindex
+    return [security, media, ...["/admin/:path*", "/api/:path*", CMS_NOT_MEDIA, "/r/:path*", "/extra", "/extra/:path*", "/design-system", "/design-system/:path*", "/index", "/home-v:n", "/post-:v(a|b|c|d|v)", "/blog-index-:v", "/analytics-:v", "/community-:v", "/history-:v", "/economics-:v", "/solutions-:v", "/research-:v", "/brand-:v", "/foundation-:v"]
       .map((source) => ({ source, headers: noindex }))];
   },
   // Old addresses of pages that moved: Foundation E is the Foundation page now (/near-foundation; versions A–D and F were removed), the blog's directions A–L were removed (J is /blog), and so were homes v1–v6 (v7 is "/") and the first Analytics C; History was /about (A and B are /history-a, -b). Since Nov 19, 2026 the menu's Analytics, Economics, History, Community, Solutions and Research are the X versions at the plain addresses (/<page>-x leads there); the versions they replaced are back at their letters (Analytics C /analytics-c, Economics A /economics-a, History C /history-c, Community B /community-b)

@@ -97,6 +97,46 @@ export async function getLivePosts(): Promise<PostCard[]> {
   return rows.map((r) => toCard(r, media));
 }
 
+/** a live public post's pictures and, for a video post, its video, as the sitemap lists them (Google's image and video sitemaps) */
+export type SitemapVideo = { title: string; description: string; thumbnail: string | null; content?: string; player?: string; duration?: number; publishedAt: string };
+export type SitemapMedia = { slug: string; images: string[]; video: SitemapVideo | null };
+
+/** every live PUBLIC post's cover and body pictures, and its video (an uploaded file while it is in the library, or a player) */
+export async function getSitemapMedia(): Promise<SitemapMedia[]> {
+  "use cache";
+  cacheTag(TAG.posts);
+  const now = new Date();
+  const [rows, next] = await Promise.all([
+    db.post.findMany({
+      where: { ...liveWhere(now), visibility: "PUBLIC" },
+      select: { slug: true, title: true, excerpt: true, metaTitle: true, metaDescription: true, metaImage: true, featuredImage: true, body: true, video: true, publishedAt: true, createdAt: true },
+    }),
+    db.post.findFirst({ where: { status: "PUBLISHED", visibility: "PUBLIC", publishedAt: { gt: now } }, orderBy: { publishedAt: "asc" }, select: { publishedAt: true } }),
+  ]);
+  lifeUntil(next?.publishedAt);
+  const files = rows.flatMap((r) => { const v = safeVideo(r.video); return v?.kind === "file" ? [v.src] : []; });
+  const library = files.length ? await db.media.findMany({ where: { url: { in: files } }, select: { url: true, duration: true } }) : [];
+  const duration = new Map(library.map((m) => [m.url, m.duration]));
+  const ok = (src: string | null | undefined): src is string => !!src && ((src.startsWith("/") && !src.startsWith("//")) || /^https?:\/\//i.test(src));
+  return rows.map((r) => {
+    const v = safeVideo(r.video);
+    const playable = v && (v.kind === "embed" || duration.has(v.src));
+    const seconds = v?.kind === "file" ? duration.get(v.src) : null;
+    return {
+      slug: r.slug,
+      images: [...new Set([r.featuredImage, ...imageUrls(r.body)].filter(ok))].slice(0, 1000),
+      video: v && playable ? {
+        title: r.metaTitle || r.title,
+        description: r.metaDescription || r.excerpt || r.title,
+        thumbnail: [r.featuredImage, r.metaImage].find(ok) ?? null,
+        ...(v.kind === "file" ? { content: v.src } : { player: v.src }),
+        ...(seconds && seconds > 0 ? { duration: Math.round(seconds) } : {}),
+        publishedAt: (r.publishedAt ?? r.createdAt).toISOString(),
+      } : null,
+    };
+  });
+}
+
 /** one live post (PUBLIC or UNLISTED) by its slug, its body ready for the layouts; null when there is none (or not yet) */
 export async function getLivePost(slug: string): Promise<LivePost | null> {
   "use cache";

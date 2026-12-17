@@ -19,7 +19,8 @@ export function siteOrigin(): URL {
 
 /** Never crawled, even at launch: the explorations and their lists, the work copy of the homepage, the CMS. Close to next.config.ts headers().
  *  /cms is not here: it serves the blog's pictures (a 302 to the bucket), which share cards (X, LinkedIn: they obey robots.txt) and image search must
- *  be able to fetch (Dec 9). Its responses keep their noindex header. */
+ *  be able to fetch (Dec 9). At launch its pictures and videos may be indexed too (image and video search: the sitemap lists them, next.config.ts);
+ *  any other file there keeps its noindex header. */
 export const NEVER_INDEXED = ["/admin", "/api", "/r/", "/extra", "/design-system", "/index", "/home-v", "/post-a", "/post-b", "/post-c", "/post-d", "/post-v", "/blog-index-", "/analytics-", "/community-", "/history-", "/economics-", "/solutions-", "/research-", "/brand-", "/protocol-", "/hero-", "/foundation"];
 
 /** the site's share picture (app/(site)/opengraph-image.jpg, 1200 × 630): the file convention only reaches the home's own segment, and a page's
