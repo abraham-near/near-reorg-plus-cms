@@ -31,12 +31,13 @@ async function readDocs(ids: string[], now: Date): Promise<Map<string, Doc>> {
   for (let i = 0; i < ids.length; i += BATCH) {
     const rows = await db.post.findMany({
       where: { ...listed(now), id: { in: ids.slice(i, i + BATCH) } },
-      select: { id: true, updatedAt: true, body: true, takeaways: true, transcript: true },
+      select: { id: true, updatedAt: true, excerpt: true, body: true, takeaways: true, transcript: true },
     });
     for (const r of rows) {
       out.set(r.id, {
         updatedAt: r.updatedAt.getTime(),
-        blocks: [...cleanTakeaways(r.takeaways), ...htmlBlocks(r.body)].map((t) => block(t, "text")),
+        // the excerpt is the post's dek, shown at its top: read as its first lines, so a match there shows its passage
+        blocks: [...(r.excerpt?.trim() ? [r.excerpt.trim()] : []), ...cleanTakeaways(r.takeaways), ...htmlBlocks(r.body)].map((t) => block(t, "text")),
         transcript: transcriptParagraphs(r.transcript).map((t) => block(t, "transcript")),
       });
     }
@@ -49,8 +50,7 @@ async function build(): Promise<Entry[]> {
   const posts = await db.post.findMany({
     where: listed(now), orderBy: [{ publishedAt: "desc" }, { id: "asc" }],
     select: {
-      id: true, slug: true, updatedAt: true, title: true, excerpt: true, video: true,
-      categories: { select: { category: { select: { name: true } } } }, tags: { select: { name: true } },
+      id: true, slug: true, updatedAt: true, title: true, video: true, tags: { select: { name: true } },
     },
   });
   // a transcript counts only where the post's page shows it: a video that plays (an uploaded one still in the library; posts.ts videoOf)
@@ -71,7 +71,8 @@ async function build(): Promise<Entry[]> {
     if (!d) return [];
     return [{
       slug: p.slug,
-      meta: fold([p.title, p.excerpt ?? "", ...p.tags.map((t) => t.name), ...p.categories.map((c) => c.category.name)].join(" ")),
+      // what the post's card shows (its title and tags): not its categories, which no card shows (the category pills list those)
+      meta: fold([p.title, ...p.tags.map((t) => t.name)].join(" ")),
       blocks: plays(p.id) ? [...d.transcript, ...d.blocks] : d.blocks,
     }];
   });

@@ -73,8 +73,8 @@ export type Hit = { slug: string; in: "text" | "transcript"; parts: string[] };
 export type Found = { phrase: boolean; in: Hit["in"]; parts: string[] };
 
 /**
- * A search inside one post: the exact phrase in one of its blocks, or else every word somewhere in the post (`meta`, its folded title,
- * excerpt, tags and categories, counts for the words missing inside), with at least one inside. null = not found.
+ * A search inside one post: the exact phrase in one of its blocks, or else every word somewhere in the post (`meta`, its folded title and tags,
+ * what its card shows, counts for the words missing inside), with at least one inside. null = not found.
  */
 export function findIn(blocks: Block[], meta: string, words: string[], phrase: string): Found | null {
   if (!words.length) return null;
@@ -95,15 +95,34 @@ export function findIn(blocks: Block[], meta: string, words: string[], phrase: s
 
 const BEFORE = 40, LENGTH = 140;
 
-/** about 140 characters of `raw` around the needles (folded), cut at words, with every needle in it marked */
-export function snippet(raw: string, needles: string[]): string[] {
+type Mark = { a: number; b: number; w: string };
+/** where the needles (folded) are in `raw`, in its own positions, first first (folding changes a text's length) */
+function marksIn(raw: string, needles: string[]): Mark[] {
   const { text, from, to } = foldWithMap(raw);
-  const marks: { a: number; b: number; w: string }[] = [];   // in the original's positions
+  const marks: Mark[] = [];
   for (const w of needles) {
     for (let i = findWord(text, w); i >= 0; i = findWord(text, w, i + w.length)) marks.push({ a: from[i], b: to[i + w.length - 1], w });
   }
+  return marks.sort((x, y) => x.a - y.a || y.b - x.b);
+}
+
+/** `raw` whole, in turns plain and marked (the odd parts are the words found), as a snippet's parts; [raw] when none is in it */
+export function markWords(raw: string, words: string[]): string[] {
+  const parts: string[] = [];
+  let at = 0;
+  for (const m of marksIn(raw, words)) {
+    if (m.a < at) continue;   // inside one already marked
+    parts.push(raw.slice(at, m.a), raw.slice(m.a, m.b));
+    at = m.b;
+  }
+  parts.push(raw.slice(at));
+  return parts;
+}
+
+/** about 140 characters of `raw` around the needles (folded), cut at words, with every needle in it marked */
+export function snippet(raw: string, needles: string[]): string[] {
+  const marks = marksIn(raw, needles);
   if (!marks.length) return [];
-  marks.sort((x, y) => x.a - y.a || y.b - x.b);
   // start at the mark with the most different needles close after it
   let start = marks[0], most = 0;
   marks.forEach((m, i) => {
@@ -140,13 +159,21 @@ export function parseHits(body: unknown): Hit[] | null {
     && Array.isArray(h.parts) && h.parts.every((p: unknown) => typeof p === "string"));
 }
 
-/** the results: the posts found by their own card (title, excerpt, tags…) in their order, then those found only inside, in the server's order */
+/** every word in `hay` (folded) as `findIn` reads one: from a word's start, a short one whole. How a card is matched, by what it shows */
+export const hasWords = (hay: string, words: string[]) => words.every((w) => findWord(hay, w) >= 0);
+
+/**
+ * the results: the posts found by their own card (what it shows: title, tags…) in their order, then those found only inside, in the server's order.
+ * Every one the server found carries its passage, a card's too, so each result shows why it is listed.
+ */
 export function joinMatches<T extends { id: string }>(all: T[], byCard: (p: T) => boolean, hits: Hit[]): { post: T; hit?: Hit }[] {
   const found = all.filter(byCard), shown = new Set(found.map((p) => p.id)), byId = new Map(all.map((p) => [p.id, p]));
+  const hitOf = new Map<string, Hit>();
+  for (const hit of hits) if (!hitOf.has(`cms-${hit.slug}`)) hitOf.set(`cms-${hit.slug}`, hit);
   const inside: { post: T; hit?: Hit }[] = [];
-  for (const hit of hits) {
-    const post = byId.get(`cms-${hit.slug}`);
+  for (const [id, hit] of hitOf) {
+    const post = byId.get(id);
     if (post && !shown.has(post.id)) { shown.add(post.id); inside.push({ post, hit }); }
   }
-  return [...found.map((post) => ({ post })), ...inside];
+  return [...found.map((post) => ({ post, hit: hitOf.get(post.id) })), ...inside];
 }

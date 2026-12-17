@@ -4,8 +4,9 @@
 // The heading with a short line at its right; the lead post, always on screen (D242) unless a search is on; then the filters and a grid of cards.
 //   - Types: All, Blog, Press, Watch as large words, one at a time, the chosen one in ink with the site's green dot sliding to it (as Go deeper's tabs).
 //     Blog, Press and Watch only show while a live (CMS) post of that type exists; All always does.
-//   - Search, at the row's right: every word in the title, excerpt, source or tags (accents and case ignored), at once; then the posts that have the words
-//     in their text or their video's transcript, asked of the server (/api/blog/search) and listed after those, each with the passage that has them.
+//   - Search, at the row's right: every word in what a card shows, its title, source or tags (accents and case ignored; from a word's start, "ai" whole),
+//     at once; then the posts that have the words in their text (excerpt included) or their video's transcript, asked of the server (/api/blog/search)
+//     and listed after those. Every post the server found shows the passage that has them, a card found by its title too: each result shows why.
 //     Kept in the URL (?q=) to share; "/" focuses it, Esc clears it. While a search is on, the lead is listed with the rest (shown only when it matches).
 //   - Categories: pills under them, several at once (a post in any of them shows), × on a chosen pill, then Clear. The CMS's topic categories the live
 //     posts carry, A to Z (Blog, Press and Watch are the type row's, not pills; live.ts). One row that scrolls sideways, swiped or dragged (Dec 9).
@@ -18,13 +19,13 @@ import type { BlogItem } from "@/components/blog/live";
 import { Button } from "@/components/ui";
 import { href, isExt, type FilterKey, type Type } from "@/components/v3/blog/data";
 import { DEEPER_TAGS, tagKey } from "./tags";
-import { fold, joinMatches, MIN_INSIDE, parseHits, searchPhrase, searchWords, type Hit } from "@/lib/blog/search-text";
+import { fold, hasWords, joinMatches, markWords, MIN_INSIDE, parseHits, searchPhrase, searchWords, type Hit } from "@/lib/blog/search-text";
 import { cmsImg } from "@/lib/media/cms-image";
 import "./blog-e.css";
 
 const STEP = 9;   // cards shown at first, and added by each Show more
 const PAUSE_MS = 250, GIVE_UP_MS = 5000;   // the search inside the posts: asked after a pause in the typing, and given up on after 5 s
-const NONE: BlogItem[] = [], NO_HITS: Hit[] = [];
+const NONE: BlogItem[] = [], NO_HITS: Hit[] = [], NO_WORDS: string[] = [];
 const LABEL: Record<Type, string> = { read: "Blog", story: "Press", watch: "Watch" };
 const TABS: { key: FilterKey; label: string }[] = [{ key: "all", label: "All" }, { key: "read", label: "Blog" }, { key: "story", label: "Press" }, { key: "watch", label: "Watch" }];
 const FAILED = "Couldn’t search inside the posts just now.";
@@ -39,10 +40,10 @@ const linkOf = (p: BlogItem) => { const h = href(p); return isExt(h) ? { href: h
 const tagsOf = (p: BlogItem) => p.tags ?? DEEPER_TAGS[p.id] ?? [];
 /** a post's topic categories (the pills) */
 const catsOf = (p: BlogItem) => p.cats ?? [];
-/** what a search reads of a post */
-const textOf = (p: BlogItem) => fold([p.title, p.excerpt ?? "", p.source, ...tagsOf(p), ...catsOf(p)].join(" "));
 /** the line under the title: a Go deeper item's source (a publication); none for the CMS's posts, whose author (NEAR) is not shown */
 const srcOf = (p: BlogItem) => (p.id.startsWith("cms-") ? null : p.source);
+/** what a search reads of a post's card: what the card shows (its title, source and tags), never its categories, excerpt or hidden author */
+const textOf = (p: BlogItem) => fold([p.title, srcOf(p) ?? "", ...tagsOf(p)].join(" "));
 
 /** a CMS photo comes 640 and 1280 px wide too (lib/media/cms-image.ts): a card a third of the page loads the small one */
 const LEAD_SIZES = "(max-width: 640px) 100vw, (max-width: 1023px) 50vw, 58vw", CARD_SIZES = "(max-width: 640px) 100vw, (max-width: 1023px) 50vw, 34vw";
@@ -51,17 +52,31 @@ function Pic({ p, className = "", lazy, sizes = CARD_SIZES }: { p: BlogItem; cla
   return <span className={`be-pic ${className}`}>{src && <img src={src} {...cmsImg(src, sizes)} alt="" loading={lazy ? "lazy" : undefined} />}</span>;
 }
 
-/** the type, and the date when the post has one */
-function Meta({ p }: { p: BlogItem }) {
-  const d = dateOf(p);
-  return <span className="be-meta"><span className="be-type">{LABEL[p.type]}</span>{d && <time className="be-date" dateTime={p.date}>{d}</time>}</span>;
+/** `text` with the searched words in it marked (as a passage's), or as it is when there is no search */
+function Marked({ text, words }: { text: string; words: string[] }) {
+  if (!words.length) return <>{text}</>;
+  return <>{markWords(text, words).map((t, i) => (i % 2 ? <mark key={i}>{t}</mark> : t))}</>;
 }
 
-/** a post's tags, each once (the CMS's "Near AI" and "NEAR AI" are one) */
-function Tags({ p }: { p: BlogItem }) {
+/** the type, and the date when the post has one. `words`: a search is on, so the post's main category shows after its type, for context */
+function Meta({ p, words }: { p: BlogItem; words?: string[] }) {
+  const d = dateOf(p), cat = words?.length ? catsOf(p)[0] : undefined;
+  return (
+    <span className="be-meta">
+      <span className="be-kind">
+        <span className="be-type">{LABEL[p.type]}</span>
+        {cat && <span className="be-cat"><span aria-hidden="true">·</span> <Marked text={cat} words={words!} /></span>}
+      </span>
+      {d && <time className="be-date" dateTime={p.date}>{d}</time>}
+    </span>
+  );
+}
+
+/** a post's tags, each once (the CMS's "Near AI" and "NEAR AI" are one); a search's words marked */
+function Tags({ p, words = NO_WORDS }: { p: BlogItem; words?: string[] }) {
   const seen = new Map<string, string>();
   for (const t of tagsOf(p)) if (!seen.has(tagKey(t))) seen.set(tagKey(t), t);
-  return seen.size ? <span className="be-ctags">{[...seen].map(([k, n]) => <span key={k}>{n}</span>)}</span> : null;
+  return seen.size ? <span className="be-ctags">{[...seen].map(([k, n]) => <span key={k}><Marked text={n} words={words} /></span>)}</span> : null;
 }
 
 /** why a post found by its content is listed: the passage, its words marked; on a video, that it is said in it */
@@ -158,7 +173,7 @@ export function BlogE({ live = NONE }: { live?: BlogItem[] }) {
   // Both lists of results, the ones found by their card and the ones found inside, narrow the same way.
   const matches = (p: BlogItem) => (tab === "all" || p.type === tab) && (!on.size || catsOf(p).some((c) => on.has(tagKey(c))));
   const list: { post: BlogItem; hit?: Hit }[] = searching
-    ? joinMatches(all, (p) => { const t = textOf(p); return words.every((w) => t.includes(w)); }, hits).filter((r) => matches(r.post))
+    ? joinMatches(all, (p) => hasWords(textOf(p), words), hits).filter((r) => matches(r.post))
     : all.filter((p) => p !== lead && matches(p)).map((post) => ({ post }));
   const leadMatches = !searching && !!lead && matches(lead);
   const chosen = cats.filter((c) => on.has(tagKey(c))).join(" or ");
@@ -265,11 +280,11 @@ export function BlogE({ live = NONE }: { live?: BlogItem[] }) {
             <li key={p.id} className="be-cell">
               <a className="be-card" {...linkOf(p)}>
                 <Pic p={p} lazy />
-                <Meta p={p} />
-                <h3 className="be-card__title">{p.title}</h3>
+                <Meta p={p} words={words} />
+                <h3 className="be-card__title"><Marked text={p.title} words={words} /></h3>
                 {srcOf(p) && <span className="be-src">{srcOf(p)}</span>}
                 {hit && <Passage hit={hit} />}
-                <Tags p={p} />
+                <Tags p={p} words={words} />
               </a>
             </li>
           ))}

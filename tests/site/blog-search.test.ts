@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { htmlBlocks } from '@/lib/blog/search-html'
-import { block, findIn, fold, foldWithMap, joinMatches, parseHits, searchPhrase, searchWords, snippet, wordAt, type Hit } from '@/lib/blog/search-text'
+import { block, findIn, fold, foldWithMap, hasWords, joinMatches, markWords, parseHits, searchPhrase, searchWords, snippet, wordAt, type Hit } from '@/lib/blog/search-text'
 
 // The blog index's search inside the posts (lib/blog/search-text.ts, search-html.ts): the rules, without a database or a browser.
 const find = (blocks: string[], q: string, meta = '') => findIn(blocks.map((b) => block(b, 'text')), fold(meta), searchWords(q), searchPhrase(q))
@@ -155,8 +155,27 @@ describe('joining the results', () => {
   const all = ['a', 'b', 'c', 'd'].map((s) => ({ id: `cms-${s}`, title: s }))
   const hit = (slug: string): Hit => ({ slug, in: 'text', parts: ['', slug, ''] })
   it('lists the ones found by their card first, then the server\'s order, each once, and no unknown slug', () => {
-    const r = joinMatches(all, (p) => p.title === 'c', [hit('d'), hit('gone'), hit('c'), hit('a'), hit('d')])
-    expect(r.map((x) => [x.post.title, !!x.hit])).toEqual([['c', false], ['d', true], ['a', true]])
+    const r = joinMatches(all, (p) => p.title === 'c' || p.title === 'b', [hit('d'), hit('gone'), hit('c'), hit('a'), hit('d')])
+    expect(r.map((x) => x.post.title)).toEqual(['b', 'c', 'd', 'a'])
+  })
+  it('gives every post the server found its passage, a card\'s too; a card it did not find has none', () => {
+    const r = joinMatches(all, (p) => p.title === 'c' || p.title === 'b', [hit('d'), hit('c'), hit('a')])
+    expect(r.map((x) => [x.post.title, x.hit?.slug ?? null])).toEqual([['b', null], ['c', 'c'], ['d', 'd'], ['a', 'a']])
+  })
+  it('marks the searched words in a whole title, as a passage marks them, and leaves a title without them as it is', () => {
+    expect(markWords('NEAR’s Private Shard: private by design', searchWords('private'))).toEqual(['NEAR’s ', 'Private', ' Shard: ', 'private', ' by design'])
+    expect(markWords('Introducing NEAR AI Private Inference', searchWords('private ai'))).toEqual(['Introducing NEAR ', 'AI', ' ', 'Private', ' Inference'])
+    expect(markWords('Chain Signatures', searchWords('ai'))).toEqual(['Chain Signatures'])   // not the "ai" in "chain"
+    expect(markWords('Café Protocols', searchWords('cafe protocol'))).toEqual(['', 'Café', ' ', 'Protocol', 's'])
+  })
+  it('matches a card by its words as the server does: from a word\'s start, a short one whole', () => {
+    const card = fold('Chain Signatures on NEAR Protocol · Near AI')
+    expect(hasWords(card, searchWords('protocol'))).toBe(true)
+    expect(hasWords(card, searchWords('ai'))).toBe(true)
+    expect(hasWords(card, searchWords('sign near'))).toBe(true)
+    expect(hasWords(fold('Chain Signatures'), searchWords('ai'))).toBe(false)   // not the "ai" in "chain"
+    expect(hasWords(fold('Linear scaling'), searchWords('near'))).toBe(false)
+    expect(hasWords(card, searchWords('protocol money'))).toBe(false)   // every word
   })
   it('reads only an answer in the right shape', () => {
     expect(parseHits({ hits: [hit('a'), { slug: 1 }, null, { slug: 'b', in: 'title', parts: [] }, { slug: 'c', in: 'text', parts: [1] }] })).toEqual([hit('a')])
