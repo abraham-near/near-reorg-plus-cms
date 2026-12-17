@@ -73,8 +73,8 @@ export type Hit = { slug: string; in: "text" | "transcript"; parts: string[] };
 export type Found = { phrase: boolean; in: Hit["in"]; parts: string[] };
 
 /**
- * A search inside one post: the exact phrase in one of its blocks, or else every word somewhere in the post (`meta`, its folded title,
- * excerpt, tags and categories, counts for the words missing inside), with at least one inside. null = not found.
+ * A search inside one post: the exact phrase in one of its blocks, or else every word somewhere in the post (`meta`, its folded title and tags,
+ * what its card shows, counts for the words missing inside), with at least one inside. null = not found.
  */
 export function findIn(blocks: Block[], meta: string, words: string[], phrase: string): Found | null {
   if (!words.length) return null;
@@ -140,13 +140,21 @@ export function parseHits(body: unknown): Hit[] | null {
     && Array.isArray(h.parts) && h.parts.every((p: unknown) => typeof p === "string"));
 }
 
-/** the results: the posts found by their own card (title, excerpt, tags…) in their order, then those found only inside, in the server's order */
+/** every word in `hay` (folded) as `findIn` reads one: from a word's start, a short one whole. How a card is matched, by what it shows */
+export const hasWords = (hay: string, words: string[]) => words.every((w) => findWord(hay, w) >= 0);
+
+/**
+ * the results: the posts found by their own card (what it shows: title, tags…) in their order, then those found only inside, in the server's order.
+ * Every one the server found carries its passage, a card's too, so each result shows why it is listed.
+ */
 export function joinMatches<T extends { id: string }>(all: T[], byCard: (p: T) => boolean, hits: Hit[]): { post: T; hit?: Hit }[] {
   const found = all.filter(byCard), shown = new Set(found.map((p) => p.id)), byId = new Map(all.map((p) => [p.id, p]));
+  const hitOf = new Map<string, Hit>();
+  for (const hit of hits) if (!hitOf.has(`cms-${hit.slug}`)) hitOf.set(`cms-${hit.slug}`, hit);
   const inside: { post: T; hit?: Hit }[] = [];
-  for (const hit of hits) {
-    const post = byId.get(`cms-${hit.slug}`);
+  for (const [id, hit] of hitOf) {
+    const post = byId.get(id);
     if (post && !shown.has(post.id)) { shown.add(post.id); inside.push({ post, hit }); }
   }
-  return [...found.map((post) => ({ post })), ...inside];
+  return [...found.map((post) => ({ post, hit: hitOf.get(post.id) })), ...inside];
 }

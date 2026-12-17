@@ -56,9 +56,15 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('search (database)', () => {
     await make('archived', { status: 'ARCHIVED', body: said })
     await make('scheduled', { publishedAt: new Date(Date.now() + 86_400_000), body: said })
     await make('unlisted', { visibility: 'UNLISTED', body: said })
+    await make('excerpt-only', { excerpt: `The ${word}dek in the excerpt.`, body: '<p>Nothing else.</p>' })
+    await make('category-only', {
+      body: '<p>Nothing else.</p>',
+      categories: { create: { category: { create: { name: `${word}cat topic`, slug: `${prefix}-cat` } } } },
+    })
   })
   afterAll(async () => {
     await db.post.deleteMany({ where: { slug: { startsWith: prefix } } })
+    await db.category.deleteMany({ where: { slug: { startsWith: prefix } } })
     await db.media.deleteMany({ where: { url: { startsWith: `/cms/${prefix}` } } })
   })
 
@@ -71,6 +77,12 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('search (database)', () => {
     const video = body.hits.find((h: { slug: string }) => h.slug === `${prefix}-video`)
     expect(video).toEqual({ slug: `${prefix}-video`, in: 'transcript', parts: ['We call it ', `${word} money`, '.'] })
     expect(body.hits[0]).toEqual({ slug: `${prefix}-phrase-new`, in: 'text', parts: ['All about ', `${word} money`, '.'] })
+  })
+
+  it('reads the excerpt as the post\'s first lines, with its passage; never a category, which no card shows', async () => {
+    const { body } = await ask(`${word}dek`)
+    expect(body.hits).toEqual([{ slug: `${prefix}-excerpt-only`, in: 'text', parts: ['The ', `${word}dek`, ' in the excerpt.'] }])
+    expect(await slugs(`${word}cat`)).toEqual([])
   })
 
   it('drops a post taken down within 15 s, and shows an edit, reading only what changed', async () => {

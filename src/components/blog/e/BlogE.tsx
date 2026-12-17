@@ -4,8 +4,9 @@
 // The heading with a short line at its right; the lead post, always on screen (D242) unless a search is on; then the filters and a grid of cards.
 //   - Types: All, Blog, Press, Watch as large words, one at a time, the chosen one in ink with the site's green dot sliding to it (as Go deeper's tabs).
 //     Blog, Press and Watch only show while a live (CMS) post of that type exists; All always does.
-//   - Search, at the row's right: every word in the title, excerpt, source or tags (accents and case ignored), at once; then the posts that have the words
-//     in their text or their video's transcript, asked of the server (/api/blog/search) and listed after those, each with the passage that has them.
+//   - Search, at the row's right: every word in what a card shows, its title, source or tags (accents and case ignored; from a word's start, "ai" whole),
+//     at once; then the posts that have the words in their text (excerpt included) or their video's transcript, asked of the server (/api/blog/search)
+//     and listed after those. Every post the server found shows the passage that has them, a card found by its title too: each result shows why.
 //     Kept in the URL (?q=) to share; "/" focuses it, Esc clears it. While a search is on, the lead is listed with the rest (shown only when it matches).
 //   - Categories: pills under them, several at once (a post in any of them shows), × on a chosen pill, then Clear. The CMS's topic categories the live
 //     posts carry, A to Z (Blog, Press and Watch are the type row's, not pills; live.ts). One row that scrolls sideways, swiped or dragged (Dec 9).
@@ -18,7 +19,7 @@ import type { BlogItem } from "@/components/blog/live";
 import { Button } from "@/components/ui";
 import { href, isExt, type FilterKey, type Type } from "@/components/v3/blog/data";
 import { DEEPER_TAGS, tagKey } from "./tags";
-import { fold, joinMatches, MIN_INSIDE, parseHits, searchPhrase, searchWords, type Hit } from "@/lib/blog/search-text";
+import { fold, hasWords, joinMatches, MIN_INSIDE, parseHits, searchPhrase, searchWords, type Hit } from "@/lib/blog/search-text";
 import { cmsImg } from "@/lib/media/cms-image";
 import "./blog-e.css";
 
@@ -39,10 +40,10 @@ const linkOf = (p: BlogItem) => { const h = href(p); return isExt(h) ? { href: h
 const tagsOf = (p: BlogItem) => p.tags ?? DEEPER_TAGS[p.id] ?? [];
 /** a post's topic categories (the pills) */
 const catsOf = (p: BlogItem) => p.cats ?? [];
-/** what a search reads of a post */
-const textOf = (p: BlogItem) => fold([p.title, p.excerpt ?? "", p.source, ...tagsOf(p), ...catsOf(p)].join(" "));
 /** the line under the title: a Go deeper item's source (a publication); none for the CMS's posts, whose author (NEAR) is not shown */
 const srcOf = (p: BlogItem) => (p.id.startsWith("cms-") ? null : p.source);
+/** what a search reads of a post's card: what the card shows (its title, source and tags), never its categories, excerpt or hidden author */
+const textOf = (p: BlogItem) => fold([p.title, srcOf(p) ?? "", ...tagsOf(p)].join(" "));
 
 /** a CMS photo comes 640 and 1280 px wide too (lib/media/cms-image.ts): a card a third of the page loads the small one */
 const LEAD_SIZES = "(max-width: 640px) 100vw, (max-width: 1023px) 50vw, 58vw", CARD_SIZES = "(max-width: 640px) 100vw, (max-width: 1023px) 50vw, 34vw";
@@ -158,7 +159,7 @@ export function BlogE({ live = NONE }: { live?: BlogItem[] }) {
   // Both lists of results, the ones found by their card and the ones found inside, narrow the same way.
   const matches = (p: BlogItem) => (tab === "all" || p.type === tab) && (!on.size || catsOf(p).some((c) => on.has(tagKey(c))));
   const list: { post: BlogItem; hit?: Hit }[] = searching
-    ? joinMatches(all, (p) => { const t = textOf(p); return words.every((w) => t.includes(w)); }, hits).filter((r) => matches(r.post))
+    ? joinMatches(all, (p) => hasWords(textOf(p), words), hits).filter((r) => matches(r.post))
     : all.filter((p) => p !== lead && matches(p)).map((post) => ({ post }));
   const leadMatches = !searching && !!lead && matches(lead);
   const chosen = cats.filter((c) => on.has(tagKey(c))).join(" or ");
