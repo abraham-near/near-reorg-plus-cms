@@ -10,7 +10,7 @@ import { AdminApiError } from '@/cms/lib/client'
 import { safeUrl, sanitizeRichHtml } from '@/cms/lib/sanitize'
 import { getExtensions } from './extensions'
 import { SlashCommand } from './extensions/SlashCommand'
-import { OPEN_IMAGE_PICKER_EVENT } from './extensions/slash-items'
+import { FLUSH_EDITOR_EVENT, OPEN_IMAGE_PICKER_EVENT } from './extensions/slash-items'
 import { imageFilesFrom, uploadImagesAt, type ImageUploadHandlers } from './extensions/ImageUpload'
 import { BLOCK_MENU_EVENT, type BlockMenuRequest, type DragHandleStorage } from './extensions/DragHandle'
 import { htmlForEditor } from './legacy-html'
@@ -185,13 +185,18 @@ export default function BlockEditor({ value, onChange, editable = true, placehol
       if (!editor.state.selection.empty) editor.commands.setTextSelection(editor.state.selection.to)
       setBlockMenu(request)
     }
+    // A field inside a block (a video's caption) leaves: send the change now, as the editor's own blur does, so a save clicked
+    // right after it has the latest text.
+    const flushNow = () => flush()
     dom.addEventListener(OPEN_IMAGE_PICKER_EVENT, openImagePicker)
     dom.addEventListener(BLOCK_MENU_EVENT, openBlockMenu)
+    dom.addEventListener(FLUSH_EDITOR_EVENT, flushNow)
     return () => {
       dom.removeEventListener(OPEN_IMAGE_PICKER_EVENT, openImagePicker)
       dom.removeEventListener(BLOCK_MENU_EVENT, openBlockMenu)
+      dom.removeEventListener(FLUSH_EDITOR_EVENT, flushNow)
     }
-  }, [editor])
+  }, [editor, flush])
   // Deliver the final value when the editor goes away (navigation, remount).
   useEffect(() => () => flush(), [flush])
 

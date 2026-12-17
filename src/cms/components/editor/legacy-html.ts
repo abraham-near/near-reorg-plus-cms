@@ -1,6 +1,6 @@
 import { escapeHtml, sanitizeRichHtml } from '@/cms/lib/sanitize'
 
-const customBlocks = new Set(['embed-block', 'taskList', 'taskItem', 'callout', 'figures', 'footnote'])
+const customBlocks = new Set(['embed-block', 'video', 'taskList', 'taskItem', 'callout', 'figures', 'footnote'])
 const modeledTags = new Set(['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'STRONG', 'B', 'EM', 'I', 'S', 'DEL', 'U', 'MARK', 'CODE', 'PRE', 'BLOCKQUOTE', 'UL', 'OL', 'LI', 'BR', 'HR', 'A', 'IMG'])
 const modeledAttributes: Record<string, Set<string>> = {
   A: new Set(['href', 'target', 'rel']),
@@ -10,6 +10,8 @@ const modeledAttributes: Record<string, Set<string>> = {
 }
 
 function needsPreservation(element: Element): boolean {
+  // a bare <video> of our library (older posts) opens as a Video block; the sanitizer already dropped any other
+  if (element.tagName === 'VIDEO' && element.getAttribute('src')) return false
   if (customBlocks.has(element.getAttribute('data-type') ?? '') || element.classList.contains('cms-editor-table')) return false
   if (!modeledTags.has(element.tagName)) return true
   if ([...element.attributes].some(({ name }) => !modeledAttributes[element.tagName]?.has(name))) return true

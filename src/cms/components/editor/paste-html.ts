@@ -1,4 +1,5 @@
-import { isAllowedEmbed, sanitizeRichHtml } from '@/cms/lib/sanitize'
+import { sanitizeRichHtml } from '@/cms/lib/sanitize'
+import { embedSrc } from '@/cms/lib/embeds'
 
 /*
  * Clipboard HTML → editor HTML. Pasting never creates a preserved raw HTML block: Google Docs, Word
@@ -181,8 +182,8 @@ function clean(element: Element, insideLink: boolean) {
   }
   if (tag === 'IFRAME') {
     // An embeddable iframe becomes an embed block; the editor checks the provider.
-    const src = element.getAttribute('src') ?? ''
-    if (!isAllowedEmbed(src)) {
+    const src = embedSrc(element.getAttribute('src'))
+    if (!src) {
       element.remove()
       return
     }

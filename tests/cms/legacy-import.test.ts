@@ -19,7 +19,7 @@ describe('legacy import: Builder blocks', () => {
     expect(out.html).toContain('<img src="/cms/abc.jpg" alt="" width="800" height="600">')
     expect(out.html).toContain('<p>Two</p>')
     expect(out.html).toContain('href="https://gov.example"')
-    expect(out.html).toMatch(/<div data-type="embed-block"><iframe src="https:\/\/www\.youtube\.com\/embed\/zwXL-umvm6E"/)
+    expect(out.html).toMatch(/<div data-type="embed-block"><iframe src="https:\/\/www\.youtube-nocookie\.com\/embed\/zwXL-umvm6E"/)
     expect(out.rawBlocks).toBe(0)
   })
 
@@ -51,7 +51,7 @@ describe('legacy import: WordPress and Medium HTML', () => {
   it('keeps tables as editor tables, and YouTube as embeds (figure, iframe, bare URL, [embed])', () => {
     expect(convert('<figure class="wp-block-table"><table style="x"><tbody><tr><td colspan="2" class="c">A</td></tr></tbody></table></figure>').html)
       .toBe('<table class="cms-editor-table"><tbody><tr><td colspan="2">A</td></tr></tbody></table>')
-    const embed = (id: string) => `<div data-type="embed-block"><iframe src="https://www.youtube.com/embed/${id}"`
+    const embed = (id: string) => `<div data-type="embed-block"><iframe src="https://www.youtube-nocookie.com/embed/${id}"`
     expect(convert('<figure class="wp-block-embed"><div class="wp-block-embed__wrapper">\nhttps://youtu.be/4CKvfYJTjxk\n</div></figure>').html).toContain(embed('4CKvfYJTjxk'))
     expect(convert('<p><iframe src="https://www.youtube.com/embed/MwqUVbV7N1s" width="560"></iframe></p>').html).toContain(embed('MwqUVbV7N1s'))
     expect(convert('https://www.youtube.com/watch?v=MwqUVbV7N1s').html).toContain(embed('MwqUVbV7N1s'))

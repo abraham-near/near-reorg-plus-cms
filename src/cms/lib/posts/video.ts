@@ -1,8 +1,8 @@
 // A video post's video (Post.video): an uploaded file of the media library, or a YouTube/Vimeo player
 // URL. One parser for the editor (browser) and the API, so it has no server-only imports.
 // The public site checks the stored value again on its own (src/lib/blog/video.ts).
-// The body's embed block keeps its own parser (editor/extensions/EmbedBlock.ts): it rewrites
-// existing embeds on every save, so it must not change with this one.
+// The body's embeds use it too (src/cms/lib/embeds.ts): it rewrites existing embeds on every save, so
+// it must stay idempotent (its own output comes back unchanged).
 
 /** An uploaded MP4/WebM, exactly as the media library stores it (/cms/<name>.<ext>). MOV is not
  *  accepted: QuickTime files do not play reliably in Chrome or Firefox. */
