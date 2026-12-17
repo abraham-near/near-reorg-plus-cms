@@ -88,6 +88,8 @@
 .be-clear { padding: 6px 4px; font-size: var(--type-small); font-weight: 500; text-decoration: underline; text-decoration-thickness: var(--hair); text-underline-offset: 3px; white-space: nowrap; }
 .be-empty { padding: 24px 0 40px; font-size: var(--type-body); line-height: var(--type-body-lh); color: var(--muted); }
 .be-empty .be-clear { color: var(--ink); }
+.be-empty[data-busy] { min-height: 50vh; }   /* the footer stays off the screen while the answer comes */
+.be-note { padding-top: 20px; font-size: var(--type-small); line-height: var(--type-small-lh); color: var(--muted); }
 
 /* the grid: cells three to a row, ruled; a + at each cell's top left, and at the row's top right */
 .be-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: var(--hair) solid var(--line-strong); border-left: var(--hair) solid var(--line-strong); }
@@ -101,6 +103,11 @@
 .be-card .be-meta { margin-top: 18px; }
 .be-card__title { margin-top: 12px; font-size: var(--type-h4); line-height: var(--type-h4-lh); letter-spacing: var(--type-h4-tr); font-weight: var(--type-h4-w); text-wrap: pretty; }
 .be-card .be-src { margin-top: 10px; }
+/* a search that found the post inside: the passage, four lines at most, its words marked as a post's highlight (post.css) */
+.be-hit { display: block; margin-top: 12px; font-size: var(--type-small); line-height: var(--type-small-lh); color: var(--graphite); }
+.be-hit__in { display: block; margin-bottom: 4px; font-size: var(--type-caption); font-weight: 500; letter-spacing: var(--type-caption-tr); color: var(--ink); }
+.be-hit__x { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; overflow-wrap: anywhere; }
+.be-hit mark { padding: 0 0.12em; background: rgb(0 220 141 / 0.22); color: inherit; }
 .be-card .be-ctags { margin-top: auto; padding-top: 18px; }
 
 .be-more { display: flex; justify-content: center; padding-top: clamp(40px, 6vh, 64px); }
