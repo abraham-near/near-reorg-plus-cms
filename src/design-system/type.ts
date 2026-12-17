@@ -42,11 +42,11 @@ export const step = (n: number) => STEPS.find((s) => s.n === n)!;
 export type Role = { name: string; label: string; step: number; fam: Fam; w: number; lh: number; tr: number; upper?: boolean; job: string; sample: string };
 /** the roles the components read: one size, face, weight, line height and tracking each */
 export const ROLES: Role[] = [
-  { name: "--type-display", label: "Display", step: 6, fam: "book", w: 500, lh: 0.96, tr: -0.035, job: "The Close's line, the biggest statements", sample: "Built for you" },
-  { name: "--type-h1", label: "H1", step: 5, fam: "book", w: 500, lh: 0.98, tr: -0.035, job: "Every page hero", sample: "An economy that grows stronger" },
-  { name: "--type-h2", label: "H2", step: 4, fam: "book", w: 500, lh: 1.04, tr: -0.025, job: "Section headings, big figures", sample: "Real usage, real revenue" },
-  { name: "--type-h3-lg", label: "H3 large", step: 3, fam: "book", w: 500, lh: 1.08, tr: -0.02, job: "Step titles, mid statements", sample: "Settled in one block" },
-  { name: "--type-h3", label: "H3", step: 2, fam: "book", w: 500, lh: 1.12, tr: -0.015, job: "Sub-sections, big card titles", sample: "The settlement asset" },
+  { name: "--type-display", label: "Display", step: 6, fam: "book", w: 400, lh: 0.96, tr: -0.035, job: "The Close's line, the biggest statements", sample: "Built for you" },
+  { name: "--type-h1", label: "H1", step: 5, fam: "book", w: 400, lh: 0.98, tr: -0.035, job: "Every page hero", sample: "An economy that grows stronger" },
+  { name: "--type-h2", label: "H2", step: 4, fam: "book", w: 400, lh: 1.04, tr: -0.025, job: "Section headings, big figures", sample: "Real usage, real revenue" },
+  { name: "--type-h3-lg", label: "H3 large", step: 3, fam: "book", w: 400, lh: 1.08, tr: -0.02, job: "Step titles, mid statements", sample: "Settled in one block" },
+  { name: "--type-h3", label: "H3", step: 2, fam: "book", w: 400, lh: 1.12, tr: -0.015, job: "Sub-sections, big card titles", sample: "The settlement asset" },
   { name: "--type-h4", label: "H4", step: 1, fam: "regular", w: 500, lh: 1.25, tr: -0.008, job: "Card and feature titles", sample: "Chain signatures" },
   { name: "--type-lede", label: "Lede", step: 1, fam: "regular", w: 400, lh: 1.45, tr: -0.006, job: "The paragraph under a heading", sample: "One account, every chain, no bridges." },
   { name: "--type-body", label: "Body", step: 0, fam: "regular", w: 400, lh: 1.55, tr: 0, job: "Running text", sample: "Validators stake NEAR to produce blocks and earn rewards." },
@@ -70,6 +70,11 @@ export const FONT: Record<Fam, string> = {
   mono: "var(--font-montreal-mono), ui-monospace, monospace",
 };
 export const FAM_NAME: Record<Fam, string> = { book: "Montreal Book", regular: "Montreal Regular", kepler: "Kepler Cond. Italic", mono: "Montreal Mono" };
+/** every weight a role names has its own file (styles/fonts.ts): Book 400, Regular 400, Medium 500 (the regular family's 500), Mono 400, Kepler 500.
+ *  Book has no 500 cut, so the Book roles say 400: what the browser drew all along */
+export const FILES: Record<Fam, number[]> = { book: [400], regular: [400, 500], kepler: [500], mono: [400] };
+/** the face a role is drawn in, by family and weight */
+export const faceName = (fam: Fam, w: number) => (fam === "regular" && w === 500 ? "Montreal Medium" : FAM_NAME[fam]);
 
 /** today's global tokens (styles/tokens.css) and the role each now points at, so old names keep working until they are gone */
 export const ALIASES: Record<string, string> = {

@@ -53,6 +53,9 @@
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 }
 
+/* One Montreal family (audit Dec 15, item 02): the menu's name for it points at the site's, which carries Regular 400 and Medium 500 */
+:root { --font-montreal-nav: var(--font-montreal); }
+
 /* Headings (h1, h2, h3) on every page of the site: the words in PP Neue Montreal Book and the accent in Kepler Std Medium Condensed Italic Display, as in
    the homepage's hero. The pages name their fonts through variables (some resolved on an ancestor, e.g. --sans-display: var(--sans)), so each alias is set
    again on the heading itself; monospaced labels (--font-mono and its kin) keep their face. */

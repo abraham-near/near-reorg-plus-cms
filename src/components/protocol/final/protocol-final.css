@@ -110,7 +110,7 @@
 .pr-f .pf-code__ln { display: grid; grid-template-columns: 56px auto; }
 .pr-f .pf-code__no { padding-right: 24px; text-align: right; color: rgb(38 38 38 / 0.32); user-select: none; }
 .pr-f .pf-code__t { white-space: pre; }
-.pr-f .pf-t-k, .pr-f .pf-t-y { color: var(--ink); font-weight: 500; }
+.pr-f .pf-t-k, .pr-f .pf-t-y { color: var(--ink); font-weight: 400; }
 .pr-f .pf-t-s { color: var(--green-text); }
 .pr-f .pf-t-d { color: var(--muted); }
 /* the code types on (Dec 4, ./DevCode.tsx): the untyped rest stays in place, transparent (no reflow, still read by a screen reader); a line not yet

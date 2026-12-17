@@ -151,7 +151,7 @@
 .pr-b .pb-code__ln { display: grid; grid-template-columns: 48px auto; padding-right: 24px; }
 .pr-b .pb-code__no { padding-right: 18px; text-align: right; color: rgb(38 38 38 / 0.32); user-select: none; }
 .pr-b .pb-code__t { white-space: pre; }
-.pr-b .pb-t-k { color: var(--ink); font-weight: 500; }
+.pr-b .pb-t-k { color: var(--ink); font-weight: 400; }
 .pr-b .pb-t-s { color: var(--green-text); }
 .pr-b .pb-t-d { color: var(--muted); }
 .pr-b .pb-t-y { color: var(--graphite); font-style: italic; }
