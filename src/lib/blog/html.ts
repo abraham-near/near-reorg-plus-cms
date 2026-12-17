@@ -5,6 +5,7 @@
 import DOMPurify from "isomorphic-dompurify";
 import { cmsSrcSet, SIZES } from "@/lib/media/cms-image";
 import { embedSrc, ownMediaPath, ownOrigins } from "@/lib/blog/embeds";
+import { youtubeFacade } from "@/lib/blog/youtube";
 
 /** how wide a body picture is drawn, for its srcset: the text column, wider ("wide"), the screen ("bleed"); a pair's picture, half the wider frame */
 const FIG_SIZES: Record<string, string> = { col: SIZES.column, wide: "(max-width: 1100px) 100vw, 1200px", bleed: SIZES.full };
@@ -64,7 +65,7 @@ const PURIFY = {
 const safeSrc = (v: string | null) => !!v && ((v.startsWith("/") && !v.startsWith("//")) || /^https?:\/\//i.test(v));
 
 const text = (el: Element) => (el.textContent || "").replace(/\s+/g, " ").trim();
-const isBlank = (el: Element) => !text(el) && !el.querySelector("img, iframe, video");
+const isBlank = (el: Element) => !text(el) && !el.querySelector("img, iframe, video, .pb-yt");
 /** the text of a tree with a space between blocks (textContent runs "Title</h2><p>Text" together) */
 const BLOCK = /^(P|H[1-6]|LI|BLOCKQUOTE|PRE|TD|TH|FIGCAPTION|FIGURE|DIV|UL|OL|TABLE|TR|BR|HR)$/;
 function plain(node: Node): string {
@@ -97,6 +98,18 @@ export function prepareBody(html: string, media: Record<string, MediaInfo> = {},
     f.setAttribute("loading", "lazy");
     f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
     if (!f.getAttribute("title")) f.setAttribute("title", "Embedded player");
+    // a YouTube video: its thumbnail until the reader presses play (lib/blog/youtube.ts); Body.tsx loads the player then
+    const yt = youtubeFacade(src);
+    if (!yt) return;
+    const a = doc.createElement("a");
+    a.className = "pb-yt"; a.href = yt.watch; a.setAttribute("data-yt", yt.player);
+    a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener noreferrer"); a.setAttribute("aria-label", "Play the YouTube video");
+    const img = doc.createElement("img");
+    img.className = "pb-yt__img"; img.src = yt.thumb; img.alt = ""; img.setAttribute("loading", "lazy"); img.setAttribute("decoding", "async");
+    img.setAttribute("width", "480"); img.setAttribute("height", "360");
+    const btn = doc.createElement("span"); btn.className = "pb-yt__btn"; btn.setAttribute("aria-hidden", "true");
+    a.append(img, btn);
+    f.replaceWith(a);
   });
   // videos only from our own media library (their sources and poster too); one with nothing of ours left goes, with a figure it was alone in
   const origins = ownOrigins();
@@ -105,7 +118,8 @@ export function prepareBody(html: string, media: Record<string, MediaInfo> = {},
     if (v.tagName !== "VIDEO") return;
     const poster = ownMediaPath(v.getAttribute("poster"), "image", origins);
     if (poster) v.setAttribute("poster", poster); else v.removeAttribute("poster");
-    v.setAttribute("controls", ""); v.setAttribute("preload", "metadata"); v.setAttribute("playsinline", "");
+    // with a poster to show, nothing of the file loads until play; without one, its first frame (a few KB) stands in for it
+    v.setAttribute("controls", ""); v.setAttribute("preload", poster ? "none" : "metadata"); v.setAttribute("playsinline", "");
   });
   frag.querySelectorAll("source:not([src])").forEach((s) => s.remove());
   frag.querySelectorAll("video").forEach((v) => {
@@ -263,7 +277,7 @@ export function prepareBody(html: string, media: Record<string, MediaInfo> = {},
       case "FIGURE": {
         if (b.getAttribute("data-type") === "figures") { const s = stats(b); if (s) b.replaceWith(s); else b.remove(); break; }
         if (b.getAttribute("data-type") === "video") { b.replaceWith(videoFigure(b)); break; }
-        if (b.querySelector("iframe, video")) { b.classList.add("pb-embed"); break; }
+        if (b.querySelector("iframe, video, .pb-yt")) { b.classList.add("pb-embed"); break; }
         const img = b.querySelector("img");
         if (!img) break;
         const cap = b.querySelector("figcaption");
@@ -290,8 +304,8 @@ export function prepareBody(html: string, media: Record<string, MediaInfo> = {},
       }
       case "DIV": {
         if (b.getAttribute("data-type") === "embed-block") {
-          if (!b.querySelector("iframe")) b.remove();
-          else { b.className = "pb-embed"; b.querySelector("iframe")!.removeAttribute("class"); }
+          if (!b.querySelector("iframe, .pb-yt")) b.remove();
+          else { b.className = "pb-embed"; b.querySelector("iframe")?.removeAttribute("class"); }
         } else if (b.hasAttribute("data-callout")) b.classList.add("pb-callout");
         break;
       }

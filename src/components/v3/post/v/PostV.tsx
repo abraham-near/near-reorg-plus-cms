@@ -7,9 +7,10 @@
 // 8 + 4 like the facts row above it: the video under Published and Watch, the transcript under Share, as tall as the video and scrolling inside
 // itself; the text below keeps the split (the body on the left, the key takeaways under Share). Under 1100px it all stacks again and the
 // transcript is a closed <details> under the video (Transcript.tsx). Either way the whole text is in the HTML for search engines and AI assistants.
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { SplitText } from "gsap/SplitText";
 import { useScrollMotion, type MotionCtx } from "@/lib/motion/scroll";
+import { autoplaySrc, youtubeFacade } from "@/lib/blog/youtube";
 import type { Video } from "@/lib/blog/video";
 import { TextLink } from "@/components/ui";
 import { mountGrid } from "../../blog/grid";
@@ -36,13 +37,23 @@ function mount(root: HTMLElement, ctx: MotionCtx) {
 const source = (v: Video) => (v.kind === "file" ? "Video" : v.src.includes("vimeo") ? "Vimeo" : "YouTube");
 
 export function Player({ video, title, poster }: { video: Video; title: string; poster?: string }) {
+  // a YouTube video waits as its thumbnail (the cover when the post has one) until the reader presses play (lib/blog/youtube.ts)
+  const yt = video.kind === "embed" ? youtubeFacade(video.src) : null;
+  const [playing, setPlaying] = useState(false);
+  const frame = (src: string) => <iframe src={src} title={title} loading="lazy" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"
+    sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox"
+    allow="autoplay; fullscreen; picture-in-picture; encrypted-media" />;
   return (
     <div className="pb-embed pv-player">
       {video.kind === "file"
         ? <video src={video.src} poster={poster} controls playsInline preload="metadata" aria-label={title} />
-        : <iframe src={video.src} title={title} loading="lazy" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"
-          sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox"
-          allow="autoplay; fullscreen; picture-in-picture; encrypted-media" />}
+        : yt && !playing
+          ? <a className="pb-yt" href={yt.watch} target="_blank" rel="noopener noreferrer" aria-label={`Play: ${title}`}
+              onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; e.preventDefault(); setPlaying(true); }}>
+              <img className="pb-yt__img" src={poster ?? yt.thumb} alt="" decoding="async" fetchPriority="high" />
+              <span className="pb-yt__btn" aria-hidden="true" />
+            </a>
+          : frame(yt ? autoplaySrc(yt.player) : video.src)}
     </div>
   );
 }

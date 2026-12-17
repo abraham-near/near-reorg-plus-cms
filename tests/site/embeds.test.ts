@@ -16,11 +16,18 @@ describe('ownMediaPath (site)', () => {
 describe('prepareBody: embeds', () => {
   afterEach(() => vi.unstubAllEnvs())
 
-  it('shows older posts\' YouTube players in privacy mode, sandboxed', () => {
-    const { html } = prepareBody('<div data-type="embed-block"><iframe src="https://www.youtube.com/embed/UevLP1rZNVA"></iframe></div>')
-    expect(html).toContain('src="https://www.youtube-nocookie.com/embed/UevLP1rZNVA"')
-    expect(html).toContain('sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"')
+  it('shows a YouTube player as its thumbnail, loading the privacy-mode player only on play', () => {
+    const { html } = prepareBody('<div data-type="embed-block"><iframe src="https://www.youtube.com/embed/UevLP1rZNVA?start=30"></iframe></div>')
+    expect(html).not.toContain('<iframe')
+    expect(html).toContain('<a class="pb-yt" href="https://www.youtube.com/watch?v=UevLP1rZNVA&amp;t=30s" data-yt="https://www.youtube-nocookie.com/embed/UevLP1rZNVA?start=30" target="_blank" rel="noopener noreferrer" aria-label="Play the YouTube video">')
+    expect(html).toContain('<img class="pb-yt__img" src="https://i.ytimg.com/vi/UevLP1rZNVA/hqdefault.jpg" alt="" loading="lazy" decoding="async" width="480" height="360">')
     expect(html).toContain('class="pb-embed"')
+  })
+
+  it('keeps other players as sandboxed iframes', () => {
+    const { html } = prepareBody('<div data-type="embed-block"><iframe src="https://vimeo.com/76979871"></iframe></div>')
+    expect(html).toContain('src="https://player.vimeo.com/video/76979871"')
+    expect(html).toContain('sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"')
   })
 
   it('drops players and videos from anywhere else', () => {
@@ -33,7 +40,8 @@ describe('prepareBody: embeds', () => {
   it('draws the Video block and older bare videos as a captioned figure', () => {
     vi.stubEnv('SITE_ORIGIN', 'https://near.org')
     const { html } = prepareBody('<figure data-type="video"><video src="https://near.org/cms/a1b2c3d4e5f60718.mp4" poster="/cms/a1b2c3d4e5f60718.webp"></video><figcaption>The launch</figcaption></figure><video src="/cms/961b3c95cf5f6411.mp4" muted loop></video>')
-    expect(html).toContain('<figure class="pb-embed pb-video" data-reveal=""><video src="/cms/a1b2c3d4e5f60718.mp4" poster="/cms/a1b2c3d4e5f60718.webp" controls="" preload="metadata" playsinline=""></video><figcaption class="pb-cap">The launch</figcaption></figure>')
-    expect(html).toContain('<figure class="pb-embed pb-video" data-reveal=""><video src="/cms/961b3c95cf5f6411.mp4"')
+    expect(html).toContain('<figure class="pb-embed pb-video" data-reveal=""><video src="/cms/a1b2c3d4e5f60718.mp4" poster="/cms/a1b2c3d4e5f60718.webp" controls="" preload="none" playsinline=""></video><figcaption class="pb-cap">The launch</figcaption></figure>')
+    // no poster: its first frame stands in, so a little of the file loads
+    expect(html).toContain('<figure class="pb-embed pb-video" data-reveal=""><video src="/cms/961b3c95cf5f6411.mp4" muted="" loop="" controls="" preload="metadata"')
   })
 })
