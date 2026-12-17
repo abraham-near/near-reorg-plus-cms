@@ -11,6 +11,7 @@ import TaskList from '@tiptap/extension-task-list'
 import { ReactNodeViewRenderer } from '@tiptap/react'
 import { SafeTaskItem } from './TaskItem'
 import { EmbedBlock } from './EmbedBlock'
+import { VideoBlock } from './VideoBlock'
 import { DragHandle } from './DragHandle'
 import { FindReplace } from './FindReplace'
 import { BlockKeymap } from './block-actions'
@@ -65,7 +66,7 @@ export function getExtensions(options: EditorExtensionOptions | string = {}) {
     CodeBlockLowlight.configure({ lowlight }),
     Table.configure({ resizable: true, HTMLAttributes: { class: 'cms-editor-table' } }), TableRow, TableHeader, TableCell,
     TaskList, SafeTaskItem,
-    EmbedBlock, Callout, FiguresBlock, Footnote, DragHandle, FindReplace, BlockKeymap, ImageUpload,
+    EmbedBlock, VideoBlock, Callout, FiguresBlock, Footnote, DragHandle, FindReplace, BlockKeymap, ImageUpload,
     Placeholder.configure({
       includeChildren: true,
       showOnlyCurrent: true,

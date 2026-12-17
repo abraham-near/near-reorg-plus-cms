@@ -51,7 +51,9 @@ describe('safeUrl', () => {
 
 describe('embeds', () => {
   it('allows known hosts over https only', () => {
-    expect(isAllowedEmbed('https://www.youtube-nocookie.com/embed/abc')).toBe(true)
+    expect(isAllowedEmbed('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ')).toBe(true)
+    // a player path that is not a video is refused, even on YouTube
+    expect(isAllowedEmbed('https://www.youtube-nocookie.com/embed/abc')).toBe(false)
     expect(isAllowedEmbed('http://www.youtube.com/embed/abc')).toBe(false)
     expect(isAllowedEmbed('https://evil.com/?youtube.com')).toBe(false)
     expect(isAllowedEmbed('https://youtube.com.evil.com/embed')).toBe(false)
@@ -68,9 +70,9 @@ describe('sanitizeRichHtml', () => {
   })
   it('keeps allowed iframes sandboxed and drops others', () => {
     const out = sanitizeRichHtml(
-      '<iframe src="https://www.youtube-nocookie.com/embed/a"></iframe><iframe src="https://evil.com/x"></iframe>',
+      '<iframe src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"></iframe><iframe src="https://evil.com/x"></iframe>',
     )
-    expect(out).toContain('youtube-nocookie.com/embed/a')
+    expect(out).toContain('youtube-nocookie.com/embed/dQw4w9WgXcQ')
     expect(out).toContain('sandbox=')
     expect(out).not.toContain('evil.com')
   })

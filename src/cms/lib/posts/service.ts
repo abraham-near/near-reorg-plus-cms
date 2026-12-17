@@ -9,7 +9,7 @@ import { saveRevision } from '@/cms/lib/revisions'
 import { revalidatePost } from '@/cms/lib/cache-tags'
 import { isValidSlug } from '@/cms/lib/utils'
 import { rateLimit } from '@/cms/lib/rate-limit'
-import { prepareBody } from './body'
+import { assertEmbedsAllowed, bodyVideos, prepareBody } from './body'
 import { postSelect, type AdminPost } from './select'
 import { createPostSchema, updatePostSchema, type PostInput } from './schema'
 import { assertTokenPostWrite } from './token-rules'
@@ -69,6 +69,20 @@ async function validateVideo(tx: Prisma.TransactionClient, input: PostInput, pre
   if (!input.video || input.video === previous?.video || !isCmsVideoUrl(input.video)) return
   const media = await tx.media.findUnique({ where: { url: input.video }, select: { mimeType: true } })
   if (!media || !VIDEO_MIMES.has(media.mimeType)) throw new HttpError(400, 'The video must be an MP4 or WebM file from the media library')
+}
+
+/**
+ * A video the body adds must be an MP4 or WebM of the media library. Only the ones new in this save are checked, so a post whose
+ * file was force-deleted from the library can still be saved and restored (as for the post's own video).
+ */
+async function validateBodyVideos(tx: Prisma.TransactionClient, body: string, previous?: AdminPost) {
+  const before = bodyVideos(previous?.body ?? '')
+  const added = [...bodyVideos(body)].filter((url) => !before.has(url))
+  if (!added.length) return
+  const found = await tx.media.findMany({ where: { url: { in: added } }, select: { url: true, mimeType: true } })
+  const ok = new Set(found.filter((media) => VIDEO_MIMES.has(media.mimeType)).map((media) => media.url))
+  const missing = added.filter((url) => !ok.has(url))
+  if (missing.length) throw new HttpError(400, `These videos are not MP4 or WebM files of the media library: ${missing.slice(0, 3).join(', ')}`)
 }
 
 /**
@@ -164,16 +178,20 @@ async function prepare(tx: Prisma.TransactionClient, input: PostInput, user: Ses
   if (when.status === 'PUBLISHED' && isRetiredSlug(input.slug ?? previous?.slug ?? '')) throw new HttpError(409, RETIRED_SLUG)
   await validateTaxonomy(tx, input)
   await validateVideo(tx, input, previous)
+  // API and MCP writes hear what would be dropped; the editor only ever sends embeds it allows
+  if (user.via === 'token' && input.body !== undefined) assertEmbedsAllowed(input.body)
   const sync = await transcriptSync(tx, input, previous)
   input = await videoCategories(tx, input, previous)
   const { categoryIds, tagIds, body, expectedUpdatedAt: _expected, autoSlug: _auto, ...fields } = input
   void _expected
   void _auto
+  const prepared = body !== undefined || !previous ? prepareBody(body) : undefined
+  if (prepared !== undefined) await validateBodyVideos(tx, prepared, previous)
   return {
     ...fields,
     ...sync,
     ...when,
-    ...(body !== undefined || !previous ? { body: prepareBody(body) } : {}),
+    ...(prepared !== undefined ? { body: prepared } : {}),
     lastEditedById: user.id,
     ...(categoryIds !== undefined ? { categories: { ...(previous ? { deleteMany: {} } : {}), create: categoryIds.map((categoryId, position) => ({ categoryId, position })) } } : {}),
     ...(tagIds !== undefined ? { tags: { ...(previous ? { set: [] } : {}), connect: tagIds.map((id) => ({ id })) } } : {}),

@@ -1,21 +1,10 @@
 import { Node } from '@tiptap/core'
 import { ReactNodeViewRenderer } from '@tiptap/react'
-import { isAllowedEmbed, safeUrl } from '@/cms/lib/sanitize'
+import { embedSrc } from '@/cms/lib/embeds'
 import { EmbedBlockView } from '../node-views/EmbedBlockView'
 
-export function embedUrl(value: string): string | null {
-  if (!safeUrl(value)) return null
-  try {
-    const url = new URL(value)
-    if (url.protocol !== 'https:') return null
-    if (['youtube.com', 'www.youtube.com', 'youtu.be'].includes(url.hostname)) {
-      const id = url.hostname === 'youtu.be' ? url.pathname.slice(1) : url.pathname === '/watch' ? url.searchParams.get('v') : null
-      if (id && /^[\w-]{11}$/.test(id)) return `https://www.youtube-nocookie.com/embed/${id}`
-    }
-    if (['vimeo.com', 'www.vimeo.com'].includes(url.hostname) && /^\/\d+$/.test(url.pathname)) return `https://player.vimeo.com/video${url.pathname}`
-    return isAllowedEmbed(url.href) ? url.href : null
-  } catch { return null }
-}
+/** A link or player URL → the player to embed (src/cms/lib/embeds.ts: YouTube in privacy mode, Vimeo, Luma, Spotify, SoundCloud), or null. */
+export const embedUrl = (value: string): string | null => embedSrc(value)
 export const EmbedBlock = Node.create({
   name: 'embedBlock', group: 'block', atom: true, draggable: true,
   addAttributes() { return { url: { default: '', rendered: false, parseHTML: (element) => element.querySelector('iframe')?.getAttribute('src') ?? '' } } },

@@ -4,6 +4,7 @@
 // Plus the small text helpers: heading ids, word count, reading time. Runs on the server only (jsdom, through isomorphic-dompurify).
 import DOMPurify from "isomorphic-dompurify";
 import { cmsSrcSet, SIZES } from "@/lib/media/cms-image";
+import { embedSrc, ownMediaPath, ownOrigins } from "@/lib/blog/embeds";
 
 /** how wide a body picture is drawn, for its srcset: the text column, wider ("wide"), the screen ("bleed"); a pair's picture, half the wider frame */
 const FIG_SIZES: Record<string, string> = { col: SIZES.column, wide: "(max-width: 1100px) 100vw, 1200px", bleed: SIZES.full };
@@ -52,17 +53,13 @@ export function summarize(text: string, max = 160) {
 /** the URLs of a body's images (to look their sizes up in the Media table) */
 export const imageUrls = (html: string) => [...html.matchAll(/<img\b[^>]*?\ssrc="([^"]+)"/gi)].map((m) => m[1]);
 
-// The CMS's own sanitizer settings (src/cms/lib/sanitize.ts), and its embed hosts: an iframe from anywhere else is dropped.
+// The CMS's own sanitizer settings (src/cms/lib/sanitize.ts); what may be embedded is in ./embeds (iframe players, our own videos).
 const PURIFY = {
   ADD_TAGS: ["iframe", "figure", "figcaption", "video", "source"],
-  ADD_ATTR: ["allow", "allowfullscreen", "frameborder", "target", "rel", "controls", "loop", "muted", "playsinline", "poster", "colspan", "rowspan", "data-type", "data-callout", "data-footnote", "data-size"],
+  ADD_ATTR: ["allow", "allowfullscreen", "frameborder", "target", "rel", "controls", "loop", "muted", "playsinline", "poster", "preload", "colspan", "rowspan", "data-type", "data-callout", "data-footnote", "data-size"],
   FORBID_TAGS: ["style", "form", "input", "button", "textarea", "select", "object", "embed", "base", "meta", "link"],
-  FORBID_ATTR: ["style"],
+  FORBID_ATTR: ["style", "autoplay"],
   ALLOW_DATA_ATTR: false,
-};
-const EMBED_HOSTS = new Set(["www.youtube-nocookie.com", "www.youtube.com", "youtube.com", "player.vimeo.com", "lu.ma", "luma.com", "open.spotify.com", "w.soundcloud.com", "docs.google.com"]);
-const embedOk = (src: string | null) => {
-  try { const u = new URL(src || ""); return u.protocol === "https:" && EMBED_HOSTS.has(u.hostname); } catch { return false; }
 };
 const safeSrc = (v: string | null) => !!v && ((v.startsWith("/") && !v.startsWith("//")) || /^https?:\/\//i.test(v));
 
@@ -91,8 +88,32 @@ export function prepareBody(html: string, media: Record<string, MediaInfo> = {},
     return to;
   };
 
-  // iframes only from the embed hosts, every src / href safe
-  frag.querySelectorAll("iframe").forEach((f) => { if (!embedOk(f.getAttribute("src"))) f.remove(); });
+  // iframes only as an allowed player (YouTube rewritten to its privacy mode), sandboxed
+  frag.querySelectorAll("iframe").forEach((f) => {
+    const src = embedSrc(f.getAttribute("src"));
+    if (!src) { f.remove(); return; }
+    f.setAttribute("src", src);
+    f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation allow-popups");
+    f.setAttribute("loading", "lazy");
+    f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    if (!f.getAttribute("title")) f.setAttribute("title", "Embedded player");
+  });
+  // videos only from our own media library (their sources and poster too); one with nothing of ours left goes, with a figure it was alone in
+  const origins = ownOrigins();
+  frag.querySelectorAll("video, source").forEach((v) => {
+    if (v.hasAttribute("src")) { const own = ownMediaPath(v.getAttribute("src"), "video", origins); if (own) v.setAttribute("src", own); else v.removeAttribute("src"); }
+    if (v.tagName !== "VIDEO") return;
+    const poster = ownMediaPath(v.getAttribute("poster"), "image", origins);
+    if (poster) v.setAttribute("poster", poster); else v.removeAttribute("poster");
+    v.setAttribute("controls", ""); v.setAttribute("preload", "metadata"); v.setAttribute("playsinline", "");
+  });
+  frag.querySelectorAll("source:not([src])").forEach((s) => s.remove());
+  frag.querySelectorAll("video").forEach((v) => {
+    if (v.getAttribute("src") || v.querySelector("source[src]")) return;
+    const fig = v.parentElement?.tagName === "FIGURE" ? v.parentElement : null;
+    if (fig && fig.querySelectorAll("img, iframe, video").length === 1) fig.remove(); else v.remove();
+  });
+  // every other src / href safe
   frag.querySelectorAll("[src]").forEach((e) => { if (!safeSrc(e.getAttribute("src"))) e.removeAttribute("src"); });
   frag.querySelectorAll("a[target=_blank]").forEach((a) => a.setAttribute("rel", "noopener noreferrer"));
 
@@ -182,6 +203,16 @@ export function prepareBody(html: string, media: Record<string, MediaInfo> = {},
     if (note) { const p = el("p", "pb-stats__note"); p.textContent = note; box.append(p); }
     return list.children.length ? box : null;
   };
+  // the editor's Video block: <figure data-type="video"><video …></video><figcaption>…</figcaption></figure>, in the embeds' 16:9 frame
+  const videoFigure = (b: Element) => {
+    const fig = el("figure", "pb-embed pb-video"); fig.setAttribute("data-reveal", "");
+    const video = b.querySelector("video");
+    if (!video) return fig;
+    fig.append(video);
+    const cap = text(b.querySelector("figcaption") ?? el("i"));
+    if (cap) { const c = el("figcaption", "pb-cap"); c.textContent = cap; fig.append(c); }
+    return fig;
+  };
   // a callout: its first paragraph is the title, the rest the text
   const callout = (b: Element) => {
     b.className = "pb-callout"; b.setAttribute("data-reveal", "");
@@ -231,11 +262,17 @@ export function prepareBody(html: string, media: Record<string, MediaInfo> = {},
       }
       case "FIGURE": {
         if (b.getAttribute("data-type") === "figures") { const s = stats(b); if (s) b.replaceWith(s); else b.remove(); break; }
+        if (b.getAttribute("data-type") === "video") { b.replaceWith(videoFigure(b)); break; }
         if (b.querySelector("iframe, video")) { b.classList.add("pb-embed"); break; }
         const img = b.querySelector("img");
         if (!img) break;
         const cap = b.querySelector("figcaption");
         b.replaceWith(figure(img, cap ? text(cap) : null));
+        break;
+      }
+      case "VIDEO": {
+        // a video on its own line (older posts): the same figure as the editor's Video block
+        const fig = el("figure"); b.replaceWith(fig); fig.append(b); fig.replaceWith(videoFigure(fig));
         break;
       }
       case "PRE": {

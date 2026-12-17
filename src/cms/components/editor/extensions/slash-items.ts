@@ -1,10 +1,12 @@
 import type { Editor } from '@tiptap/core'
 import type { LucideIcon } from 'lucide-react'
-import { ChartColumn, Code2, Asterisk, FileCode2, Image, Images, Info, List, ListChecks, ListOrdered, Minus, MonitorPlay, Pilcrow, Quote, Table2, TextQuote } from 'lucide-react'
+import { ChartColumn, Code2, Asterisk, FileCode2, Film, Image, Images, Info, List, ListChecks, ListOrdered, Minus, MonitorPlay, Pilcrow, Quote, Table2, TextQuote } from 'lucide-react'
 
 export type SlashGroup = 'Text' | 'Lists' | 'Media' | 'Layout' | 'Advanced'
 /** Dispatched on the editor DOM: the image picker lives in React (BlockEditor listens). */
 export const OPEN_IMAGE_PICKER_EVENT = 'cms:open-image-picker'
+/** Dispatched on the editor DOM by a field inside a block when it loses focus: BlockEditor sends the latest HTML at once. */
+export const FLUSH_EDITOR_EVENT = 'cms:flush-editor'
 export interface SlashItem {
   id: string
   title: string
@@ -39,7 +41,9 @@ export const SLASH_ITEMS: SlashItem[] = [
     run: (editor) => { editor.view.dom.dispatchEvent(new CustomEvent(OPEN_IMAGE_PICKER_EVENT, { bubbles: true })) } },
   { id: 'pair', title: 'Image pair', description: 'Pick two photos: they sit side by side', group: 'Media', aliases: ['pair', 'two images', 'side by side', 'gallery', 'photos', 'diptych'], tile: Images,
     run: (editor) => { editor.view.dom.dispatchEvent(new CustomEvent(OPEN_IMAGE_PICKER_EVENT, { bubbles: true })) } },
-  { id: 'embed', title: 'Embed', description: 'YouTube, Vimeo, Spotify, Luma…', group: 'Media', aliases: ['youtube', 'vimeo', 'video', 'iframe', 'spotify', 'soundcloud', 'luma', 'media'], tile: MonitorPlay,
+  { id: 'video', title: 'Video', description: 'An MP4 or WebM from the library', group: 'Media', aliases: ['video', 'mp4', 'webm', 'movie', 'clip', 'film', 'upload'], tile: Film,
+    run: (editor) => { editor.chain().focus().insertContent({ type: 'videoBlock', attrs: { src: '' } }).run() } },
+  { id: 'embed', title: 'Embed', description: 'YouTube, Vimeo, Spotify, SoundCloud, Luma', group: 'Media', aliases: ['youtube', 'vimeo', 'video', 'iframe', 'spotify', 'soundcloud', 'luma', 'media'], tile: MonitorPlay,
     run: (editor) => { editor.chain().focus().insertContent({ type: 'embedBlock', attrs: { url: '' } }).run() } },
   { id: 'quote', title: 'Quote', description: 'Pull a quote out of the text', group: 'Layout', shortcut: '>', aliases: ['blockquote', 'citation', 'cite'], tile: Quote,
     run: (editor) => { editor.chain().focus().clearNodes().setBlockquote().run() } },

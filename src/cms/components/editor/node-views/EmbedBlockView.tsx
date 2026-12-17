@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { NodeViewWrapper, useEditorState, type NodeViewProps } from '@tiptap/react'
 import { embedUrl } from '../extensions/EmbedBlock'
+import { EMBED_PROVIDERS } from '@/cms/lib/embeds'
 
 export function EmbedBlockView({ node, editor, updateAttributes, deleteNode }: NodeViewProps) {
   const editable = useEditorState({ editor, selector: ({ editor: current }) => current.isEditable })
@@ -12,7 +13,7 @@ export function EmbedBlockView({ node, editor, updateAttributes, deleteNode }: N
   const src = embedUrl(String(node.attrs.url))
   const save = () => {
     const url = embedUrl(input)
-    if (!url) { setError('Enter an HTTPS URL from an allowed embed provider.')
+    if (!url) { setError(`Paste a link from ${EMBED_PROVIDERS}. For your own video, use the Video block.`)
       return }
     updateAttributes({ url })
       setEditing(false)

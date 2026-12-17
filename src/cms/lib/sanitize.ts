@@ -1,4 +1,5 @@
 import DOMPurify from 'isomorphic-dompurify'
+import { embedSrc, ownMediaPath } from './embeds'
 
 const HTML_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 
@@ -23,37 +24,20 @@ export function safeUrl(value: unknown, opts: { allowRelative?: boolean } = { al
   }
 }
 
-/** Hosts whose iframes may appear in CMS-authored HTML. Exact host match only. */
-export const EMBED_HOSTS = new Set([
-  'www.youtube-nocookie.com',
-  'www.youtube.com',
-  'youtube.com',
-  'player.vimeo.com',
-  'lu.ma',
-  'luma.com',
-  'open.spotify.com',
-  'w.soundcloud.com',
-  'docs.google.com',
-])
-
-export function isAllowedEmbed(src: unknown): boolean {
-  if (typeof src !== 'string') return false
-  try {
-    const url = new URL(src)
-    return url.protocol === 'https:' && EMBED_HOSTS.has(url.hostname)
-  } catch {
-    return false
-  }
-}
+// The embeds a body may hold (iframe players, our own videos) are defined in ./embeds, shared with the editor and the API.
+export { EMBED_HOSTS, isAllowedEmbed } from './embeds'
 
 let hooked = false
 function installHooks() {
   if (hooked) return
   hooked = true
   DOMPurify.addHook('uponSanitizeElement', (node, data) => {
-    if (data.tagName === 'iframe' && !isAllowedEmbed((node as Element).getAttribute?.('src'))) {
-      node.parentNode?.removeChild(node)
-    }
+    if (data.tagName !== 'iframe') return
+    // an iframe only as a player we allow, its src rewritten to the stored form (YouTube → youtube-nocookie.com)
+    const el = node as Element
+    const src = embedSrc(el.getAttribute?.('src'))
+    if (src) el.setAttribute('src', src)
+    else node.parentNode?.removeChild(node)
   })
   DOMPurify.addHook('afterSanitizeAttributes', (node) => {
     const el = node as Element
@@ -66,6 +50,37 @@ function installHooks() {
       el.setAttribute('loading', 'lazy')
       el.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin')
     }
+    // a video (and its sources and poster) only from our own media library, as its /cms/… path
+    if (el.tagName === 'VIDEO' || el.tagName === 'SOURCE') {
+      const src = el.getAttribute('src')
+      if (src !== null) {
+        const own = ownMediaPath(src, 'video')
+        if (own) el.setAttribute('src', own)
+        else el.removeAttribute('src')
+      }
+    }
+    if (el.tagName === 'VIDEO') {
+      const poster = el.getAttribute('poster')
+      if (poster !== null) {
+        const own = ownMediaPath(poster, 'image')
+        if (own) el.setAttribute('poster', own)
+        else el.removeAttribute('poster')
+      }
+      el.setAttribute('controls', '')
+      el.setAttribute('preload', 'metadata')
+    }
+  })
+}
+
+/** A video with nothing of ours left to play goes (its src or every source was from elsewhere). */
+function dropEmptyVideos(root: ParentNode) {
+  root.querySelectorAll('source:not([src])').forEach((source) => source.remove())
+  root.querySelectorAll('video').forEach((video) => {
+    if (video.getAttribute('src') || video.querySelector('source[src]')) return
+    // its figure goes with it when the video was all it held (a caption alone would be left)
+    const figure = video.parentElement?.tagName === 'FIGURE' ? video.parentElement : null
+    if (figure && figure.querySelectorAll('img, iframe, video').length === 1) figure.remove()
+    else video.remove()
   })
 }
 
@@ -76,13 +91,21 @@ function installHooks() {
  */
 export function sanitizeRichHtml(html: string): string {
   installHooks()
-  return DOMPurify.sanitize(html, {
-    ADD_TAGS: ['iframe', 'figure', 'figcaption', 'video', 'source'],
-    ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'target', 'rel', 'controls', 'loop', 'muted', 'playsinline', 'poster', 'colspan', 'rowspan', 'data-type', 'data-callout', 'data-footnote', 'data-size'],
-    FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select', 'object', 'embed', 'base', 'meta', 'link'],
-    FORBID_ATTR: ['style'],
-    ALLOW_DATA_ATTR: false,
-  })
+  if (!/<video\b/i.test(html)) return DOMPurify.sanitize(html, PURIFY)
+  const fragment = DOMPurify.sanitize(html, { ...PURIFY, RETURN_DOM_FRAGMENT: true })
+  dropEmptyVideos(fragment)
+  const box = fragment.ownerDocument.createElement('div')
+  box.append(fragment)
+  return box.innerHTML
+}
+
+const PURIFY = {
+  ADD_TAGS: ['iframe', 'figure', 'figcaption', 'video', 'source'],
+  ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'target', 'rel', 'controls', 'loop', 'muted', 'playsinline', 'poster', 'preload', 'colspan', 'rowspan', 'data-type', 'data-callout', 'data-footnote', 'data-size'],
+  FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select', 'object', 'embed', 'base', 'meta', 'link'],
+  // autoplay: a video in a post starts only when the reader presses play
+  FORBID_ATTR: ['style', 'autoplay'],
+  ALLOW_DATA_ATTR: false,
 }
 
 /**

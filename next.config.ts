@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { MOVED_POSTS } from "./src/cms/lib/posts/removed";
+import { cspHeaders } from "./src/lib/csp";
 
 const nextConfig: NextConfig = {
   // Railway runs the standalone server (Dockerfile: server.js and only the node_modules it uses, not the whole project), so the image is small
@@ -12,8 +13,9 @@ const nextConfig: NextConfig = {
   experimental: { globalNotFound: true },
   // A confidential work in progress: until launch every response asks search engines not to index it (with app/robots.ts and the site layout's meta
   // robots). At launch (SITE_INDEXABLE=true, src/lib/site.ts) only the explorations, the CMS and the API keep the header (src/lib/site.ts NEVER_INDEXED).
-  // Security headers for the site's routes; /admin and /api/admin get theirs from src/proxy.ts, which stays the only source there. No
-  // Content-Security-Policy (embeds: YouTube, Luma, the films). X-Frame-Options only stops other sites framing ours.
+  // Security headers for the site's routes; /admin and /api/admin get theirs from src/proxy.ts, which stays the only source there. A
+  // Content-Security-Policy for frames and media only (src/lib/csp.ts), reporting until CSP_ENFORCE=true. X-Frame-Options only stops other
+  // sites framing ours.
   async headers() {
     const security = {
       source: "/:path((?!admin(?:/|$)|api/admin(?:/|$)).*)",
@@ -23,6 +25,7 @@ const nextConfig: NextConfig = {
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         { key: "X-Frame-Options", value: "SAMEORIGIN" },
         { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ...cspHeaders(),
       ],
     };
     // the files in public/ (films, pictures, icons): Next serves them with max-age=0, so every page view re-asked for each one and every deploy (a new
