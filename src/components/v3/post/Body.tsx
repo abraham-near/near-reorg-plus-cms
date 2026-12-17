@@ -8,6 +8,7 @@ import { isExt } from "../blog/data";
 import { Arrow, Photo } from "../blog/parts";
 import type { Article, Block, Img, MorePost } from "./article";
 import { cmsImg, SIZES } from "@/lib/media/cms-image";
+import { playFacade } from "@/lib/blog/youtube";
 
 /** **bold** and *italic* inside a string */
 export function inline(t: string): ReactNode[] {
@@ -34,7 +35,11 @@ export function Figure({ img, cls = "", eager, size }: { img: Img; cls?: string;
 
 /** notes: "aside" = a note box under its paragraph; "margin" = the note first, for a layout that floats it beside the paragraph; "foot" = numbered footnotes */
 export function Body({ article, notes = "aside" }: { article: Article; notes?: "aside" | "margin" | "foot" }) {
-  if ("html" in article.body) return <div className="pb-body pb-body--html" dangerouslySetInnerHTML={{ __html: article.body.html }} />;
+  // a press on a YouTube thumbnail (lib/blog/youtube.ts) loads its player here; a modified click (new tab) keeps the link to YouTube
+  if ("html" in article.body) return <div className="pb-body pb-body--html" dangerouslySetInnerHTML={{ __html: article.body.html }} onClick={(e) => {
+    const a = (e.target as Element).closest?.("a.pb-yt");
+    if (a instanceof HTMLAnchorElement && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0 && playFacade(a)) e.preventDefault();
+  }} />;
   let h = 0, fn = 0;
   const one = (b: Block, i: number): ReactNode => {
     switch (b.k) {
