@@ -194,7 +194,7 @@
   .pr-f .pf-dev__side { padding-top: 32px; }
 }
 @media (max-width: 859px) {
-  .pr-f { --l-pad: 20px; }
+  /* --l-pad: the system's 24 px on phones too (was 20; Dec 18) */
   .pr-f .pf-proof { grid-template-columns: minmax(0, 1fr); }
   .pr-f .pf-proof .pf-fig { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: baseline; column-gap: 16px; padding: 20px var(--l-pad); }
   .pr-f .pf-proof .pf-fig + .pf-fig { border-top: var(--hair) solid var(--l-line); }
