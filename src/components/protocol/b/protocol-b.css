@@ -2,7 +2,7 @@
    from its motion, arrivals, the proof strip's green rule) at the homepage's weight, from the proof strip down to the close; the hero on bare paper with
    its live scene (canvas, net.ts); one dark band (the chapter) joined to the grid by a spacer row above and below. Sections are spaced by empty ruled
    rows (.l-spacer), not by bare paper. Motion only under .pr-b[data-motion]. Scoped under .pr-b. */
-.pr-b { --top: clamp(132px, 16vh, 176px); --pb-gap: clamp(72px, 10vh, 128px); --l-pad: clamp(24px, 2.6vw, 40px);
+.pr-b { --top: clamp(132px, 16vh, 176px); --pb-gap: clamp(72px, 10vh, 128px); --l-pad: var(--ui-pad-x, 24px); /* the system's cell inset (ui/system.css): text at the margin + 24, as /history, /research, /economics (Dec 18; was 2.6vw, 37 px at 1440) */
   background: var(--paper-0); overflow-x: clip; }
 .pr-b :focus-visible:not(.ui-btn, .ui-link) { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
 .pr-b [id] { scroll-margin-top: 96px; }
@@ -198,7 +198,7 @@
   .pr-b .pb-idx__i::before { display: none; }
 }
 @media (max-width: 859px) {
-  .pr-b { --pb-gap: 52px; --l-pad: 20px; }
+  .pr-b { --pb-gap: 52px; }   /* --l-pad stays the system's 24 px on phones too (/history, /research: text at 46 px at 390) */
   .pr-b .pb-hero { padding-top: 132px; }
   .pr-b .pb-hero__art { margin-top: 36px; }
   .pr-b .pb-cv--hero { height: 340px; }
