@@ -2,13 +2,13 @@
 import { useEffect, useRef } from "react";
 
 // Timeline's only script (rendered inside .ui-tl; it draws nothing). On wide screens with motion on, when the line does not fit its width, it pins
-// the timeline: data-pin on the root, which then runs (--ui-tl-run) about 60 % of a screen of scroll per moment while the stage holds at the middle
+// the timeline: data-pin on the root, which then runs (--ui-tl-run) `per` screens of scroll per moment (0.6 by default) while the stage holds at the middle
 // of the screen (sticky, its height measured into --ui-tl-h). Through that run the track travels sideways, eased toward the scroll, so that one
 // moment at a time sits at the centre (is-on, aria-current; its neighbours is-near). Otherwise it does nothing: the rail scrolls by hand.
 const WIDE = "(min-width: 860px)";
-const PER = 0.6;   // screens of scroll per moment
+const PER = 0.6;   // screens of scroll per moment, unless the page sets its own (Timeline's `per`)
 
-export function TimelineSync() {
+export function TimelineSync({ per = PER }: { per?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const root = ref.current?.closest<HTMLElement>(".ui-tl");
@@ -63,7 +63,7 @@ export function TimelineSync() {
       if (!wide.matches || still.matches || track.scrollWidth <= rail.clientWidth + 1) return;
       pinned = true;
       root.dataset.pin = "";
-      root.style.setProperty("--ui-tl-run", `${Math.round(innerHeight * PER * (items.length - 1))}px`);
+      root.style.setProperty("--ui-tl-run", `${Math.round(innerHeight * per *(items.length - 1))}px`);
       root.style.setProperty("--ui-tl-h", `${stage.offsetHeight}px`);
       x = target().x;
       frame();
@@ -79,6 +79,6 @@ export function TimelineSync() {
       wide.removeEventListener("change", decide); still.removeEventListener("change", decide);
       unpin();
     };
-  }, []);
+  }, [per]);
   return <span ref={ref} hidden />;
 }

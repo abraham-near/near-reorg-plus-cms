@@ -2,7 +2,7 @@
    (src/reference.css); the type is the site's roles (t-display, t-h1, t-lede, t-mono), the inset the page margin (--margin, the handoff's 5.5vw).
    Scoped under .fa. */
 
-.fa { position: relative; height: 340vh; height: 340svh; }
+.fa { position: relative; height: 240vh; height: 240svh; }
 .fa__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; }
 .fa__land, .fa__over { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
 .fa__land[hidden] { display: none; }

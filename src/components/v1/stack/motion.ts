@@ -79,8 +79,10 @@ export function mountStack(ctx: V1Ctx): Dispose {
     sts.push(ScrollTrigger.create({ trigger: el, start: "top bottom", onEnter: () => el.classList.add("is-in"), onLeaveBack: () => el.classList.remove("is-in") }));
   });
 
-  /* the pinned steps (home v5): the band's content stays on screen for 3 x 60vh of scroll (home v2's track: 100vh + 3 x 60vh) and the list steps from the core outwards; the drawing already stands built */
-  const STEPS = root.hasAttribute("data-steps");
+  /* the pinned steps (home v5): the list steps from the core outwards over SPAN screens, a quarter each (.45); the drawing already stands built. The held band (data-stick) is
+     readable before it lands (its text settles with the rail's tide, about half a screen ahead), so its steps start LEAD screens before the landing and the hold is that
+     much shorter: the first layer no longer lasts over twice as long as the others. v7/stack/turn.ts (PIN, LEAD) keeps the same numbers for the drawing's rings */
+  const STEPS = root.hasAttribute("data-steps"), SPAN = 1.8;
   let mm: ReturnType<typeof ctx.gsap.matchMedia> | null = null;
   const inner = root.querySelector<HTMLElement>(".stk-inner");
   if (STEPS && inner) {
@@ -90,10 +92,11 @@ export function mountStack(ctx: V1Ctx): Dispose {
       /* data-stick (home v6, D134): the band holds its content with CSS (position: sticky, v1/stack/stack.css data-sticky) rather than GSAP's pin. The
          page scrolls on the compositor; a pin switches to position: fixed from the main thread, a frame late whenever it is busy, and the band jumped */
       const STICK = root.hasAttribute("data-stick");
-      const hold = () => root.style.setProperty("--stk-hold", Math.round(1.8 * window.innerHeight) + "px");
+      const LEAD = STICK ? 0.3 : 0;   /* GSAP's pin starts where its trigger does, so it takes no lead */
+      const hold = () => root.style.setProperty("--stk-hold", Math.round((SPAN - LEAD) * window.innerHeight) + "px");
       if (STICK) { hold(); root.setAttribute("data-sticky", ""); ScrollTrigger.addEventListener("refreshInit", hold); }
       const st = ScrollTrigger.create({
-        trigger: root, start: "top top", end: () => "+=" + Math.round(1.8 * window.innerHeight), invalidateOnRefresh: true,
+        trigger: root, start: `top ${LEAD * 100}%`, end: () => "+=" + Math.round(SPAN * window.innerHeight), invalidateOnRefresh: true,
         ...(STICK ? {} : { pin: inner, anticipatePin: 1 }),
         onUpdate: (self) => {
           const k = Math.min(KEYS.length - 1, Math.floor(self.progress * KEYS.length));
@@ -105,7 +108,8 @@ export function mountStack(ctx: V1Ctx): Dispose {
         const k = KEYS.indexOf(key); if (k < 0) return;
         last = k; seeking = k; setActive(key);
         window.clearTimeout(settle); settle = window.setTimeout(() => { seeking = -1; }, 1500);   /* a scroll the reader interrupts hands control back */
-        const y = st.start + ((k + 0.5) / KEYS.length) * (st.end - st.start);
+        /* the middle of its step, but never above the landing (the first step's middle is a little before it) */
+        const y = Math.max(st.start + LEAD * window.innerHeight, st.start + ((k + 0.5) / KEYS.length) * (st.end - st.start));
         if (ctx.lenis) ctx.lenis.scrollTo(y); else window.scrollTo({ top: y, behavior: "smooth" });
       };
       return () => {

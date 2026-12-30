@@ -4,7 +4,7 @@
 //     [data-in] lines follow the h1; [data-up] (the band's lede, off the grid) rises as it arrives;
 //   - the hero's scene (net.ts) wipes in from the left over the first ~2 s, then runs (only while it is near the view and the tab is visible); a count
 //     of 600 ms blocks since the page opened ticks in its legend;
-//   - the chapter (desktop, motion on): the stage pins for about 0.5–0.9 screen per step (SHARE); the scroll drives the lanes through the page's steps (B: all
+//   - the chapter (desktop, motion on): the stage pins for about 0.5–0.8 screen per step (SHARE); the scroll drives the lanes through the page's steps (B: all
 //     four, Nightshade, resharding, the private shard, quantum; the final page: the first three), blended at each change; the step's copy and the index follow, a hairline shows how far along it is. Phones and
 //     reduced motion: the steps stacked, each scene running its own step on a loop (reduced motion: its finished frame);
 //   - Speed's metronome and Chain Signatures' lanes run while near the view.
@@ -15,6 +15,7 @@ import { mount as gridMount } from "../../v3/proof-deeper/motion";
 import { clamp01, faces, smooth, stage, type Stage } from "./stage";
 import { createNet, mix, PARAMS, type NetParams } from "./net";
 import { createChains } from "./chains";
+import { stepWheel } from "@/lib/motion/wheel";
 
 /** resharding's scrub (net.ts: 0..0.4 the shard fills, 0.4 it splits, the new lane opens by 0.5): the fill runs through the blend from Nightshade, so
  *  the step starts with the shard near its threshold; it splits as the words settle (u 0.04, the new lane open by 0.12), then the two lanes grow to
@@ -32,8 +33,9 @@ function stepParams(i: number, u: number): NetParams {
   }
 }
 /** each step's share of the pin, in screens × 0.9 (Dec 4, Lawrence: «too much scrolling to get to dynamic resharding»: Nightshade is shorter, so
- *  resharding comes in after about half a screen and splits as its words settle, reshardAt) */
-const SHARE: Record<number, number> = { 0: 0.55, 1: 1, 2: 0.85, 3: 0.9 };
+ *  resharding comes in after about half a screen and splits as its words settle, reshardAt; Dec 29: resharding and the private shard shorter too,
+ *  they held still for the end of their share) */
+const SHARE: Record<number, number> = { 0: 0.55, 1: 0.8, 2: 0.6, 3: 0.9 };
 const shares = (kinds: number[]) => kinds.map((k) => SHARE[k] ?? 1);
 /** a pinned progress (0..1) through the page's steps (their kinds, in order; B has all four, the final page three): each holds, then blends into the
  *  next over the last 18 % of its share. `on` is the step's place on the page */
@@ -130,12 +132,16 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
           show(a.on);   // the copy and the index follow the eased scene, so a fast scroll never shows a step's words over the last step's lanes
           net(c, w, h, t, a.params);
         }, { reduced: false, margin: "0px" }));
-        ScrollTrigger.create({
+        const st = ScrollTrigger.create({
           trigger: stageEl, start: "top top", end: () => "+=" + Math.round(innerHeight * 0.9 * shares(kinds).reduce((a, b) => a + b, 0)), pin: true, pinSpacing: true, anticipatePin: 1,
           onUpdate: (s) => { target = s.progress; if (bar) bar.style.transform = `scaleX(${s.progress.toFixed(4)})`; },
           onRefresh: (s) => { target = s.progress; },
         });
-        return () => { local.forEach((s) => s.destroy()); band.classList.remove("is-pinned"); steps.forEach((s) => { s.classList.remove("is-on"); s.removeAttribute("inert"); }); idx.forEach((el) => el.classList.remove("is-on")); };
+        // the wheel steps between the scenes: a few turns glide to where the next one has run (atProgress holds from 0.82 of its share)
+        const ws = shares(kinds), tot = ws.reduce((a, b) => a + b, 0);
+        const rests = ws.map((w, i) => (ws.slice(0, i).reduce((a, b) => a + b, 0) + w * 0.8) / tot);
+        const offWheel = stepWheel({ gsap, ScrollTrigger, reduced }, () => [st.start, st.end], () => rests.map((r) => Math.round(st.start + (st.end - st.start) * r)));
+        return () => { offWheel(); local.forEach((s) => s.destroy()); band.classList.remove("is-pinned"); steps.forEach((s) => { s.classList.remove("is-on"); s.removeAttribute("inert"); }); idx.forEach((el) => el.classList.remove("is-on")); };
       });
     }
   }

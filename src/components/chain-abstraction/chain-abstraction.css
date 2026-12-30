@@ -220,3 +220,8 @@
       linear-gradient(90deg, #f6f5f3 calc(100% - min(53%, 114svh) * 1.15), #f3f1eb calc(100% - min(53%, 114svh)), #ebe9e4 100%); }
   .ca .ca-cascade__stage .pf-hero__text { width: min(42vw, 34em, var(--clear)); }
 }
+
+/* "What chain abstraction unlocks": less room between its steps than the system's (min(64vh, 560px)); phones stack them (ui/system.css) */
+@media (min-width: 860px) {
+  .ca .ui-steps--head .ui-step { min-height: min(50vh, 440px); }
+}

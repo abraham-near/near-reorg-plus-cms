@@ -1,9 +1,13 @@
 "use client";
 // The Foundation page's hero (/near-foundation, Lawrence 2026-12-12, D485): the NEAR Atlas 4K handoff (04_references/raw/2026-12-12-atlas-4k-handoff),
-// rebuilt in the site. A 340svh section with a sticky 100svh stage: the white porcelain Matterhorn pulls back into one contour map, then the
+// rebuilt in the site. A 240svh section with a sticky 100svh stage: the white porcelain Matterhorn pulls back into one contour map, then the
 // Foundation's height moves into six peaks joined by a network, as the copy moves through three chapters. The engine (atlas-engine.ts) owns the
 // canvases; React renders the copy once and never on scroll. The type is the site's (the type roles); the drawing and its motion are the handoff's.
 import { useEffect, useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { prefersReduced } from "@/lib/motion/scroll";
+import { stepWheel } from "@/lib/motion/wheel";
 import { mountAtlas } from "./atlas-engine";
 import "./atlas.css";
 
@@ -32,12 +36,16 @@ export function AtlasHero() {
   const bar = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const s = section.current!;
-    return mountAtlas({
-      section: s, stage: stage.current!, land: land.current!, flat: flat.current!, over: over.current!,
+    const s = section.current!, pin = stage.current!;
+    const off = mountAtlas({
+      section: s, stage: pin, land: land.current!, flat: flat.current!, over: over.current!,
       copies: Array.from(s.querySelectorAll<HTMLElement>(".fa__copy")), steps: Array.from(s.querySelectorAll<HTMLButtonElement>(".fa__step")),
       bar: bar.current!,
     }, { height: ATLAS.height, plate: ATLAS.plate, marks: ATLAS.marks });
+    // the wheel steps from the mountain to the contour map and to the peaks: where each is drawn out in the engine's progress
+    const span = (): [number, number] => { const top = s.getBoundingClientRect().top + window.scrollY; return [top, top + s.offsetHeight - pin.offsetHeight]; };
+    const offWheel = stepWheel({ gsap, ScrollTrigger, reduced: prefersReduced() }, span, () => { const [a, b] = span(); return [0, 0.49, 0.96].map((p) => Math.round(a + (b - a) * p)); });
+    return () => { offWheel(); off?.(); };
   }, []);
 
   return (
@@ -68,7 +76,7 @@ export function AtlasHero() {
   );
 }
 
-/** the terrain's attribution (the handoff asks for it on the page that shows the terrain) */
+/** the terrain's attribution (the handoff asks for it on the page that shows the terrain); never after the close, where the footer covers it */
 export function AtlasCredits() {
   return (
     <details className="fa-credits t-small">

@@ -15,7 +15,7 @@
 //     wordmark `near` stands large in the sky (the letters rise, once; no N tile since 15 Dec); while it holds, the lockup glides down to the headline's size and place and
 //     `belongs to you` opens out of its right edge, word by word (scrubbed). The meadow eases from 1.08 to 1 and drifts. (v3) Its frame opens from the grid's
 //     width to the whole screen as the scene arrives and stays open; the newsletter arrives under the line once the words have opened, and the stage holds
-//     100 vh more while the footer rises over it from below. Phones and reduced motion: the finished line and the newsletter, no hold.
+//     100 vh more while the footer rises over it from below Phones, reduced motion and every page but the homepage: the finished line and the newsletter, no hold.
 import type { MotionCtx } from "@/lib/motion/scroll";
 import { mountIcons } from "../header/icons";
 import { mountVoiceMode } from "./voice-modes";
@@ -235,7 +235,7 @@ export function mount(root: HTMLElement, { reduced, gsap, ScrollTrigger }: Motio
         dx: s0.left + s0.width / 2 - (l.left + l.width / 2), dy: s0.top + s0.height * 0.42 - (l.top + l.height / 2) };
       last = "";
     };
-    const want = () => !reduced && innerWidth >= 860;
+    const want = () => !reduced && innerWidth >= 860 && !sc.closest(".cs-page, .fe-page");   // the other pages: the finished line, no hold
     const setOn = (v: boolean) => {
       closeScene.on = v; sc.classList.toggle("is-scene", v);
       document.documentElement.toggleAttribute("data-close-cover", v);   // the footer rises over the held stage (footer.css)

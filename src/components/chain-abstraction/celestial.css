@@ -1,7 +1,8 @@
 /* The Chain Abstraction hero, version B: "Celestial" (./HeroCelestial.tsx, ./celestial-scene.ts; the handoff's source/celestial.css, scoped to the
    page and fitted to the site's hero). The copy keeps the site's type, top (--hero-top) and left edge; the handoff's layout is kept otherwise:
    - wide screens: a 210svh track pins the 100svh hero for 110svh of scroll, the art on the right (56 % wide, centred at 51 % height, edge mask);
-   - portrait up to 1199 px wide (phones and tablets; the handoff stops at 820): copy on top, the art under it, the whole hero pinned as above;
+   - portrait up to 1199 px wide (phones and tablets; the handoff stops at 820): copy on top, the art under it, the whole hero pinned as above
+     (up to 959 px, a 170svh track: 70svh of scroll);
    - short landscape screens (540 px tall or less): nothing pins; copy left, art right, the opening and the orbit play, the scroll changes nothing.
    The art is transparent: the ground is the hero's own (the handoff's #f6f5f2 to #eeede9), washed to the page's paper as the drawing turns to
    vectors. Scroll height is reserved only while the scene loads or runs, never for reduced motion, a failed load or no scripts. */
@@ -21,11 +22,18 @@
 .ca .ca-cel__art canvas, .ca [data-ca-running] .ca-cel__art img { visibility: hidden; }
 .ca [data-ca-running] .ca-cel__art canvas { visibility: visible; }
 @media (prefers-reduced-motion: no-preference) {
-  .ca .ca-cel[data-ca-loading] { height: 210vh; height: 210svh; }
+  .ca .ca-cel[data-ca-loading] { height: 180vh; height: 180svh; }
   .ca .ca-cel[data-ca-loading] .ca-cel__art img { visibility: hidden; }
 }
-.ca .ca-cel[data-ca-running] { height: 210vh; height: 210svh; }
+.ca .ca-cel[data-ca-running] { height: 180vh; height: 180svh; }
 .ca [data-ca-running] .pf-hero.ca-cel__hero { height: 100vh; height: 100svh; }
+/* phones: a shorter track (the copy holds still and the art under it is small); the scene's progress runs over the track's travel, whatever its length */
+@media (max-width: 959px) and (orientation: portrait) {
+  .ca .ca-cel[data-ca-running] { height: 170vh; height: 170svh; }
+}
+@media (max-width: 959px) and (orientation: portrait) and (prefers-reduced-motion: no-preference) {
+  .ca .ca-cel[data-ca-loading] { height: 170vh; height: 170svh; }
+}
 /* the pause control: under the copy, at its left edge, never below the hero */
 .ca .ca-cel__pause { position: absolute; z-index: 3; left: calc(var(--margin) + var(--l-pad)); bottom: max(3%, 20px); }
 .ca .ca-cel__pause[hidden] { display: none; }
@@ -46,8 +54,8 @@
   .ca .ca-cel__pause { bottom: max(1.4%, 12px); }
 }
 @media (max-width: 1199px) and (orientation: portrait) and (max-height: 680px) {   /* short phones: the hero grows to its content and pins by its foot
-     (--cel-h, its height, set by the renderer), still for 110svh of scroll; the copy steps down */
-  .ca .ca-cel[data-ca-running] { height: calc(var(--cel-h, 100svh) + 110svh); }
+     (--cel-h, its height, set by the renderer), still for 70svh of scroll; the copy steps down */
+  .ca .ca-cel[data-ca-running] { height: calc(var(--cel-h, 100svh) + 70svh); }
   .ca [data-ca-running] .pf-hero.ca-cel__hero { height: auto; top: min(0px, calc(100svh - var(--cel-h, 100svh))); }
   .ca .ca-cel__hero .pf-sub { font-family: var(--type-h3-lg-font); font-weight: var(--type-h3-lg-w); font-size: var(--type-h3-lg); line-height: var(--type-h3-lg-lh); letter-spacing: var(--type-h3-lg-tr); }
 }

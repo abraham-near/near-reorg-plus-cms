@@ -115,7 +115,7 @@
 /* ---------------------------------------------------------------- Dec 12 (D485): the Atlas flow */
 /* 2 · the statement: one line, centred in its ruled row, with room around it */
 .fe-page .fe-st { padding-top: 0; }
-.fe-page .fe-st__cell { display: flex; justify-content: center; padding: clamp(72px, 12vh, 144px) var(--l-pad); text-align: center; }
+.fe-page .fe-st__cell { display: flex; justify-content: center; padding: clamp(56px, 8vh, 96px) var(--l-pad); text-align: center; }
 .fe-page .fe-st .ui-statement { max-width: 18em; }
 /* 3 · how we support: the head's room above is its spacer row */
 .fe-page #fb-support { padding-top: 0; }
