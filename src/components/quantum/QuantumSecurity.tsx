@@ -13,7 +13,7 @@
 //     the close is the route's (./QsClose.tsx).
 // Copy: ./content.ts. Motion: ./motion.ts. Styles: protocol B's and final's (the page runs under .pr-b .pr-f) and ./quantum.css (.qs).
 import { Acc, Btn, Deeper, More, Spacer, type DeeperItem } from "../protocol/b/parts";
-import { AHEAD, BEYOND, CHAPTER, CONTRAST, FAQ, HERO, PRESS, PROOF, ROADMAP } from "./content";
+import { AHEAD, BEYOND, CHAPTER, CONTRAST, DEEPER, FAQ, HERO, PRESS, PROOF, ROADMAP } from "./content";
 import { BeyondArt } from "./BeyondIso";
 import { HeroLift } from "./HeroLift";
 import { QsRoot } from "./QsRoot";
@@ -195,7 +195,7 @@ export function QuantumSecurity({ deeper = [] }: { deeper?: readonly DeeperItem[
       </div>
 
       {/* ───────────── 7 · Go deeper: the CMS's newest posts */}
-      <Deeper items={deeper} />
+      <Deeper items={deeper} head={DEEPER} id="qs-gd-t" />
     </QsRoot>
   );
 }

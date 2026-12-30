@@ -134,3 +134,6 @@ export const CLOSE = {
   sub: "Post-quantum signing is live on NEAR mainnet. Rotate your keys today, and read how NEAR is securing the ecosystem for the quantum era.",
   primary: { label: "Read the deep-dive", href: POST },
 };
+
+/** News from NEAR: the shared head without Protocol's subtitle («Protocol deep dives, …» reads wrong here), as Chain Abstraction's (Dec 18) */
+export const DEEPER = { h: "News from NEAR", accent: "News" };

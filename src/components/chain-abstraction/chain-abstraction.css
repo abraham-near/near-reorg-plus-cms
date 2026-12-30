@@ -1,7 +1,7 @@
 /* Chain Abstraction (ChainAbstraction.tsx), under .ca (the page root also carries .pr-b and .pr-f: the Protocol page's styles,
    ../protocol/b/protocol-b.css and ../protocol/final/protocol-final.css). Ported from the reference's stylesheet (near-homepage-directions.vercel.app
    /chain-abstraction), rule for rule; the close's ground (.r43c) and the chapter index's links follow at the end. */
-.ca .ca-gray { background:#ebeae6; --ui-steps-bg:#ebeae6; }
+.ca .ca-gray { background:var(--panel); --ui-steps-bg:var(--panel); }   /* the system's light panel (#edece8, tokens.css), not a grey of its own (Dec 18) */
 .ca .ca-ph { width:100%; }
 .ca .pf-body { font-size:var(--type-body); line-height:var(--type-body-lh); }
 .ca .ca-ph--169 { aspect-ratio:16/9; }

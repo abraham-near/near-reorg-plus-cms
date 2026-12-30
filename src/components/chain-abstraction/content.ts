@@ -2,18 +2,24 @@
 import { STATIC_FIGURES, type Figures } from "@/lib/figures";
 import { markOf, stale } from "@/lib/figure-audit";
 
+/** the site's one chain count (lib/figures.ts intents.chains), the snapshot, not the live read: the copy marks it stale() for the figure audit,
+    as the 35+ it replaces was (a Dune figure fixed to the snapshot); the rails below read it live */
+const CHAINS = STATIC_FIGURES.intents.chains;
+
 export type Link = { label: string; href: string };
 
 export const META = {
   title: "Infrastructure for Everything That Transacts",
-  description: "Chain abstraction makes every chain feel like one. Hold, swap, and move any asset across 35+ chains from a single account. You set the outcome; NEAR handles the rest.",
+  // the site's one chain count (lib/figures.ts intents.chains, «every page that names how many chains NEAR reaches reads intents.chains»), not
+  // a 35+ of its own beside the rails' 37+ (Dec 18). The snapshot, unmarked as before: metadata is built once, before Dune answers.
+  description: `Chain abstraction makes every chain feel like one. Hold, swap, and move any asset across ${CHAINS} chains from a single account. You set the outcome; NEAR handles the rest.`,
 };
 
 export const HERO = {
   name: "Chain Abstraction",
   h: "Infrastructure for everything that transacts",   // sentence case, no accent (Dec 3 review, C2)
   accent: "",
-  body: `Chain abstraction makes every chain feel like one. Hold, swap, and move any asset across ${stale("35+")} chains from a single account. You set the outcome; NEAR handles the rest.`,
+  body: `Chain abstraction makes every chain feel like one. Hold, swap, and move any asset across ${stale(CHAINS)} chains from a single account. You set the outcome; NEAR handles the rest.`,
   cta: { label: "Start building", href: "https://docs.near.org/" } as Link,
 };
 
@@ -33,7 +39,7 @@ export const UNLOCKS = {
   steps: [
     {
       id: "accounts", name: "Multi-Chain Accounts", h: "One account. Every chain.",
-      body: `Your NEAR account isn't just a NEAR account. It controls assets and apps across ${stale("35+")} chains from a single login. No separate wallets, no separate seed phrases for every network. One identity, everywhere.`,
+      body: `Your NEAR account isn't just a NEAR account. It controls assets and apps across ${stale(CHAINS)} chains from a single login. No separate wallets, no separate seed phrases for every network. One identity, everywhere.`,
       link: { label: "How multi-chain accounts work", href: "https://docs.near.org/protocol/accounts-contracts/account-model" } as Link,
     },
     {
@@ -111,7 +117,7 @@ export const railsFor = (f: Figures) => {
     figs: [
       { n: `$${f.intents.volumeN}B${markOf(f.intents.volume)}`, u: "+", c: "All-time cross-chain volume" },
       { n: noPlus(f.intents.swaps), u: "+", c: "Swaps executed" },   // e.g. "41M+"
-      { n: noPlus(f.intents.chains), u: "+", c: "Chains connected" },  // e.g. "35+"
+      { n: noPlus(f.intents.chains), u: "+", c: "Chains connected" },  // e.g. "37+", the site's one chain count
       { n: "<$0.01", u: "", c: "Typical swap fee" },
     ] as { n: string; u: string; c: string }[],
     /** the growth line: each point at its place in time; the last is the figure above it */
