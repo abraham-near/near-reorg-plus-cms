@@ -1,5 +1,5 @@
 // The wheel over a stretch of pinned scenes (desktop with motion): each turn goes GAIN times as far and settles sooner, and between the scenes a few turns
-// glide to the next one. Used by the homepage (its hero and rail, v7/pullback/rail-layer.ts), the chapters of Protocol, Chain Abstraction and Quantum
+// make a whole scene. Used by the homepage (its hero and rail, v7/pullback/rail-layer.ts), the chapters of Protocol, Chain Abstraction and Quantum
 // Security, and the NEAR Foundation's hero.
 //
 // These pages run without a smooth scroll, so the stretch gets a Lenis of its own, which takes only the wheel turns that start inside it: `virtualScroll`
@@ -12,11 +12,12 @@ import { smooth } from "./smooth";
 
 const GAIN = 1.4;    /* how much further a turn goes */
 const LERP = 0.2;    /* the catch-up (Lenis' usual is 0.1): a turn is all but done in about a quarter of a second */
-/* Between the scenes the wheel steps: a few turns glide to the next one, so the page never rests between two.
-   ticks: turns for a step; apart: ms that make two events two turns (a trackpad's stream is one); px: or this much travel, for that stream; forget: a pause
-   that starts the count again; glide: seconds to the next scene. After it, a stream still running on (a trackpad's momentum) is dropped: events closer than
-   quiet ms, for tail ms at most */
-const STEP = { ticks: 3, apart: 40, px: 150, forget: 1500, glide: 0.8, quiet: 60, tail: 1200 };
+/* Between the scenes a turn covers a share of the way to the next one, at once: nothing is held back or thrown away, so the page always answers. When the
+   wheel stops between two, the page glides on to the one ahead.
+   ticks: turns for a scene; apart: ms that make two events two turns (a trackpad's stream is one, and moves by its own travel); nudge: px under which an event
+   is not a turn (the first of a trackpad's touch); rest: ms without the wheel before the page settles; glide: seconds it takes; back: share of the way under
+   which it goes back instead */
+const STEP = { ticks: 3, apart: 40, nudge: 4, rest: 220, glide: 0.7, back: 0.08 };
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 
 type WheelCtx = MotionCtx & { lenis?: unknown };
@@ -28,40 +29,44 @@ export async function mountWheel(ctx: WheelCtx, range: () => [number, number], s
   const { default: LenisCtor } = await import("lenis");
   if (signal.aborted) return null;
   const { gsap, ScrollTrigger } = ctx, html = document.documentElement;
-  let last = -Infinity, ticks = 0, travel = 0, way = 0, until = -Infinity, tail = false;
-  /* the scene a turn that way steps to from y; undefined outside the scenes, where the wheel scrolls */
-  const nextStop = (y: number, dir: number) => {
-    const at = stops();
-    if (dir > 0) return y >= at[0] - 2 ? at.find((s) => s > y + 2) : undefined;
-    return y <= at[at.length - 1] + 2 ? at.findLast((s) => s < y - 2) : undefined;
+  let last = -Infinity, way = 0, timer = 0;
+  /* the two scenes around y, going that way; null outside the scenes, where the wheel just scrolls */
+  const around = (y: number, dir: number): [number, number] | null => {
+    const at = stops(), i = dir > 0 ? at.findIndex((s) => s > y + 2) : at.findLastIndex((s) => s < y - 2), from = at[i - dir];
+    return i < 0 || from === undefined ? null : [from, at[i]];
+  };
+  /* the wheel has stopped: between two scenes, on to the one ahead (barely left: back) */
+  const settle = () => {
+    const y = lenis.targetScroll, seg = way ? around(y, way) : null;
+    if (!seg || Math.abs(y - seg[0]) <= 2) return;
+    const [from, to] = seg;
+    lenis.scrollTo(Math.abs(y - from) < Math.abs(to - from) * STEP.back ? from : to, { duration: STEP.glide, easing: ease });
   };
   const lenis: Lenis = new LenisCtor({
     lerp: LERP, smoothWheel: true,
     virtualScroll: (data) => {
       const { event } = data, flying = lenis.isScrolling === "smooth";
+      window.clearTimeout(timer);
       if (!event.type.includes("wheel")) {
         if (flying && event.type === "touchstart") { lenis.stop(); lenis.start(); }   /* a finger takes over at once */
         return false;
       }
       /* a gesture the browser is already scrolling can't be taken over (both would scroll); the header's open map locks the page */
       if (!event.cancelable || event.ctrlKey || html.classList.contains("nv-locked")) return false;
-      const now = event.timeStamp, gap = now - last, dir = Math.sign(data.deltaY);
-      last = now;
-      if (now < until || (tail && gap < STEP.quiet && now < until + STEP.tail)) { event.preventDefault(); return false; }
-      tail = false;
-      const next = dir ? nextStop(window.scrollY, dir) : undefined;
-      if (next !== undefined) {
-        event.preventDefault();
-        if (gap > STEP.forget || dir !== way) { ticks = 0; travel = 0; way = dir; }
-        if (gap > STEP.apart || !ticks) ticks++;
-        travel += Math.abs(data.deltaY);
-        if (ticks >= STEP.ticks || travel >= STEP.px) {
-          ticks = 0; travel = 0; until = now + STEP.glide * 1000; tail = true;
-          lenis.scrollTo(next, { duration: STEP.glide, easing: ease });
-        }
-        return false;
+      const gap = event.timeStamp - last, dir = Math.sign(data.deltaY);
+      last = event.timeStamp;
+      const y = flying ? lenis.targetScroll : window.scrollY, seg = dir ? around(y, dir) : null;
+      if (seg) {
+        way = dir;
+        const size = Math.abs(seg[1] - seg[0]);
+        let move = Math.abs(data.deltaY) * GAIN;
+        if (gap > STEP.apart && Math.abs(data.deltaY) >= STEP.nudge) move = size / STEP.ticks;
+        if (Math.abs(seg[1] - y) - move < size * 0.1 && move <= size / STEP.ticks + 1) move = Math.abs(seg[1] - y);   /* the last turn lands on the scene */
+        data.deltaY = dir * move;
+        timer = window.setTimeout(settle, STEP.rest);
+        return true;
       }
-      const [a, b] = range(), y = window.scrollY, inside = data.deltaY > 0 ? y >= a && y < b : y > a && y <= b;
+      const [a, b] = range(), inside = data.deltaY > 0 ? y >= a && y < b : y > a && y <= b;
       if (inside) { data.deltaY *= GAIN; return true; }
       return flying;   /* past the end mid-glide: this glide finishes at the plain rate, then the browser has the wheel again */
     },
@@ -70,7 +75,7 @@ export async function mountWheel(ctx: WheelCtx, range: () => [number, number], s
   const tick = (t: number) => lenis.raf(t * 1000);
   gsap.ticker.add(tick);
   let done = false;
-  return () => { if (done) return; done = true; gsap.ticker.remove(tick); lenis.destroy(); };
+  return () => { if (done) return; done = true; window.clearTimeout(timer); gsap.ticker.remove(tick); lenis.destroy(); };
 }
 
 /** mountWheel where the clean-up is needed at once (the import is async): call what it returns when the scenes go */
