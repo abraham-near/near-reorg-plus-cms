@@ -1,13 +1,13 @@
 // Revenue option D, the scene (desktop ≥ 860 × 640, motion on). The section grows to T vh and its stage sticks for the last 100; one scrubbed timeline,
 // in vh of scroll (0: the section's top at the view's foot, 100: the stage sticks, T: it lets go):
 //   0–100   the stage comes up on the Stack's ink: the frame's two lines draw down, the heading and the lede rise in the middle of the screen;
-//   112–146 they glide up to their row; only then the total rises in the middle, large, and counts up to $11.61M (152–196);
-//   204–244 the calm beat: the ground turns to paper on a line that rises from the foot (where the figures are), the text turning with it, each line of
+//   109–133 they glide up to their row; only then the total rises in the middle, large, and counts up to $11.61M (137–169);
+//   175–204 the calm beat: the ground turns to paper on a line that rises from the foot (where the figures are), the text turning with it, each line of
 //           text exactly where the edge crosses it (a background clipped to the text: readable on both sides at every moment);
-//   248–284 the total settles into its cell while the grid draws (rules, dividers, then the + marks);
-//   262–314 the iso chart builds (./iso.ts): the floor and the wall come in, the columns rise month by month and the cumulative line draws along
+//   207–233 the total settles into its cell while the grid draws (rules, dividers, then the + marks);
+//   217–258 the iso chart builds (./iso.ts): the floor and the wall come in, the columns rise month by month and the cumulative line draws along
 //           them on the back wall (both rebuilt from the time), the $11.61M tag pops at its end;
-//   290–322 the gauge fills to 37 %;  304–334 the last 30 days count up;  324–336 the button;  the finished bento holds to the release.
+//   237–260 the gauge fills to 37 %;  247–269 the last 30 days count up;  261–270 the button;  the finished bento holds to the release.
 // The header's tone follows the ground (data-nav-tone). Phones, short screens (or any window the finished bento does not fit), reduced motion: nothing
 // here runs; the markup is the finished paper bento.
 import { requestRefresh, type MotionCtx } from "@/lib/motion/scroll";
@@ -15,7 +15,7 @@ import { smooth } from "@/lib/motion/smooth";
 import { ISO } from "./iso";
 import { FLAT } from "./flat";
 
-const T = 350;
+const T = 280;   // was 350: everything after the arrival (100) at 0.72 of its length, in the same order
 
 export function mount(root: HTMLElement, { reduced, gsap }: MotionCtx) {
   if (reduced) return;
@@ -60,25 +60,25 @@ export function mount(root: HTMLElement, { reduced, gsap }: MotionCtx) {
     // the ground: the paper's edge (px from the stage's top), and every text on screen through the swap coloured on each side of it
     const inks = $$(".rvd-ink");
     // everything here is read off the timeline's time (not tweened), so a refresh or a jump can never leave it behind
-    const SWAP = [204, 40] as const, swapE = gsap.parseEase("power1.inOut"), countE = gsap.parseEase("power2.out"), colE = gsap.parseEase("power2.out");
+    const SWAP = [175, 29] as const, swapE = gsap.parseEase("power1.inOut"), countE = gsap.parseEase("power2.out"), colE = gsap.parseEase("power2.out");
     const c01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
     const runs: { el: HTMLElement; at: number; dur: number; to: number; last: string }[] = [];
     const count = (el: HTMLElement, at: number, dur: number) => runs.push({ el, at, dur, to: Number(el.dataset.to), last: "" });
     const G = root.dataset.chart === "flat" ? FLAT : ISO;   // the chart's geometry (RevenueD marks the flat one)
     const cols = G.COL_H.map((h, i) => {
       const g = $(`.rvd-col[data-i="${i}"]`), [l, r, t] = [...g.querySelectorAll("path")];
-      return { g, l, r, t, h, at: 262 + 3 * i, last: -1 };
+      return { g, l, r, t, h, at: 217 + 2.2 * i, last: -1 };
     });
     const run = $(".rvd-run"), head = $(".rvd-head");
     let lastQ = -1;
     const build = (time: number) => {
       cols.forEach((c) => {
-        const k = Math.round(colE(c01((time - c.at) / 8)) * 1000) / 1000;
+        const k = Math.round(colE(c01((time - c.at) / 6)) * 1000) / 1000;
         if (k === c.last) return; c.last = k;
         c.g.style.visibility = k > 0 ? "" : "hidden";
         if (k > 0) { const f = G.column(Number(c.g.dataset.i), c.h * k); c.l.setAttribute("d", f.l); c.r.setAttribute("d", f.r); c.t.setAttribute("d", f.t); }
       });
-      const q = Math.round(c01((time - 267) / 47) * 2000) / 2000;
+      const q = Math.round(c01((time - 220) / 34) * 2000) / 2000;
       if (q !== lastQ) {
         lastQ = q; const L = G.line(q);
         run.setAttribute("d", L.d); head.setAttribute("cx", L.hx.toFixed(3)); head.setAttribute("cy", L.hy.toFixed(3));
@@ -132,49 +132,49 @@ export function mount(root: HTMLElement, { reduced, gsap }: MotionCtx) {
     tl.set([h2, lede], { y: 40, autoAlpha: 0 }, 0);
     tl.to(h2, { y: 0, autoAlpha: 1, duration: 40, ease: "power3.out" }, 34);
     tl.to(lede, { y: 0, autoAlpha: 1, duration: 40, ease: "power3.out" }, 46);
-    tl.fromTo(headIns, { y: headY }, { y: 0, duration: 34, ease: "power2.inOut" }, 112);
+    tl.fromTo(headIns, { y: headY }, { y: 0, duration: 24, ease: "power2.inOut" }, 109);
 
     // 2 · the total, large in the middle, counting up
-    tl.fromTo(tIn, { x: () => story().x, y: () => story().y, scale: () => story().s }, { x: 0, y: 0, scale: 1, duration: 36, ease: "power2.inOut" }, 248);
+    tl.fromTo(tIn, { x: () => story().x, y: () => story().y, scale: () => story().s }, { x: 0, y: 0, scale: 1, duration: 26, ease: "power2.inOut" }, 207);
     tl.set(tParts, { y: 28, autoAlpha: 0 }, 0);
-    tl.to(tParts, { y: 0, autoAlpha: 1, duration: 26, stagger: 7, ease: "power3.out" }, 148);
-    count(cnt(".rvd-big"), 152, 44);
+    tl.to(tParts, { y: 0, autoAlpha: 1, duration: 19, stagger: 5, ease: "power3.out" }, 135);
+    count(cnt(".rvd-big"), 137, 32);
 
     // 3 · the ground turns to paper (the calm beat: only the heading and the total on screen)
     tl.set({}, {}, SWAP[0] + SWAP[1]);   // (paint() reads it off the time)
 
     // 4 · the grid draws: rules, dividers, then the + marks
     tl.set(hrs, { scaleX: 0 }, 0);
-    tl.to(hrs, { scaleX: 1, duration: 24, stagger: 2.5, ease: "power2.inOut" }, 248);
+    tl.to(hrs, { scaleX: 1, duration: 17, stagger: 1.8, ease: "power2.inOut" }, 207);
     tl.set(vrs, { scaleY: 0 }, 0);
-    tl.to(vrs, { scaleY: 1, duration: 24, stagger: 3, ease: "power2.inOut" }, 256);
+    tl.to(vrs, { scaleY: 1, duration: 17, stagger: 2.2, ease: "power2.inOut" }, 212);
     tl.set(xs, { autoAlpha: 0, scale: 0.2, rotation: -90 }, 0);
-    tl.to(xs, { autoAlpha: 1, scale: 1, rotation: 0, duration: 8, stagger: 0.7, ease: "power2.out" }, 268);
+    tl.to(xs, { autoAlpha: 1, scale: 1, rotation: 0, duration: 6, stagger: 0.5, ease: "power2.out" }, 221);
 
     // 5 · the chart: the title, the scales, then the bars month by month and the line along them
     tl.set([chTop, ...axes], { autoAlpha: 0 }, 0);
     tl.set(chTop, { y: 16 }, 0);
-    tl.to(chTop, { y: 0, autoAlpha: 1, duration: 16, ease: "power2.out" }, 258);
-    tl.to(axes, { autoAlpha: 1, duration: 14, stagger: 0.6 }, 262);
-    tl.set({}, {}, 316);   // the columns (262 + 3i, 8 each) and the line (267–314): paint() builds them from the time
-    tl.fromTo(tag, { scale: 0.9, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 8, ease: "power2.out" }, 312);
+    tl.to(chTop, { y: 0, autoAlpha: 1, duration: 12, ease: "power2.out" }, 214);
+    tl.to(axes, { autoAlpha: 1, duration: 10, stagger: 0.43 }, 217);
+    tl.set({}, {}, 259);   // the columns (217 + 2.2i, 6 each) and the line (220–254): paint() builds them from the time
+    tl.fromTo(tag, { scale: 0.9, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 6, ease: "power2.out" }, 253);
 
     // 6 · the gauge fills to its share
     tl.set(gParts, { y: 20, autoAlpha: 0 }, 0);
-    tl.to(gParts, { y: 0, autoAlpha: 1, duration: 16, stagger: 5, ease: "power2.out" }, 290);
-    tl.fromTo(gTrack, { strokeDasharray: "0 100" }, { strokeDasharray: "100 100", duration: 14, ease: "power2.inOut" }, 290);
-    tl.fromTo(gVal, { strokeDasharray: "0 100" }, { strokeDasharray: `${gVal.dataset.gauge} 100`, duration: 26, ease: "power2.out" }, 296);
-    count(cnt(".rvd-gauge__v"), 296, 26);
+    tl.to(gParts, { y: 0, autoAlpha: 1, duration: 12, stagger: 3.6, ease: "power2.out" }, 237);
+    tl.fromTo(gTrack, { strokeDasharray: "0 100" }, { strokeDasharray: "100 100", duration: 10, ease: "power2.inOut" }, 237);
+    tl.fromTo(gVal, { strokeDasharray: "0 100" }, { strokeDasharray: `${gVal.dataset.gauge} 100`, duration: 19, ease: "power2.out" }, 241);
+    count(cnt(".rvd-gauge__v"), 241, 19);
 
     // 7 · the last 30 days
     tl.set(dParts, { y: 20, autoAlpha: 0 }, 0);
-    tl.to(dParts, { y: 0, autoAlpha: 1, duration: 16, stagger: 5, ease: "power2.out" }, 304);
+    tl.to(dParts, { y: 0, autoAlpha: 1, duration: 12, stagger: 3.6, ease: "power2.out" }, 247);
     const d = $$(".rvd-d [data-count]");
-    count(d[0], 308, 22);
-    count(d[1], 312, 22);
+    count(d[0], 250, 16);
+    count(d[1], 253, 16);
 
     // 8 · the button (opacity only: it stays focusable; a focus brings the scene to its end)
-    tl.fromTo(cta, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 12, ease: "power2.out" }, 324);
+    tl.fromTo(cta, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 9, ease: "power2.out" }, 261);
 
     const onFocus = (e: FocusEvent) => {
       const st = tl.scrollTrigger; if (!st || tl.progress() > 0.95 || !(e.target as Element).closest?.(".rvd-cta")) return;

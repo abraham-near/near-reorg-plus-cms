@@ -8,7 +8,8 @@
 //   4 transparency: the glass Stiftung | the head;
 //   5 how we're governed: the Council and the executive team (DarkBand);
 //   6 the ecosystem: the six live projects as districts (EcoIso B, D484; the Atlas page's own ecosystem drawing is not used, Lawrence Dec 12);
-//   7 NEAR belongs to you; then the terrain's credits.
+//     then the terrain's credits, in a row of their own;
+//   7 NEAR belongs to you.
 // Copy: the Atlas page, Dec 12 (section heads without the closing period, as on every other page).
 import { useRef, type ReactNode } from "react";
 import { useScrollMotion } from "@/lib/motion/scroll";
@@ -104,6 +105,10 @@ export function FoundationE({ heroArt, ecoArt, trArt }: { heroArt?: ReactNode; e
         </Row>
       </section>
 
+      {/* the Atlas terrain's attribution, as the handoff asks. Before the close, not after it: on desktop the footer rises 100 vh over whatever ends the
+          page (footer.css, html[data-close-cover]) and hid it */}
+      {!heroArt && <section className="l-sec fe-credits" aria-label="Credits"><Row><Cell><AtlasCredits /></Cell></Row></section>}
+
       {/* 7 · NEAR belongs to you: the close scene of the homepage (its stack of mail, shared/close-mail.css), with the doc's subhead and two buttons */}
       <section className="l-sec l-close" id="close" aria-labelledby="l-close-t">
         <div className="l-row l-spacer" data-row="" aria-hidden="true"><div className="l-cell" /></div>
@@ -134,9 +139,6 @@ export function FoundationE({ heroArt, ecoArt, trArt }: { heroArt?: ReactNode; e
           </div>
         </div>
       </section>
-
-      {/* the Atlas terrain's attribution, as the handoff asks */}
-      {!heroArt && <section className="l-sec fe-credits" aria-label="Credits"><Row><Cell><AtlasCredits /></Cell></Row></section>}
     </div>
   );
 }

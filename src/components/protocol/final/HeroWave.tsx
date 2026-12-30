@@ -1,7 +1,7 @@
 "use client";
 // The Protocol hero (Lawrence 2026-12-12, D490): the "Entrance" handoff (04_references/raw/2026-12-12-protocol-entrance-handoff), in place of the
-// shards drawing. A 207svh wrapper with a sticky 100svh stage: the copy stays put while the emerald glass shard forks on scroll; the stage lets go
-// at about 79 % so the figures arrive before the two waves finish separating. The page renders the copy (children, on the server); this adds the
+// shards drawing. A 180svh wrapper (160svh on phones) with a sticky 100svh stage: the copy stays put while the emerald glass shard forks on scroll;
+// the stage lets go at about 74 % (68 % on phones) so the figures arrive before the two waves finish separating. The page renders the copy (children, on the server); this adds the
 // wrapper and the canvas, and the engine (./wave-scene.ts) draws, never React.
 import { useEffect, useRef, type ReactNode } from "react";
 import { mountWave } from "./wave-scene";

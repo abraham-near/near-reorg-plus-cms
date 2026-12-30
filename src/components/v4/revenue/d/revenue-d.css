@@ -107,7 +107,7 @@
 .rvd-d__u { font-size: 0.42em; letter-spacing: 0; color: var(--muted); }
 
 /* ---------------------------------------------------------------- the scene (desktop, motion on) */
-.rvd.is-scene { height: var(--rvd-h, 350vh); background: transparent; }
+.rvd.is-scene { height: var(--rvd-h, 280vh); background: transparent; }
 .rvd.is-scene .rvd-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--ink); --edge: 100vh; }
 .rvd.is-scene .rvd-bento { height: 100%; }
 .rvd.is-scene .rvd-paper { display: block; position: absolute; inset: 0; background: var(--paper-0); clip-path: inset(var(--edge) 0 0 0); }

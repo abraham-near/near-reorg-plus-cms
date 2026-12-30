@@ -8,7 +8,7 @@
 //     Focus inside a step turns it on too;
 //   - System: a legend line (hover or focus) lights its layer of the plate; a layer (hover) lights its line;
 //   - next: the isometric of one account, today to tomorrow (./NextIso.tsx), runs while near the view;
-//   - the chapter (desktop, motion on): the stage pins for about 0.9 screen per step; the scroll drives the scene through lock and mint, the account
+//   - the chapter (desktop, motion on): the stage pins for 0.65 screen per step (the last a little less, TAIL); the scroll drives the scene through lock and mint, the account
 //     signing on the chains, the signers sharing the key (each morphing into the next); the step's copy and the index follow; a hairline shows how far
 //     along it is; an index link scrolls to its step's share of the pin. Phones: the steps stacked, each scene running its own step on a loop.
 // Reduced motion: no split, no pin, no loop: every plate finished, every icon drawn, every scene at a finished frame, the Unlocks states switch as stills.
@@ -20,6 +20,11 @@ import { faces, stage, type Stage } from "../protocol/b/stage";
 import { atProgress, createSignatures, STILL, stepParams, type SigClock } from "./scenes";
 import { collectHub, hubGeo, paintHub } from "./AccountHub";
 import { collectNext, nextGeo, paintNext } from "./NextIso";
+import { stepWheel } from "@/lib/motion/wheel";
+
+/** the chapter's pin: screens of scroll per step, and the share of a step the last one gives up (the 30 % the others spend morphing into the next,
+ *  scenes.ts atProgress: it has no next, so it would only hold still) */
+const PER = 0.65, TAIL = 0.3;
 
 export function mount(root: HTMLElement, ctx: MotionCtx) {
   const { reduced, gsap, ScrollTrigger } = ctx;
@@ -153,7 +158,7 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
           return () => local.forEach((s) => s.destroy());
         }
         band.classList.add("is-pinned");
-        const steps = $$(".pb-step", band), bar = $("[data-bar]", band), n = steps.length;
+        const steps = $$(".pb-step", band), bar = $("[data-bar]", band), n = steps.length, span = n - TAIL;   // span: the pin's length, in steps
         const cv = $<HTMLCanvasElement>("canvas[data-scene='chapter']", band);
         let target = 0, cur = 0, shown = -1, sceneOn = -1;
         const clock: SigClock = { req: 0, bridge: 0 };
@@ -176,20 +181,24 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
           draw(c, w, h, t, a.params, clock);
         }, { reduced: false, margin: "0px" }));
         const st = ScrollTrigger.create({
-          trigger: stageEl, start: "top top", end: () => "+=" + Math.round(innerHeight * 0.9 * n), pin: true, pinSpacing: true, anticipatePin: 1,
-          onUpdate: (s) => { target = s.progress; show(atProgress(s.progress, n).on); if (bar) bar.style.transform = `scaleX(${s.progress.toFixed(4)})`; },
-          onRefresh: (s) => { target = s.progress; },
+          trigger: stageEl, start: "top top", end: () => "+=" + Math.round(innerHeight * PER * span), pin: true, pinSpacing: true, anticipatePin: 1,
+          onUpdate: (s) => { target = s.progress * span / n; show(atProgress(target, n).on); if (bar) bar.style.transform = `scaleX(${s.progress.toFixed(4)})`; },
+          onRefresh: (s) => { target = s.progress * span / n; },
         });
+        // the wheel steps between the scenes: a few turns glide to where the next one holds
+        const offWheel = stepWheel({ gsap, ScrollTrigger, reduced }, () => [st.start, st.end],
+          () => steps.map((_, i) => Math.round(st.start + (st.end - st.start) * ((i + 0.45) / span))));
         // an index link scrolls to its step's share of the pin
         const go = (e: Event) => {
           const i = Number((e.currentTarget as HTMLElement).dataset.go);
           if (Number.isNaN(i)) return;
           e.preventDefault();
-          scrollTo({ top: st.start + (st.end - st.start) * ((i + 0.41) / n), behavior: "smooth" });
+          scrollTo({ top: st.start + (st.end - st.start) * ((i + 0.41) / span), behavior: "smooth" });
         };
         const gos = $$("[data-go]", band);
         gos.forEach((a) => a.addEventListener("click", go));
         return () => {
+          offWheel();
           gos.forEach((a) => a.removeEventListener("click", go));
           local.forEach((s) => s.destroy());
           band.classList.remove("is-pinned");

@@ -57,6 +57,9 @@
 /* ---------------------------------------------------------------- 3 · the loop: the drawing | the steps, ruled */
 /* the loop: the system's Steps (on the ruled grid) in one cell; its pin holds the drawing, so the drawing's own stick is off */
 .ec-x .ui-steps .ex-lp { position: static; padding: 0; }
+/* its four steps a little shorter than the system's (min(76vh, 640px)): the change from one to the next is small. Wide screens only: on phones the
+   steps take their content's height (ui/system.css) */
+@media (min-width: 860px) { .ec-x .ex-loop .ui-step { min-height: min(62vh, 540px); } }
 .ec-x .ex-lp__fig { position: relative; }
 .ec-x .ex-lp__lb { position: absolute; z-index: 1; translate: -50% -100%;
   font-family: var(--sans-display); font-weight: 500; font-size: var(--type-small); line-height: var(--type-small-lh); letter-spacing: var(--type-small-tr); color: var(--muted); white-space: nowrap;

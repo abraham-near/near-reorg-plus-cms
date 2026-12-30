@@ -48,11 +48,11 @@
 .pr-f .pf-hero__art { display: grid; place-items: center; padding: clamp(8px, 2vh, 24px) 0 0; }
 .pr-f .pf-art--hero { max-width: 640px; }
 
-/* the wave hero (D490, the "Entrance" handoff's mount.js): a 207svh wrapper, the hero a sticky 100svh stage with the canvas behind the copy; the copy
+/* the wave hero (D490, the "Entrance" handoff's mount.js): a 180svh wrapper (160svh on phones), the hero a sticky 100svh stage with the canvas behind the copy; the copy
    keeps the site's top (--hero-top, the same y on the Stack pages) and type, at the handoff's width (36vw) on wide screens; the figures follow the
    wrapper, so they arrive as the stage lets go */
 .pr-f .pf-first--wave { display: block; min-height: 0; }
-.pr-f .pf-wave { position: relative; height: 207vh; height: 207svh; }
+.pr-f .pf-wave { position: relative; height: 180vh; height: 180svh; }
 .pr-f .pf-hero--wave { position: sticky; top: 0; display: block; height: 100vh; height: 100svh; margin: 0; overflow: clip;
   padding: var(--hero-top, 180px) calc(var(--margin) + var(--l-pad)) 0; }
 .pr-f .pf-hero--wave .pf-hero__text { position: relative; z-index: 1; width: min(36vw, 560px); }
@@ -64,6 +64,11 @@
 }
 @media (max-width: 1099px) {
   .pr-f .pf-hero--wave .pf-hero__text { width: auto; max-width: 34em; }
+}
+/* phones: a shorter wrapper (the copy holds still and the art under it is small); the drawing's progress runs over the wrapper's height
+   (wave-scene.ts), so the fork still ends 0.28 of a screen after the stage lets go, as on wide screens */
+@media (max-width: 959px) {
+  .pr-f .pf-wave { height: 160vh; height: 160svh; }
 }
 
 /* ---------------------------------------------------------------- 2 · the proof (six figures, right on the dark band) */

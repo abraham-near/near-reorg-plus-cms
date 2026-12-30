@@ -7,7 +7,7 @@ import { EDGES, UNDER_FRONT, fullEdges, type BoxEdges } from "./edges";
 import { StackMatteV7 } from "./StackMatteV7";
 import { AI_BAR, PIECES as MODEL } from "./matte/model";
 import { PICKERS, type Hit } from "./matte/pick";
-import { PIN, RINGS, WIRE, TURN_MS, FORMS } from "./turn";   /* the pin, the rings' landings and the outlines' timing, shared with the turn */
+import { PIN, LEAD, RINGS, WIRE, TURN_MS, FORMS } from "./turn";   /* the pin, the rings' landings and the outlines' timing, shared with the turn */
 import "./stack-v7.css";
 
 // Home v6's Stack drawing (D124), after the near.org CMS preview's "The NEAR Stack": v1's drawing (same geometry, same greens) with
@@ -201,7 +201,7 @@ export function StackArtV7({ look = "flat", turn = false }: { look?: "flat" | "m
       });
       svg.toggleAttribute(`data-has-${RING_KEYS[k]}`, to === 2);
     };
-    /* the target, from the scroll. Pinned (desktop: motion.ts pins the band for 1.8 screens and steps the list, a quarter each): nothing while the band comes
+    /* the target, from the scroll. Pinned (desktop: motion.ts holds the band for 1.5 screens and steps the list, .45 each, the first from .3 before): nothing while the band comes
        into frame (and no row lit: data-s7-pre); once it lands (the pin starts), 01 NEAR Protocol lights and the pillar drops in, a canned run of its six cubes,
        the three rings' outlines with it (w); then each ring fills just after its row takes over (r: 02 NEAR Intents, 03 NEAR AI, 04 near.com). Scrolling back
        takes them away in the same places (D127): a ring back to its outline, and above the landing, everything.
@@ -209,10 +209,10 @@ export function StackArtV7({ look = "flat", turn = false }: { look?: "flat" | "m
     let entered = false, landed = false;
     const target = () => {
       if (!PINNED.matches) { root.removeAttribute("data-s7-pre"); return entered ? { c: CUBES, w: 3, r: 3 } : { c: 0, w: 0, r: 0 }; }
-      const p = -root.getBoundingClientRect().top / (PIN * window.innerHeight);
-      /* landed at the pin's start (let go a little above it, so a to-and-fro on the line doesn't flicker it), or as soon as the text has settled
+      const at = -root.getBoundingClientRect().top / window.innerHeight, p = (at + LEAD) / PIN;   /* screens past the landing; the steps' progress */
+      /* landed at the hold's start (let go a little above it, so a to-and-fro on the line doesn't flicker it), or as soon as the text has settled
          (D135: StackEnterV7's data-s7-settled, while the band is still coming up under it) */
-      landed = p >= (landed ? -0.02 : 0) || root.hasAttribute("data-s7-settled");
+      landed = at >= (landed ? -0.036 : 0) || root.hasAttribute("data-s7-settled");
       root.toggleAttribute("data-s7-pre", !landed);
       if (!landed) return { c: 0, w: 0, r: 0 };
       /* a ring goes only 3 % (about 50 px) back of where it came, so scrolling to and fro on the line doesn't flicker it */

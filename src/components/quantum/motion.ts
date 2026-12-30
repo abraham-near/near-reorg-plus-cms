@@ -2,7 +2,7 @@
 //   - the homepage's ruled grid does the arrivals (../v3/proof-deeper/motion.ts);
 //   - the h1 rises word by word on load, each [data-split] heading as it arrives (SplitText); the hero's [data-in] lines follow; [data-up] rises;
 //   - the hero's drawing is not here: it arrives after the page transition, draws itself in and runs its own loop (./HeroLattice.tsx, ./hero-live.ts);
-//   - the chapter (desktop, motion on): the stage pins for 0.9 screen per step and the scroll drives one scene (scenes.ts) through the threat, the
+//   - the chapter (desktop, motion on): the stage pins for 0.65 screen per step (the last a little less, TAIL) and the scroll drives one scene (scenes.ts) through the threat, the
 //     rotation and mainnet; the step's copy and the index follow, a hairline shows how far along it is; a click on an index item scrolls to its step.
 //     Phones and short screens: the steps stacked, the first two scenes looping their own step, the third built by the scroll. Reduced motion: each
 //     step's finished frame;
@@ -17,6 +17,11 @@ import { mount as gridMount } from "../v3/proof-deeper/motion";
 import { faces, stage, type Stage } from "../protocol/b/stage";
 import { atProgress, createChapter, loopU, stepParams } from "./scenes";
 import { collect, geo, paint } from "./BeyondIso";
+import { stepWheel } from "@/lib/motion/wheel";
+
+/** the chapter's pin: screens of scroll per step, and the share of a step the last one gives up (the 30 % the others spend blending into the next,
+ *  scenes.ts atProgress: it has no next, so it would only hold its finished frame) */
+const PER = 0.65, TAIL = 0.3;
 
 export function mount(root: HTMLElement, ctx: MotionCtx) {
   const { reduced, gsap, ScrollTrigger } = ctx;
@@ -72,6 +77,7 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
         }
         band.classList.add("is-pinned");
         const steps = $$(".pb-step", band), idx = $$(".pb-idx__i", band), bar = $("[data-bar]", band);
+        const n = steps.length, span = n - TAIL;   // span: the pin's length, in steps
         const of = steps.map((s) => (s.dataset.of ?? "").split(" ").filter(Boolean).map(Number));
         const cv = $<HTMLCanvasElement>("canvas[data-scene='chapter']", band);
         let target = 0, cur = 0, on = -1;
@@ -85,7 +91,7 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
         const go = (e: Event) => {
           const i = Number((e.currentTarget as HTMLElement).closest<HTMLElement>("[data-i]")?.dataset.i ?? 0);
           e.preventDefault();
-          const y = st.start + (st.end - st.start) * ((i + 0.451) / steps.length), s = smoothScroll();
+          const y = st.start + (st.end - st.start) * ((i + 0.451) / span), s = smoothScroll();
           if (s) s.scrollTo(y); else window.scrollTo({ top: y, behavior: "smooth" });
         };
         const links = $$(".qs-idx__go", band);
@@ -93,14 +99,18 @@ export function mount(root: HTMLElement, ctx: MotionCtx) {
         const draw = createChapter({ mono, sans });
         if (cv) local.push(stage(cv, (c, w, h, t, dt) => {
           cur += (target - cur) * Math.min(1, dt * 5 || 1);   // the scene eases after the scroll, never jumps
-          draw(c, w, h, t, atProgress(cur, steps.length).params);
+          draw(c, w, h, t, atProgress(cur, n).params);
         }, { reduced: false, margin: "0px" }));
         const st = ScrollTrigger.create({
-          trigger: stageEl, start: "top top", end: () => "+=" + Math.round(innerHeight * 0.9 * steps.length), pin: true, pinSpacing: true, anticipatePin: 1,
-          onUpdate: (s) => { target = s.progress; show(atProgress(s.progress, steps.length).on); if (bar) bar.style.transform = `scaleX(${s.progress.toFixed(4)})`; },
-          onRefresh: (s) => { target = s.progress; },
+          trigger: stageEl, start: "top top", end: () => "+=" + Math.round(innerHeight * PER * span), pin: true, pinSpacing: true, anticipatePin: 1,
+          onUpdate: (s) => { target = s.progress * span / n; show(atProgress(target, n).on); if (bar) bar.style.transform = `scaleX(${s.progress.toFixed(4)})`; },
+          onRefresh: (s) => { target = s.progress * span / n; },
         });
+        // the wheel steps between the scenes: a few turns glide to where the next one is drawn out (atProgress holds from 0.7 of a step)
+        const offWheel = stepWheel({ gsap, ScrollTrigger, reduced }, () => [st.start, st.end],
+          () => steps.map((_, i) => Math.round(st.start + (st.end - st.start) * ((i + 0.66) / span))));
         return () => {
+          offWheel();
           st.kill();
           links.forEach((a) => a.removeEventListener("click", go));
           local.forEach((s) => s.destroy());

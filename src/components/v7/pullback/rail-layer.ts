@@ -1,7 +1,7 @@
 /* r17 v1 js/layer.js · the rail of the Figma frames (TJ38G7245lEghviUBaCTFJ, 384:8605 ... 459:4246): a straight green line at 64 % of the stage, the three phrases, the title, four stations that
  * slide along the line; then the straight tide into the Stack.
  *
- * ONE pinned section, ONE scrubbed master timeline (TOTAL units; 0.08 screen a unit on desktop, 0.0622 on phones), a pure function of the playhead: the tweens only move the numbers in `S` and in
+ * ONE pinned section, ONE scrubbed master timeline (TOTAL units; 0.06 screen a unit on desktop, 0.0533 on phones), a pure function of the playhead: the tweens only move the numbers in `S` and in
  * the items; `apply()` writes everything (DOM masks, the world's translation, the two 2D canvases, the vignettes' set(a)).
  *
  * The device is ONE SOFT EDGE that sweeps across type and line:  entering = dots -> line, left to right (ahead of the edge the dots grow in, behind it they shrink while the type resolves);
@@ -13,7 +13,8 @@
  * is a square frame 8 px wider than the station tile, drawn around the first tile as it lands (never empty before it) and fixed at the centre from then on; the line is green up to its green front S.gf
  * (world vw) and grey beyond, the front running ahead to each station with the slide; a fine tick ruler under the line; the viewfinder locks only once the station has landed, and the survey hairlines
  * hide while they pass through the viewfinder or the tile. The resting vignette gets an idle motion (idleLoop).
- * Beats (units; TOTAL = 112.3). THE LINE NEVER LEAVES: green from the approach to the tide, at 64 %; the survey stays on it.
+ * Beats (units, before L() takes HD off; TOTAL = 107.3). The stations and the tide below are this page's (v7: 11 units a station, a 4.5 slide, 5 units earlier at the
+ * end); the v1 - v6 beats before them are as those versions timed them, this page's own being buildNearOut's. THE LINE NEVER LEAVES: green from the approach to the tide, at 64 %; the survey stays on it.
  *   approach  (scrubbed over the section's arrival, 'top bottom' -> 'top top')  the edge crosses the stage once: the phrases, the green line, the end labels, the survey   [384:8605]
  *    0.3 -  2.5  the green node pops at the centre; f1 holds to 9
  *    9   - 13    "AI is the frontend." / "Blockchain is the backend." dissolve (reverse sweep -> dots); the end labels sweep out; the node shrinks away
@@ -22,11 +23,12 @@
  *   26   - 31    the paragraph dissolves (word by word, last word first, each word -> dots); "is where they connect." too (26.6 - 29.2)
  *   26   - 36    the world slides 50 -> 150 vw;  29.4 - 34.8  NEAR moves (its place by 33.3) and resizes (by 34.8) into "On NEAR, that layer is user-owned."; "On" and the rest sweep in
  *                around it (33.4 - 37.6); the marker wipes (37 - 39.6), the green runs on past the title (37 - 41.5)                                                         [384:9555 / 459:2367]
- *   43.5 - 85    four stations, centred at 49 / 61 / 73 / 85 (the world slides 55 vw in 5.5 units ending there); each: the viewfinder locks on, the green fills the node, the illustration arrives
+ *   42.5 - 80    four stations, centred at 47 / 58 / 69 / 80 (the world slides 55 vw in 4.5 units ending there); each: the viewfinder locks on, the green fills the node, the illustration arrives
  *                (set(a) 0 -> 1), "Own your ___." and its sentence climb the staircase; the old one rides the slide out (set(a) 1 -> 2, the words up through their windows)          [459:2850 ...]
- *   92.3 - 95.2  identity leaves as the others do (its words up through their windows, the drawing set(a) 1 -> 2, the viewfinder unlocks); only the line, its ruler and the node remain
- *   95.8 - 106.3 THE TIDE: the cells under the line darken and merge into #262626 from just under the centre (S.tk 95.8 - 104.3), the dark rises from the line as a straight edge
- *                (S.tg 97.3 - 106.3); M.covered -> html[data-ly-dark]; the Stack band rises over the last TR.ov = 12.5 units (from 99.8)
+ *   87.3 - 90.2  identity leaves as the others do (its words up through their windows, the drawing set(a) 1 -> 2, the viewfinder unlocks); only the line, its ruler and the node remain
+ *   90.8 - 101.3 THE TIDE: the cells under the line darken and merge into #262626 from just under the centre (S.tk 90.8 - 99.3), the dark rises from the line as a straight edge
+ *                (S.tg 92.3 - 101.3); M.covered -> html[data-ly-dark]; the Stack band rises over the last TR.ov = 16 units (from 91.3)
+ * DESKTOP (html[data-pull]: SHORT, shortEnd below): the same beats; only the tide is shorter (86.8 - 92.8, units as run, HD off).
  * Home v5 (.layer[data-beats="split"]): the thesis alone, then the problem with "NEAR is where they connect." docked over it; the world moves to the problem's place while
  *   line 3 docks and never between the problem and the answer; 9 - 43.5 run instead as (the rest is the same):
  *    9   - 13    lines 1 and 2 dissolve, the end labels sweep out; the node STAYS on the line (it rides the world out to the first station, as v4 "line")
@@ -38,9 +40,9 @@
  *   43.8 - 47.2  the drawing rides the world out with the slide to the first station (S.ga 1 -> 2), the node with it
  *   43.5 - 46.1  the answer leaves too, word by word (NEAR with it): the stations run without it
  * Home v6 (split + data-near="out"): as v5, but line 3 is never docked: it lingers alone after lines 1 and 2 leave (12.6 - 17.5), then leaves whole, NEAR first
- *   (17.5 - 19.9), before the problem climbs in (20.3 - 25.4); the answer has its own "NEAR" among its words (in 34.2 - 38.4) and NEAR never moves (buildNearOut)
+ *   (17.5 - 19.9), before the problem climbs in (20.3 - 25.4); the answer has its own "NEAR" among its words (in 32.2 - 36.4) and NEAR never moves (buildNearOut)
  * Home v6 (data-square="early", as 3100/home D95): the square draws round NEAR's tile at 2.3 - 4.1 and holds the centre from then on; the tile leaves with the line as the
- *   world slides (10.5 - 18), the square travels on empty, and the tile lands in it again 34.2 - 35.8 (S.gp) with the answer; it rides out with the slide to the
+ *   world slides (10.5 - 18), the square travels on empty, and the tile lands in it again 32.2 - 33.8 (S.gp) with the answer; it rides out with the slide to the
  *   first station as before, whose tile lands in the square in turn. The line is green from the left edge to the square's left edge throughout (D100, D117), ink beyond it
  * Home v6 (data-words="lines", D116): the type moves line by line, not word by word: the words of a line move together (renderWords: their line, measured in layout;
  *   the staircases: their own lines), the lines one after another, top first, in and out. Lines 1 and 2 (and the end labels) come in with the arrival; then a beat;
@@ -62,6 +64,7 @@ import { requestRefresh } from "@/lib/motion/scroll";
 import { mountRailGlobe, type RailGlobe } from "@/components/v1/rail/railglobe";
 import { TIDES } from "@/components/v1/rail/tide";
 import { PULL } from "./pull";
+import { mountWheel } from "@/lib/motion/wheel";
 
 const WORLD = true;                                   /* the background world behind the top half (rail/railglobe.ts); false turns it off */
 const ICON = "/v1/rail/icon.svg";
@@ -77,22 +80,38 @@ const out3 = (t: number) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
 const RAIL = { title: 150, stations: [235, 290, 345, 400], end: 470 };   /* world positions (vw) (the gate is the title's place) */
 /* v19 (pull.ts, ?water=2): every beat from "NEAR is the full stack."'s exit (17.5) on runs HD units earlier (data-near="out" only: buildNearOut's own numbers go through L()) */
 const HD = PULL.hand, L = (t: number) => t - HD;
-const ARR = [49, 61, 73, 85].map(L);                                            /* when each station is centred (units) */
-const SLIDE = 5.5;                                                       /* the slide between two places (units) */
-const TOTAL = L(112.3);
-const TR = { t0: L(95.8), k1: L(104.3), g0: L(97.3), g1: L(106.3), ov: 12.5 };       /* the transition (units); the Stack slides in over the last TR.ov */
-const ID_OUT = L(92.3);                                                      /* identity starts to leave (its hold: ARR[3] -> here, as the others' rest) */
-const RATE = { d: 9 / 112.5, m: 7 / 112.5 };                             /* screens per unit: 8.98 screens on desktop, 6.99 on phones */
+const ARR = [47, 58, 69, 80].map(L);                                            /* when each station is centred (units); 11 apart (was 12, the unit taken off the slide, not the rest) */
+const SLIDE = 4.5;                                                       /* the slide between two places (units) */
+const TOTAL = L(107.3);
+/* the transition (units); the Stack slides in over the last TR.ov: just after the dark starts (t0), so its heading follows the line up closely (phones) and the band
+   lands about as the pin lets go (desktop: 16 units = 0.96 screen) */
+const TR = { t0: L(90.8), k1: L(99.3), g0: L(92.3), g1: L(101.3), ov: 16 };
+const ID_OUT = L(87.3);                                                      /* identity starts to leave (its hold: ARR[3] -> here, as the others' rest) */
+const RATE = { d: 6.75 / 112.5, m: 6 / 112.5 };                          /* screens per unit: with HD = 2.5, 6.29 screens on desktop, 5.59 on phones */
 const DARK = "#262626", INK = "#1C1917", GREEN = "#00DC8D";
 const GREY = "rgba(28,25,23,.34)";                                       /* the line ahead of the green front (the page's --line) */
 type Stair = { dw: number; dl: number; dur: number; span: number };
 const ST: Stair = { dw: 0.18, dl: 0.42, dur: 1.5, span: 3.6 };           /* the sentence's staircase: per word, per line, one word's rise, the whole (units) */
 const STT: Stair = { dw: 0.3, dl: 0, dur: 1.5, span: 2.4 };              /* the station title's ("Own your data.") */
 const STP: Stair = { dw: 0.16, dl: 0.55, dur: 1.6, span: 5.1 };          /* the problem paragraph's (bottom -> top, word by word) */
-const SCREENS = () => TOTAL * (innerWidth <= 760 ? RATE.m : RATE.d);
+const SCREENS = (units: number) => units * (innerWidth <= 760 ? RATE.m : RATE.d);
 /* exit "none" (home v10, D239: the Stack comes before the rail, so nothing follows it to turn dark into): no tide; the timeline ends a beat after identity
-   has left (95.2) and the pin lets go, the line and its tile scrolling away with the section */
-const OPEN_END = L(97);
+   has left (90.2) and the pin lets go, the line and its tile scrolling away with the section */
+const OPEN_END = L(92);
+/* The end of the timeline, from the stations on, in units: STEPS as above (phones, no pull-back); shortEnd() desktop with the pull-back.
+     s0 the slide to the stations starts    out the stations' words start to leave    t0 / g1 the tide's start / the line off the top    k1 the dark has closed
+     q0 the Stack's text starts, after t0   total the pin lets go                     ov the Stack band's overlap */
+type End = { s0: number; out: number; t0: number; k1: number; g0: number; g1: number; q0: number; total: number; open: number; ov: number };
+const STEPS: End = { s0: ARR[0] - SLIDE, out: ID_OUT, t0: TR.t0, k1: TR.k1, g0: TR.g0, g1: TR.g1, q0: 1, total: TOTAL, open: OPEN_END, ov: TR.ov };
+/* held: the Stack's text comes up on the tide wherever its band is (StackEnterV7's desktop), so the band may land right after it: the text is in place 5.3 units into
+   the tide and the band lands .25 screen later, about the .3 the list's steps lead it by (v1/stack/motion.ts LEAD); its overlap is a whole screen (setOv).
+   Otherwise the heading comes up with the page: the band enters as the wipe reaches the foot of the screen, and the line takes the rest of the pin to leave, so the
+   dark isn't left empty */
+const shortEnd = (held: boolean): End => {
+  const out = STEPS.out, t0 = out + 2, total = t0 + 9.5, g1 = held ? t0 + 6 : total;
+  return { s0: STEPS.s0, out, t0, k1: t0 + 0.8 * (g1 - t0), g0: t0, g1, q0: 0.6, total, open: out + 3.5, ov: 8.5 };
+};
+const HELD = "(min-width: 1280px) and (min-height: 760px)";                /* the same sizes as StackEnterV7's MOTION and v1/stack/motion.ts's steps */
 const NB = 16;
 const FDS = 0.2;
 const RU = { step: 12, y0: 4, s: 6, a: 0.2 };                            /* the ruler: one tick every RU.step px of the world, RU.y0 under the line, RU.s long, alpha RU.a */
@@ -126,10 +145,10 @@ type Metrics = {
   playHW: number; finHW: number; tall: number; quiet: { x0: number; x1: number; y0: number; y1: number }[]; riseEnd: number; rise: number; Y0: number; pa: number; A: [number, number];
   Dv: number; kx: number; Dmax: number; Wf: number; Xc: number; covered: boolean;
 };
-/* the "wipe" exit (D133): the line rises from the tide's start (sine, over TR.t0 - TR.g1) and the hard edge runs from it down to the foot of the screen
-   while it does, over the first WIPE_K of S.tk (about 2 units); the Stack's text (--tide-q) runs from TIDE_Q0 units in until the line, with its tile, has
+/* the "wipe" exit (D133): the line rises from the tide's start (sine, over C.t0 - C.g1) and the hard edge runs from it down to the foot of the screen
+   while it does, over the first WIPE_K of S.tk (about 2 units); the Stack's text (--tide-q) runs from C.q0 units in until the line, with its tile, has
    left the top (D133 critic: the wipe came before the rise, as two beats, and the text landed well after the line had gone) */
-const WIPE_K = 0.42, TIDE_Q0 = 1.0, TILE_OUT = 24;
+const WIPE_K = 0.42, TILE_OUT = 24;
 const NAV_Y = 72;   /* the foot of the header's pill (v3 header: 16 px from the top, 56 px tall): the header reads its ground every few frames and cross-fades over 0.6 s, so starting at the pill's foot centres the fade on the line passing it */
 type Tl = ReturnType<V1Ctx["gsap"]["timeline"]>;
 type Trig = ReturnType<V1Ctx["ScrollTrigger"]["create"]>;
@@ -171,7 +190,12 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
   const sec = document.querySelector<HTMLElement>(".layer"); if (!sec) return null;
   /* how the tide closes the world into the Stack: "dots" (v1 / v3: the lattice's dots grow and merge) or, without dots (v4's options), "floor" | "frame" | "seam" | "ruler" */
   const EXIT = sec.dataset.exit || "dots";
-  const OPEN = EXIT === "none", END = OPEN ? OPEN_END : TOTAL;   /* D239 */
+  /* SHORT: the shorter tide (desktop with the pull-back; decided once, as html[data-pull] is); C: the end of the timeline that goes with it */
+  const SHORT = document.documentElement.hasAttribute("data-pull") && sec.dataset.square === "early" && sec.dataset.beats === "split";
+  const held = () => matchMedia(HELD).matches && !!document.querySelector(".stk[data-enter]");
+  const C: End = SHORT ? shortEnd(held()) : STEPS;
+  const OPEN = EXIT === "none", END = OPEN ? C.open : C.total;   /* D239 */
+  /* where each station is in the world (vw), and the survey hairlines clear of them */
   /* v4 (.layer[data-line="ink"]): the line and its sweep's dots in ink, not green (no green on the line yet), and the ruler's ticks draw in from both ends
      (the frontend's, the backend's) and meet under the node as the section arrives */
   const INKLINE = sec.dataset.line === "ink", LINE_C = INKLINE ? INK : GREEN;
@@ -744,8 +768,8 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
        drop      the four steps fall: the line's four quarters drop down the screen in turn, the dark behind each
        wipe      (v6, D133) a hard-edged wipe: the dark runs down from the line to the foot of the screen as the line rises */
   function wipeFront() { return M.Y0 + (M.H + 4 - M.Y0) * clamp(S.tk / WIPE_K, 0, 1); }
-  /* when the line (and its tile) leaves the top on the "wipe" exit's rise: S.tg = sine.inOut over TR.t0 - TR.g1 reaches (railY + TILE_OUT) / riseEnd */
-  function tideOut() { const y = clamp((M.railY + TILE_OUT) / M.riseEnd, 0, 1); return TR.t0 + (Math.acos(1 - 2 * y) / Math.PI) * (TR.g1 - TR.t0); }
+  /* when the line (and its tile) leaves the top on the "wipe" exit's rise: S.tg = sine.inOut over C.t0 - C.g1 reaches (railY + TILE_OUT) / riseEnd */
+  function tideOut() { const y = clamp((M.railY + TILE_OUT) / M.riseEnd, 0, 1); return C.t0 + (Math.acos(1 - 2 * y) / Math.PI) * (C.g1 - C.t0); }
   function drawExit(c: CanvasRenderingContext2D, Wd: number, H: number, Y0: number) {
     const p = S.tk, rise = M.rise, lit = 1 - s01((p - 0.8) / 0.2);
     const band = (y0: number) => { c.beginPath(); c.rect(-2, y0, Wd + 4, H - y0 + 4); c.clip(); };   /* everything stays under the line */
@@ -803,7 +827,7 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
     if (TIDE) {   /* and (D133) the dark's foot (the wipe's edge, or the screen's foot), and how far the tide has gone (0 as the dark starts, 1 as the line leaves the top) */
       const t = main?.time() ?? 0, td = TIDES.get(band!) ?? { y: 0, f: 0, q: 0 };
       td.y = M.Y0; td.f = EXIT === "wipe" ? wipeFront() : M.H + 4;
-      td.q = EXIT === "wipe" ? clamp((t - TR.t0 - TIDE_Q0) / (tideOut() - TR.t0 - TIDE_Q0), 0, 1) : clamp((t - TR.t0) / (TR.g1 - TR.t0), 0, 1);
+      td.q = EXIT === "wipe" ? clamp((t - C.t0 - C.q0) / (tideOut() - C.t0 - C.q0), 0, 1) : clamp((t - C.t0) / (C.g1 - C.t0), 0, 1);
       TIDES.set(band!, td);
     }
     put("tw", R.world, `translate3d(${wx.toFixed(2)}px,0,0)`);
@@ -873,7 +897,7 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
     to(S, { pt: 1, duration: 2.2, ease: "back.out(2)" }, NODE);
     if (EARLY) {
       to(S, { pf: 1, duration: LINES ? 1.6 : 1.8, ease: "power2.out" }, LINES ? 5 : 2.3);           /* v6: the square draws round the tile once it has settled (with line 3, D126), and stays */
-      to(S, { gp: 1, duration: 1.6, ease: "back.out(2)" }, L(34.2));                      /* the tile lands in it again with the answer's first word ("On NEAR") */
+      to(S, { gp: 1, duration: 1.6, ease: "back.out(2)" }, L(32.2));                     /* the tile lands in it again with the answer's first word ("On NEAR") */
       to(S, { rk: 0, duration: 2.5, ease: "power1.inOut" }, 10);                        /* the ink right of the square fades to the grey ahead as the thesis leaves (D118) */
     }
     /* 9 - 13 lines 1 and 2 dissolve; the end labels sweep out; the node shrinks away (the line stays) */
@@ -883,6 +907,7 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
     if (!STEPLINE && !SPLIT) to(S, { pt: 0, duration: 1.4, ease: "power2.in" }, 11);   /* v5 (split): it stays on the line through the problem */
     if (SPLIT) buildSplit(); else buildDock();
     buildSteps();
+    buildTide();
   }
   /* v5: the thesis alone, then the problem under the docked "NEAR is where they connect." (see the header). The world moves on while line 3 docks; between the problem and
      the answer it stands, and the problem's drawing becomes the user's where it is; NEAR moves into the answer as in the original */
@@ -907,8 +932,8 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
     to(I.near, { o: 1, duration: 1.04, ease: "none" }, ARR[0] - SLIDE + 0.08);
   }
   /* v6 (data-near="out"): lines 1 and 2 leave (9 - 12.6) and "NEAR is where they connect." stays where it is, alone, for a while (to 17.5), then leaves whole,
-     NEAR first (17.5 - 19.9), before the problem climbs in (20.3 - 25.4; holds to 29). Nothing docks and NEAR never moves: the answer comes in with its own "NEAR"
-     (34.2 - 38.4); the marker 40 - 42.6, before the slide to the first station (43.5) */
+     NEAR first (17.5 - 19.9), before the problem climbs in (20.3 - 25.4; holds to 27). Nothing docks and NEAR never moves: the answer comes in with its own "NEAR"
+     (32.2 - 36.4); the marker 38 - 40.6, before the slide to the first station (42.5) */
   function buildNearOut() {
     const to = (t: object, v: gsap.TweenVars, at: number) => tl0.to(t, v, at), tl = tl0;
     to(S, { wv: RAIL.title, duration: 7.5, ease: "power2.inOut" }, 10.5);
@@ -921,14 +946,14 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
     }
     to(I.prob, { a: 1, duration: STP.span, ease: "none" }, L(20.3));
     to(S, { ga: 1, duration: 5.4, ease: "none" }, L(20.8));
-    to(I.prob, { o: 1, duration: 3.4, ease: "none" }, L(29)); to(I.prob, { dr: 1, duration: 4, ease: "none" }, L(29.8));
-    to(S, { own: 1, duration: 6, ease: "none" }, L(30));
-    to(I.ans, { a: 1, duration: 4.2, ease: "none" }, L(34.2));
-    to(S, { mark: 1, duration: 2.6, ease: "power3.inOut" }, L(40));
-    to(S, { gf: RAIL.title + 20, duration: 3.4, ease: "power2.out" }, L(40));
-    to(S, { ik: RAIL.title + 20, duration: 3.4, ease: "power2.out" }, L(40));
-    to(S, { ga: 2, duration: 3.4, ease: "none" }, ARR[0] - SLIDE + 0.3);
-    to(I.ans, { o: 1, duration: 2.6, ease: "none" }, ARR[0] - SLIDE);
+    to(I.prob, { o: 1, duration: 3.4, ease: "none" }, L(27)); to(I.prob, { dr: 1, duration: 4, ease: "none" }, L(27.8));
+    to(S, { own: 1, duration: 6, ease: "none" }, L(28));
+    to(I.ans, { a: 1, duration: 4.2, ease: "none" }, L(32.2));
+    to(S, { mark: 1, duration: 2.6, ease: "power3.inOut" }, L(38));
+    to(S, { gf: RAIL.title + 20, duration: 3.4, ease: "power2.out" }, L(38));
+    to(S, { ik: RAIL.title + 20, duration: 3.4, ease: "power2.out" }, L(38));
+    to(S, { ga: 2, duration: 3.4, ease: "none" }, C.s0 + 0.3);
+    to(I.ans, { o: 1, duration: 2.6, ease: "none" }, C.s0);
   }
   function buildDock() {
     const to = (t: object, v: gsap.TweenVars, at: number) => tl0.to(t, v, at), tl = tl0;
@@ -950,8 +975,8 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
     to(S, { gf: RAIL.title + 20, duration: 4.5, ease: "power2.out" }, 37);
   }
   function buildSteps() {
-    const to = (t: object, v: gsap.TweenVars, at: number) => tl0.to(t, v, at), tl = tl0;
-    /* 43.5 - 85 the four stations (459:2850 ...): the world slides 55 vw (SLIDE units) and lands on each; the old station leaves as the slide starts, the new one arrives as it lands */
+    const to = (t: object, v: gsap.TweenVars, at: number) => tl0.to(t, v, at);
+    /* 42.5 - 80 the four stations (459:2850 ...): the world slides 55 vw (SLIDE units) and lands on each; the old station leaves as the slide starts, the new one arrives as it lands */
     ARR.forEach((at, i) => {
       const s0 = at - SLIDE;
       to(S, { wv: RAIL.stations[i], duration: SLIDE, ease: "power2.inOut" }, s0);
@@ -971,21 +996,24 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
         to(I.fin, { a: 0, duration: 2.0, ease: "none" }, s0 - 0.4); to(S, { finS: 1.14, duration: 0.01 }, s0 + 1.7);
       }
     });
-    /* 92.3 - 95.2 identity leaves as the others do, before any dark: the words up through their windows, the drawing (set(a) 1 -> 2: gone by a = 1.85), the viewfinder */
-    if (SIGNOUT) to(S.va, { 3: 2, duration: 4.6, ease: "none" }, TR.t0 + 0.4);   /* v7: with the rise (see SIGNOUT) */
-    else to(S.va, { 3: 2, duration: 3.4, ease: "none" }, ID_OUT);
-    to(I.ln[3], { o: 1, duration: 2.2, ease: "none" }, ID_OUT); to(I.tit[3], { o: 1, duration: 2.2, ease: "none" }, ID_OUT + 0.3);
-    to(I.fin, { a: 0, duration: 2.0, ease: "none" }, ID_OUT);
-    /* 95.8 - 106.3 THE WORLD BECOMES THE STACK: S.tk the cells under the line darken and merge from just under the centre outwards; S.tg the tide: the dark rises from the line as a straight edge,
+    /* 87.3 - 90.2 identity leaves as the others do, before any dark: the words up through their windows, the drawing (set(a) 1 -> 2: gone by a = 1.85), the viewfinder */
+    if (SIGNOUT) to(S.va, { 3: 2, duration: SHORT ? 3 : 4.6, ease: "none" }, C.t0 + 0.4);   /* v7: with the rise (see SIGNOUT) */
+    else to(S.va, { 3: 2, duration: 3.4, ease: "none" }, C.out);
+    to(I.ln[3], { o: 1, duration: 2.2, ease: "none" }, C.out); to(I.tit[3], { o: 1, duration: 2.2, ease: "none" }, C.out + 0.3);
+    to(I.fin, { a: 0, duration: 2.0, ease: "none" }, C.out);
+  }
+  function buildTide() {
+    const to = (t: object, v: gsap.TweenVars, at: number) => tl0.to(t, v, at), tl = tl0;
+    /* 90.8 - 101.3 THE WORLD BECOMES THE STACK: S.tk the cells under the line darken and merge from just under the centre outwards; S.tg the tide: the dark rises from the line as a straight edge,
        carrying the line and the node, until the line has left the top. The Stack slides in under the last TR.ov units (the band's overlap), on the same ground */
     if (!OPEN) {   /* D239: exit "none" has no tide */
-      to(S, { tk: 1, duration: TR.k1 - TR.t0, ease: "power1.out" }, TR.t0);
-      if (EXIT === "wipe") to(S, { tg: 1, duration: TR.g1 - TR.t0, ease: "sine.inOut" }, TR.t0);   /* the line rises with the wipe from the start (D133) */
-      else to(S, { tg: 1, duration: TR.g1 - TR.g0, ease: "power2.inOut" }, TR.g0);
+      to(S, { tk: 1, duration: C.k1 - C.t0, ease: "power1.out" }, C.t0);
+      if (EXIT === "wipe") to(S, { tg: 1, duration: C.g1 - C.t0, ease: "sine.inOut" }, C.t0);   /* the line rises with the wipe from the start (D133) */
+      else to(S, { tg: 1, duration: C.g1 - C.g0, ease: "power2.inOut" }, C.g0);
     }
-    /* the background world (rail/railglobe.ts): ONE turn from the thesis (0) to identity's exit (95.2), linear; it leaves with identity (92.3 - 95.2) */
-    to(S, { gy: 1, duration: ID_OUT + 2.9, ease: "none" }, 0);
-    to(S, { gq: 1, duration: 2.9, ease: "none" }, ID_OUT);
+    /* the background world (rail/railglobe.ts): ONE turn from the thesis (0) to identity's exit (90.2), linear; it leaves with identity (87.3 - 90.2) */
+    to(S, { gy: 1, duration: C.out + 2.9, ease: "none" }, 0);
+    to(S, { gq: 1, duration: 2.9, ease: "none" }, C.out);
     tl.set({}, {}, END);
     tl.eventCallback("onUpdate", apply);
   }
@@ -1034,7 +1062,7 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
 
   /* ───────────────────────────── mount ───────────────────────────── */
   const trigs: Trig[] = [];
-  let main: Tl | null = null, enterTl: Tl | null = null, inkTw: ReturnType<V1Ctx["gsap"]["to"]> | null = null, rsTm = 0, disposed = false;
+  let main: Tl | null = null, enterTl: Tl | null = null, inkTw: ReturnType<V1Ctx["gsap"]["to"]> | null = null, rsTm = 0, disposed = false, wheelOff: Dispose | null = null;
   const band = OPEN ? null : document.querySelector<HTMLElement>(".stk");   /* D239: with no tide, the Stack (above the rail on v10) is not the rail's to pull up */
   const TIDE = !!band?.hasAttribute("data-enter");
   const dispose: Dispose = () => {
@@ -1044,6 +1072,7 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
     if (idleRaf) cancelAnimationFrame(idleRaf); idleRaf = 0; idleIO?.disconnect(); idleIO = null;
     trigs.forEach((t) => t.kill()); trigs.length = 0;
     main?.kill(); enterTl?.kill(); inkTw?.kill(); main = enterTl = null; inkTw = null;
+    wheelOff?.(); wheelOff = null;
     try { RGl?.dispose(); } catch (e) { console.warn("[rail] globe dispose", e); }
     RGl = null;
     if (R) { for (const v of [...R.vig, R.gvig]) { try { v?.dispose?.(); } catch (e) { console.warn("[rail] vignette dispose", e); } } R.stage.remove(); R = null; }
@@ -1073,10 +1102,11 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
     dispose();
     return staticPage(sec);
   }
-  /* the Stack band is pulled up over the last TR.ov units of the pin (stack.css: html[data-rail] .stk; the overlap is see-through, the world's dark shows under it) */
-  const pinPx = () => SCREENS() * (END / TOTAL) * innerHeight;
+  /* the Stack band is pulled up over the last C.ov units of the pin (stack.css: html[data-rail] .stk; the overlap is see-through, the world's dark shows under it).
+     SHORT, on a desktop that holds the band: over a whole screen, so it lands as the pin lets go (its text shows only on the dark: StackEnterV7) */
+  const pinPx = () => SCREENS(END) * innerHeight;
   const PLACE = html.getAttribute("data-stk-enter") === "place";
-  const setOv = () => { if (band) band.style.setProperty("--ov", (PLACE ? innerHeight : (TR.ov / TOTAL) * pinPx()).toFixed(1) + "px"); };
+  const setOv = () => { if (band) band.style.setProperty("--ov", (PLACE || (SHORT && held()) ? innerHeight : SCREENS(C.ov) * innerHeight).toFixed(1) + "px"); };
   setOv();
   await yieldToMain();
   if (disposed) return null;
@@ -1093,14 +1123,19 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
     const scr = (n: number) => n * innerHeight;
     const pinT = ScrollTrigger.create({ trigger: sec, start: "top top", end: () => "+=" + Math.round(scr(PULL.pre) + pinPx()), pin: true, pinSpacing: true, invalidateOnRefresh: true, anticipatePin: 1 });
     trigs.push(pinT);
-    trigs.push(ScrollTrigger.create({ trigger: sec, start: () => pinT.start + scr(PULL.enter[0]), end: () => pinT.start + scr(PULL.enter[1]), scrub: 0.8, animation: enterTl, invalidateOnRefresh: true, onRefresh: redraw }));
+    trigs.push(ScrollTrigger.create({ trigger: sec, start: () => pinT.start + scr(PULL.enter[0]), end: () => pinT.start + scr(PULL.enter[1]), scrub: 0.5, animation: enterTl, invalidateOnRefresh: true, onRefresh: redraw }));
     if (INKLINE) {
       inkTw = gsap.to(S, { ink: 1, duration: 1.4, ease: "power2.inOut", paused: true, onUpdate: apply });
       trigs.push(ScrollTrigger.create({ trigger: sec, start: () => pinT.start + scr(PULL.ink), end: "max", invalidateOnRefresh: true,
         onEnter: () => inkTw?.play(), onLeaveBack: () => inkTw?.reverse(),
         onRefresh: (st) => { if (inkTw && st.progress > 0 && !inkTw.isActive()) inkTw.progress(1); } }));
     }
-    trigs.push(ScrollTrigger.create({ trigger: sec, start: () => pinT.start + scr(PULL.pre), end: () => pinT.start + scr(PULL.pre) + pinPx(), scrub: 0.8, animation: main, invalidateOnRefresh: true, onRefresh: redraw }));
+    trigs.push(ScrollTrigger.create({ trigger: sec, start: () => pinT.start + scr(PULL.pre), end: () => pinT.start + scr(PULL.pre) + pinPx(), scrub: 0.3, animation: main, invalidateOnRefresh: true, onRefresh: redraw }));
+    /* the wheel, quicker inside this pin only (./wheel.ts). The arrival keeps a longer scrub (.5) than the beats after it (.3): it dissolves with the hero, which
+       follows the scroll on a slower clock of its own (pullback.js) */
+    /* the wheel steps between scenes (SHORT): the answer at rest, then each station with its words in (ARR + 3 units), in px of scroll */
+    const stops = () => (SHORT ? [C.s0 - 1.5, ...ARR.map((t) => t + 3)].map((u) => Math.round(pinT.start + scr(PULL.pre) + (u / END) * pinPx())) : []);
+    mountWheel(ctx, () => [pinT.start, pinT.end], sig, stops).then((off) => { if (disposed) off?.(); else wheelOff = off; }).catch((e) => console.warn("[rail] wheel", e));
   } else {
     trigs.push(ScrollTrigger.create({ trigger: sec, start: "top bottom", end: "top top", scrub: 0.8, animation: enterTl, invalidateOnRefresh: true, onRefresh: redraw }));
     /* D223: the ink line's two runs meet on a clock once the line is 85 % down the screen (they finish while the reader stops), and part again above it */

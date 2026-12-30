@@ -110,7 +110,7 @@
 .cmx-ev__a:focus-visible::before { transform: scaleX(1); }
 
 /* ================================================================ 4 · the Legion: the dark band, one big statement */
-.cmx-legion { margin-top: clamp(120px, 18vh, 208px); }   /* the system's DarkBand: its ground, its text and the header's tone */
+.cmx-legion { margin-top: clamp(80px, 11vh, 128px); }   /* the system's DarkBand: its ground, its text and the header's tone */
 .cmx-legion :focus-visible { outline-color: var(--paper-0); }
 .cmx-legion__in { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(24px, 3.6vh, 40px); padding: 0 var(--gut); }   /* above and below: DarkBand's room */
 .cmx-legion__h { font-family: var(--type-display-font); font-size: var(--type-display); line-height: var(--type-display-lh); letter-spacing: var(--type-display-tr); }
@@ -169,7 +169,18 @@
 .cmx-ev__none { padding: clamp(24px, 4vh, 40px) 0; font-size: var(--type-lede); line-height: var(--type-lede-lh); color: var(--muted); }
 .cmx-ev__none a { text-decoration: underline; text-underline-offset: 0.18em; }
 
-/* ================================================================ narrow phones: one channel per row (two leave the line and the handle too narrow) */
+/* ================================================================ phones: the channels two to a row (this page's own; the shared LinkCard stacks one), without their
+   line of text. The icon sits over the name and the arrow in the card's corner, so the name and the handle have the whole width at 320 px */
+@media (max-width: 599.98px) {
+  .cmx .cmx-ch.ui-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cmx .cmx-ch > .ui-cell:nth-child(2n) { border-left: var(--ui-rule) solid var(--ui-line); }
+  .cmx .cmx-ch > .ui-cell:nth-child(2) { border-top: 0; }
+  .cmx .cmx-ch .ui-lcard { grid-template: "ic" auto "t" 1fr "a" auto / minmax(0, 1fr); align-content: stretch; padding: 18px 12px 20px; }
+  .cmx .cmx-ch .ui-lcard .ui-card__t { align-self: start; }
+  .cmx .cmx-ch .ui-lcard .ui-card__b { display: none; }
+  .cmx .cmx-ch .ui-lcard__go { position: static; min-height: 0; white-space: normal; }
+  .cmx .cmx-ch .ui-lcard__go .ui-swap { position: absolute; top: 26px; right: 12px; }
+}
 /* ================================================================ 4 · the Legion's badge (./LegionBadge.tsx, Figma 1226:110): on the band's right, beside the heading and the
    statement, about a fifth of the band; the text keeps its own measure, only stopping short of the badge. On phones it sits above the heading. */
 .cmx-legion__in { --lb-w: clamp(260px, 22vw, 440px); position: relative; }
@@ -182,4 +193,10 @@
 }
 @media (max-width: 899.98px) {
   .cmx-legion__badge { width: min(62vw, 300px); margin: 0 0 4px -8px; }   /* starts at the band's room, as every band's first line does */
+}
+
+/* the hero's flight, shorter than the handoff's 280svh / -82svh (flock.css stays as handed over): the two move together, so the figures still come in at the
+   same point of the flight (54 %) */
+@media (prefers-reduced-motion: no-preference) {
+  .cmx [data-near-flight][data-mounted] { height: 200svh; margin-bottom: -46svh; }
 }

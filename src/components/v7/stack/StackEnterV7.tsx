@@ -26,7 +26,7 @@ const MOTION = "(min-width: 1280px) and (min-height: 760px) and (prefers-reduced
 const SPREAD = 0.3;    /* the columns trail the heading by their own gap and up to this much more, closing up as they land */
 const LEDE = 0.06;     /* the lede trails its heading by up to this share of the screen */
 const CLEAR = 0.08;    /* the least room between the line and the heading's top, as a share of the screen */
-const LEAD = 2.5;      /* screens before the band lands where the scroll-driven hold starts (the tide starts about 1.3 screens before) */
+const LEAD = 2.5;      /* screens before the band lands where the scroll-driven hold starts (the tide starts about 1 screen before) */
 const ease = (q: number) => (1 - Math.cos(Math.PI * q)) / 2;   /* slow from the foot, quickest mid-way, easing to a stop */
 const unease = (e: number) => Math.acos(1 - 2 * Math.min(1, Math.max(0, e))) / Math.PI;
 /* the columns' rows (D133 critic: on a timer they ran ahead of or behind the scroll): each rises 18 px as it fades in, on the tide itself, one after another

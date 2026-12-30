@@ -20,8 +20,14 @@ html[data-home="v5"] .layer[data-type="even"] :is(.rail__h, .rail__problem, .rai
 /* phones: the thesis' phone size (v5.css), capped so the answer's longest line fits (rail.css: --ct) */
 @media (max-width: 760px) {
   html[data-home="v5"] .layer[data-type="even"] { --ev: min(clamp(25px, 7.1vw, 40px), calc((100vw - 2 * var(--m)) / 13.6)); }
+  /* the answer itself (rail.css sets it at --type-h2, past the right edge on phones): its first line, "On NEAR, that stack is yours,", is about 11.5 em
+     long at this tracking, so phones take the next role down (and one more under 360 px) to keep it, comma and marker, inside the margins */
+  html[data-home="v5"] .layer[data-type="even"] .rs__ans { font-family: var(--type-h3-lg-font); font-size: var(--type-h3-lg); }
   /* the square holds the centre from the start (data-square="early"): on a phone the end labels sit close enough to it, so they hang below it (D114) */
   html[data-home="v5"] .layer[data-square="early"] .rs__end { top: calc(var(--rail-y) + var(--frame) / 2 + 8px); }
+}
+@media (max-width: 359px) {
+  html[data-home="v5"] .layer[data-type="even"] .rs__ans { font-family: var(--type-h3-font); font-size: var(--type-h3); }
 }
 
 /* the stations' drawings centred on the tile (D117). Each sits in its box (rail.css .rs__art, centred on the station) by its svg's viewBox (xMidYMax meet), but

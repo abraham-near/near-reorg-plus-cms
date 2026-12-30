@@ -8,9 +8,10 @@
 
 /* from: the start (D336: "start more counter rotated", 12°); rest: the drawing's own pose */
 export const YAW = { from: 12, rest: 45 } as const;
-/* the band's pin (v1/stack/motion.ts: 1.8 screens, from the band's top at the screen's top) and when it pins (StackArtV7's PINNED) */
-export const PIN = 1.8;
-/* the rings fill on the pin's progress (0: pinned, 1: the pin ends), each with its row (StackArtV7, D335) */
+/* the list's steps, in screens (v1/stack/motion.ts's SPAN and LEAD: keep them the same): PIN long in all, from LEAD before the band's top reaches the screen's
+   top (where it holds) to the end of the hold; when it holds: StackArtV7's PINNED */
+export const PIN = 1.8, LEAD = 0.3;
+/* the rings fill on the steps' progress (0: LEAD before the band lands, 1: the hold ends), each with its row (StackArtV7, D335) */
 export const RINGS = [0.255, 0.505, 0.755] as const;
 /* the rings' outlines (D335): the first at two thirds of the pillar's drop (5 x 88 ms + .88 s = 1.32 s), the others .2 s apart; a ring fills no sooner
    than .42 s after its outline came */
