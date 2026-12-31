@@ -15,8 +15,9 @@
 }
 /* the drawing's top: the N cap's top vertex (y -33.5 of the viewBox, 8.17 % of its height under its top; v1's 6.63 % was its lifted pillar) on the heading's cap top */
 @media (min-width: 1280px) { .stk7.stk-iso { transform: translateY(calc(min(var(--text-h2), 6.6vh) * .1921 - 8.17%)); } }
-/* tall desktop screens: the Stack's one screen sits in the middle of it, not against the top (760 px: about the height of its content) */
-@media (min-width: 1280px) { .stk:has(.stk7) { --top: max(clamp(88px, 11vh, 120px), calc((100vh - 760px) / 2)); } }
+/* tall desktop screens: the Stack's one screen sits in the middle of it, not against the top (760 px: about the height of its content). Then a little lower (up to 32 px, only where there
+   is height to spare): the header covers the top of the screen, so the true middle reads as high */
+@media (min-width: 1280px) { .stk:has(.stk7) { --top: calc(max(clamp(88px, 11vh, 120px), calc((100vh - 760px) / 2)) + clamp(0px, calc((100vh - 780px) / 3), 32px)); } }
 /* Tablets, the homepage only (its drawing turns: data-turn; Lawrence, 2 Dec 2026: "tweak the tablet layout and sizing so the graphic is still on the right
    and not above", D338): the list, then the selected layer's detail, in the left half; the drawing beside them on the right, across both, as on desktop.
    v1's shared rule (stack.css) puts the drawing above, full width; v8–v10 keep it. */

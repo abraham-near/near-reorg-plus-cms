@@ -1,19 +1,19 @@
 // Chain Abstraction's copy (near-homepage-directions.vercel.app/chain-abstraction, verbatim). Read by ChainAbstraction.tsx and the route.
 import { STATIC_FIGURES, type Figures } from "@/lib/figures";
-import { markOf, stale } from "@/lib/figure-audit";
+import { markOf } from "@/lib/figure-audit";
 
 export type Link = { label: string; href: string };
 
 export const META = {
   title: "Infrastructure for Everything That Transacts",
-  description: "Chain abstraction makes every chain feel like one. Hold, swap, and move any asset across 35+ chains from a single account. You set the outcome; NEAR handles the rest.",
+  description: "Chain abstraction makes every chain feel like one. Hold, swap, and move any asset across all supported chains from a single account. You set the outcome; NEAR handles the rest.",
 };
 
 export const HERO = {
   name: "Chain Abstraction",
   h: "Infrastructure for everything that transacts",   // sentence case, no accent (Dec 3 review, C2)
   accent: "",
-  body: `Chain abstraction makes every chain feel like one. Hold, swap, and move any asset across ${stale("35+")} chains from a single account. You set the outcome; NEAR handles the rest.`,
+  body: `Chain abstraction makes every chain feel like one. Hold, swap, and move any asset across all supported chains from a single account. You set the outcome; NEAR handles the rest.`,
   cta: { label: "Start building", href: "https://docs.near.org/" } as Link,
 };
 
@@ -33,7 +33,7 @@ export const UNLOCKS = {
   steps: [
     {
       id: "accounts", name: "Multi-Chain Accounts", h: "One account. Every chain.",
-      body: `Your NEAR account isn't just a NEAR account. It controls assets and apps across ${stale("35+")} chains from a single login. No separate wallets, no separate seed phrases for every network. One identity, everywhere.`,
+      body: `Your NEAR account isn't just a NEAR account. It controls assets and apps across all supported chains from a single login. No separate wallets, no separate seed phrases for every network. One identity, everywhere.`,
       link: { label: "How multi-chain accounts work", href: "https://docs.near.org/protocol/accounts-contracts/account-model" } as Link,
     },
     {
@@ -139,7 +139,7 @@ export const BUILD = {
   h: "For builders: write once, reach everywhere",
   accent: "",   // Montreal only (Dec 3 review)
   lede: "Your logic lives on NEAR. Your reach doesn't stop there.",
-  body: "A single smart contract can manage Bitcoin liquidity, execute Ethereum transactions, and coordinate assets across Solana, XRP, and 30+ other networks, from one execution environment, without deploying separately to each.",
+  body: "A single smart contract can manage Bitcoin liquidity, execute Ethereum transactions, and coordinate assets across Solana, XRP, and every other supported chain, from one execution environment, without deploying separately to each.",
   // Lawrence chose option A (Dec 15, 2026, D511), on the page with version D (D512): the same cube and threads in the site green (#00DC8D) on
   // warm paper, made in 03_design/ca-build/r01-options/. The picture before it is kept at /r43/ca/ca-build.webp.
   photo: { src: "/r43/ca/ca-build-v02.webp", alt: "A small green glass cube on warm pale paper, fine glass threads fanning out from it, each tipped with green" },

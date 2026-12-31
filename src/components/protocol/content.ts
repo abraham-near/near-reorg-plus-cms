@@ -83,7 +83,7 @@ export const QUANTUM = {
 export const CHAIN_SIGNATURES = {
   h: "Chain Signatures",
   sub: "Native transactions across the multi-chain ecosystem",
-  body: "Through threshold MPC, a single NEAR account signs and triggers native transactions across 30+ chains, including Bitcoin, Ethereum, Solana, and more, with no bridge contracts. Support spans both ECDSA and EdDSA signature schemes.",
+  body: "Through threshold MPC, a single NEAR account signs and triggers native transactions across all supported chains, including Bitcoin, Ethereum, Solana, and more, with no bridge contracts. Support spans both ECDSA and EdDSA signature schemes.",
   link: { label: "Explore chain abstraction", href: "/chain-abstraction" } as Link,
 };
 

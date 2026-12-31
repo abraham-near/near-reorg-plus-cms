@@ -1,7 +1,6 @@
 // v4's story rail: v1's (../v1/rail/Rail.tsx), same classes and structure (rail/layer.ts builds the stage from this text), with the October 2026 copy.
 // The answer runs on two lines in the stage: "On NEAR, that stack is [yours]," then .rail__next (layer.ts reads the text after the mark).
 import "../v1/rail/rail.css";
-import { stale } from "@/lib/figure-audit";
 import "./v4.css";
 
 /** exit: how the rail closes into the Stack (rail/layer.ts drawExit): no dots in v4; "none" (home v10, D239): no tide, the Stack is above it */
@@ -22,10 +21,10 @@ export function RailV4({ exit, steps, beats, back, near, square, type, words, id
         <p className="rail__problem">Whoever runs the stack beneath your agents can read your most sensitive data, watch every move you make, and keep the value you create.</p>
         <p className="rail__answer">On NEAR, that stack is <span className="rail__mark">yours</span>, <span className="rail__next">from inference to settlement.</span></p>
         <ol className="rail__list" role="list">
-          <li data-own="data"><div className="rail__art va" data-art="data" aria-hidden="true"></div><h3>Own your <span className="acc">data.</span></h3><p>Your trades and prompts stay confidential, hidden from bots, competitors, and the public chain.</p></li>
-          <li data-own="assets"><div className="rail__art va" data-art="assets" aria-hidden="true"></div><h3>Own your <span className="acc">assets.</span></h3><p>Crypto and tokenized assets across every chain you use, in one account only you control.</p></li>
-          <li data-own="intelligence"><div className="rail__art va" data-art="intelligence" aria-hidden="true"></div><h3>Own your <span className="acc">intelligence.</span></h3><p>Run AI on hardware that can prove what it ran, sealed off even from NEAR.</p></li>
-          <li data-own="identity"><div className="rail__art va" data-art={identity === "sign" ? "sign" : "identity"} aria-hidden="true"></div><h3>Own your <span className="acc">identity.</span></h3><p>One human-readable account that works across {stale("35+")} chains, with quantum-safe signing.</p></li>
+          <li data-own="data"><div className="rail__art va" data-art="data" aria-hidden="true"></div><h3>Own your <span className="acc">data.</span></h3><p><strong>Think privately.</strong> Use AI for your most important work and sensitive conversations with confidential computing designed to protect your information.</p></li>
+          <li data-own="assets"><div className="rail__art va" data-art="assets" aria-hidden="true"></div><h3>Own your <span className="acc">assets.</span></h3><p><strong>Move money freely.</strong> Manage crypto and tokenized assets across every chain you use, in one account only you control.</p></li>
+          <li data-own="intelligence"><div className="rail__art va" data-art="intelligence" aria-hidden="true"></div><h3>Own your <span className="acc">intelligence.</span></h3><p><strong>Choose your intelligence.</strong> Access leading AI models with verifiable privacy. Every response comes with hardware-signed proof that your data was processed privately. Give AI agents the ability to act on your behalf while defining the permissions and boundaries they operate within.</p></li>
+          <li data-own="identity"><div className="rail__art va" data-art={identity === "sign" ? "sign" : "identity"} aria-hidden="true"></div><h3>Own your <span className="acc">identity.</span></h3><p>One human-readable account that works across all supported chains, with quantum-safe signing.</p></li>
         </ol>
       </div>
     </section>

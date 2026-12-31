@@ -11,7 +11,7 @@ export const GROUPS: Group[] = [
   {
     id: "products", name: "Products", kind: "cards",
     secs: [{ items: [
-      { name: "near.com", desc: "One account, 35+ chains, confidential by default", href: "https://near.com", icon: "account" },
+      { name: "near.com", desc: "One account, all supported chains, confidential by default", href: "https://near.com", icon: "account" },
       { name: "Intents", desc: "The universal liquidity layer for onchain markets", href: "https://intents.near.org", icon: "intents" },
       { name: "NEAR AI", desc: "Confidential, verifiable inference and agents", href: "https://near.ai", icon: "enclave" },
     ] }],

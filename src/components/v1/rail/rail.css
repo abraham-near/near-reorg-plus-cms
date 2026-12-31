@@ -145,3 +145,6 @@ html[data-ly-dark] .layer { background: #262626; }
   .rs { --art-w: 340px; --cs: calc(5.6 * var(--u)); --line-w: min(calc(var(--pp) * 21.7), 64vw); }
 }
 @media (max-height: 640px) and (min-width: 761px) { .rs { --rail-y: 66%; } }
+
+/* a station line's bold opening words */
+.rs__line b, .rail__static strong { font-family: var(--font-montreal), sans-serif; font-weight: 500; }

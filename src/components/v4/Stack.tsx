@@ -38,7 +38,7 @@ const LAYERS: Layer[] = [
   },
   {
     key: "com", n: "04", name: "near.com", role: "Where you act", url: "https://near.com", host: "near.com",
-    line: `One account for every market. Swap, send, stake, and trade across ${stale("35+")} chains, confidentially, with every transaction signed on your device.`,
+    line: `One account for every market. Swap, send, stake, and trade across all supported chains, confidentially, with every transaction signed on your device.`,
     features: [
       ["Confidential by Default", "Swaps, transfers, and deposits stay off the public ledger."],
       ["Every Market", "Crypto, tokenized US stocks and ETFs, gold, perpetuals, NEAR staking, and yield, all from a single balance."],

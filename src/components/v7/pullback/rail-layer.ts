@@ -7,15 +7,15 @@
  * The device is ONE SOFT EDGE that sweeps across type and line:  entering = dots -> line, left to right (ahead of the edge the dots grow in, behind it they shrink while the type resolves);
  * leaving = line -> dots, right to left, then every dot drifts to the nearest dot of the (undrawn) field and fades on the way. The station text uses the page's staircase (each word rises through its own window).
  *
- * THE WORLD. S.wv (vw) is the world position under the screen centre: a thing at world x is at screen x = 50 vw + (x - wv) vw. The stations, the end labels and the survey hairlines live in the world.
+ * THE WORLD. S.wv (vw) is the world position under the screen centre: a thing at world x is at screen x = 50 vw + (x - wv) vw. The stations and the end labels live in the world.
  *
  * Lawrence's rail furniture (StoryRail "horizon"): the node is NEAR's green tile with the official black N (48 px at the meeting point, 32 px at each station), popping in with a back ease; the playhead
  * is a square frame 8 px wider than the station tile, drawn around the first tile as it lands (never empty before it) and fixed at the centre from then on; the line is green up to its green front S.gf
- * (world vw) and grey beyond, the front running ahead to each station with the slide; a fine tick ruler under the line; the viewfinder locks only once the station has landed, and the survey hairlines
- * hide while they pass through the viewfinder or the tile. The resting vignette gets an idle motion (idleLoop).
+ * (world vw) and grey beyond, the front running ahead to each station with the slide; a fine tick ruler under the line; the viewfinder locks only once the station has landed.
+ * The resting vignette gets an idle motion (idleLoop).
  * Beats (units, before L() takes HD off; TOTAL = 107.3). The stations and the tide below are this page's (v7: 11 units a station, a 4.5 slide, 5 units earlier at the
- * end); the v1 - v6 beats before them are as those versions timed them, this page's own being buildNearOut's. THE LINE NEVER LEAVES: green from the approach to the tide, at 64 %; the survey stays on it.
- *   approach  (scrubbed over the section's arrival, 'top bottom' -> 'top top')  the edge crosses the stage once: the phrases, the green line, the end labels, the survey   [384:8605]
+ * end); the v1 - v6 beats before them are as those versions timed them, this page's own being buildNearOut's. THE LINE NEVER LEAVES: green from the approach to the tide, at 64 %.
+ *   approach  (scrubbed over the section's arrival, 'top bottom' -> 'top top')  the edge crosses the stage once: the phrases, the green line, the end labels   [384:8605]
  *    0.3 -  2.5  the green node pops at the centre; f1 holds to 9
  *    9   - 13    "AI is the frontend." / "Blockchain is the backend." dissolve (reverse sweep -> dots); the end labels sweep out; the node shrinks away
  *   10.5 - 18    "NEAR is where they connect." moves up and docks at the top left (its own size) (one slot: NEAR is ONE node all along, translated and scaled)
@@ -51,7 +51,7 @@
  *   line 3 leaves whole (17.5 - 19.7)
  * Home v5 (split) has no type in dots: every text moves word by word instead (WORDS: renderWords), scrubbed like the rest. A word comes in rising from below as it fades in, and
  *   leaves rising as it fades out, the words one after another in reading order. The phrases and the end labels come in with the section's arrival (S.enter; Item.er), the
- *   others on the same tweens as before (a in, o out); the stations' staircase becomes the same reveal (no windows). The line, its ticks and the hairlines keep their dots.
+ *   others on the same tweens as before (a in, o out); the stations' staircase becomes the same reveal (no windows). The line and its ticks keep their dots.
  * Home v5 (.layer[data-back="ridges"]): Lawrence's ridges panorama (home v2's "horizon") behind the rail instead of the dot globe: 205 vw wide, its foot on the line,
  *   moving at 0.3x the world's travel; the tide rises over it like everything else. Its look (strength, masks): v5/rail-v5.css */
 import type { V1Ctx, Dispose } from "@/components/v1/ctx";
@@ -117,10 +117,6 @@ const FDS = 0.2;
 const RU = { step: 12, y0: 4, s: 6, a: 0.2 };                            /* the ruler: one tick every RU.step px of the world, RU.y0 under the line, RU.s long, alpha RU.a */
 const IDLE = { wait: 500, up: 0.45, down: 0.15 };
 
-/* the survey hairlines: world positions (vw), every 25 vw away from the busy places */
-const HV: number[] = [];
-for (let i = 0; i < 19; i++) { const v = i * 25 + 12.5; if ([50, RAIL.title, ...RAIL.stations].every((b) => Math.abs(v - b) > 16)) HV.push(v); }
-
 type Dots = { n: number; hx: Float32Array; hy: Float32Array; rr: Float32Array; dl: Float32Array; ax: Float32Array; tx: Float32Array; ty: Float32Array; tk: Float32Array; tr: Float32Array; ta: Float32Array };
 /* an item = one thing that sweeps in / out: a DOM element (masked by --e), a line (drawn on the canvas), or a staircase, plus its dots.
  *   a: 0..1 enters (L -> R)   o: 0..1 leaves (the reverse sweep)   dr: 0..1 its dots drift to the field   ge: it enters with the section's approach (the global edge)   space: 'stage' | 'world' */
@@ -132,7 +128,7 @@ type Item = {
   wd?: boolean; er?: [number, number]; wsf?: number; wl?: Int16Array; nl?: number;   /* v5 (WORDS): words instead of dots (si: the words), its entry over S.enter (er), the share of it spent staggering (wsf) */
 };
 type Edges = { p: number; tot: number; full: number; es: number };
-type Copy = { c: string[]; problem: string; on: string; mid: string; owned: string; tail: string; next: string; list: { key: VigKey; own: string; acc: string; line: string }[] };
+type Copy = { c: string[]; problem: string; on: string; mid: string; owned: string; tail: string; next: string; list: { key: VigKey; own: string; acc: string; lead: string; line: string }[] };
 type Stage = {
   stage: HTMLElement; cv: HTMLCanvasElement; cv2: HTMLCanvasElement; rail: HTMLElement; world: HTMLElement; track: HTMLElement; ends: HTMLElement[]; arts: HTMLElement[]; vig: Vignette[];
   titles: HTMLElement[]; lines: HTMLElement[]; dots: HTMLElement[]; cl: HTMLElement[]; slot: HTMLElement; ns: HTMLElement; ns2: HTMLElement; rest1: HTMLElement; near: HTMLElement;
@@ -142,7 +138,7 @@ type Stage = {
 type Rect = { x: number; y: number; w: number; h: number };
 type Metrics = {
   org: Org; W: number; H: number; cx: number; vw: number; railY: number; px: (n: number) => number; dk: number; sT: number; nearW: number; dockY: number; P1: [number, number, number]; P2: [number, number, number];
-  playHW: number; finHW: number; tall: number; quiet: { x0: number; x1: number; y0: number; y1: number }[]; riseEnd: number; rise: number; Y0: number; pa: number; A: [number, number];
+  playHW: number; quiet: { x0: number; x1: number; y0: number; y1: number }[]; riseEnd: number; rise: number; Y0: number; pa: number; A: [number, number];
   Dv: number; kx: number; Dmax: number; Wf: number; Xc: number; covered: boolean;
 };
 /* the "wipe" exit (D133): the line rises from the tide's start (sine, over C.t0 - C.g1) and the hard edge runs from it down to the foot of the screen
@@ -159,6 +155,8 @@ const stairText = (text: string) => stair(text.split(/\s+/).filter(Boolean).map(
 /** v5: every word in its own span (.wd), the spaces kept as they are */
 const words = (text: string) => text.split(/(\s+)/).map((p) => (!p ? "" : /^\s+$/.test(p) ? p : `<span class="wd">${esc(p)}</span>`)).join("");
 const txt = (el: Element | null) => (el?.textContent || "").trim();
+/* a station's line: its bold opening words (if it has them), then the rest */
+const stationText = (o: { lead: string; line: string }) => [o.lead && stair(o.lead.split(/\s+/).filter(Boolean).map((w) => `<b>${esc(w)}</b>`)), o.line && stairText(o.line)].filter(Boolean).join(" ");
 
 /** a station's illustration: its li's data-own, but home v7's identity (.layer[data-identity="sign"], D189) is the signed account (vig2/sign.ts) */
 const ownKey = (sec: HTMLElement, li: HTMLElement): VigKey => (li.dataset.own === "identity" && sec.dataset.identity === "sign" ? "sign" : (li.dataset.own as VigKey));
@@ -172,7 +170,7 @@ function readCopy(sec: HTMLElement): Copy {
   for (let nd = mkEl?.nextSibling ?? null; nd && nd !== nextEl; nd = nd.nextSibling) tail += nd.textContent || "";
   pre = pre.trimStart(); tail = tail.trimEnd();
   const n = pre.indexOf("NEAR");
-  const list = [...sec.querySelectorAll<HTMLElement>(".rail__list > li")].map((li) => { const h = li.querySelector("h3") as HTMLElement, acc = txt(h.querySelector(".acc")); return { key: ownKey(sec, li), own: txt(h).slice(0, -acc.length).trim(), acc, line: txt(li.querySelector("p")) }; });
+  const list = [...sec.querySelectorAll<HTMLElement>(".rail__list > li")].map((li) => { const h = li.querySelector("h3") as HTMLElement, acc = txt(h.querySelector(".acc")); return { key: ownKey(sec, li), own: txt(h).slice(0, -acc.length).trim(), acc, lead: txt(li.querySelector("p strong")), line: txt(li.querySelector("p")).slice(txt(li.querySelector("p strong")).length).trim() }; });
   return { c, problem: txt(sec.querySelector(".rail__problem")), on: pre.slice(0, n), mid: pre.slice(n + 4), owned, tail, next: txt(nextEl), list };
 }
 
@@ -195,7 +193,7 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
   const held = () => matchMedia(HELD).matches && !!document.querySelector(".stk[data-enter]");
   const C: End = SHORT ? shortEnd(held()) : STEPS;
   const OPEN = EXIT === "none", END = OPEN ? C.open : C.total;   /* D239 */
-  /* where each station is in the world (vw), and the survey hairlines clear of them */
+  /* where each station is in the world (vw) */
   /* v4 (.layer[data-line="ink"]): the line and its sweep's dots in ink, not green (no green on the line yet), and the ruler's ticks draw in from both ends
      (the frontend's, the backend's) and meet under the node as the section arrives */
   const INKLINE = sec.dataset.line === "ink", LINE_C = INKLINE ? INK : GREEN;
@@ -275,7 +273,7 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
   <div class="rs__world" style="width:${WU(RAIL.end)}">
     <span class="rs__end sw sw-t" style="--x:${WU(5)}"><b>${TX("AI")}</b> <em>${TX("the frontend")}</em></span><span class="rs__end rs__end--r sw sw-t" style="--x:${WU(95)}"><b>${TX("Blockchain")}</b> <em>${TX("the backend")}</em></span>
     ${copy.list.map((o, i) => `<div class="rs__st" style="--x:${WU(RAIL.stations[i])}"><div class="rs__art va" data-art="${o.key}"></div>
-      <p class="rs__title">${stair([...o.own.split(/\s+/).map(esc), `<span class="acc">${esc(o.acc)}</span>`])}</p><p class="rs__line">${stairText(o.line)}</p></div>`).join("")}
+      <p class="rs__title">${stair([...o.own.split(/\s+/).map(esc), `<span class="acc">${esc(o.acc)}</span>`])}</p><p class="rs__line">${stationText(o)}</p></div>`).join("")}
   </div>
   <div class="rs__conn">
     <p class="cl cl0 sw sw-t">${TX(copy.c[0])}</p><p class="cl cl1 sw sw-t">${TX(copy.c[1])}</p>
@@ -309,6 +307,10 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
     const stage = R.stage, org = stage.getBoundingClientRect();
     M.org = { left: org.left, top: org.top }; M.W = org.width; M.H = org.height; M.cx = M.W / 2; M.vw = M.W / 100;
     if (EARLY) stage.style.setProperty("--wu", M.vw.toFixed(4) + "px");
+    /* the longest station line decides how high the rail sits: lifted only where that line would run past the screen, and only by that much */
+    stage.style.removeProperty("--rail-y");
+    { const over = Math.max(...R.lines.map((l) => l.getBoundingClientRect().bottom - org.top)) + 16 - M.H;
+      if (over > 0) stage.style.setProperty("--rail-y", (R.rail.getBoundingClientRect().top - org.top - over).toFixed(0) + "px"); }
     M.railY = R.rail.getBoundingClientRect().top - org.top;
     /* the title clears Lawrence's bar (bottom 80 px) by 16 px, and the viewfinder clears the title's marker by 20 px (short viewports: the title is nudged down, the art and its
        brackets shrink: --art-cap). Measured on the title's marker (.rs__mk::before: .08em under the span's top, .04em over its bottom) */
@@ -357,9 +359,9 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
     { const it = I.rail1; it.x0 = 0; it.W = M.W; it.F = 150; it.L = 120; setDots(it, samplePoly([[0, M.railY], [M.W, M.railY]], 9), 11); it.r0 = 1.3; }
     /* the end labels (world items; at wv = 50 the world is in stage coordinates) */
     R.ends.forEach((el, i) => { const it = I.ends[i], r = rect(el); it.x0 = r.x; it.W = r.w; it.F = fOf(r.w, 30, 70, 0.5); it.L = it.F * 0.8; it.dots = null; });
-    /* the viewfinder (four corners of dots); its half width and the frame's, for the survey's clearance */
+    /* the viewfinder (four corners of dots); the frame's half width, for the tile */
     M.playHW = R.play.offsetWidth / 2;
-    { const it = I.fin, r = rect(R.fin), leg = 16, x = r.x, y = r.y, w = r.w, h = r.h; M.finHW = w / 2;
+    { const it = I.fin, r = rect(R.fin), leg = 16, x = r.x, y = r.y, w = r.w, h = r.h;
       it.x0 = x; it.W = w; it.F = 70; it.L = 50; it.pv = [x + w / 2, y + h / 2];
       const c: Pt[][] = [[[x, y + leg], [x, y], [x + leg, y]], [[x + w - leg, y], [x + w, y], [x + w, y + leg]], [[x, y + h - leg], [x, y + h], [x + leg, y + h]], [[x + w - leg, y + h], [x + w, y + h], [x + w, y + h - leg]]];
       setDots(it, c.flatMap((p) => samplePoly(p, 5)), 22); it.r0 = 1.3; }
@@ -367,8 +369,6 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
     for (let i = 0; i < 4; i++) { measureStair(I.tit[i], R.titles[i].querySelectorAll<HTMLElement>(".sk"), STT); measureStair(I.ln[i], R.lines[i].querySelectorAll<HTMLElement>(".sk"), ST); }
     /* v6: each word's line (measured untransformed) */
     if (LINES) for (const it of items) if (it.wd && it.si) wordLines(it);
-    /* the survey hairlines' height */
-    M.tall = M.H * 0.26;
     /* the field (budget 8200 dots, the travel of the whole rail) */
     field = toneImg && needsField() ? buildField(toneImg, { W: M.W, H: M.H, railY: M.railY, travel: M.px(RAIL.stations[3] - 50), budget: 8200 }) : null;
     /* quiet zones: the field dims under the phrases and the title */
@@ -519,7 +519,6 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
   }
 
   function pushDot(col: number, a: number, x: number, y: number, r: number) { if (a < 0.03) return; const q = Math.min(NB - 1, Math.round(a * (NB - 1))); if (q < 1) return; buckets[col][q].push(x, y, r); }
-  const edgeFade = (x: number) => { const e = M.W * 0.09; return x < e ? s01(x / e) : x > M.W - e ? s01((M.W - x) / e) : 1; };
   function drawDots(it: Item, ed: Edges, wx: number) {
     const d = it.dots; if (!d || !d.n || it.dr >= 1) return;
     const { p, tot, es } = ed, W = it.W, F = it.F, L = it.L, dir = it.dir, sx = it.space === "world" ? wx : 0;
@@ -551,24 +550,6 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
     }
   }
 
-  /* the survey: a vertical hairline with a node on the line, every 25 vw of the world; it resolves where the line is resolved (a dotted ghost ahead of the line's edge in the approach) */
-  function drawSurvey() {
-    const c = ctx2, Wd = M.W, Y0 = M.Y0, r1 = I.rail1, e1 = edges(r1);
-    for (const xv of HV) {
-      const X = M.cx + (xv - S.wv) * M.vw; if (X < -24 || X > Wd + 24) continue;
-      /* clear of the viewfinder while it shows, and of the tile and its frame at the centre */
-      const dx = Math.abs(X - M.cx), hide = Math.max(I.fin.a * (1 - s01((dx - M.finHW - 6) / 36)), 1 - s01((dx - M.playHW - 4) / 28));
-      const zone = s01((X - Wd * 0.05) / (Wd * 0.13)) * s01((Wd * 0.95 - X) / (Wd * 0.13)) * (1 - hide);
-      const [q1, l1] = cov(r1, e1, X), res = zone * q1, vis = (1 - q1) * l1 * (1 - hide);
-      const bx = Math.round(X) + 0.5, ty = Y0 - M.tall;
-      if (res > 0.02) {
-        const g = c.createLinearGradient(bx, Y0, bx, ty); g.addColorStop(0, "rgba(28,25,23,.34)"); g.addColorStop(0.3, "rgba(28,25,23,.34)"); g.addColorStop(1, "rgba(28,25,23,0)");
-        c.globalAlpha = res; c.strokeStyle = g; c.lineWidth = 1; c.beginPath(); c.moveTo(bx, Y0); c.lineTo(bx, ty); c.stroke();
-        c.beginPath(); c.arc(bx, Y0, 2.6, 0, 6.2832); c.fillStyle = "#F5F5F5"; c.fill(); c.strokeStyle = "rgba(28,25,23,.6)"; c.stroke(); c.globalAlpha = 1;
-      }
-      if (vis >= 0.04) { const ef = edgeFade(X), n = Math.round(M.tall / 8); for (let k = 0; k <= n; k++) { const t = k / n; pushDot(0, vis * ef * s01(t / 0.7) * 0.42, X, Y0 - M.tall * (1 - t), 1.05); } }
-    }
-  }
   function flush() {
     const c = ctx2;
     for (let col = 0; col < 2; col++) {
@@ -869,7 +850,6 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
     if (!M.covered) {
       if (WORDS) for (const it of items) if (it.er) it.a = clamp((S.enter - it.er[0]) / (it.er[1] - it.er[0]), 0, 1);   /* v5: the phrases come in with the arrival */
       for (const it of items) if (!(INKLINE && it === I.rail1)) renderItem(it, wx);   /* ink line: no dot sweep, it draws in from both ends */
-      drawSurvey();
       flush();
     }
     if (last.cov !== M.covered) { last.cov = M.covered; html.toggleAttribute("data-ly-dark", M.covered === true); }

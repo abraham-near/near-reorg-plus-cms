@@ -37,7 +37,7 @@ const REF: Record<string, Tip> = {
   },
   cube5: {
     kind: "card", title: "Chain Signatures", sub: "Native transactions across the multi-chain ecosystem",
-    body: "Through threshold MPC, a single NEAR account signs and triggers native transactions across 30+ chains, including Bitcoin, Ethereum, Solana, and more, with no bridge contracts. Support spans both ECDSA and EdDSA signature schemes.",
+    body: "Through threshold MPC, a single NEAR account signs and triggers native transactions across all supported chains, including Bitcoin, Ethereum, Solana, and more, with no bridge contracts. Support spans both ECDSA and EdDSA signature schemes.",
   },
   intents: { kind: "pill", title: "NEAR Intents" },
   cloud: {
