@@ -23,7 +23,7 @@
  *   26   - 31    the paragraph dissolves (word by word, last word first, each word -> dots); "is where they connect." too (26.6 - 29.2)
  *   26   - 36    the world slides 50 -> 150 vw;  29.4 - 34.8  NEAR moves (its place by 33.3) and resizes (by 34.8) into "On NEAR, that layer is user-owned."; "On" and the rest sweep in
  *                around it (33.4 - 37.6); the marker wipes (37 - 39.6), the green runs on past the title (37 - 41.5)                                                         [384:9555 / 459:2367]
- *   42.5 - 80    four stations, centred at 47 / 58 / 69 / 80 (the world slides 55 vw in 4.5 units ending there); each: the viewfinder locks on, the green fills the node, the illustration arrives
+ *   40.7 - 80    four stations, centred at 47 / 58 / 69 / 80 (the world slides 55 vw in 6.3 units ending there); each: the viewfinder locks on, the green fills the node, the illustration arrives
  *                (set(a) 0 -> 1), "Own your ___." and its sentence climb the staircase; the old one rides the slide out (set(a) 1 -> 2, the words up through their windows)          [459:2850 ...]
  *   87.3 - 90.2  identity leaves as the others do (its words up through their windows, the drawing set(a) 1 -> 2, the viewfinder unlocks); only the line, its ruler and the node remain
  *   90.8 - 101.3 THE TIDE: the cells under the line darken and merge into #262626 from just under the centre (S.tk 90.8 - 99.3), the dark rises from the line as a straight edge
@@ -81,7 +81,7 @@ const RAIL = { title: 150, stations: [235, 290, 345, 400], end: 470 };   /* worl
 /* v19 (pull.ts, ?water=2): every beat from "NEAR is the full stack."'s exit (17.5) on runs HD units earlier (data-near="out" only: buildNearOut's own numbers go through L()) */
 const HD = PULL.hand, L = (t: number) => t - HD;
 const ARR = [47, 58, 69, 80].map(L);                                            /* when each station is centred (units); 11 apart (was 12, the unit taken off the slide, not the rest) */
-const SLIDE = 4.5;                                                       /* the slide between two places (units) */
+const SLIDE = 6.3;                                                       /* the slide between two places (units) */
 const TOTAL = L(107.3);
 /* the transition (units); the Stack slides in over the last TR.ov: just after the dark starts (t0), so its heading follows the line up closely (phones) and the band
    lands about as the pin lets go (desktop: 16 units = 0.96 screen) */
@@ -933,7 +933,7 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
   }
   /* v6 (data-near="out"): lines 1 and 2 leave (9 - 12.6) and "NEAR is where they connect." stays where it is, alone, for a while (to 17.5), then leaves whole,
      NEAR first (17.5 - 19.9), before the problem climbs in (20.3 - 25.4; holds to 27). Nothing docks and NEAR never moves: the answer comes in with its own "NEAR"
-     (32.2 - 36.4); the marker 38 - 40.6, before the slide to the first station (42.5) */
+     (32.2 - 36.4); the marker 37 - 39.6, before the slide to the first station (40.7) */
   function buildNearOut() {
     const to = (t: object, v: gsap.TweenVars, at: number) => tl0.to(t, v, at), tl = tl0;
     to(S, { wv: RAIL.title, duration: 7.5, ease: "power2.inOut" }, 10.5);
@@ -949,9 +949,9 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
     to(I.prob, { o: 1, duration: 3.4, ease: "none" }, L(27)); to(I.prob, { dr: 1, duration: 4, ease: "none" }, L(27.8));
     to(S, { own: 1, duration: 6, ease: "none" }, L(28));
     to(I.ans, { a: 1, duration: 4.2, ease: "none" }, L(32.2));
-    to(S, { mark: 1, duration: 2.6, ease: "power3.inOut" }, L(38));
-    to(S, { gf: RAIL.title + 20, duration: 3.4, ease: "power2.out" }, L(38));
-    to(S, { ik: RAIL.title + 20, duration: 3.4, ease: "power2.out" }, L(38));
+    to(S, { mark: 1, duration: 2.6, ease: "power3.inOut" }, L(37));
+    to(S, { gf: RAIL.title + 20, duration: 3.4, ease: "power2.out" }, L(37));
+    to(S, { ik: RAIL.title + 20, duration: 3.4, ease: "power2.out" }, L(37));
     to(S, { ga: 2, duration: 3.4, ease: "none" }, C.s0 + 0.3);
     to(I.ans, { o: 1, duration: 2.6, ease: "none" }, C.s0);
   }
@@ -976,7 +976,7 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
   }
   function buildSteps() {
     const to = (t: object, v: gsap.TweenVars, at: number) => tl0.to(t, v, at);
-    /* 42.5 - 80 the four stations (459:2850 ...): the world slides 55 vw (SLIDE units) and lands on each; the old station leaves as the slide starts, the new one arrives as it lands */
+    /* 40.7 - 80 the four stations (459:2850 ...): the world slides 55 vw (SLIDE units) and lands on each; the old station leaves as the slide starts, the new one arrives as it lands */
     ARR.forEach((at, i) => {
       const s0 = at - SLIDE;
       to(S, { wv: RAIL.stations[i], duration: SLIDE, ease: "power2.inOut" }, s0);
@@ -1123,19 +1123,19 @@ export async function mountLayer(ctx: V1Ctx): Promise<Dispose | null> {
     const scr = (n: number) => n * innerHeight;
     const pinT = ScrollTrigger.create({ trigger: sec, start: "top top", end: () => "+=" + Math.round(scr(PULL.pre) + pinPx()), pin: true, pinSpacing: true, invalidateOnRefresh: true, anticipatePin: 1 });
     trigs.push(pinT);
-    trigs.push(ScrollTrigger.create({ trigger: sec, start: () => pinT.start + scr(PULL.enter[0]), end: () => pinT.start + scr(PULL.enter[1]), scrub: 0.5, animation: enterTl, invalidateOnRefresh: true, onRefresh: redraw }));
+    trigs.push(ScrollTrigger.create({ trigger: sec, start: () => pinT.start + scr(PULL.enter[0]), end: () => pinT.start + scr(PULL.enter[1]), scrub: 0.74, animation: enterTl, invalidateOnRefresh: true, onRefresh: redraw }));
     if (INKLINE) {
       inkTw = gsap.to(S, { ink: 1, duration: 1.4, ease: "power2.inOut", paused: true, onUpdate: apply });
       trigs.push(ScrollTrigger.create({ trigger: sec, start: () => pinT.start + scr(PULL.ink), end: "max", invalidateOnRefresh: true,
         onEnter: () => inkTw?.play(), onLeaveBack: () => inkTw?.reverse(),
         onRefresh: (st) => { if (inkTw && st.progress > 0 && !inkTw.isActive()) inkTw.progress(1); } }));
     }
-    trigs.push(ScrollTrigger.create({ trigger: sec, start: () => pinT.start + scr(PULL.pre), end: () => pinT.start + scr(PULL.pre) + pinPx(), scrub: 0.3, animation: main, invalidateOnRefresh: true, onRefresh: redraw }));
-    /* the wheel, quicker inside this pin only (./wheel.ts). The arrival keeps a longer scrub (.5) than the beats after it (.3): it dissolves with the hero, which
+    trigs.push(ScrollTrigger.create({ trigger: sec, start: () => pinT.start + scr(PULL.pre), end: () => pinT.start + scr(PULL.pre) + pinPx(), scrub: 0.63, animation: main, invalidateOnRefresh: true, onRefresh: redraw }));
+    /* the wheel, quicker inside this pin only (./wheel.ts). The arrival keeps a longer scrub (.74) than the beats after it (.63): it dissolves with the hero, which
        follows the scroll on a slower clock of its own (pullback.js) */
     /* the wheel steps between scenes (SHORT): the answer at rest, then each station with its words in (ARR + 3 units), in px of scroll */
-    const stops = () => (SHORT ? [C.s0 - 1.5, ...ARR.map((t) => t + 3)].map((u) => Math.round(pinT.start + scr(PULL.pre) + (u / END) * pinPx())) : []);
-    mountWheel(ctx, () => [pinT.start, pinT.end], sig, stops).then((off) => { if (disposed) off?.(); else wheelOff = off; }).catch((e) => console.warn("[rail] wheel", e));
+    const stops = () => (SHORT ? [C.s0 - 0.25, ...ARR.map((t) => t + 3)].map((u) => Math.round(pinT.start + scr(PULL.pre) + (u / END) * pinPx())) : []);
+    mountWheel(ctx, () => [pinT.start, pinT.end], sig, stops, 1.05).then((off) => { if (disposed) off?.(); else wheelOff = off; }).catch((e) => console.warn("[rail] wheel", e));
   } else {
     trigs.push(ScrollTrigger.create({ trigger: sec, start: "top bottom", end: "top top", scrub: 0.8, animation: enterTl, invalidateOnRefresh: true, onRefresh: redraw }));
     /* D223: the ink line's two runs meet on a clock once the line is 85 % down the screen (they finish while the reader stops), and part again above it */

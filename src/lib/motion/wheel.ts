@@ -23,8 +23,9 @@ const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 type WheelCtx = MotionCtx & { lenis?: unknown };
 type Dispose = () => void;
 
-/** range: the stretch in px of scroll; stops: where each scene rests, in px of scroll, ascending (none: no steps). Both read on every event (a refresh moves them) */
-export async function mountWheel(ctx: WheelCtx, range: () => [number, number], signal: AbortSignal, stops: () => number[] = () => []): Promise<Dispose | null> {
+/** range: the stretch in px of scroll; stops: where each scene rests, in px of scroll, ascending (none: no steps). Both read on every event (a refresh moves them).
+    gain: how much further a turn goes outside the scenes */
+export async function mountWheel(ctx: WheelCtx, range: () => [number, number], signal: AbortSignal, stops: () => number[] = () => [], gain = GAIN): Promise<Dispose | null> {
   if (ctx.reduced || ctx.lenis || smooth()) return null;   /* a page with its own smooth scroll keeps it */
   const { default: LenisCtor } = await import("lenis");
   if (signal.aborted) return null;
@@ -59,7 +60,7 @@ export async function mountWheel(ctx: WheelCtx, range: () => [number, number], s
       if (seg) {
         way = dir;
         const size = Math.abs(seg[1] - seg[0]);
-        let move = Math.abs(data.deltaY) * GAIN;
+        let move = Math.abs(data.deltaY) * gain;
         if (gap > STEP.apart && Math.abs(data.deltaY) >= STEP.nudge) move = size / STEP.ticks;
         if (Math.abs(seg[1] - y) - move < size * 0.1 && move <= size / STEP.ticks + 1) move = Math.abs(seg[1] - y);   /* the last turn lands on the scene */
         data.deltaY = dir * move;
@@ -67,7 +68,7 @@ export async function mountWheel(ctx: WheelCtx, range: () => [number, number], s
         return true;
       }
       const [a, b] = range(), inside = data.deltaY > 0 ? y >= a && y < b : y > a && y <= b;
-      if (inside) { data.deltaY *= GAIN; return true; }
+      if (inside) { data.deltaY *= gain; return true; }
       return flying;   /* past the end mid-glide: this glide finishes at the plain rate, then the browser has the wheel again */
     },
   });
