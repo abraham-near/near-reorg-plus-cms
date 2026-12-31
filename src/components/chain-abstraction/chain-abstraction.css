@@ -5,7 +5,7 @@
 .ca .ca-ph { width:100%; }
 .ca .pf-body { font-size:var(--type-body); line-height:var(--type-body-lh); }
 .ca .ca-ph--169 { aspect-ratio:16/9; }
-.ca .l-spacer .l-cell { height:clamp(40px,6vh,56px); }
+.ca .l-spacer .l-cell { height:var(--section-gap); }
 .ca .pf-h2 { max-width:12em; }
 .ca .ca-lead { font-family:var(--type-lede-font); font-weight:var(--type-lede-w); font-size:var(--type-lede); line-height:var(--type-lede-lh); letter-spacing:var(--type-lede-tr); color:var(--graphite); text-wrap:balance; }
 .ca .ca-chap .pb-idx__i b { font-weight:500; }

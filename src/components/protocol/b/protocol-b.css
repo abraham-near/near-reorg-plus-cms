@@ -2,7 +2,7 @@
    from its motion, arrivals, the proof strip's green rule) at the homepage's weight, from the proof strip down to the close; the hero on bare paper with
    its live scene (canvas, net.ts); one dark band (the chapter) joined to the grid by a spacer row above and below. Sections are spaced by empty ruled
    rows (.l-spacer), not by bare paper. Motion only under .pr-b[data-motion]. Scoped under .pr-b. */
-.pr-b { --top: clamp(132px, 16vh, 176px); --pb-gap: clamp(72px, 10vh, 128px); --l-pad: clamp(24px, 2.6vw, 40px);
+.pr-b { --top: clamp(132px, 16vh, 176px); --l-pad: clamp(24px, 2.6vw, 40px);
   background: var(--paper-0); overflow-x: clip; }
 .pr-b :focus-visible:not(.ui-btn, .ui-link) { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
 .pr-b [id] { scroll-margin-top: 96px; }
@@ -20,7 +20,7 @@
 .pr-b .pb-sub { font-family: var(--sans-display); font-weight: var(--type-h4-w); font-size: var(--type-h4); line-height: var(--type-h4-lh); letter-spacing: var(--type-h4-tr); color: var(--ink); max-width: 26em; text-wrap: balance; }
 .pr-b .pb-body { font-size: var(--type-body); line-height: var(--type-body-lh); color: var(--graphite); max-width: 34em; text-wrap: pretty; }
 .pr-b .pb-cap { margin-top: 14px; max-width: 46em; font-size: var(--type-caption); line-height: var(--type-caption-lh); letter-spacing: var(--type-caption-tr); color: var(--muted); }
-.pr-b .l-spacer .l-cell { height: var(--pb-gap); padding: 0; }
+.pr-b .l-spacer .l-cell { height: var(--section-gap); padding: 0; }
 .pr-b .pb-head .l-head__cell { padding: clamp(48px, 7vh, 64px) var(--l-pad) clamp(32px, 4.4vh, 44px); }
 .pr-b .pb-head__sub { margin-top: 18px; color: var(--muted); }
 
@@ -198,7 +198,7 @@
   .pr-b .pb-idx__i::before { display: none; }
 }
 @media (max-width: 859px) {
-  .pr-b { --pb-gap: 52px; --l-pad: 20px; }
+  .pr-b { --l-pad: 20px; }
   .pr-b .pb-hero { padding-top: 132px; }
   .pr-b .pb-hero__art { margin-top: 36px; }
   .pr-b .pb-cv--hero { height: 340px; }

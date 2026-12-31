@@ -2,7 +2,7 @@
    the + crosshairs) at the homepage's weight from the logo down; the voice on the dark band (off the grid, an empty ruled row on each side); the grid runs
    on into the close. Rows that stay off the grid are `.bx-plain`: the grid's rows without their rules, dividers and +, so they still arrive the same way.
    No mono kickers, no index numbers. Motion only under .br-x[data-motion]. Scoped under .br-x. */
-.br-x { --top: clamp(132px, 16vh, 176px); --sec: clamp(104px, 14vh, 176px); --bx-gap: clamp(72px, 10vh, 128px);
+.br-x { --top: clamp(132px, 16vh, 176px); --sec: clamp(104px, 14vh, 176px);
   --bx-ink: #111; --bx-g1: #5fe0ae; --bx-g2: #3cc994; --bx-g3: #22a374; --l-soft: rgb(38 38 38 / 0.12);
   --f-book: var(--font-montreal-book), ui-sans-serif, system-ui, sans-serif; --f-kepler: var(--font-acc, var(--font-accent-display));
   background: var(--paper-0); overflow-x: clip; }
@@ -17,7 +17,7 @@
 .br-x .bx-sec { margin-top: var(--sec); }
 /* on the grid: a section's last row closes on its own rule */
 .br-x :is(.bx-rules, .bx-sws--g)::after { border-bottom: var(--hair) solid var(--l-line); }
-.br-x .l-spacer .l-cell { height: var(--bx-gap); padding: 0; }
+.br-x .l-spacer .l-cell { height: var(--section-gap); padding: 0; }
 .br-x .bx-sec.bx-dark, .br-x .bx-sec.bx-draw, .br-x .bx-sec.bx-color, .br-x .bx-sec.bx-type { margin-top: 0; }   /* color and type pick up through a spacer row: no bare paper while there is a grid */
 .br-x .bx-draw { padding-top: 0; }
 /* the head rows, on the grid: the heading | the lede */
@@ -198,7 +198,6 @@
   .br-x :is(.bx-head, .bx-cover, .bx-rules, .bx-sws, .bx-sws--g, .bx-face, .bx-style) { grid-template-columns: minmax(0, 1fr); }
   .br-x .bx-hx-art { max-width: 400px; }
   .br-x .bx-sec { margin-top: 88px; }
-  .br-x { --bx-gap: 52px; }
   .br-x .bx-logo { margin-top: 24px; }
   .br-x .bx-head > .l-cell { padding: 36px var(--l-pad) 8px; }
   .br-x .bx-head > .l-cell + .l-cell { padding-top: 12px; padding-bottom: 28px; }

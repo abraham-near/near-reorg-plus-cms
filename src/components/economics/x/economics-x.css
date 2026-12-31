@@ -18,8 +18,7 @@
 .ec-x .ex-ruled::after { border-bottom: var(--hair) solid var(--l-line); }
 .ec-x .ex-sec { margin-top: var(--sec); }
 /* round the dark band: no bare paper; the grid runs to its edges, an empty ruled row (.l-spacer) on each side gives it room */
-.ec-x { --ex-gap: clamp(72px, 10vh, 128px); }
-.ec-x .l-spacer .l-cell { height: var(--ex-gap); padding: 0; }
+.ec-x .l-spacer .l-cell { height: var(--section-gap); padding: 0; }
 .ec-x .ex-sec.ex-center { margin-top: 0; }
 .ec-x .ex-center { padding-top: 0; }
 .ec-x .ex-w { will-change: transform, opacity; }
@@ -107,7 +106,6 @@
   .ec-x .ex-hero__art { margin: 0; width: 100%; }
   .ec-x .ex-hx svg { max-height: 420px; }
   .ec-x .ex-sec { margin-top: 88px; }
-  .ec-x { --ex-gap: 52px; }
   .ec-x .ex-mature { margin-top: 24px; }
   .ec-x .ui-steps .ex-lp { max-width: 480px; margin: 0 auto; }
 }

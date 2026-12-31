@@ -49,13 +49,13 @@ export function FoundationE({ heroArt, ecoArt, trArt }: { heroArt?: ReactNode; e
 
       {/* 2 · the statement (components/ui Statement xl), on its own ruled row */}
       <section className="l-sec fe-st" id="fb-statement" aria-label="Our role">
-        <Spacer size="lg" />
+        <Spacer />
         <Row reveal><Cell className="fe-st__cell"><Statement size="xl" text="We support the network. We cannot control it." accent="control it." /></Cell></Row>
       </section>
 
       {/* 3 · how we support the ecosystem: SectionHead split, then the shared FeatureCard row (components/ui) */}
       <section className="l-sec ff-pillars" id="fb-support" aria-labelledby="fb-support-t">
-        <Spacer size="lg" />
+        <Spacer />
         <SectionHead id="fb-support-t" title="How we support the ecosystem" accent="ecosystem"
           lede="The Foundation is one of NEAR’s larger contributors. We keep our operations lean and support the network indirectly, mainly through funding from our treasury." />
         <CardRow label="How we support the ecosystem" className="ff-pillars__row">
@@ -69,7 +69,7 @@ export function FoundationE({ heroArt, ecoArt, trArt }: { heroArt?: ReactNode; e
       {/* 4 · transparency: the glass Stiftung | the head (components/ui: Row · Cell, SectionHead bare), on the page's paper. The conclusion (Dec 7) is
           the system's h3 in ink, set apart by its size and the room above it, not by a rule */}
       <section className="l-sec fe-tr" id="fb-transparency" aria-labelledby="fb-tr-t">
-        <Spacer size="lg" />
+        <Spacer />
         <Row cols="7fr 5fr" className="fe-tr__row" reveal>
           <Cell pad="none" className="fe-tr__art">{trArt ?? <TrArt o="b" />}</Cell>
           <Cell pad="none" className="fe-tr__txt">
@@ -93,7 +93,7 @@ export function FoundationE({ heroArt, ecoArt, trArt }: { heroArt?: ReactNode; e
 
       {/* 6 · the ecosystem (components/ui: SectionHead split, Row · Cell): the dApps grid as near.foundation shows it */}
       <section className="l-sec fb-eco" id="fb-ecosystem" aria-labelledby="fb-eco-t">
-        <Spacer size="lg" />
+        <Spacer />
         <SectionHead id="fb-eco-t" title="Built by an ecosystem, not a company" accent="ecosystem"
           lede="Hundreds of applications, wallets and protocols run on NEAR. Builders own what they make. People around the world can own their assets and control the AI that works for them.">
           <TextLink href={ECOSYSTEM}>Explore the ecosystem</TextLink>

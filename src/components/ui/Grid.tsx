@@ -22,6 +22,6 @@ export function Cell({ children, span, pad = "default", as: Tag = "div", classNa
   return <Tag className={["ui-cell", pad !== "default" && `ui-cell--${pad}`, className].filter(Boolean).join(" ")} style={span ? { gridColumn: `span ${span}` } : undefined}>{children}</Tag>;
 }
 
-export function Spacer({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
-  return <div className={`ui-row ui-spacer ui-spacer--${size}`} aria-hidden="true" />;
+export function Spacer() {
+  return <div className="ui-row ui-spacer" aria-hidden="true" />;
 }

@@ -81,7 +81,7 @@
 
 /* ---------------------------------------------------------------- 5 · the light run (V's quantum, Chain Signatures and dev band, in the page's light
    tokens): the ruled grid with its + for the two feature rows, the dev band off the grid; ink type on the page's paper */
-.pr-f .pf-light .l-spacer .l-cell { height: clamp(40px, 6vh, 56px); }
+.pr-f .pf-light .l-spacer .l-cell { height: var(--section-gap); }
 /* a feature row: the copy | the drawing (quantum 7 | 5, Chain Signatures 5 | 7) */
 .pr-f .pf-feat__row--q { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .pr-f .pf-feat__row--sig { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }

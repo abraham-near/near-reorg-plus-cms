@@ -47,9 +47,7 @@ html:not([data-home]) .l-row { margin-top: calc(-1 * var(--ui-rule)); }
 .ui-row:not(.ui-head) > .ui-cell { background: linear-gradient(var(--ui-line), var(--ui-line)) 50% 0 / calc(100% - 2 * var(--ui-pad-x)) var(--ui-sep) no-repeat; }
 .ui-cell--none { padding: 0; }
 .ui-cell--lg { padding: clamp(40px, 6vw, 96px) var(--ui-pad-x); }
-.ui-spacer { height: clamp(40px, 6vw, 96px); }
-.ui-spacer--sm { height: clamp(24px, 3vw, 48px); }
-.ui-spacer--lg { height: clamp(64px, 9vw, 144px); }
+.ui-spacer { height: var(--section-gap); }
 [data-ui-tone="dark"] .ui-row { --ui-line: rgb(245 244 241 / 0.16); }
 @media (max-width: 1099.98px) {
   .ui-row--s1100 { grid-template-columns: repeat(2, minmax(0, 1fr)); }

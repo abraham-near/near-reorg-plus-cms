@@ -44,7 +44,7 @@ export function HistoryX() {
       {/* ───────────── 3 · the milestones (components/ui): the head, then the Timeline (2017 → now): it pins while the years travel sideways,
           one at the centre at a time; on phones or with reduced motion it scrolls sideways by hand */}
       <section className="l-sec hx-ms" id="milestones" aria-labelledby="hx-ms-t">
-        <Spacer size="lg" />
+        <Spacer />
         <SectionHead id="hx-ms-t" title="From 2017 to now" />
         {/* per: eight moments at the default 0.6 held the screen for 4.2 screens; at 0.4, 2.8 */}
         <Timeline labelledBy="hx-ms-t" per={0.4} items={MILESTONES.map((m) => ({ when: m.year, datetime: m.year, title: m.title, body: m.body }))} />

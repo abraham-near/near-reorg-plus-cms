@@ -226,7 +226,7 @@ export function OperateSection() {
   return (
     <section className="fe-op" id="fb-operates" aria-labelledby="fb-op-t">
       {/* the grid picks up after the Council's band through an empty ruled row (no bare paper while there is a grid) */}
-      <Spacer size="lg" />
+      <Spacer />
       {/* the head: the system's SectionHead (components/ui, split: heading | lede in two ruled cells) */}
       <SectionHead id="fb-op-t" title="How the Foundation operates" accent="operates"
         lede="As one of the larger nodes supporting a decentralized ecosystem, the Foundation limits itself to indirect support. Its primary lever is the financial resources in its treasury, and its operations are deliberately lightweight, directed at three activities." />

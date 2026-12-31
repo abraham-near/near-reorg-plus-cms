@@ -131,7 +131,7 @@ export function CommunityX({ events = null }: { events?: { upcoming: Event[]; pa
 
       {/* ───────────── 6 · ways to get involved: four short ways, each with its dot icon */}
       <section className="cmx-sec cmx-ways" id="get-involved" aria-labelledby="cmx-ways-t">
-        <Spacer size="lg" />
+        <Spacer />
         <SectionHead id="cmx-ways-t" title={WAYS_HEAD.h} />
         {/* the shared FeatureCard (components/ui) on the system grid; a way without a link yet shows none */}
         <CardRow label={WAYS_HEAD.h} className="cmx-ways__list">
@@ -146,7 +146,7 @@ export function CommunityX({ events = null }: { events?: { upcoming: Event[]; pa
 
       {/* ───────────── 7 · the FAQ: a quiet accordion beside its heading (SectionHead aside) */}
       <section className="cmx-sec cmx-faq" id="faq" aria-labelledby="cmx-faq-t">
-        <Spacer size="lg" />
+        <Spacer />
         <SectionHead layout="aside" id="cmx-faq-t" title="Frequently asked questions"><Faq items={FAQ} name="cmx-faq" /></SectionHead>
       </section>
     </div>

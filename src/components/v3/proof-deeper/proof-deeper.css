@@ -255,7 +255,7 @@
    v3: one scene (desktop, motion on; motion.ts, gsap): the bleed is 300 vh and its stage sticks for 200 vh. The frame opens to the whole screen as it
    arrives; the voices take turns in the sky, line by line, while the ridges drift and settle under them (slower than the words: the parallax); the count
    follows. Phones and reduced motion: the three voices stacked over the photo, no hold. */
-.l-spacer .l-cell { height: 64px; padding: 0; } /* v3: the band of paper between the dark origin photo and the bleed is an empty cell of the grid (b10: a bare 64 px margin) */
+.l-spacer .l-cell { height: var(--section-gap); padding: 0; } /* v3: the band of paper between the dark origin photo and the bleed is an empty cell of the grid (b10: a bare 64 px margin) */
 .l-voices__bleed .l-img { object-position: 50% 50%; }
 .l-voices__stage { position: relative; height: 100%; overflow: hidden; }
 .l-voices__stage::before { /* a soft veil of paper in the top left mist, so the ink reads at rest */
