@@ -56,9 +56,6 @@
 /* One Montreal family (audit Dec 15, item 02): the menu's name for it points at the site's, which carries Regular 400 and Medium 500 */
 :root { --font-montreal-nav: var(--font-montreal); }
 
-/* The one height of the separators between sections (the empty ruled rows: .ui-spacer and .l-spacer): 96 px, less only on narrow screens (48 px on a phone) */
-:root { --section-gap: clamp(48px, 12vw, 96px); }
-
 /* Headings (h1, h2, h3) on every page of the site: the words in PP Neue Montreal Book and the accent in Kepler Std Medium Condensed Italic Display, as in
    the homepage's hero. The pages name their fonts through variables (some resolved on an ancestor, e.g. --sans-display: var(--sans)), so each alias is set
    again on the heading itself; monospaced labels (--font-mono and its kin) keep their face. */

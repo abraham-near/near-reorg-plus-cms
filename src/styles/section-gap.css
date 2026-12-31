@@ -1,0 +1,3 @@
+/* The one height of the separators between sections (the empty ruled rows: .ui-spacer and .l-spacer): 96 px, less only on narrow screens (48 px on a phone).
+   In its own file: inside globals.css the production build served an older copy of that file, without it, and every separator was 0 px tall. */
+:root { --section-gap: clamp(48px, 12vw, 96px); }

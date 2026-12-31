@@ -1,7 +1,7 @@
 /* Solutions X · MVP (SolutionsX.tsx). Version A cleaned: the homepage's ruled grid (proof-deeper.css: .l-page tokens, .l-row / .l-cell, the + crosshairs
    from its motion, arrivals, the proof strip's green rule) at the homepage's weight, ONE continuous grid from the proof strip to the logo wall (no paper
    gaps: sections are spaced by empty ruled rows, .l-spacer, inside it); the hero on bare paper (no rules near the header); no kickers, no numbering. Room
-   to breathe: a wider text inset (--l-pad), 40-56 px inside the cells, a measure of ~34em, spacer rows (--section-gap, globals.css). One dark band (4 · the spotlight)
+   to breathe: a wider text inset (--l-pad), 40-56 px inside the cells, a measure of ~34em, spacer rows (--section-gap, styles/section-gap.css). One dark band (4 · the spotlight)
    in the middle as the page's separator, off the grid (no rules, no +). The hero's drawing is Solutions B's hub (its "hand" is copied below
    under .so-x, B's sheet is scoped to .so-b); the band's is the Figma shard wall (ShardWall.tsx), in its own tones. Motion only under .so-x[data-motion]. Scoped under .so-x. */
 .so-x { --top: clamp(132px, 16vh, 176px); --sx-ink: #111; --sx-g1: #5fe0ae; --sx-g2: #3cc994; --sx-g3: #22a374; --sx-lit: #d4f8e7; --l-pad: clamp(24px, 2.6vw, 40px);

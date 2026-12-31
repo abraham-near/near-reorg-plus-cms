@@ -7,6 +7,7 @@ import { FigureAudit } from "@/components/figures/FigureAudit";
 import { indexable, OG_IMAGE, siteOrigin } from "@/lib/site";
 import { ldText, organization, SITE_DESCRIPTION, website } from "@/lib/schema";
 import "../globals.css";
+import "@/styles/section-gap.css";
 import "@/styles/view-transitions.css";
 import "@/styles/type-audit.css";
 
